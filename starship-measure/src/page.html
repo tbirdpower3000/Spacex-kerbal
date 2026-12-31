@@ -36,15 +36,16 @@
 </section>
 <section class="sc-card" id="drag" data-embeddable data-source="dragline">
 <h2>Drag on the way home: expected and actual</h2>
-<p class="mut">How hard the air slows Starship, in g, on the two real-Earth flights home of 31 December 2026. High up it was nearly twice what the autopilot expected, so both ships fell far short of the tower and were lost.</p>
+<p class="mut">How hard the air slows Starship, in g, on the three real-Earth flights home of 31 December 2026. High up it was nearly twice what the autopilot (build hud-21) expected, so all three fell far short of the tower and were lost.</p>
 <div class="sc-key"><span><i data-draw="kd1"></i>Actual, from the recording</span><span><i data-draw="kd2"></i>Expected by the autopilot</span></div>
-<div class="sc-two"><div><p class="sc-cap">Refuelable Starship, about 390 t</p><div class="sc-plot" data-draw="drag-refueled"></div></div><div><p class="sc-cap">Tanker, about 138 t, down to 25 km</p><div class="sc-plot" data-draw="drag-tanker"></div></div></div>
-<div class="sc-wrap"><table data-source="drag" data-row-key="height_km"><thead><tr><th data-field="height_km">Height, km</th><th class="r" data-field="refueled_expected_g">Refuelable, expected g</th><th class="r" data-field="refueled_actual_g">Actual g</th><th class="r" data-field="refueled_times">Times</th><th class="r" data-field="tanker_expected_g">Tanker, expected g</th><th class="r" data-field="tanker_actual_g">Actual g</th><th class="r" data-field="tanker_times">Times</th></tr></thead><tbody data-draw="drag"></tbody></table></div>
+<div class="sc-two"><div><p class="sc-cap">Refuelable Starship, about 390 t</p><div class="sc-plot" data-draw="drag-refueled"></div></div><div><p class="sc-cap">Tanker, about 138 t, down to 25 km</p><div class="sc-plot" data-draw="drag-tanker"></div></div><div><p class="sc-cap">Crewed Starship V4, about 399 t</p><div class="sc-plot" data-draw="drag-v4"></div></div></div>
+<div class="sc-wrap"><table data-source="drag" data-row-key="height_km"><thead><tr><th data-field="height_km">Height, km</th><th class="r" data-field="refueled_expected_g">Refuelable, expected g</th><th class="r" data-field="refueled_actual_g">Actual g</th><th class="r" data-field="refueled_times">Times</th><th class="r" data-field="tanker_expected_g">Tanker, expected g</th><th class="r" data-field="tanker_actual_g">Actual g</th><th class="r" data-field="tanker_times">Times</th><th class="r" data-field="v4_expected_g">V4, expected g</th><th class="r" data-field="v4_actual_g">Actual g</th><th class="r" data-field="v4_times">Times</th></tr></thead><tbody data-draw="drag"></tbody></table></div>
 <ul class="mut">
-<li>Expected is the drag table the autopilot plans with, at the air pressure, speed and weight in the recording. It was fitted to flights on Kerbin, which are three times slower.</li>
+<li>Expected is the drag table the autopilot planned with, at the air pressure, speed and weight in the recording. It was fitted to flights on Kerbin, which are three times slower.</li>
 <li>Actual is how fast the recorded speed falls, with gravity taken out. The autopilot's own correction in flight agrees with it to within a few percent, but came too late.</li>
-<li>The tanker came down about <b data-draw="d1" data-source="homes" data-field="short_km" data-where="id=tanker">—</b> km short. Below 25 km it no longer flew belly first, for a reason we don't know yet, so its comparison stops there.</li>
-<li>Don't use Fly home on the real Earth until this is corrected in the autopilot.</li>
+<li>The tanker came down about <b data-draw="d1" data-source="homes" data-field="short_km" data-where="id=tanker">—</b> km short. Below 25 km it no longer flew belly first, because its flaps couldn't hold the nose of a nearly empty ship, so its comparison stops there.</li>
+<li>The V4 came down about <b data-draw="d2" data-source="homes" data-field="short_km" data-where="id=v4">—</b> km short. V4 is another rocket than Flight 16's V3, so its climb isn't scored against that flight.</li>
+<li>Autopilot build hud-22 has corrected figures. That is simulated only, not flown yet. Don't use Fly home on the real Earth with older builds.</li>
 </ul>
 </section>
 <section class="sc-card" id="climb" data-embeddable data-source="climb">
@@ -125,7 +126,7 @@ const ok = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data 
 const word = (name, id, pick, f) => dash.draw(name, (el) => { const d = ok(id), r = d && d.find(pick); el.textContent = r ? f(r) : '—'; });
 const pct = (r) => (+r.speed_pct).toFixed(1) + '%';
 for (const [n, id] of [['lead1', 'simksp'], ['lead2', 'auto'], ['n-ksp', 'auto'], ['n-tank', 'tanker'], ['n-sim', 'sim'], ['n-entry', 'entry12']]) word(n, 'scores', (r) => r.id === id, pct);
-word('lead3', 'homes', (r) => r.id === 'refueled', (r) => (+r.times).toFixed(1)); word('lead4', 'homes', (r) => r.id === 'refueled', (r) => d3.format(',')(+r.short_km)); word('d1', 'homes', (r) => r.id === 'tanker', (r) => d3.format(',')(+r.short_km));
+word('lead3', 'homes', (r) => r.id === 'refueled', (r) => (+r.times).toFixed(1)); word('lead4', 'homes', (r) => r.id === 'refueled', (r) => d3.format(',')(+r.short_km)); word('d2', 'homes', (r) => r.id === 'v4', (r) => d3.format(',')(+r.short_km)); word('d1', 'homes', (r) => r.id === 'tanker', (r) => d3.format(',')(+r.short_km));
 word('n-real', 'repeat', (r) => +r.t === 120, (r) => '±' + (+r.real_kmh).toFixed(1) + ' km/h');
 word('b1', 'landing', () => true, (r) => r.sim_burn_s); word('b2', 'landing', () => true, (r) => r.real_burn_s); word('b3', 'landing', () => true, (r) => r.off_m); word('b4', 'landing', () => true, (r) => r.off2_m);
 const C = [dash.colors[0], dash.colors[1], dash.colors[2]];
@@ -193,7 +194,7 @@ function plot(name, k, unit, dig) {
   });
 }
 const g4 = no((v) => (+v < 0.1 ? (+v).toFixed(3) : (+v).toFixed(2))), tm = no((v) => (+v).toFixed(1) + '×');
-table('drag', 'height_km', [['height_km'], ['refueled_expected_g', g4], ['refueled_actual_g', g4], ['refueled_times', tm], ['tanker_expected_g', g4], ['tanker_actual_g', g4], ['tanker_times', tm]]);
+table('drag', 'height_km', [['height_km'], ['refueled_expected_g', g4], ['refueled_actual_g', g4], ['refueled_times', tm], ['tanker_expected_g', g4], ['tanker_actual_g', g4], ['tanker_times', tm], ['v4_expected_g', g4], ['v4_actual_g', g4], ['v4_times', tm]]);
 function falling(name, ship, what) {
   dash.draw(name, (el) => {
     const all = ok('dragline'); if (!all) { el.textContent = '—'; return; }
@@ -212,6 +213,6 @@ function falling(name, ship, what) {
     }).on('pointerleave', () => { rule.style('display', 'none'); tip.style('display', 'none'); });
   });
 }
-falling('drag-refueled', 'refueled', 'refuelable Starship'); falling('drag-tanker', 'tanker', 'tanker');
+falling('drag-refueled', 'refueled', 'refuelable Starship'); falling('drag-tanker', 'tanker', 'tanker'); falling('drag-v4', 'v4', 'crewed Starship V4');
 plot('speed', 'speed', 'km/h', 0); plot('alt', 'alt', 'km', 1);
 </script>

@@ -50,7 +50,7 @@ LAND = (
     "t_s",
 )
 MARK = (30, 60, 90, 120)
-OURS = ("Starship", "Super Heavy", "F-104")
+OURS = ("Starship V4", "Starship", "Super Heavy", "F-104")
 
 
 def table(p):
@@ -195,7 +195,7 @@ def score():
     U = json.load(open(H / "out/results.json"))["real"]["reading_error"]
     ref = np.array([[float(r[k]) for k in ("t_s", "speed_ms", "altitude_m")] for r in table(L / "tracks/real-16.csv")]).T
     for r in table(L / "flights.csv"):
-        if r["part"] != "climb" or r["world"] != "Earth" or r["id"] == "real-16":
+        if r["part"] != "climb" or r["world"] != "Earth" or r["id"] == "real-16" or r["craft"] == "Starship V4":  # V4 is another rocket than Flight 16
             continue
         t, v, h = np.array([[float(x[k]) for k in ("t_s", "speed_ms", "altitude_m")] for x in table(L / r["track"])]).T
         g = np.array([x for x in range(10, 125) if t[0] <= x <= t[-1] and abs(t - x).min() < 3])

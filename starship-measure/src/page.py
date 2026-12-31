@@ -182,7 +182,7 @@ put(
     ],
 )
 # Starship's drag on the way home: the autopilot's own figure against the recording
-HOME = dict(refueled="ksp-daa8d7f9", tanker="ksp-5c915ab5")
+HOME = dict(refueled="ksp-daa8d7f9", tanker="ksp-5c915ab5", v4="ksp-5a2e9e7d")
 heights = [90e3, 80e3, 70e3, 60e3, 50e3, 40e3, 30e3, 20e3, 10e3]
 at = {k: drag.at_heights(f, heights) for k, f in HOME.items()}
 
@@ -190,7 +190,7 @@ at = {k: drag.at_heights(f, heights) for k, f in HOME.items()}
 def compared(h):
     o = dict(height_km=round(h / 1000))
     for k in HOME:
-        x = at[k].get(h) if h > 25e3 or k == "refueled" else None
+        x = at[k].get(h) if h > 25e3 or k != "tanker" else None
         o.update({f"{k}_{w}": round(x[w], 4) if x else None for w in ("expected_g", "actual_g")})
         o[f"{k}_times"] = round(x["actual_g"] / x["expected_g"], 2) if x else None
     return o
@@ -215,5 +215,5 @@ put(
         for x in drag.load(f)[::16]
     ],
 )
-SHORT = dict(refueled=972, tanker=1170)  # km short of the tower: starship-sim, crash report of 31 December 2026
+SHORT = dict(refueled=972, tanker=1170, v4=794)  # km short of the tower: starship-sim, crash report of 31 December 2026
 put("homes", [dict(id=k, short_km=SHORT[k], times=between(f)) for k, f in HOME.items()])

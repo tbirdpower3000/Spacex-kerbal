@@ -189,7 +189,7 @@ function run(q, nLander, nCrew) {
           C = make("ride", "Starship V3 Crewed Refuelable", "crew", 0); C.fuel = toOrbit(w, C.dry + C.cap) - C.dry; const win = launchWindow(k, s.orbit, t + 600), use = burn(C, win.dv + 15), meet = win.t + w.climb + 2400 + win.hours * 3600;
           step(C, { id: "r-meet", act: "ride", title: "Launch a crewed Starship and meet the lander", start: win.t, end: meet, dv: win.dv, use, state: PAPER, win }); C.low = 1e9;
         } else C.low = min(C.low, C.fuel);
-        const T = 2 * PI * sqrt((w.r + w.park) ** 3 / w.mu); step(C, { id: "r-down", act: "down", title: `Fly home to Starbase`, start: t + 1800, end: t + 1800 + T * 1.2, dv: 0, use: 0, state: k === "kerbin" ? "flown by another Starship" : "crashed twice in KSP, being fixed", count: false });
+        const T = 2 * PI * sqrt((w.r + w.park) ** 3 / w.mu); step(C, { id: "r-down", act: "down", title: `Fly home to Starbase`, start: t + 1800, end: t + 1800 + T * 1.2, dv: 0, use: 0, state: k === "kerbin" ? "flown by another Starship" : "crashed three times in KSP, fix not flown yet", count: false });
       }
     }
   }

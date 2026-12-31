@@ -35,19 +35,21 @@ Miss is the root mean square difference in speed. Every real-Earth KSP figure re
 
 ### Drag on the way home: expected and actual
 
-On 31 December 2026 two Starships flew home from orbit of the real Earth on autopilot (build hud-21) and were lost: the refuelable one hit the ground 972 km short of the tower, the tanker came down about 1,170 km short. `python src/drag.py` compares how hard the air slowed them with what the autopilot's own drag table says at the recorded air pressure, speed and weight.
+On 31 December 2026 three Starships flew home from orbit of the real Earth on autopilot (build hud-21) and were lost: the refuelable one hit the ground 972 km short of the tower, the tanker came down about 1,170 km short, and a crewed V4 794 km short. `python src/drag.py` compares how hard the air slowed them with what the autopilot's own drag table says at the recorded air pressure, speed and weight.
 
-| Height | Refuelable, expected | Actual | Times | Tanker, expected | Actual | Times |
-|---|---|---|---|---|---|---|
-| 80 km | 0.025 g | 0.059 g | 2.3 | 0.070 g | 0.16 g | 2.2 |
-| 70 km | 0.11 g | 0.21 g | 1.9 | 0.23 g | 0.42 g | 1.8 |
-| 60 km | 0.30 g | 0.54 g | 1.8 | 0.51 g | 0.92 g | 1.8 |
-| 50 km | 0.53 g | 0.92 g | 1.7 | 0.72 g | 1.18 g | 1.6 |
-| 40 km | 0.72 g | 1.07 g | 1.5 | 0.79 g | 0.94 g | 1.2 |
-| 30 km | 0.78 g | 0.90 g | 1.2 | 0.98 g | 1.07 g | 1.1 |
+| Height | Refuelable, expected | Actual | Times | Tanker, expected | Actual | Times | V4, expected | Actual | Times |
+|---|---|---|---|---|---|---|---|---|---|
+| 80 km | 0.025 g | 0.059 g | 2.3 | 0.070 g | 0.16 g | 2.2 | 0.033 g | 0.070 g | 2.2 |
+| 70 km | 0.11 g | 0.21 g | 1.9 | 0.23 g | 0.42 g | 1.8 | 0.14 g | 0.26 g | 1.8 |
+| 60 km | 0.30 g | 0.54 g | 1.8 | 0.51 g | 0.92 g | 1.8 | 0.37 g | 0.64 g | 1.7 |
+| 50 km | 0.53 g | 0.92 g | 1.7 | 0.72 g | 1.18 g | 1.6 | 0.60 g | 1.00 g | 1.7 |
+| 40 km | 0.72 g | 1.07 g | 1.5 | 0.79 g | 0.94 g | 1.2 | 0.74 g | 0.99 g | 1.3 |
+| 30 km | 0.78 g | 0.90 g | 1.2 | 0.98 g | 1.07 g | 1.1 | 0.79 g | 0.86 g | 1.1 |
 
 - The table was fitted to Kerbin, where the ship comes in about three times slower. The autopilot corrects itself in flight, and its correction agrees with ours to within a few percent, but the ship had already fallen short.
-- Below 25 km the tanker no longer flew belly first (cause unknown), so its comparison stops there.
+- Below 25 km the tanker no longer flew belly first, because its flaps couldn't hold the nose of a nearly empty ship, so its comparison stops there.
+- The V4's figures count its longer body (1.34 times V3's). Its climb isn't scored against Flight 16, which was a V3.
+- Autopilot build hud-22 has corrected figures, simulated only and not flown yet. `drag.py` still holds the older table, which is what these three flights used.
 
 ### Error against real Flight 16, first two minutes
 

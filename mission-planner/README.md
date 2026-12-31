@@ -4,14 +4,14 @@ A web page to keep open beside the game. It lists every launch, tanker flight an
 
 Open `index.html` in a browser. It needs no server. Settings stay in your browser.
 
-**State:** worked out and checked outside the game. Starship has flown the launches, docking and refueling in KSP, on Kerbin and on the real Earth. The lander has not been launched, refueled or landed yet, and flying home on the real Earth has crashed twice (31 December 2026).
+**State:** worked out and checked outside the game. Starship has flown the launches, docking and refueling in KSP, on Kerbin and on the real Earth. The lander has not been launched, refueled or landed yet, and flying home on the real Earth has crashed three times (31 December 2026, autopilot build hud-21). The correction in hud-22 is simulated only.
 
 ## What it covers
 
 - KSP's Mun with the mod's Kerbin figures, and the real Moon with the real-Earth figures and real dates.
 - Three endings: crew back home, back up in orbit of the moon, or stay on the surface.
 - On Kerbin the lander comes back to orbit and the crew goes down in the crewed Starship, which docks with it. On the real Earth the lander can't come back, so the plan adds a second ship that can be refueled and carries the crew. That ship is in [starship-crew](../starship-crew/README.md), built but not flown yet.
-- Tankers can be Starship V3 or the planned V4 ([starship-v4](../starship-v4/README.md), not flown yet). For the real Moon and back that is 27 flights with V3 or 13 with V4; for the landing and back to low Moon orbit 12 or 6.
+- Tankers can be Starship V3 or the planned V4 ([starship-v4](../starship-v4/README.md), whose tanker is not flown yet). For the real Moon and back that is 27 flights with V3 or 13 with V4; for the landing and back to low Moon orbit 12 or 6.
 
 ## How it works (`plan.js`)
 

@@ -1,11 +1,12 @@
 """Drag on Starship's way home: what the autopilot expected against what the flight recorder saw.
-python drag.py add <recording.csv> <KSP.log> <from hh:mm:ss> <to hh:mm:ss> <flight id> [stop below, m]   writes ../library/drag/<flight id>.csv
+python drag.py add <recording.csv> <KSP.log> <from hh:mm:ss> <to hh:mm:ss> <flight id> [stop below, m] [size]   writes ../library/drag/<flight id>.csv
 python drag.py test                                                                                     checks the sums
 expected: the autopilot's own drag table (Home.Drag in starship-mod/src/autopilot/Home.cs) at the recorded air pressure, Mach number and mass,
           with the nose angle from its "way home" log lines. This is what its path to the tower is planned with before it has felt any air.
           It is the table of builds up to hud-21. Later builds multiply it by Home.Fast and Home.Thin: add those here before adding such a flight.
 actual:   how fast the recording slows down, with gravity taken out. Both in g.
 autopilot: the correction the autopilot had worked out for itself at that moment (its log's "drag x"); it starts at 0.15 kPa.
+Size: 1, or 1.34 for a V4, by which the autopilot scales the table for the longer ship.
 Stop below: from there the ship no longer flew belly first, so the expected figure means nothing."""
 
 import csv
@@ -64,20 +65,21 @@ def slowing(t, v, h, climb, i):
     return -(np.polyfit(t[s] - t[i], v[s], 1)[0] + pull) / G0
 
 
-def work(rows, said, stop=0):
+def work(rows, said, stop=0, size=1):
     t, h, v, c, q, M, m = (np.array([float(r[k]) for r in rows]) for k in ("t_s", "altitude_m", "speed_ms", "climb_ms", "air_kpa", "mach", "mass_t"))
     O = []
-    for i in range(int(np.argmax(h < TOP)), len(t) - SIDE):
+    high = np.flatnonzero(h >= TOP)  # a recording that starts at the pad passes through the air on the way up too
+    for i in range(high[-1] + 1 if len(high) else 0, len(t) - SIDE):
         if h[i] < stop:
             break
         near = said[np.argmin(abs(said[:, 0] - h[i]) + 5 * abs(said[:, 1] - v[i]))]
-        expect = q[i] * area(lean(v[i], near[2]), M[i]) / m[i] / G0
-        O.append([t[-1] - t[i], h[i], v[i], M[i], q[i], expect, slowing(t, v, h, c, i), near[3]])
+        expect = size * q[i] * area(lean(v[i], near[2]), M[i]) / m[i] / G0
+        O.append([t[-1] - t[i], h[i], v[i], M[i], q[i], expect, slowing(t, v, h, c, i), near[3] / size])
     return O
 
 
-def add(recording, log, start, end, name, stop=0):
-    O = work(list(csv.DictReader(open(recording))), notes(log, seconds(start), seconds(end)), float(stop))
+def add(recording, log, start, end, name, stop=0, size=1):
+    O = work(list(csv.DictReader(open(recording))), notes(log, seconds(start), seconds(end)), float(stop), float(size))
     (H / "library/drag").mkdir(exist_ok=True)
     with open(H / f"library/drag/{name}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")

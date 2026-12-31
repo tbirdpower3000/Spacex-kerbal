@@ -211,7 +211,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb partly flown by hand, and 5.4 and 11.2 % off in two climbs on autopilot (refuelable Starship and tanker), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
 - Three Kerbin climbs scatter by 2 km/h and 9 m after one minute (one standard deviation). That is our first precision score.
-- Drag on the way home from orbit of the real Earth was 1.8 times what the autopilot's table expected (build hud-21) between 70 and 50 km, on both V3 flights. That table was fitted on Kerbin; hud-22 has a corrected one.
+- Drag on the way home from orbit of the real Earth was 1.8 times what the autopilot's table expected (build hud-21) between 70 and 50 km, on both V3 flights, and 1.7 times on the V4 flight. That table was fitted on Kerbin; hud-22 has a corrected one.
 - Every landing, catch, crash and big loose piece is kept with its coordinates and its miss (long or short, left or right), to correct the autopilot's aim. **[owner]**
 - The flight library (`library/`) keeps every flight with its score and only grows.
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
