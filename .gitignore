@@ -12,6 +12,8 @@ starship-refuel/out/*
 starship-moon/out/*
 !starship-moon/out/plugin/
 !starship-moon/out/mission.json
+starship-gauge/out/*
+!starship-gauge/out/plugin/
 f104/out/*
 !f104/out/plugin/
 # never commit KSP's own files or saves
