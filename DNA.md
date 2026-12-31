@@ -111,7 +111,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 ### F-104 Starfighter: `f104`
 
-A real-size jet made from the owner's GEO-VR model. It shows how to bring in an existing model. It is in its own pull request until that is merged.
+A real-size jet made from the owner's GEO-VR model. It shows how to bring in an existing model.
 
 ### Checks against real flights: `starship-sim`
 
@@ -143,14 +143,18 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Starship's automatic flip and landing burn | Flown down to 160 m, never to touchdown |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports | Load in the game, not used in flight |
+<<<<<<< HEAD
 | Automatic docking, Moon lander, F-104, flight recorder | Checked outside the game only |
+=======
+| Automatic docking, Starship's flight home to Starbase, Moon lander, F-104 | Checked outside the game only |
+>>>>>>> origin/main
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
 2. Next version: Starship V4. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** The plan is to land beside the tower first and use the arms later. **[ours]**
+3. Starship returning to Starbase by itself. **[owner]** Landing beside the tower is built and works in our simulator. The arms come later. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**

@@ -14,8 +14,18 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `ready-to-install/` | The finished mod. Made by `build.sh`, so never edit it by hand |
 | `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
+<<<<<<< HEAD
 | `starship-measure/` | Accuracy and precision: the flight recorder plugin and the comparison with real flights |
+=======
+| `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
+>>>>>>> origin/main
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
+
+## The models and SpaceX, in brief
+
+- **Models:** true size, drawn by Python code (`meshkit.py`, `parts.py`), textured by code (`textures.py`), and written straight to KSP's `.mu` format (`muwrite.py`). No Unity and no hand modeling. Blender only renders pictures, except for the F-104, whose shape was built by code in Blender.
+- **SpaceX:** based on Starship Version 3, Starbase, the refueling plans and the Starship HLS Moon lander. Flight 16 is the flight to follow. The README has a table of what is published, estimated or our own design, with sources.
+- SpaceX's designs change often. Look up the current facts before you change a real-world figure, and write the source next to it.
 
 ## Build and check
 
