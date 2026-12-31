@@ -1,0 +1,44 @@
+# Instructions for AI agents
+
+This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.12. It adds SpaceX's Starship at real size, with Starbase, tankers, a depot and a Moon lander. It is not connected to SpaceX, NASA or the makers of KSP.
+
+## Before you start
+
+1. Read [DNA.md](DNA.md): what the mod is, the owner's rules, the real numbers, and what has been flown.
+2. Making or changing a model or a KSP part? Follow [MODEL_GUIDE.md](MODEL_GUIDE.md).
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `ready-to-install/` | The finished mod. Made by `build.sh`, so never edit it by hand |
+| `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
+| `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
+| `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
+
+## Build and check
+
+Python 3.11, on Linux, macOS or WSL:
+
+```sh
+pip install -r requirements.txt
+sh build.sh        # remakes the mod and runs the checks, about a minute
+```
+
+Without Mono it skips the docking check and says so. Compiling the plugins also needs Mono and your own copy of KSP: see [README.md](README.md).
+
+## Rules
+
+- Change the scripts, never the files they make.
+- Plain KSP must be enough. Other mods are optional.
+- Ships move by burning fuel. No teleporting and no edited orbits.
+- Say which figures are published, estimated or our own design.
+- "Checked outside the game" is not "flown in the game". Never claim the second without a flight that shows it.
+- Never commit KSP's own files, saves, logs, names, emails or computer paths. This repository is public.
+- No logos and no art from other mods.
+- Changes go to `main` as pull requests, and the owner merges them.
+
+## Keep the pages true
+
+- A change to a rule, a number, how something works, or what has been flown updates DNA.md in the same pull request. If it changes the short summary in [llms.txt](llms.txt), update that too.
+- A new mistake that costs time while making a part goes in the table in MODEL_GUIDE.md.

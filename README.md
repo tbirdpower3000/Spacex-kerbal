@@ -36,6 +36,8 @@ Some notes mention a `release/` folder. Those are older test builds and aren't k
 
 ## Rebuild it
 
+New here? [DNA.md](DNA.md) says what the mod is, its rules and its numbers. [MODEL_GUIDE.md](MODEL_GUIDE.md) shows how to make a model and get it working in KSP. AI agents start with [AGENTS.md](AGENTS.md), and [llms.txt](llms.txt) is a short summary for AI tools and web crawlers.
+
 You need Python 3.11 on Linux, macOS or WSL.
 
 ```sh
