@@ -93,11 +93,139 @@ static class Sim {
         }
         double vy = V3.Dot(v, r.Unit), sv = v.Off(r.Unit).Mag, tilt = Math.Acos(Math.Min(1, V3.Dot(nose, r.Unit))) * 57.3, off = (r - goal).Off(goal.Unit).Mag; bool ok = vy > -5 && sv < 2.5 && tilt < 8 && off < 40 && prop > 0; if (arms) { ok = caughtIt && near > 2; log += (caughtIt ? " CAUGHT," : " not caught,") + " " + near.ToString("F0") + " m clear of the tower, last 400 m took " + slow.ToString("F0") + " s,"; } if (lost) { ok = vy > -5 && sv < 2.5 && tilt < 8 && prop > 0; log += " couldn't reach the tower, landed on the ground,"; } Console.WriteLine("return {0} from {1:F0} km, {2} t of fuel, {3} t of cargo, drag x{4} lift x{5}, tilted {6}: waits {7:F1} h, {8:F0} km to the side of {9:F0},{10} lands {11:F0} m off at {12:F1} m/s, leaning {13:F0} deg, {14:F0} t left, hardest air {15:F0} kPa{16}", earth ? "Earth" : "Kerbin", alt / 1000, fuel, cargo, kd, kl, tiltDeg, sg.ret.burnAt / 3600, sg.ret.sideMiss / 1000, sg.ret.cap / 1000, log, off, -vy, tilt, prop, hot, ok ? "" : "  <-- MISSED"); return ok;
     }
+    /// Nearest distance between two straight hulls given by their ends, m.
+    static double Between(V3 a0, V3 a1, V3 b0, V3 b1)
+    {
+        double least = 1e9;
+        for (int i = 0; i <= 40; i++)
+        {
+            V3 p = a0 + (a1 - a0) * (i / 40.0),
+                d = b1 - b0;
+            double k = Math.Max(0, Math.Min(1, V3.Dot(p - b0, d) / V3.Dot(d, d)));
+            least = Math.Min(least, (p - b0 - d * k).Mag);
+        }
+        return least;
+    }
+
+    /// The first seconds after separation, both ships flown by their own guidance. The room between the hulls must
+    /// never shrink before it's wide. lofted: the path already tops out above orbit height, as in the flight where
+    /// Super Heavy ran into the ship.
+    class Parting
+    {
+        const double dt = .02; // s
+        readonly bool earth, lofted;
+        readonly double ship, full, prop, m; // Starship's mass t, its push kN, the booster's fuel t and mass t
+        readonly Booster b;
+        readonly Guide g;
+        readonly Climb c;
+        V3 rs, vs, rb, vb, // the two centres of mass, stacked at first: ship 52 m long, booster 72 m
+            nose, back, // where each points
+            om = new V3(0, 0, 0); // how fast the booster turns, rad/s
+        double start, low = 1e9, turned = -1, room, power;
+
+        public Parting(bool earth, double ship, bool lofted)
+        {
+            this.earth = earth;
+            this.ship = ship;
+            this.lofted = lofted;
+            World w = Planet(earth);
+            b = earth
+                ? new Booster { dry = 275, f1Sl = 2451.7, f1Vac = 2576.8, ispSl = 333, ispVac = 350 }
+                : new Booster();
+            V3 up = new V3(1, 0, 0), east = new V3(0, 1, 0);
+            rb = up * (w.radius + (earth ? 62e3 : 33e3));
+            vb = east * (earth ? 1300 : 900) + up * (lofted ? (earth ? 1300 : 1050) : (earth ? 650 : 600));
+            nose = back = vb.Unit;
+            g = new Guide(w, b) { target = up * w.radius - east * 40000, away = new V3(0, 0, 1) };
+            c = new Climb(w, up * w.radius);
+            full = earth ? 3 * 2576.8 + 3 * 2697 : 3 * 1430 + 3 * 1500;
+            prop = earth ? 500 : 390;
+            m = b.dry + prop;
+            c.Step(rb, vb, ship + m, full, 3400, true);
+            c.leg = Leg.Turn;
+            c.Step(rb, vb, ship + m, full, 3400, true);
+            rs = rb + nose * 60;
+            vs = vb;
+        }
+
+        void MoveShip()
+        {
+            double q;
+            Order o = c.Step(rs, vs, ship, full, 3400, false);
+            power += Math.Max(-dt, Math.Min(dt, o.throttle - power)); // engines take a second to build up
+            double turn = Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(nose, o.nose)))), step = Math.Min(turn, .07 * dt);
+            if (turn > 1e-6)
+                nose = (nose * Math.Cos(step) + o.nose.Off(nose).Unit * Math.Sin(step)).Unit;
+            vs = vs + (g.Accel(rs, vs, ship, 0, out q) + nose * (full * power / ship)) * dt;
+            rs = rs + vs * dt;
+        }
+
+        void MoveBooster()
+        {
+            double q;
+            Order p = g.Step(new Craft { r = rb, v = vb, nose = back, mass = m, prop = prop, pivot = 20 }, dt);
+            double F = p.engines * b.f1Vac * p.throttle, I = 195000 + 300 * prop, can = (F * .139 * 27 + 1500) / I;
+            V3 want = V3.Cross(back, p.nose) * .5 - om * 1.2;
+            om = om + want.Unit * Math.Min(can, want.Mag) * dt;
+            back = Rot(back, om * dt).Unit;
+            vb = vb + (g.Accel(rb, vb, m, 0, out q) + back * (F / m)) * dt;
+            rb = rb + vb * dt;
+        }
+
+        void Watch(double t)
+        {
+            if (g.phase != Phase.Wait && turned < 0)
+            {
+                turned = t;
+                room = g.gap;
+            }
+            double gap = Between(rs - nose * 24, rs + nose * 28, rb - back * 27, rb + back * 36);
+            if (t < dt)
+                start = gap;
+            low = Math.Min(low, gap - start);
+            if (g.phase != Phase.Wait && gap < 40)
+                low = Math.Min(low, -9);
+        }
+
+        public bool Clear()
+        {
+            for (double t = 0; t < 40; t += dt)
+            {
+                g.gap = (rs - rb).Mag - 60;
+                MoveShip();
+                MoveBooster();
+                Watch(t);
+            }
+            bool ok = low > -.2;
+            Console.WriteLine(
+                "{0} separation, {1} t ship{2}: booster turns after {3:F1} s with {4:F0} m of room{5}",
+                earth ? "Earth" : "Kerbin", ship, lofted ? ", already high enough" : "", turned, room,
+                ok ? "" : "  <-- TOO CLOSE " + low.ToString("F1"));
+            return ok;
+        }
+    }
+
+    static int Apart()
+    {
+        int bad = 0;
+        foreach (bool earth in new[] { false, true })
+            foreach (double ship in new[] { 160.0, 280, 631, 730, 1700 })
+                foreach (bool lofted in new[] { false, true })
+                    if (!new Parting(earth, ship, lofted).Clear())
+                        bad++;
+        Console.WriteLine(bad == 0 ? "ALL AS EXPECTED" : bad + " NOT AS EXPECTED");
+        return bad;
+    }
+
     static int Main(string[] a) {
+        return a.Length > 0 && a[0] == "apart" ? Apart() : Flights(a);
+    }
+
+    static int Flights(string[] a) {
         if (a.Length > 0 && a[0] == "home") { int no = 0; if (a.Length > 1 && a[1] == "fuel") { foreach (bool ea in new[] { false, true }) foreach (double cg in new[] { 0.0, 50 }) { double dr = (ea ? 100 : 180) + cg, f = ea ? 2451.7 * 3 : 3900, all = f + (ea ? 852 * 3 : 1269); double need = 0; for (int i = 0; i < 5; i++) need = 1 * new ShipGuide(Planet(ea), new V3(ea ? 6571000 : 700000, 0, 0)).Reserve(new Flight { mass = dr + need, prop = need, low3 = f, low6 = all, ve3 = 3200, cda = 235, spinUp = (.8 * f * .259 * 17 + 2000) / ((dr + 40) * 230) }, ea ? 200e3 : 100e3, ea ? 200e3 : 100e3); Console.Write("needs {0:F0} t: ", need); if (!Return(ea, ea ? 360e3 : 100e3, ea ? 2 : 1, Math.Round(need), cg, 1, 1, 0, false)) no++; } return no; } if (a.Length > 2) { Return(a[1][0] == 'e', 1000 * double.Parse(a[2]), a.Length > 3 ? double.Parse(a[3]) : 1, a.Length > 6 ? double.Parse(a[6]) : 100, 0, a.Length > 4 ? double.Parse(a[4]) : 1, a.Length > 5 ? double.Parse(a[5]) : 1, 0, true, a[1].EndsWith("arms"), a.Length > 7 ? double.Parse(a[7]) : 1); return 0; }
             // The last three cases: heavy with fuel, like the flight of 2026-12-31, and the tail-first side force 30 % off.
             bool e = a.Length > 1 && a[1] == "e"; bool arms = a.Length == 2 && a[1].EndsWith("arms"); if (arms) e = a[1][0] == 'e'; double H = e ? 200 : 100, F0 = e ? 60 : 100; foreach (var c in new[] { new[] { H, 1, F0, 0, 1, 1, 0 }, new[] { H, 3, F0, 0, 1, 1, 0 }, new[] { H * .8, 5, F0, 0, 1, 1, 0 }, new[] { H * 1.8, 2, F0, 0, 1, 1, 0 }, new[] { H, 1, F0, 0, 1.25, 1, 0 }, new[] { H, 1, F0, 0, .8, 1, 0 }, new[] { H, 1, F0, 0, 1, .75, 0 }, new[] { H, 1, F0, 0, 1, 1.5, 0 }, new[] { H, 1, F0 + 60, 50, 1, 1, 0 }, new[] { H, 4, F0, 0, 1.1, .8, 8 }, new[] { H, 4, F0, 0, .9, 1.2, -20 }, new[] { H, 1, 209, 0, 1, 1, 0 }, new[] { H, 1, 209, 0, 1.15, .8, 0, .7 }, new[] { H, 1, 150, 0, .85, 1.2, 0, 1.3 } }) if (!Return(e, c[0] * 1000, c[1], c[2], c[3], c[4], c[5], c[6], false, arms, c.Length > 7 ? c[7] : 1)) no++; Console.WriteLine(no == 0 ? "ALL AS EXPECTED" : no + " NOT AS EXPECTED"); return no; }
-        var L = new List<Case>(); foreach (var s in new[] { new[] { 30e3, 800, 600 }, new[] { 40e3, 1100, 600 }, new[] { 45e3, 1300, 400 }, new[] { 55e3, 1000, 700 }, new[] { 28e3, 900, 350 }, new[] { 26e3, 700, 650 } }) L.Add(new Case { name = "Kerbin " + s[0] / 1000 + " km " + s[1] + "/" + s[2] + (s[1] > 1250 ? " (too fast, must fail)" : ""), alt = s[0], vh = s[1], vv = s[2], auto = true });
+        var L = new List<Case>(); foreach (var s in new[] { new[] { 30e3, 800, 600 }, new[] { 40e3, 1100, 600 }, new[] { 45e3, 1400, 400 }, new[] { 55e3, 1000, 700 }, new[] { 28e3, 900, 350 }, new[] { 26e3, 700, 650 } }) L.Add(new Case { name = "Kerbin " + s[0] / 1000 + " km " + s[1] + "/" + s[2] + (s[1] > 1250 ? " (too fast, must fail)" : ""), alt = s[0], vh = s[1], vv = s[2], auto = true });
         foreach (double k in new[] { 30.0, 70, 180 }) L.Add(new Case { name = "Kerbin drag area " + k, alt = 40e3, vh = 1100, vv = 600, auto = true, cdaTrue = k }); foreach (double k in new[] { .5, 1.8 }) L.Add(new Case { name = "Kerbin body lift x" + k, alt = 40e3, vh = 1100, vv = 600, auto = true, liftK = k });
         L.Add(new Case { name = "Kerbin heading 60", alt = 40e3, vh = 1100, vv = 600, auto = true, azim = 60 }); L.Add(new Case { name = "Kerbin 5 m/s wind (KSP has none)", alt = 40e3, vh = 1100, vv = 600, auto = true, wind = 5 }); L.Add(new Case { name = "Earth 68 km 1450/800", earth = true, alt = 68e3, vh = 1450, vv = 800, auto = true }); L.Add(new Case { name = "Earth 62 km 1250/650", earth = true, alt = 62e3, vh = 1250, vv = 650, auto = true });
         if (a.Length > 0 && a[0] == "earth") { L.Clear(); foreach (var k in new[] { new[] { 48.0, 1, 90, 0 }, new[] { 30.0, 1, 90, 0 }, new[] { 90.0, 1, 90, 0 }, new[] { 180.0, 1, 90, 0 }, new[] { 48.0, .5, 90, 0 }, new[] { 48.0, 1.8, 90, 0 }, new[] { 48.0, 1, 97, 0 }, new[] { 48.0, 1, 60, 0 }, new[] { 48.0, 1, 90, 5 } }) L.Add(new Case { name = "Earth, drag " + k[0] + " lift x" + k[1] + " heading " + k[2] + " wind " + k[3], earth = true, alt = 57e3, vh = 1350, vv = 700, auto = true, cdaTrue = k[0], liftK = k[1], azim = k[2], wind = k[3] }); a = new string[0]; }

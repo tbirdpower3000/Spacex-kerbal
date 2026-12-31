@@ -54,6 +54,12 @@ namespace StarshipAutopilot
             padAlt = r.Mag - w.radius;
         }
 
+        const double ClearSpeed = 45; // m/s the ship gains over the booster before it does anything else
+        bool joined; // the booster was attached at the last step, or the ship isn't clear of it yet
+        V3 letGoNose; // where the ship pointed when it was let go
+        double letGoSpeed, // its level speed then, m/s
+            letGoAt; // and its height, m
+
         /// The autopilot's first-stage throttle. 95 % on a planet the Earth's size keeps our climb close to the real
         /// flights, whose engines push a little less than ours (starship-measure/README.md; the project owner's
         /// choice). Flying by hand, the aim stays at full.
@@ -77,7 +83,15 @@ namespace StarshipAutopilot
                 return new Order { nose = fwd };
             Order o = new Order { nose = up, throttle = 1 };
             if (booster)
+            {
                 o = FirstStage(up, fwd, h);
+                joined = true;
+                letGoNose = o.nose;
+                letGoSpeed = haveV;
+                letGoAt = h;
+            }
+            else if (joined && !Clear(up, h))
+                o.nose = letGoNose;
             else
             {
                 double a = thrust / Math.Max(1, mass);
@@ -92,6 +106,19 @@ namespace StarshipAutopilot
             }
             o.nose = OutOfThickAir(o.nose, v);
             return o;
+        }
+
+        /// Far enough from the booster? Until then the ship burns flat out, straight ahead, however high its path
+        /// already is: coasting right after separation left it in the booster's way.
+        /// Counted by the level speed gained, because gravity doesn't change that.
+        bool Clear(V3 up, double h)
+        {
+            double gained = (haveV - letGoSpeed) / Math.Max(.2, letGoNose.Off(up).Mag);
+            leg = Leg.Raise;
+            if (gained < ClearSpeed && h < letGoAt + 8000)
+                return false;
+            joined = false;
+            return true;
         }
 
         /// The lean of the first stage, degrees above level: straight up at first, then further over with height.

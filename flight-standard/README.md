@@ -48,7 +48,7 @@ NASA sorts software into classes A (carries people in space) to F (office use). 
 
 The complexity counts agree with Microsoft's own C# analyzer (rule CA1502) on all seven functions it reported.
 
-The split changed no flight. All 14 groups of simulated flights, booster and Starship on both worlds, gave the same ship state and the same orders at every step, to the last bit.
+The split changed no flight. At the split, before any later fix, all 14 groups of simulated flights, booster and Starship on both worlds, gave the same ship state and the same orders at every step, to the last bit.
 
 **What it found:** one unusable reading during the fall, such as a speed that is not a number, could lose the booster. 4 of 16 such cases did in our simulator. It has never been seen in KSP. `Guard.cs` catches all 30 cases we tried, each a quarter of a second long, and leaves a normal flight alone. It is in the plugin since build hud-13, which has not been flown in KSP.
 
@@ -108,7 +108,7 @@ So trust the simulator for comparing two designs or finding faults. Do not trust
 
 ## Next, in order
 
-1. Fly build hud-13, the first with the guard, and look for "refused a bad" in `KSP.log`.
+1. Fly build hud-14, which has the guard and the new separation, and look for "refused a bad" in `KSP.log`.
 2. Split the KSP side, one part at a time, with a flight after each.
 3. Test engine failures: one engine out in the landing burn, for the booster and for Starship.
 4. Score the way home again after three recorded landings.

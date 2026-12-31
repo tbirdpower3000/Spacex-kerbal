@@ -24,6 +24,7 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 - Super Heavy by hand: at separation press Fly Super Heavy. The game is saved there first, and Back to ship returns to that moment with the booster's result kept. The arms still close and catch. Left alone, the autopilot flies it even on Manual, because KSP flies one craft at a time.
 - On the dial, pull the nose towards the dot. The mark beside it is the throttle to aim for.
 - Separation is by hand unless Starship is on autopilot, or "Separate when it's time" is on in the booster's menu.
+- Room after separation (build 14): on autopilot Starship burns flat out, straight ahead, until it has gained 45 m/s, however high its path already is. Super Heavy waits for 60 m of room before it turns, at most 15 s because waiting costs fuel. Flown by hand, Starship has to light its own engines: if it just drifts, the booster still turns after 15 s and can touch it. Before this, a heavy ship whose path was already high enough coasted right in front of the booster and was knocked (Refuelable, 631 t, 2026-12-31). Test: `mono sim.exe apart`, ships of 160 to 1,700 t on both planets; the old code fails 15 of its 20 cases.
 - The HUD can be dragged; the place is kept in `PluginData/hud.txt`.
 
 ## What follows the real flights

@@ -187,6 +187,9 @@ namespace StarshipAutopilot
         public V3 away; // level, length 1, pointing away from the tower
         public Phase phase = Phase.Wait;
         public double clock; // s since separation
+        public double gap = 1e9; // room between the booster and the ship it let go, m; the caller keeps it up to date
+        const double Room = 60; // gap it wants before it turns, m
+        const double Patience = 15; // it turns anyway after this long: waiting costs fuel, s
         public double inPhase; // s in this phase
         public double miss = -1; // how far off the fall ends, m; -1: not known yet
         public double fall; // s until the end of the fall
@@ -426,7 +429,7 @@ namespace StarshipAutopilot
         /// Flies the turn and the boostback burn as a calculation. Fuel burnt, or -1 if it never gets home.
         double BoostbackFuel(V3 r, V3 v, double fuel, double F, double ve)
         {
-            const double turning = 13; // seconds to swing round before the burn
+            const double turning = 14.5; // seconds to wait for room and swing round before the burn
             double mass = b.dry + fuel,
                 used = 0,
                 burn = 0;
@@ -494,7 +497,7 @@ namespace StarshipAutopilot
             switch (phase)
             {
                 case Phase.Wait:
-                    if (inPhase > 2)
+                    if (inPhase > 2 && gap > Room || inPhase > Patience)
                         Go(Phase.Flip);
                     return new Order { nose = s.nose };
                 case Phase.Flip:

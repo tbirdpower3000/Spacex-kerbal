@@ -26,6 +26,7 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-17 | It does not separate until height, climb, fuel and staging are all right. | NASA h | reading, flown | met |
 | FS-18 | Every calculation ends: each look-ahead loop has a limit on time or steps. | Power of Ten 2 | reading | met for a world that turns. On one that does not, the search for a pass over the tower would take far too long |
 | FS-19 | Every flight leaves a record good enough to explain what happened. | owner | reading, flown | met |
+| FS-20 | After separation neither ship touches the other: Starship burns straight ahead until it is clear, and the booster waits for 60 m of room, or 15 s at most, before it turns. | a collision in flight, 2026-12-31 | flights | met in simulation on autopilot since build hud-14, not yet flown. Flown by hand, Starship must light its own engines, or the booster can still touch it |
 
 ## The guard
 

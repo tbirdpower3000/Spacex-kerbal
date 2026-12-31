@@ -184,7 +184,7 @@ public class Hud : MonoBehaviour, IPen {
         double light = (g.height - g.lightAt) / Math.Max(1, -v.verticalSpeed); bool wrong = me && b.Lit != n; string miss = g.miss < 0 || g.miss > 1e8 ? "" : "It would come down " + Panel.High(g.miss) + " from the tower. ";
         if (!me) { Say("Super Heavy", ModuleBoosterReturn.Words(g), g.phase == Phase.Fins ? "Engines light in " + S(light) + ". " + miss : g.phase >= Phase.Landing13 ? Panel.High(g.height) + " above " + (b.OnTower ? "the arms." : "the pad.") : miss); return; }
         switch (g.phase) {
-            case Phase.Wait: Say("Separated", "Get ready to flip", "Let Starship pull clear first."); break;
+            case Phase.Wait: Say("Separated", "Get ready to flip", "Let Starship pull clear first: light its engines."); break;
             case Phase.Flip: Say("Flip", "Swing round to the dot", "Light 3 engines at " + Pct(b.last.throttle) + ": they turn it.", wrong); break;
             case Phase.Boostback: Say("Boostback", "Burn: " + pw, miss + "Cut the engines when that is under 400 m.", wrong); break;
             case Phase.Coast: Say("Coasting", "Engines off, stay on the dot", miss + "The grid fins steer once there's air.", b.Lit != 0 && v.ctrlState.mainThrottle > .01); break;

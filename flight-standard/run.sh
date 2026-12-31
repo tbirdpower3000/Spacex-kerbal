@@ -18,5 +18,5 @@ echo "tests: $(grep -c ^PASS "$T/tests.txt") passed"
 [ "$1" = full ] || exit 0
 
 mcs -nowarn:219 -out:"$T/sim.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Sim.cs
-printf '%s\n' '0 4' '4 8' '8 12' '12 16' '16 20' launch down hand earth 'home k' 'home e' 'home karms' 'home earms' |
+printf '%s\n' '0 4' '4 8' '8 12' '12 16' '16 20' launch apart down hand earth 'home k' 'home e' 'home karms' 'home earms' |
   xargs -P "$(nproc)" -I{} sh -c 'mono "$0/sim.exe" $1 > "$0/$(echo "$1" | tr " " _).log" && echo "flights $1: as expected" || { cat "$0/$(echo "$1" | tr " " _).log"; exit 1; }' "$T" {}

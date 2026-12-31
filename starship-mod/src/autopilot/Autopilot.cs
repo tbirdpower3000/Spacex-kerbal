@@ -120,6 +120,23 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Separate when it's time"), UI_Toggle(enabledText = "By itself", disabledText = "By hand")] public bool letGo = false;
     [KSPField(isPersistant = true)] public bool flying, hadShip; public bool Hands { get { return !armed && vessel == FlightGlobals.ActiveVessel; } } bool handsWas; public double margin, rate; double marginAt; double lastNeed; bool sent; [KSPField(isPersistant = true)] public string home = "";      // lat, lon, alt, rotation of this part when it's back, and whether that's on the tower
     [KSPField(guiActive = true, guiName = "Booster")] public string state = "Ready";
+    // how far the ship it let go has pulled away since then, m; plenty when there's none near
+    Part rider; double beside;
+    double Gap()
+    {
+        if (rider == null || rider.vessel == null || rider.vessel == vessel) return 1e9;
+        double d = (rider.partTransform.position - part.partTransform.position).magnitude;
+        if (beside <= 0) beside = d;
+        return d - beside;
+    }
+    void FindRider()
+    {
+        beside = 0;
+        rider = FlightGlobals.VesselsLoaded.Where(v => v != vessel).SelectMany(v => v.parts)
+            .Where(p => U.Rider(p.partInfo.name))
+            .OrderBy(p => (p.partTransform.position - part.partTransform.position).sqrMagnitude).FirstOrDefault();
+        if (rider != null && (rider.partTransform.position - part.partTransform.position).magnitude > 200) rider = null;
+    }
     public Guide g; public Order last; public double fuel, need = -1; public bool Alone; public bool lost; int parts = -1; World world; Booster own; bool hooked; Vessel on; float closeSoon; bool finsOut; float nextIgnore, nextAgain; double nextNeed, nextLog; bool busy; int staging; StreamWriter csv;
     ModuleEnginesFX[] sets; MultiModeEngine modes; volatile Answer answer; class Answer { public bool ok; public double time, left, ut; public string why; }
 
@@ -174,18 +191,26 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     // ------------------------------------------------ on its own
     void Begin() {
         if (!FindEngines() || home == "") { state = "Can't fly home: " + (home == "" ? "it doesn't know where it launched from" : "no engines"); U.Log(state); return; }
-        flying = true; double m; Weigh(out m, out fuel); tower = Tower.Find(vessel.mainBody); own.dry = m - fuel; g = Make(); Aim(g, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up)); if (vessel.verticalSpeed < -50) g.phase = vessel.dynamicPressurekPa > 1.5 ? Phase.Fins : Phase.Flip;
+        flying = true; FindRider(); double m; Weigh(out m, out fuel); tower = Tower.Find(vessel.mainBody); own.dry = m - fuel; g = Make(); Aim(g, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up)); if (vessel.verticalSpeed < -50) g.phase = vessel.dynamicPressurekPa > 1.5 ? Phase.Fins : Phase.Flip;
         lit = -1; Light(0); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false); vessel.ActionGroups.SetGroup(KSPActionGroup.RCS, false); finsOut = false; vessel.vesselRanges = Far(); vessel.OnFlyByWire += Fly; hooked = true; busy = false; answer = null; Hud.Show(this); if (OnTower && tower != null) tower.Ignore(vessel);
         try { Directory.CreateDirectory(KSPUtil.ApplicationRootPath + "GameData/StarshipV3/PluginData"); csv = new StreamWriter(KSPUtil.ApplicationRootPath + "GameData/StarshipV3/PluginData/booster-flight.csv") { AutoFlush = true }; csv.WriteLine("ut,phase,altitude_m,speed_ms,vertical_ms,above_target_m,miss_m,fuel_t,engines,throttle,q_kpa,drag_area_m2,tilt_deg,off_centre_m,sideways_ms,pivot_m"); } catch (Exception e) { U.Log("no flight log: " + e.Message); }
         U.Log("booster on its own at " + vessel.altitude.ToString("F0") + " m, " + vessel.srfSpeed.ToString("F0") + " m/s, " + fuel.ToString("F0") + " t of fuel, " + own.dry.ToString("F0") + " t empty");
     }
     void Unhook() { if (hooked && on != null) on.OnFlyByWire -= Fly; hooked = false; }
     Craft Now() { double m; Weigh(out m, out fuel); return new Craft { r = U.V(vessel.CoMD - vessel.mainBody.position), v = U.V(vessel.srf_velocity), nose = U.V((Vector3d)part.partTransform.up), mass = m, prop = fuel, pivot = Math.Min(40, vessel.MOI.x / m / Math.Max(5, engineArm + Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up))) }; }
+    void Tell(Phase was)
+    {
+        if (was == Phase.Wait && rider != null)
+            U.Log("room to Starship when it turns: " + g.gap.ToString("F0") + " m");
+        U.Log(g.phase + " at " + vessel.altitude.ToString("F0") + " m, " + vessel.srfSpeed.ToString("F0") + " m/s, miss "
+            + g.miss.ToString("F0") + " m, fuel " + fuel.ToString("F0") + " t, drag area " + g.b.cda.ToString("F0") + " m2 "
+            + g.why);
+    }
     void Fly(FlightCtrlState c) {
-        if (g == null || vessel == null || vessel.packed || caught || lost) return; var s = Now(); Transform t = part.partTransform; Aim(g, Vector3.Dot(vessel.CoM - t.position, t.up)); var was = g.phase; bool mine = Hands; double air = vessel.dynamicPressurekPa; if (mine != handsWas) { handsWas = mine; g.Again(s, air); U.Log(mine ? "you have the booster" : "the autopilot has the booster"); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, mine); if (mine) FlightInputHandler.state.mainThrottle = c.mainThrottle = (float)(lit > 0 ? last.throttle : 0); }
+        if (g == null || vessel == null || vessel.packed || caught || lost) return; var s = Now(); Transform t = part.partTransform; Aim(g, Vector3.Dot(vessel.CoM - t.position, t.up)); g.gap = Gap(); var was = g.phase; bool mine = Hands; double air = vessel.dynamicPressurekPa; if (mine != handsWas) { handsWas = mine; g.Again(s, air); U.Log(mine ? "you have the booster" : "the autopilot has the booster"); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, mine); if (mine) FlightInputHandler.state.mainThrottle = c.mainThrottle = (float)(lit > 0 ? last.throttle : 0); }
         if (mine) { if (c.mainThrottle < .01f || lit <= 0) g.EnginesCut(); if (Time.time > nextAgain) { nextAgain = Time.time + 2; if (g.phase == Phase.Coast || g.phase >= Phase.Landing13 || air > 1.5) g.Again(s, air); } } last = Guarded(s); state = mine ? "You're flying" : Words(g);
         if (OnTower && tower != null && g.height < 3000 && Time.time > nextIgnore) { nextIgnore = Time.time + 1; tower.Ignore(vessel); }       // again and again: KSP forgets it when Starbase is switched off for being far away
-        if (g.phase != was) U.Log(g.phase + " at " + vessel.altitude.ToString("F0") + " m, " + vessel.srfSpeed.ToString("F0") + " m/s, miss " + g.miss.ToString("F0") + " m, fuel " + fuel.ToString("F0") + " t, drag area " + g.b.cda.ToString("F0") + " m2 " + g.why);
+        if (g.phase != was) Tell(was);
         if (!finsOut && g.phase >= Phase.Coast && g.phase < Phase.Caught) { finsOut = true; ModuleGridFin.All(vessel, true); U.Log("opening the grid fins at " + vessel.altitude.ToString("F0") + " m"); }       // once, so folding them by hand afterwards still works
         if (g.phase == Phase.Lost) { lost = true; flying = false; if (!mine) { Light(0); c.mainThrottle = 0; } return; } if (!mine) { if (last.engines > 0) Light(last.engines); c.mainThrottle = last.engines > 0 ? (float)last.throttle : 0;
         // steering
@@ -196,7 +221,7 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
         double ut = Planetarium.GetUniversalTime(); if (csv != null && ut >= nextLog) { nextLog = ut + .5; csv.WriteLine(string.Join(",", new[] { ut.ToString("F2", U.C), g.phase.ToString(), vessel.altitude.ToString("F1", U.C), vessel.srfSpeed.ToString("F1", U.C), vessel.verticalSpeed.ToString("F1", U.C), g.height.ToString("F1", U.C), g.miss.ToString("F1", U.C), fuel.ToString("F1", U.C), last.engines.ToString(), last.throttle.ToString("F2", U.C), vessel.dynamicPressurekPa.ToString("F2", U.C), g.b.cda.ToString("F0", U.C), Vector3.Angle(t.up, vessel.upAxis).ToString("F1", U.C), (s.r - g.target).Off(g.target.Unit).Mag.ToString("F2", U.C), s.v.Off(g.target.Unit).Mag.ToString("F2", U.C), s.pivot.ToString("F1", U.C) })); }
         if (OnTower ? tower != null && tower.Closed && g.InReach(s) : vessel.Landed && g.height < 3) { Light(0); c.mainThrottle = 0; if (vessel == FlightGlobals.ActiveVessel) FlightInputHandler.state.mainThrottle = 0; Caught(); }
     }
-    public static string Words(Guide g) { switch (g.phase) { case Phase.Wait: return "Letting go"; case Phase.Flip: return "Turning round"; case Phase.Boostback: return "Burning back towards the tower"; case Phase.Coast: return "Coasting back"; case Phase.Fins: return "Falling, steering with the grid fins"; case Phase.Landing13: return "Landing burn, 13 engines"; case Phase.Landing3: return "Landing burn, 3 engines"; case Phase.Hold: return "Between the arms"; case Phase.Lost: return "Lost: " + g.why; default: return "Home"; } }
+    public static string Words(Guide g) { switch (g.phase) { case Phase.Wait: return "Waiting for Starship to pull clear"; case Phase.Flip: return "Turning round"; case Phase.Boostback: return "Burning back towards the tower"; case Phase.Coast: return "Coasting back"; case Phase.Fins: return "Falling, steering with the grid fins"; case Phase.Landing13: return "Landing burn, 13 engines"; case Phase.Landing3: return "Landing burn, 3 engines"; case Phase.Hold: return "Between the arms"; case Phase.Lost: return "Lost: " + g.why; default: return "Home"; } }
     // ------------------------------------------------ caught
     void Caught() { caught = true; flying = false; g.phase = Phase.Caught; Unhook(); U.Log((OnTower ? "CAUGHT" : "LANDED") + " with " + fuel.ToString("F0") + " t of fuel left"); if (csv != null) { csv.Close(); csv = null; } Keep(); if (OnTower) Grab(false); Hud.Done(this); }
     void Keep() { state = OnTower ? "Caught by the tower" : "Landed"; if (OnTower) Stay(); }
