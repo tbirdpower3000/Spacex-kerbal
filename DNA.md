@@ -123,6 +123,13 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Filled up in Kerbin orbit, it lands on the Mun and gets back to Kerbin orbit with about 35 t left. Without refueling it only gets back to Mun orbit.
 - On the real Earth it can't bring its crew home. That needs a second ship, which is also NASA's plan.
 
+### Fuel gauge and autosaves: `starship-gauge`
+
+- A card in flight answers "Can I make it?" for docking, landing and coming home, in tonnes, before the pilot commits. **[owner]**
+- The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree.
+- A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
+- It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
+
 ### F-104 Starfighter: `f104`
 
 A real-size jet made from the owner's GEO-VR model. It shows how to bring in an existing model.
@@ -149,6 +156,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
 | Launch windows, automatic time warp, lights, F-104 | Checked outside the game only |
+| Fuel gauge, autosaves | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
