@@ -4,6 +4,7 @@
 // 13-engine landing burn, 3 engines to the arms.
 // Frame: fixed to the planet, origin at its centre. Metres, seconds, tonnes, kN, kPa.
 using System;
+using System.Collections.Generic;
 
 namespace StarshipAutopilot
 {
@@ -111,6 +112,20 @@ namespace StarshipAutopilot
         public double cda = 48; // drag area, m2; from the parts' own drag cubes
         public double lift = 14900; // sideways push = lift * q * mach curve * sin^2(tilt)
 
+        public double well3 = 1; // share of the three-engine set's push that is really there, 0 to 1
+        public double well13 = 1; // the same for the 13-engine set
+
+        /// The part of a set of engines that still pushes, .01 to 1; each engine's share of the thrust is given.
+        public static double Working(List<float> shares)
+        {
+            if (shares == null || shares.Count == 0)
+                return 1;
+            int alive = 0;
+            foreach (float x in shares)
+                alive += x > 0 ? 1 : 0;
+            return Math.Max(.01, alive / (double)shares.Count);
+        }
+
         public Booster Copy()
         {
             return (Booster)MemberwiseClone();
@@ -118,7 +133,8 @@ namespace StarshipAutopilot
 
         public double Thrust(int n, double p)
         {
-            return Math.Max(0, n * (f1Vac + (f1Sl - f1Vac) * p / 101.325));
+            double all = Math.Max(0, n * (f1Vac + (f1Sl - f1Vac) * p / 101.325));
+            return all * (n == 3 ? well3 : n == 13 ? well13 : 1);
         }
 
         public double Isp(double p)

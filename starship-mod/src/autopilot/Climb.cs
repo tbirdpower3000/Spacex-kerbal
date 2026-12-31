@@ -54,6 +54,7 @@ namespace StarshipAutopilot
             padAlt = r.Mag - w.radius;
         }
 
+        bool follows; // a plane was given
         const double ClearSpeed = 45; // m/s the ship gains over the booster before it does anything else
         bool joined; // the booster was attached at the last step, or the ship isn't clear of it yet
         V3 letGoNose; // where the ship pointed when it was let go
@@ -81,10 +82,11 @@ namespace StarshipAutopilot
             haveV = V3.Dot(vo, fwd);
             if (leg == Leg.Orbit || leg == Leg.Dry)
                 return new Order { nose = fwd };
+            V3 aim = follows ? (fwd + normal * Sideways(r, vo, .3)).Unit : fwd;
             Order o = new Order { nose = up, throttle = 1 };
             if (booster)
             {
-                o = FirstStage(up, fwd, h);
+                o = FirstStage(up, aim, h);
                 joined = true;
                 letGoNose = o.nose;
                 letGoSpeed = haveV;
@@ -96,7 +98,7 @@ namespace StarshipAutopilot
             {
                 double a = thrust / Math.Max(1, mass);
                 if (twoBurns && leg != Leg.Insert)
-                    o = RaiseAndCoast(r, v, vo, fwd, a);
+                    o = RaiseAndCoast(r, v, vo, aim, a);
                 else
                     leg = Leg.Insert;
                 if (leg == Leg.Insert)
@@ -106,6 +108,23 @@ namespace StarshipAutopilot
             }
             o.nose = OutOfThickAir(o.nose, v);
             return o;
+        }
+
+        /// Climb in this plane from now on: n is at right angles to it. Give it afresh every step, the axes may turn.
+        /// Leaving a tilted plane's sideways drift, which comes from the planet's turning, to the last burn is too late
+        /// on a small planet.
+        public void Follow(V3 n)
+        {
+            normal = n.Unit;
+            follows = true;
+        }
+
+        /// How far to lean to the side to get into the plane and stay there, as a share of the push.
+        double Sideways(V3 r, V3 vo, double most)
+        {
+            double side = V3.Dot(vo, normal),
+                across = V3.Dot(r, normal) / r.Mag * haveV;
+            return Math.Max(-most, Math.Min(most, (-side - across) / 40));
         }
 
         /// Far enough from the booster? Until then the ship burns flat out, straight ahead, however high its path
@@ -197,9 +216,7 @@ namespace StarshipAutopilot
                 ay = 6 * (orbit - h) / (T * T) - 4 * vy / T + g,
                 sin = Math.Max(-.35, Math.Min(.85, ay / Math.Max(.1, a)));
             lean = Math.Asin(sin);
-            double side = V3.Dot(vo, normal),
-                across = V3.Dot(r, normal) / r.Mag * vh,
-                sideways = Math.Max(-.15, Math.Min(.15, (-side - across) / 40));
+            double sideways = Sideways(r, vo, .15);
             return new Order
             {
                 nose = (up * sin + fwd * Math.Cos(lean) + normal * sideways).Unit,

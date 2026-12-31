@@ -287,6 +287,7 @@ namespace StarshipAutopilot
         public Climb climb;
         public double orbit; // target height, m
         public double push = 1; // the first stage's throttle, 0 to 1
+        public V3 plane; // at right angles to the plane to climb in, given afresh every step; zero: straight east
         public Burner burn = new Burner();
         public bool home; // has been in orbit
         public bool landing; // on the way down
@@ -411,6 +412,8 @@ namespace StarshipAutopilot
         void Rise(Flight s, ShipOrder o)
         {
             climb.push = push;
+            if (plane.Mag > .5)
+                climb.Follow(plane);
             Order c = climb.Step(s.r, s.v, s.mass, s.thrust, s.ve, s.booster);
             o.nose = c.nose;
             o.throttle = climb.leg == Leg.Orbit ? 0 : c.throttle;
@@ -559,7 +562,7 @@ namespace StarshipAutopilot
 
         int PickEngines(Flight s, double g)
         {
-            if (burning && set > 0)
+            if (burning && set > 0 && (set == 6 || s.f3 / s.mass > 1.2 * g))
                 return set;
             return s.f3 / s.mass > 1.9 * g ? 3 : 6;
         }

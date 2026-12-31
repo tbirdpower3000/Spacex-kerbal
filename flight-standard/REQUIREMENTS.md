@@ -27,6 +27,8 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-18 | Every calculation ends: each look-ahead loop has a limit on time or steps. | Power of Ten 2 | reading | met for a world that turns. On one that does not, the search for a pass over the tower would take far too long |
 | FS-19 | Every flight leaves a record good enough to explain what happened. | owner | reading, flown | met |
 | FS-20 | After separation neither ship touches the other: Starship burns straight ahead until it is clear, and the booster waits for 60 m of room, or 15 s at most, before it turns. | a collision in flight, 2026-12-31 | flights | met in simulation on autopilot since build hud-14, not yet flown. Flown by hand, Starship must light its own engines, or the booster can still touch it |
+| FS-21 | With a ship in orbit as target, the climb ends within 0.3 degrees of that ship's plane. Without one it climbs due east. | ours | flights | met in simulation since build hud-15, not yet flown |
+| FS-22 | With broken engines, both ships plan their burns with the push that is left. | NASA i, j | flights with failures, kept in the `starship-failures` folder | partly met in simulation since build hud-17. Some failures still lose the ship: see the autopilot's README |
 
 ## The guard
 
