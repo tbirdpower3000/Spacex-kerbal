@@ -6,11 +6,11 @@ namespace StarshipRefuel
 {
     public static class Docking
     {
-        internal static Docker me; static string offer, name = ""; static float asked = -9; static Vessel found;
+        internal static Docker me; static string offer; static float asked = -9; static Vessel found;
         public static bool On { get { return me != null && me.on; } }
         public static string Title { get { return On ? me.Title() : ""; } }
         public static string Detail { get { return On ? me.Detail() : ""; } }
-        public static string Offer() { if (On || me == null) return null; if (Time.realtimeSinceStartup - asked > 1f || Time.realtimeSinceStartup < asked) { asked = Time.realtimeSinceStartup; found = Docker.Find(FlightGlobals.ActiveVessel); offer = found == null ? null : "Dock with " + found.GetDisplayName(); } return offer; }
+        public static string Offer() { if (On || me == null) return null; if (Time.realtimeSinceStartup - asked > 1f || Time.realtimeSinceStartup < asked) { asked = Time.realtimeSinceStartup; found = null; try { found = Docker.Find(FlightGlobals.ActiveVessel); } catch (Exception e) { Debug.LogWarning("[StarshipRefuel] docking: looking for ships failed: " + e.Message); } offer = found == null ? null : "Dock with " + found.GetDisplayName(); } return offer; }
         public static void Begin() { if (On || me == null) return; asked = -9; Offer(); if (found != null) me.Begin(FlightGlobals.ActiveVessel, found); else ScreenMessages.PostScreenMessage("Docking: no other ship with a matching free port here.", 5f); }
         public static void Stop() { if (On) me.End("Docking stopped. The ship is yours."); }
     }
@@ -18,7 +18,7 @@ namespace StarshipRefuel
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class Docker : MonoBehaviour
     {
-        const string Kind = "StarshipRefuel"; internal bool on; Vessel v, it; Meet meet; Dock dock; ModuleDockingNode mine, theirs; Order order; V3 slide; float since; string said = "", dropped = ""; float set = 0, sasAt = 0; double warped = -1; double sizeMe, sizeIt; bool rcsWas;
+        const string Kind = "StarshipRefuel"; internal bool on; Vessel v, it; Meet meet; Dock dock; ModuleDockingNode mine, theirs; Order order; V3 slide; float since; string said = ""; float set = 0, sasAt = 0; double warped = -1; double sizeMe, sizeIt; bool rcsWas;
         struct Kept { public float limit; public bool p, y, r; } readonly Dictionary<ModuleRCS, Kept> kept = new Dictionary<ModuleRCS, Kept>(); readonly Dictionary<ModuleDockingNode, Vector2> pull = new Dictionary<ModuleDockingNode, Vector2>();
         static void Log(string s) { Debug.Log("[StarshipRefuel] docking: " + s); }
         static V3 V(Vector3d a) { return new V3(a.x, a.y, a.z); } static Vector3 F(V3 a) { return new Vector3((float)a.x, (float)a.y, (float)a.z); }
@@ -41,7 +41,7 @@ namespace StarshipRefuel
         // The chosen target if there is one, else the nearest ship round the same world with a free port that fits
         internal static Vessel Find(Vessel v)
         {
-            if (v == null || !v.loaded || !Clean(v)) return null; bool p, s, P, S; Genders(v, out p, out s); if (!p && !s) return null;
+            if (v == null || !v.loaded || !Clean(v)) return null; if (v.parts.Exists(x => x.partInfo.name.Contains("boost"))) return null; bool p, s, P, S; Genders(v, out p, out s); if (!p && !s) return null;
             var t = FlightGlobals.fetch.VesselTarget; Vessel w = t == null ? null : t.GetVessel(); if (w != null && w != v) { if (w.mainBody != v.mainBody || !Clean(w)) return null; Genders(w, out P, out S); return p && S || s && P ? w : null; }
             Vessel best = null; double d = 1e99; foreach (Vessel q in FlightGlobals.Vessels)
             {
@@ -88,7 +88,7 @@ namespace StarshipRefuel
                 meet.main = Math.Min(10, Math.Max(.2, thrust / v.totalMass)); meet.small = Weakest() * .8; meet.budget = Budget(); Way was = meet.way; order = meet.Go(now, r, u, R, W, order != null && order.aim.Mag > .5 ? V(Nose()).Angle(order.aim) : 3, TimeWarp.fixedDeltaTime); if (order.aim.Mag > .5 && order.push > 0 && V(Nose()).Angle(order.aim) > .06) order.push = 0;
                 if (meet.way != was) Log(meet.way + ", " + (Far() / 1000).ToString("F2") + " km, " + (W - u).Mag.ToString("F1") + " m/s apart, plan " + meet.need.ToString("F1") + " m/s");
                 if (meet.way == Way.Cannot) { End("Docking: " + meet.why); return; } slide = order.slide; Warp(now);
-                if (meet.way == Way.There && it.loaded) { set = 0; Quiet(); dock = new Dock(); order = null; sizeIt = Size(it); }
+                if (meet.way == Way.There && it.loaded) { set = 0; FlightInputHandler.state.mainThrottle = 0; Quiet(); dock = new Dock(); order = null; sizeIt = Size(it); }
             }
             else
             {

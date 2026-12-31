@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, and the tanker and depot.
+**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, and automatic docking.
 
 ## Install
 

@@ -2,7 +2,7 @@
 Needs the StarshipV3 parts (version with steering thrusters) in the game."""
 import os, sys, json, shutil, struct, numpy as np
 from math import radians, cos, sin
-import shapes as sh; from shapes import *; import stats, muwrite, kspparts as k
+import shapes as sh; from shapes import *; import stats, muwrite, shield, kspparts as k
 def png(p, a): k.png(p, a)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out"); GD = os.path.join(OUT, "GameData", "StarshipRefuel")
 CARGO = 100                                       # t in the tanker section and in the depot's bay tank
@@ -70,7 +70,7 @@ def build_parts():
         if pid in PORTS: turn_node(f, "dockingNode")
         t = head() + k.block("PART", port_config(pid, com), 0) + "\n" if pid in PORTS else hull_config(pid, com); open(os.path.join(d, pid + ".cfg"), "w", newline="\n").write(t); print(pid, rep[pid], "bytes,", len(A[3]), "triangles")
     os.makedirs(os.path.join(GD, "Patches")); names = {p: NAME[p] for p in PARTS}
-    txt = stats.earth_patch(names).replace("// Written by stats.py.", "// Written by starship-refuel/src/makeparts.py.") + "".join(f"@PART[{NAME[p]}]:NEEDS[RealSolarSystem]\n{{\n\t@MODULE[ModuleRefuelPort]\n\t{{\n\t\t@keep = {KEEP['earth']}\n\t}}\n}}\n" for p in PORTS); open(os.path.join(GD, "Patches", "RealEarth.cfg"), "w", newline="\n").write(txt)
+    txt = stats.earth_patch(names).replace("// Written by stats.py.", "// Written by starship-refuel/src/makeparts.py.") + "".join(f"@PART[{NAME[p]}]:NEEDS[RealSolarSystem]\n{{\n\t@MODULE[ModuleRefuelPort]\n\t{{\n\t\t@keep = {KEEP['earth']}\n\t}}\n}}\n" for p in PORTS) + shield.earth({p: n for p, n in names.items() if p == "ship_tanker"}); open(os.path.join(GD, "Patches", "RealEarth.cfg"), "w", newline="\n").write(txt)
     os.makedirs(os.path.join(GD, "Plugins")); shutil.copy(os.path.join(OUT, "plugin", "StarshipRefuel.dll"), os.path.join(GD, "Plugins"))
 # ---------------------------------------------------------------- ready-made rockets
 def parse(t):
@@ -107,8 +107,8 @@ def craft(title, kind, world="kerbin"):
     T = table(world); back = {v: p for p, v in {**k.NAME, **NAME}.items()}
     for a, v in C:
         if a != "PART": continue
-        t = T[back[name_of(v)]]; r = [e[1] for e in v if e[0] == "RESOURCE"]
-        if "prop" not in t: v[:] = [e for e in v if e[0] != "RESOURCE"]; continue
+        t = T[back[name_of(v)]]; v[:] = [e for e in v if not (e[0] == "RESOURCE" and get(e[1], "name") == "Ablator" and back[name_of(v)] not in shield.BACKUP)]; r = [e[1] for e in v if e[0] == "RESOURCE" and get(e[1], "name") != "Ablator"]      # the depot has no heat shield
+        if "prop" not in t: v[:] = [e for e in v if not (e[0] == "RESOURCE" and get(e[1], "name") != "Ablator")]; continue
         assert len(r) == 2, name_of(v)
         for e, n in zip(r, stats.units(t["prop"])): put(e, "amount", n); put(e, "maxAmount", n)
     next(e for e in C if e[0] == "description")[1] = dict(ship="Starship with a refueling port, ready to be filled in orbit.", tanker="Starship tanker: 100 t of propellant for a depot or another ship.", depot="Propellant depot: stays in orbit, tankers fill it, then it fills a ship.")[kind] + " Unofficial and fan-made. Launch it straight from the launch pad's list."
