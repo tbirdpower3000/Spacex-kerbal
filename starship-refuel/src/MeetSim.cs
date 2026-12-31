@@ -20,6 +20,7 @@ static class MeetSim
             used += ac.Mag * dt; v = v + ac * (dt / 2); Orbits.Coast(mu, ref r, ref v, dt); v = v + ac * (dt / 2); Orbits.Coast(mu, ref R, ref W, dt); t += dt; low = Math.Min(low, r.Mag);
         }
         double d = (r - R).Mag, s = (v - W).Mag; bool ok = m.way == Way.There && d < 1800 && d > 150 && s < 12 && low > body + air; if (!ok || print) Console.WriteLine((ok ? "met" : "FAILED") + " seed " + seed + (earth ? " earth" : " kerbin") + " " + m.way + " " + m.why + " dist " + d.ToString("F0") + " m rel " + s.ToString("F2") + " after " + (t / 3600).ToString("F1") + " h, used " + used.ToString("F0") + " planned " + plan.ToString("F0") + " m/s, plane " + (di * 57.3).ToString("F2") + " h1 " + (h1 / 1000).ToString("F0") + " h2 " + (h2 / 1000).ToString("F0"));
+        if (ok && used - plan > 60 && Jumps == 0) Console.WriteLine("costly seed " + seed + (earth ? " earth" : " kerbin") + " used " + used.ToString("F0") + " planned " + plan.ToString("F0"));
         if (ok) { dvs.Add(used); hours.Add(t / 3600); over.Add(used - plan); } return ok;
     }
     static int Main(string[] a)

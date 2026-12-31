@@ -97,7 +97,7 @@ namespace StarshipRefuel
                     }
                 case Way.Coast:
                     {
-                        double brake = t2 - Lead(q.Mag); if (now > t2 + 60 && dist > 6000) { way = Way.Start; return o; } if (now > brake) { way = Way.Brake; dist0 = 1e99; return o; } if (next > brake - 60) next = 1e99; if (now > next) { way = Way.Fix; return o; }
+                        double brake = t2 - Lead(Math.Max(q.Mag, Arrival(now, r, v, R, W))); if (now > t2 + 60 && dist > 6000 || now > brake && missed > 12000) { way = Way.Start; why = "Off course, planning again"; return o; } if (now > brake) { way = Way.Brake; dist0 = 1e99; return o; } if (next > brake - 60) next = 1e99; if (now > next) { way = Way.Fix; return o; }
                         o.warpTo = Math.Min(next, brake - 5); return o;
                     }
                 case Way.Fix:
@@ -106,7 +106,7 @@ namespace StarshipRefuel
                         if (d.Mag < .04) { next = now + .5 * (t2 - now); if (t2 - now < 400) next = 1e99; way = Way.Coast; return o; } if (now > t2 - Lead(q.Mag)) { way = now > t2 + 60 && dist > 6000 ? Way.Start : Way.Brake; dist0 = 1e99; return o; } if (d.Mag > 4) { Fire(o, now, now - 1, d, error, 1.5); if (o.push == 0 && o.slide.Mag == 0) o.aim = d.Unit; return o; } o.slide = (d * .5).Max(small); return o;
                     }
                 case Way.Brake:
-                    {   if (dist > 15000 && dist > (dist0 < 1e98 ? dist0 : 0) + 3000 || dist > 40000) { way = Way.Start; dist0 = 1e99; why = "Too far off, planning again"; return o; } dist0 = Math.Min(dist0, dist);      // time warp or a poor burn carried it past   // stop beside the other ship: always slow enough to stop in the distance left
+                    {   if (dist0 > 1e98) dist0 = dist; if (dist > 15000 && dist > dist0 + 3000) { way = Way.Start; dist0 = 1e99; why = "Too far off, planning again"; return o; } dist0 = Math.Min(dist0, dist);      // time warp or a poor burn carried it past   // stop beside the other ship: always slow enough to stop in the distance left
                         V3 s = r - Spot(R, W), g = -s.Unit; if (V3.Dot(-p, g) > 0 && V3.Dot(-p, g) < s.Mag && p.Off(g).Mag < 250) s = p.Unit * (dist - Trail);      // never fly past the other ship to reach the far side
                         double d = s.Mag; if (dist < 1800 && q.Mag < 4 && dist > 150 + 12 * q.Mag) { way = Way.There; return o; } double most = Math.Sqrt(2 * .35 * main * Math.Max(0, d - 200)) + 4; V3 toward = -s.Unit; double close = V3.Dot(q, toward);
                         V3 want = toward * Math.Min(most, Math.Max(close, Math.Min(12, 3 + d / 400))); V3 e = want - q; V3 slip = q.Off(toward); left = e; o.point = true; o.aim = q.Mag > 8 ? -q.Unit : e.Unit;
@@ -117,6 +117,9 @@ namespace StarshipRefuel
         }
         static double Sq(double a) { return a * a; }
         static V3 Level(V3 r, V3 v, V3 H) { V3 up = r.Unit; double rise = V3.Dot(v, up); V3 flat = v - up * rise, along = V3.Cross(H, up).Unit; return along * flat.Mag - flat; }
+        // speed between the two ships at the end of the coast: the braking must be planned for that, not for the speed now
+        double Arrival(double now, V3 r, V3 v, V3 R, V3 W) { missed = 0; if (t2 <= now) return 0; Orbits.Coast(mu, ref r, ref v, t2 - now); Orbits.Coast(mu, ref R, ref W, t2 - now); missed = (r - Spot(R, W)).Mag; return (v - W).Mag; }
+        double missed;      // m from the aim point at the end of the coast, if nothing more is done
         double dist0 = 1e99; double Lead(double q) { return 100 + q / (.35 * main) ; }
         // point, wait for the moment, burn; returns false when done
         bool Fire(Order o, double now, double at, V3 d, double error, double soft)
