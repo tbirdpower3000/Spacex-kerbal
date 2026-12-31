@@ -74,7 +74,13 @@ namespace StarshipRefuel
         }
         internal void End(string why) { Release(); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); Log("end: " + why); ScreenMessages.PostScreenMessage(why, 6f); }
         double Far() { return (it.GetWorldPos3D() - v.GetWorldPos3D()).magnitude; }
-        static double Size(Vessel w) { double m = 5; Vector3 c = w.CoM; foreach (Part p in w.parts) foreach (Collider k in p.GetComponentsInChildren<Collider>()) if (!k.isTrigger) m = Math.Max(m, (k.bounds.center - c).magnitude + k.bounds.extents.magnitude); return Math.Min(m, 120); }
+        static double Size(Vessel w) { double m = 5; Vector3 c = w.CoM; foreach (Part p in w.parts) foreach (Collider k in p.GetComponentsInChildren<Collider>()) if (!k.isTrigger) m = Math.Max(m, (k.bounds.center - c).magnitude + k.bounds.extents.magnitude); return Math.Min(m, 300); }      // the wheel station reaches 223 m
+        // How far both ships reach from their centres, added up; 0 until KSP has loaded the other ship
+        double Reach()
+        {
+            if (sizeIt <= 0 && it.loaded) sizeIt = Size(it);
+            return sizeIt > 0 ? sizeMe + sizeIt : 0;
+        }
         // before SAS adds its own: this is what the person is pressing
         void Touch(FlightCtrlState c)
         {
@@ -99,7 +105,7 @@ namespace StarshipRefuel
             {
                 if (meet == null) { meet = new Meet { mu = v.mainBody.gravParameter, floor = v.mainBody.Radius + (v.mainBody.atmosphere ? v.mainBody.atmosphereDepth + 5000 : 15000) }; Pick(); }
                 V3 r = V(v.CoMD - v.mainBody.position), u = V(v.obt_velocity), R = V(it.orbit.getRelativePositionAtUT(now).xzy), W = V(it.orbit.getOrbitalVelocityAtUT(now).xzy); if (it.loaded) { R = V(it.CoMD - v.mainBody.position); W = V(it.obt_velocity); }
-                meet.main = Math.Min(10, Math.Max(.2, thrust / v.totalMass)); meet.small = Weakest() * .8; meet.budget = Budget(); Way was = meet.way; order = meet.Go(now, r, u, R, W, order != null && order.aim.Mag > .5 ? V(Nose()).Angle(order.aim) : 3, TimeWarp.fixedDeltaTime); if (order.aim.Mag > .5 && order.push > 0 && V(Nose()).Angle(order.aim) > .06) order.push = 0;
+                meet.main = Math.Min(10, Math.Max(.2, thrust / v.totalMass)); meet.small = Weakest() * .8; meet.budget = Budget(); meet.size = Reach(); Way was = meet.way; order = meet.Go(now, r, u, R, W, order != null && order.aim.Mag > .5 ? V(Nose()).Angle(order.aim) : 3, TimeWarp.fixedDeltaTime); if (order.aim.Mag > .5 && order.push > 0 && V(Nose()).Angle(order.aim) > .06) order.push = 0;
                 // a brake of our own: never burn much more than planned, whatever went wrong
                 if (meet.way != was && (meet.way == Way.Plane || meet.way == Way.Plan)) { spent = allow = 0; if (++plans > 12) { End("Docking stopped: it keeps missing the other ship. The ship is yours."); return; } } allow = Math.Max(allow, meet.need * 1.5 + 60); if (set > 0 && !v.packed) spent += Math.Min(meet.main, set * thrust / v.totalMass) * TimeWarp.fixedDeltaTime;
                 if (spent > allow) { End("Docking stopped to save fuel: it used more than planned. The ship is yours."); return; }
