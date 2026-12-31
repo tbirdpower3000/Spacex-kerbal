@@ -1,6 +1,6 @@
 // Moon trip planner: the sums. No page code here, so check.js can run it in Node.
 // Metres, seconds, tonnes, kN. Vectors are [x, y, z] with z towards the planet's north pole and x fixed among the stars.
-// Same figures as starship-mod/src/stats.py and starship-moon/src/figures.py; same trip sums as starship-moon/src/mission.py; same launch window as starship-refuel/src/Launch.cs.
+// Same figures as starship-mod/src/stats.py and starship-moon/src/figures.py; same trip sums as starship-moon/src/mission.py; same launch window as starship-refuel/src/Launch.cs. V4 tanker: starship-v4/src/v4.py.
 (function (root) {
 const G0 = 9.80665, PI = Math.PI, RAD = PI / 180, { sqrt, sin, cos, atan2, exp, log, abs, min, max } = Math;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], sub = (a, b) => add(a, mul(b, -1));
@@ -17,17 +17,24 @@ const W = {
     boost: 1500, prop: 450, need: 3400, back: 435, keep: 50, header: 12, climb: 330, hold: 0, boil: 0,       // hold: taken off each climb's leftover fuel for its uncertainty (starship-measure)
     sl: { sl: 1300, isp: [330, 300], mass: 2.5 }, vac: { vac: 1500, isp: [355, 100], mass: 3.5 }, boostDry: 300.2, shipDry: 180, lander: { nose: 26, cabin: 30, ring: 14, tank: 56, engine: 19.5, leg: 3 },
     // meet: m/s to reach the other ship after a launch window, the middle of the runs in starship-refuel/src/LaunchSim.cs
-    horizon: 1.5e5, meet: 125 },
+    horizon: 1.5e5, meet: 125,
+    v4: { boost: 1650, prop: 720, back: 465, keep: 66, sl: { sl: 1560, isp: [330, 300], mass: 2.5 }, vac: { vac: 1800, isp: [355, 100], mass: 3.5 }, boostDry: 314.523, shipDry: 234.246 } },
   earth: {
     planet: "Earth", moon: "the Moon", Moon: "The Moon", mu: 3.986004418e14, r: 6.371e6, park: 2.03e5, day: 86164.0905, clockDay: 86400, lat: 25.9966 * RAD, lon: -97.1542 * RAD,
     mm: 4.9048695e12, mr: 1.7374e6, a: 3.844e8, soi: 6.61e7, low: 1e5, lag: 19 * RAD, j2: 1.08263e-3,
     boost: 3650, prop: 1600, need: 9400, back: 530, keep: 40, header: 12, climb: 500, hold: 26, boil: .62,
     sl: { sl: 250 * G0, isp: [350, 333], mass: 1.72 }, vac: { vac: 275 * G0, isp: [380, 120], mass: 2.5 }, boostDry: 275.2, shipDry: 100, lander: { nose: 14.5, cabin: 22, ring: 9, tank: 30, engine: 10.5, leg: 2 },
-    horizon: 1.3e6, meet: 110 } };
+    horizon: 1.3e6, meet: 110,
+    // gives: t handed over, counted from SpaceX's plan and not from our sums: 200 t to orbit against V3's 100 t, so twice what our V3 tanker gives (as starship-crew/src/tankers.js).
+    // These sums alone give 173 t; the mod's autopilot in our simulator delivers 250 t (starship-v4/README.md)
+    v4: { boost: 4050, prop: 2560, back: 560, keep: 52, sl: { sl: 300 * G0, isp: [350, 333], mass: 1.72 }, vac: { vac: 300 * G0, isp: [380, 120], mass: 2.5 }, boostDry: 289.572, shipDry: 131.086, gives: 192.3 } } };
+const CARGO4 = 200;                                                          // propellant in the V4 tanker's cargo section, t
+/** the tankers' own figures: the world's, or V4's in their place */
+const tankerWorld = (w, v4) => v4 ? { ...w, ...w.v4, vacN: 6 } : w;
 const LAND = [100 * 6 * 3, 325];                                             // the 18 landing engines: kN together, s
 const PORT = .5, THRUSTERS = .2, CARGO = 100, GAS = 1.0111, FLOW = .15, SETTLE = 948;       // refueling port and four thrusters, t; tanker section, t; gas lost pushing the rest; t/s; s of settling
 
-function raptors(w) { const s = w.sl, v = w.vac, sv = s.sl * s.isp[0] / s.isp[1], F = 3 * (sv + v.vac); return { F, isp: F / (3 * sv / s.isp[0] + 3 * v.vac / v.isp[0]) }; }
+function raptors(w) { const s = w.sl, v = w.vac, sv = s.sl * s.isp[0] / s.isp[1], n = w.vacN || 3, F = 3 * sv + n * v.vac; return { F, isp: F / (3 * sv / s.isp[0] + n * v.vac / v.isp[0]) }; }
 function dry(w, kind) { if (kind === "lander") { const m = w.lander; return m.nose + m.cabin + m.ring + m.tank + m.engine + 4 * m.leg + 3 * (w.sl.mass + w.vac.mass) + PORT + THRUSTERS; } return w.shipDry + THRUSTERS + PORT + (kind === "crew" ? PORT : 0); }      // crew: Starship V3 Crewed Refuelable, with a crew port as well (starship-crew)
 /** fuel left in the parking orbit after launch; up: everything the ship weighs at liftoff */
 function toOrbit(w, up) { const ib = w.sl.isp[1] * .3 + w.sl.isp[0] * .7, full = up + w.boostDry + w.boost, dv1 = G0 * ib * log(full / (full - w.boost + w.back)); return up / exp((w.need - dv1) / G0 / raptors(w).isp); }
@@ -121,8 +128,8 @@ function homeward(k, t) {
 }
 
 // ---- the whole plan
-const FLOWN = "flown by Starship, not the lander", SIM = "simulated", PAPER = "on paper";
-/** in: { world, start, goal: "home" | "orbit" | "oneway", tankers: null or a number, cargo, stay (s), pad (s between launches), margin (share), reserve (t), real: { stepId: { fuel (t really left), late (h later than planned) } } } */
+const FLOWN = "flown by Starship, not the lander", DONE = "flown with another Starship", SIM = "simulated", PAPER = "on paper";
+/** in: { world, start, tanker: "v3" (default) or "v4", goal: "home" | "orbit" | "oneway", tankers: null or a number, cargo, stay (s), pad (s between launches), margin (share), reserve (t), real: { stepId: { fuel (t really left), late (h later than planned) } } } */
 function plan(q) {
   if (q.tankers != null) return run(q, q.tankers, q.tankers); let r, prev = null, n = 0, c = 0;
   for (let tries = 0; tries < 30; tries++) {
@@ -144,11 +151,11 @@ function run(q, nLander, nCrew) {
   function prep(s, tankers, tag) {
     const at0 = t, up = s.dry + s.cap; s.orbit = climbInto(k, at0); const left = toOrbit(w, up) - s.dry - w.hold;
     step(s, { id: tag + "launch", act: "climb", title: `Launch the ${s.name}`, start: at0, end: at0 + w.climb, use: s.cap - left, dv: w.need, state: s.kind === "lander" ? FLOWN : PAPER, count: tankers === 0, heading: heading(k, s.orbit.h, at0) });
-    let ready = at0 + q.pad; const kt = { dry: dry(w, "tanker") };
+    let ready = at0 + q.pad; const v4 = q.tanker === "v4", tw = tankerWorld(w, v4), tR = raptors(tw), tdry = dry(tw, "tanker"), load = tw.prop + (v4 ? CARGO4 : CARGO), plan = v4 && tw.gives;
     for (let i = 1; i <= tankers; i++) {
       const room = s.cap - s.fuel; if (room < 1) { s.full = true; if (q.tankers == null) break; }
-      const win = launchWindow(k, s.orbit, max(ready, t) + 0), m0 = toOrbit(w, kt.dry + w.prop + CARGO), m1 = m0 - burnt(m0, (win.dv + 15) * k1, R.isp), spare = max(0, m1 - kt.dry - w.keep - w.hold), give = min(spare / GAS, room), meet = win.t + w.climb + 2400 + win.hours * 3600, pump = SETTLE + give / FLOW, end = meet + pump;
-      step(s, { id: `${tag}tanker${i}`, act: "fill", title: `Tanker ${i}: launch, dock, pump`, start: win.t, end, use: -give + boil(s, end - t), dv: win.dv, state: SIM, tanker: i, give, win, meet, tankerLeft: m1 - kt.dry - give * GAS, count: i === tankers }); ready = max(win.t + q.pad, t); s.full = s.cap - s.fuel < 1.5;
+      const win = launchWindow(k, s.orbit, max(ready, t) + 0), m0 = toOrbit(tw, tdry + load), m1 = m0 - burnt(m0, (win.dv + 15) * k1, tR.isp), sums = max(0, m1 - tdry - tw.keep - w.hold), spare = plan ? plan * GAS : sums, give = min(spare / GAS, room), meet = win.t + w.climb + 2400 + win.hours * 3600, pump = SETTLE + give / FLOW, end = meet + pump;
+      step(s, { id: `${tag}tanker${i}`, act: "fill", title: `${v4 ? "V4 tanker" : "Tanker"} ${i}: launch, dock, pump`, start: win.t, end, use: -give + boil(s, end - t), dv: win.dv, state: v4 ? SIM : DONE, tanker: i, v4, give, win, meet, tankerLeft: tw.keep + w.hold + spare - give * GAS, sums: sums / GAS, count: i === tankers }); ready = max(win.t + q.pad, t); s.full = s.cap - s.fuel < 1.5;
     }
   }
   /** true when even the cheapest burns leave too little, so there's no need to look for a window yet */
@@ -182,13 +189,13 @@ function run(q, nLander, nCrew) {
           C = make("ride", "Starship V3 Crewed Refuelable", "crew", 0); C.fuel = toOrbit(w, C.dry + C.cap) - C.dry; const win = launchWindow(k, s.orbit, t + 600), use = burn(C, win.dv + 15), meet = win.t + w.climb + 2400 + win.hours * 3600;
           step(C, { id: "r-meet", act: "ride", title: "Launch a crewed Starship and meet the lander", start: win.t, end: meet, dv: win.dv, use, state: PAPER, win }); C.low = 1e9;
         } else C.low = min(C.low, C.fuel);
-        const T = 2 * PI * sqrt((w.r + w.park) ** 3 / w.mu); step(C, { id: "r-down", act: "down", title: `Fly home to Starbase`, start: t + 1800, end: t + 1800 + T * 1.2, dv: 0, use: 0, state: SIM, count: false });
+        const T = 2 * PI * sqrt((w.r + w.park) ** 3 / w.mu); step(C, { id: "r-down", act: "down", title: `Fly home to Starbase`, start: t + 1800, end: t + 1800 + T * 1.2, dv: 0, use: 0, state: k === "kerbin" ? "flown by another Starship" : "crashed twice in KSP, being fixed", count: false });
       }
     }
   }
   const safe = L.low >= q.reserve - 1e-6 && (!two || C && C.low >= crewNeeds - 1e-6), broke = L.low < 0 || two && C && C.low < 0, land = steps.find(s => s.act === "land");
   return { steps, ships, ok: ok && safe, broke: !ok || broke, noWindow: !ok, crewNeeds, spare: L.low, crewSpare: two && C ? C.low : null, tankers: steps.filter(s => s.tanker).length, launches: steps.filter(s => s.act === "climb" || s.act === "fill" || s.act === "ride").length, start: q.start, end: t, landed: land && land.end, w, two };
 }
-const api = { W, plan, run, raptors, dry, toOrbit, descent, ascent, hohmann, capture, lambert, transfer, moonWindow, launchWindow, launchCost, homeward, moonAt, padAt, climbInto, orbit, at, period, heading, vec: { add, sub, mul, dot, cross, len, unit, turn }, G0, RAD };
+const api = { W, CARGO4, tankerWorld, plan, run, raptors, dry, toOrbit, descent, ascent, hohmann, capture, lambert, transfer, moonWindow, launchWindow, launchCost, homeward, moonAt, padAt, climbInto, orbit, at, period, heading, vec: { add, sub, mul, dot, cross, len, unit, turn }, G0, RAD };
 if (typeof module !== "undefined") module.exports = api; else root.Plan = api;
 })(typeof self !== "undefined" ? self : this);

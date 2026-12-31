@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flight 16 replay</title>
-<meta name="claude:search" content="Flight replay that plays Starship flights from Kerbal Space Program side by side with SpaceX's real Flight 16. Press play or drag the time bar and the ships climb, separate and come home on two matching skies, with speed and height readouts like a launch webcast, speed charts and a table of moments. Opens your own recordings from the game. Dark sky look; also a telemetry viewer or flight comparison.">
+<meta name="claude:search" content="Flight replay that plays Starship flights from Kerbal Space Program side by side with SpaceX's real Flight 16. Press play or drag the time bar and the ships climb, separate and come home on two matching skies, with speed and height readouts like a launch webcast, speed charts, a table of moments and, for the newest flights, the drag the autopilot expected against the drag that was measured. Opens your own recordings from the game. Dark sky look; also a telemetry viewer or flight comparison.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0c1118;--panel:#141b26;--ink:#f1f4f8;--soft:#a9b4c4;--line:#2b3646;--real:#f1f4f8;--you:#ff8a4c}
+:root{color-scheme:dark;--bg:#0c1118;--panel:#141b26;--ink:#f1f4f8;--soft:#a9b4c4;--line:#2b3646;--real:#f1f4f8;--you:#ff8a4c;--plan:#4aa3f0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:auto}
@@ -42,6 +42,10 @@ table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:t
 <section class="band"><div class="wrap">
 <h2>Speed</h2><div class="key"><span style="--c:var(--real)"><i></i>SpaceX Flight 16</span><span style="--c:var(--you)"><i></i>Your flight</span><span class="soft">Dashed: hard to read on the webcast, or estimated. Point at a chart to read it, click to jump there.</span></div>
 <div id="charts"></div></div></section>
+<section class="band" id="drag" style="padding-top:0" hidden><div class="wrap"><h2>Drag: expected and actual</h2><p id="dragsay" style="margin-top:8px"></p>
+<div class="two" style="margin-top:14px"><div><h3>How hard the air slows Starship, g</h3><svg id="c-drag" role="img" style="display:block;width:100%;height:270px;cursor:crosshair;touch-action:pan-y"></svg><div class="key"><span style="--c:var(--you)"><i></i>Actual, from the recording</span><span style="--c:var(--plan)"><i></i>Expected by the autopilot</span></div></div>
+<div><table style="margin-top:0"><thead><tr><th>Height</th><th>Expected</th><th>Actual</th><th>Times</th></tr></thead><tbody id="dragrows"></tbody></table></div></div>
+<p class="soft" style="margin-top:14px">Expected is the drag table the autopilot plans its path with, at the air pressure, speed and weight in the recording. Actual is how fast the recorded speed falls, with gravity taken out. On the way down the autopilot did notice, and it corrected itself to within a few percent, but the ship had fallen short by then. Flight 16 has no such figures, because its weight and air pressure aren't public.</p></div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>Moment by moment</h2><table><thead><tr><th>Moment</th><th>Flight 16</th><th>Yours</th></tr></thead><tbody id="moments"></tbody></table></div></section>
 <section class="band" style="background:var(--panel)"><div class="wrap two">
 <div><h2>Replay a new flight</h2><p>The accuracy recorder in the mod saves every flight. Pick all the files of one flight together: the launch, the booster and Starship.</p>
@@ -49,7 +53,8 @@ table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:t
 <div><h2>What you are looking at</h2><ul>
 <li>Flight 16's numbers were read off SpaceX's webcast by <a href="https://github.com/egnaro9/flight-replay">Flight Replay</a> (Erik Hill, MIT licence). They are not SpaceX data. No booster readings exist from 2:22 to 3:13 or after 5:45, and its catch time comes from the webcast picture.</li>
 <li>Starship's height between 2:19 and 7:34 is Flight Replay's estimate, and so is some of the speed in its last three minutes.</li>
-<li>The way home is counted back from touchdown. Flight 16 stayed up for 22 and a half hours, your Kerbin flight for 42 minutes.</li>
+<li>In both real-Earth flights home the two Starships were lost. That is what the recordings show, and why Fly home shouldn't be used on the real Earth until the autopilot's drag figures and its height above the ground are corrected.</li>
+<li>The way home is counted back from touchdown. Flight 16 stayed up for 22 and a half hours, your Kerbin flight for 42 minutes and the two real-Earth flights for about one and two days.</li>
 <li>Kerbin is about a tenth of Earth's size, so the same numbers can't be expected there. "Scaled to the planet" shows speed as a share of low-orbit speed over the ground (26,500 km/h on Earth, 7,350 km/h on Kerbin) and height as a share of the way to space (100 km and 70 km). That scaling is our own.</li>
 <li>The ships show height and time only. How they lean isn't shown.</li>
 <li>Unofficial and fan-made. Not connected to SpaceX.</li></ul></div>
@@ -119,13 +124,31 @@ function hair(who, x) {
   const c = cg[who]; if (!c) return; let g = `<path d="M${c.X(x)} 8V${c.B}" stroke="#a9b4c4"/>`; const right = c.X(x) < c.W * .55, tx = c.X(x) + (right ? 12 : -12), an = right ? "start" : "end", R = pair().map((f, i) => { const st = S.ch === "home" && !f.ends.ship ? { is: "none" } : state(f, who, clock(f, S.ch, x)); if (st.is === "read" && st.v != null) g += `<circle cx="${c.X(x)}" cy="${c.Y(V(f, st.v))}" r="4.500" fill="${COL[i]}" stroke="var(--bg)" stroke-width="2"/>`; return (st.is === "down" ? "down" : st.v == null ? "no reading" : n(V(f, st.v)) + (share() ? " %" : " km/h")); });
   g += `<rect x="${right ? tx - 6 : tx - 168}" y="6" width="174" height="60" rx="3" fill="#0c1118" opacity=".92"/><text x="${tx}" y="22" text-anchor="${an}">${tick(x)}</text><text class="w" x="${tx}" y="40" text-anchor="${an}">Flight 16: ${R[0]}</text><text class="w" x="${tx}" y="58" text-anchor="${an}">Yours: ${R[1]}</text>`; $("h-" + who).innerHTML = g;
 }
+const gAt = (f, x) => { const D = f.drag, i = D ? D.findIndex(r => r[0] >= x) : -1; if (i < 1) return null; const p = D[i - 1], q = D[i], k = (x - p[0]) / (q[0] - p[0]); return [1, 2, 3].map(j => p[j] + (q[j] - p[j]) * k); };
+const g2 = v => n(v, v < .1 ? 3 : 2) + " g";
+/** expected and actual drag on the way home, for the flights whose recording has it */
+function drags() {
+  const f = mine(), D = f.drag, show = !!D && S.ch === "home"; $("drag").hidden = !show; cg.drag = null; if (!show) return;
+  const el = $("c-drag"), W = el.clientWidth || 500, HH = 270, L = 40, B = HH - 26, [a, b] = SPAN.home, m = Math.max(...D.map(r => Math.max(r[2], r[3]))), X = x => L + (x - a) / (b - a) * (W - L - 12), Y = y => B - y / (m * 1.06) * (B - 12);
+  const line = (k, c) => `<path d="M${D.filter(r => r[0] >= a).map(r => X(r[0]).toFixed(1) + " " + Y(r[k]).toFixed(1)).join("L")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+  el.setAttribute("viewBox", `0 0 ${W} ${HH}`); el.innerHTML = nice(m * 1.05, 5).map(y => `<path d="M${L} ${Y(y)}H${W}" stroke="#2b3646"/><text x="${L - 7}" y="${Y(y) + 4}" text-anchor="end">${n(y, 1)}</text>`).join("") + xticks(W - L).filter(x => X(x) > L + 10 && X(x) < W - 14).map(x => `<text x="${X(x)}" y="${HH - 6}" text-anchor="middle">${x ? "−" + mmss(x) : "0:00"}</text>`).join("") + line(2, "var(--plan)") + line(3, "var(--you)") + '<g id="h-drag"></g>'; cg.drag = { X, Y, B, W };
+  const R = [90, 80, 70, 60, 50, 40, 30, 20, 10].map(h => [h, D.find(r => r[1] < h * 1000)]).filter(r => r[1] && r[1][1] > r[0] * 1000 - 3000), worst = D.filter(r => r[1] < 70000 && r[1] > 50000), sum = k => worst.reduce((t, r) => t + r[k], 0);
+  $("dragrows").innerHTML = R.map(([h, r]) => `<tr><td>${h} km</td><td>${g2(r[2])}</td><td>${g2(r[3])}</td><td>${n(r[3] / r[2], 1)}×</td></tr>`).join("");
+  $("dragsay").textContent = `Between 70 and 50 km the air slowed your Starship ${n(sum(3) / sum(2), 1)} times as hard as the autopilot expected.`; el.setAttribute("aria-label", "Expected and actual drag on the way down. " + $("dragsay").textContent + " The table has the figures by height.");
+  const xAt = e => Math.min(b, Math.max(a, a + (e.clientX - el.getBoundingClientRect().left - L) / (W - L - 12) * (b - a))); el.onpointermove = e => dhair(xAt(e)); el.onpointerleave = () => dhair(S.x); el.onclick = e => go(xAt(e)); dhair(S.x);
+}
+function dhair(x) {
+  const c = cg.drag; if (!c) return; const v = gAt(mine(), x), right = c.X(x) < c.W * .55, tx = c.X(x) + (right ? 12 : -12), an = right ? "start" : "end", T = v ? [`${tick(x)}, ${n(v[0] / 1000, v[0] < 2e4 ? 1 : 0)} km high`, "Expected: " + g2(v[1]), `Actual: ${g2(v[2])}, ${n(v[2] / v[1], 1)}×`] : [tick(x), "No drag figure here"];
+  $("h-drag").innerHTML = `<path d="M${c.X(x)} 8V${c.B}" stroke="#a9b4c4"/>` + (v ? [[1, "var(--plan)"], [2, "var(--you)"]].map(([k, o]) => `<circle cx="${c.X(x)}" cy="${c.Y(v[k])}" r="4.5" fill="${o}" stroke="var(--bg)" stroke-width="2"/>`).join("") : "") + `<rect x="${right ? tx - 6 : tx - 178}" y="6" width="184" height="${T.length * 18 + 6}" rx="3" fill="#0c1118" opacity=".92"/>` + T.map((t, i) => `<text class="${i ? "w" : ""}" x="${tx}" y="${22 + 18 * i}" text-anchor="${an}">${t}</text>`).join("");
+}
 function now() {
   const [r, y] = pair(), out = []; for (const who of WHO[S.ch]) { const p = state(r, who, clock(r, S.ch, S.x)), q = state(y, who, clock(y, S.ch, S.x)); if (p.is !== "read" || q.is !== "read") continue; const dv = q.v == null || p.v == null ? null : V(y, q.v) - V(r, p.v), dh = q.h == null || p.h == null ? null : H(y, q.h) - H(r, p.h), u = share() ? " points" : "";
     const w = []; if (dh != null) w.push(Math.abs(dh) < .5 ? "at the same height" : n(Math.abs(dh), !share() && Math.abs(dh) < 20 ? 1 : 0) + (share() ? u : " km") + (dh > 0 ? " higher" : " lower")); if (dv != null) w.push(Math.abs(dv) < .5 ? "at the same speed" : n(Math.abs(dv)) + (share() ? u : " km/h") + (dv > 0 ? " faster" : " slower"));
     const both = S.ch === "launch" && S.x < Math.min(r.split, y.split); if (w.length) out.push(`Your ${both ? "rocket" : NAME[who]} is ${w.join(" and ")} than Flight 16's.`.replace(/(same (height|speed)) than Flight 16's/, "$1 as Flight 16's")); if (both) break; }
+  const d = S.ch === "home" && gAt(y, S.x); if (d) out.push(`The air slows it with ${g2(d[2])}; the autopilot expected ${g2(d[1])}.`);
   $("now").textContent = out.join(" ") || "One of the two flights has no reading at this moment.";
 }
-function frame() { ships(0); ships(1); now(); for (const w of WHO[S.ch]) hair(w, S.x); $("time").value = S.x; $("time").setAttribute("aria-valuetext", tick(S.x)); $("clock").textContent = tick(S.x); }
+function frame() { ships(0); ships(1); now(); for (const w of WHO[S.ch]) hair(w, S.x); dhair(S.x); $("time").value = S.x; $("time").setAttribute("aria-valuetext", tick(S.x)); $("clock").textContent = tick(S.x); }
 function go(x) { S.x = Math.min(SPAN[S.ch][1], Math.max(SPAN[S.ch][0], x)); frame(); }
 function moments() {
   const P = pair(), cell = fn => P.map(fn), M = [], see = (f, who, t) => { const s = state(f, who, t); return s.is !== "read" ? "" : [s.v == null ? "" : vt(f, s.v), s.h == null ? "" : ht(f, s.h)].filter(Boolean).join(", "); };
@@ -144,7 +167,7 @@ function moments() {
 }
 function finding() {
   const [r, y] = pair();
-  if (S.ch === "home") { const e = y.ends.ship; return e[1] === "crashed" ? "Flight 16's Starship was caught. Yours came down hard." : "Both Starships made it home."; }
+  if (S.ch === "home") { const e = y.ends.ship; return y.say ? y.say : e[1] === "crashed" ? "Flight 16's Starship was caught. Yours came down hard." : "Both Starships made it home."; }
   const a = r.ends.booster, b = y.ends.booster; if (b && b[1] === "caught") { const d = Math.round(b[0] - a[0]); return `Your booster was back in the tower's arms ${Math.abs(d)} seconds ${d > 0 ? "after" : "before"} Flight 16's.`; }
   const p = state(r, "ship", 120), q = state(y, "ship", 120); if (q.is === "read") return `Two minutes up, you were ${Math.abs((q.h - p.h) / 1000).toFixed(0)} km ${q.h > p.h ? "higher" : "lower"} than Flight 16 and ${n(Math.abs(q.v - p.v) * 3.6)} km/h ${q.v > p.v ? "faster" : "slower"}.`;
   return "Your flight next to Flight 16.";
@@ -155,7 +178,7 @@ function all(x) {
   for (const e of document.querySelectorAll("[data-ch]")) { e.setAttribute("aria-pressed", e.dataset.ch === S.ch); e.disabled = !chapters(f)[e.dataset.ch]; } for (const e of document.querySelectorAll("[data-un]")) e.setAttribute("aria-pressed", e.dataset.un === S.un);
   $("ch-home").title = chapters(f).home ? "" : "This flight has no recording of Starship coming home";
   $("who").textContent = "Your flight"; $("where").textContent = f.name + (f.world === "Kerbin" ? ", KSP" : ", KSP with the real Earth"); $("find").textContent = finding(); $("note").textContent = f.note; Object.assign($("time"), { min: a, max: b, step: 1 });
-  sky(0); sky(1); charts(); moments(); frame();
+  sky(0); sky(1); charts(); drags(); moments(); frame();
 }
 const START = { launch: 300, home: -420 };
 function play(v) { on = v; $("play").textContent = on ? "Pause" : "Play"; if (on) { if (S.x >= SPAN[S.ch][1]) go(SPAN[S.ch][0]); last = performance.now(); requestAnimationFrame(step); } }
