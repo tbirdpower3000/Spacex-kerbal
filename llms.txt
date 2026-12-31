@@ -1,6 +1,6 @@
 # SpaceX craft for Kerbal Space Program
 
-> An unofficial, fan-made mod for Kerbal Space Program (KSP) 1.12. It adds SpaceX's Starship and Super Heavy at real size (9 m wide, 124.4 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, and a Moon lander. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
+> An unofficial, fan-made mod for Kerbal Space Program (KSP) 1.12. It adds SpaceX's Starship and Super Heavy at real size (9 m wide, 124.4 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, and a Moon lander. An F-104 Starfighter jet comes with it. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
 
 Key facts, as of 2026-12-31:
 
@@ -9,10 +9,30 @@ Key facts, as of 2026-12-31:
 - Made with: Python scripts that write every model, texture, part setting and rocket file, and small C# plugins.
 - Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, once, on autopilot; re-entry with the tiled side as heat shield; one launch on the real Earth.
 - Loads in the game but not used in flight: tanker, depot and refueling ports.
-- Checked outside the game only: automatic docking and the Moon lander.
+- Checked outside the game only: automatic docking, Starship's own flight back to Starbase, the Moon lander and the F-104.
 - Not finished: Starship's own automatic landing has not reached touchdown in the game.
 - Accuracy: main sizes are published figures. Smaller shapes are estimates from photos. The crew cabin, landing legs and steering thrusters are the project's own design. Weights and thrust on Kerbin are tuned for play and are not SpaceX data.
-- Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` is by another author under the MIT licence.
+- Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` is by another author under the MIT licence, and the F-104 is based on a model from the GEO-VR project under Apache 2.0.
+
+## How the 3D models are made
+
+- Every Starship part is drawn at true size by Python code (numpy) from one file of measurements, with no hand modeling. There are 18 parts, and the full rocket has about 149,000 triangles.
+- Textures are drawn by code too: steel, weld lines, rivets and hexagonal heat tiles.
+- The scripts write KSP's `.mu` model format directly, so Unity is not needed. Each part also gets a simple collision shape, engine and hinge points, and air-drag figures worked out from the mesh.
+- Blender (its Python package, `bpy`) renders pictures for checking. The F-104 is the exception: it was built by code in Blender, then cut into 13 KSP parts.
+- Height, hull width and flap span match published figures. Fins, flaps and nose are measured from photos, most within 0.1 to 0.8 m.
+- The same input always gives the same files.
+
+## The real SpaceX vehicles it is based on
+
+- Starship and Super Heavy Version 3: 52.1 m ship, 72.3 m booster, 9 m wide, 6 and 33 Raptor engines, 1,600 t and 3,650 t of propellant. These are published figures. Empty weights are estimates. Version 3 first flew on Flight 12 in May 2026.
+- Flight profile: hot staging, boostback, fall on the grid fins, landing burn, catch by the tower's arms. The model for it is Flight 16 in December 2026, where the tower caught both the booster and the ship. SpaceX has not published its guidance, so the steering code is the project's own.
+- Starbase, Texas: tower, catch arms, launch mount, tank farm and Mega Bay. Tower height is published. The tank farm and Mega Bay are estimates.
+- Tanker and depot: SpaceX plans to refuel in orbit. The method and the ports here come from the project's own study, not from SpaceX.
+- Moon lander: based on Starship HLS, SpaceX's lander for NASA. Some details come from unconfirmed renders, and the legs and lift are the project's own design.
+- Comparison with reality: the real-Earth figures are checked against webcast readings of Flights 11 to 16. This is third-party data, not SpaceX data.
+
+Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [Starship sizes](https://github.com/spacecraft-models/starship/blob/main/dimensions.md), [list of launches](https://en.wikipedia.org/wiki/List_of_Starship_launches), [first Version 3 flight](https://spacepolicyonline.com/news/spacex-launches-new-starship-v3-for-first-time/), [Starship HLS](https://en.wikipedia.org/wiki/Starship_HLS), [launch tower](https://www.guinnessworldrecords.com/world-records/694843-tallest-launch-tower).
 
 ## Start here
 
@@ -28,6 +48,7 @@ Key facts, as of 2026-12-31:
 - [Starbase](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starbase-jsc/README.md): the launch site, and the space center as Johnson Space Center
 - [Tanker and depot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-refuel/README.md): refueling ports and automatic docking
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
+- [F-104 Starfighter](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/f104/README.md): the jet, how close it is to the real one, and its sources
 
 ## Optional
 

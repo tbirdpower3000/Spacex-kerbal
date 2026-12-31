@@ -6,7 +6,28 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, automatic docking, the Moon lander, and the F-104.
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, one booster catch by the tower, and one launch on the real Earth. Checked outside the game only: automatic docking, Starship's own flight back to Starbase, the Moon lander and the F-104. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+
+## How the models are made
+
+- Every Starship part is drawn at true size by Python code from one [file of measurements](starship-mod/src/spec.py): 18 parts, about 149,000 triangles for the whole rocket. The textures, with their heat tiles, weld lines and rivets, are drawn by code too.
+- Our own scripts write KSP's model files directly, so Unity isn't needed. Blender makes the pictures. The F-104 is the exception: its shape was built by code in Blender, then cut into parts.
+- Overall height, hull width and flap span match the published figures. The build stops if one is more than 2 % off.
+- Smaller shapes, such as the fins, flaps and nose, are measured from photos.
+
+[MODEL_GUIDE.md](MODEL_GUIDE.md) shows every step, with an example you can run.
+
+## The real SpaceX vehicles behind it
+
+| Here | Based on | How close |
+|---|---|---|
+| Starship and Super Heavy | Version 3, which [first flew on Flight 12](https://spacepolicyonline.com/news/spacex-launches-new-starship-v3-for-first-time/) in May 2026 | Main sizes, engine counts and fuel loads are [published](https://en.wikipedia.org/wiki/SpaceX_Starship). Empty weights are estimates |
+| Flight plan and booster catch | The real order of events, up to [Flight 16](https://en.wikipedia.org/wiki/List_of_Starship_launches) in December 2026, where the tower caught both ships | SpaceX hasn't published its guidance, so the steering is our own |
+| Starbase | The launch site in Texas | Tower height is [published](https://www.guinnessworldrecords.com/world-records/694843-tallest-launch-tower). The tank farm and Mega Bay are estimates |
+| Tanker and depot | SpaceX's plan to refuel in orbit | A [study](orbital-refueling/README.md) of our own. The ports are our design |
+| Moon lander | [Starship HLS](https://en.wikipedia.org/wiki/Starship_HLS), the lander for NASA | Main facts are published, some details come from unconfirmed renders, the legs and lift are our design |
+
+The real-Earth figures are compared with [webcast readings](starship-sim/README.md) of Flights 11 to 16. The crew cabin, landing legs and steering thrusters don't exist on the real Version 3. On Kerbin, weights and thrust are tuned for play.
 
 ## Install
 
@@ -15,7 +36,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 3. Copy the files in `ready-to-install/Ships/VAB` into your save's `Ships/VAB`, and the one in `ready-to-install/Ships/SPH` into its `Ships/SPH`.
 4. Start KSP and launch from the launch pad's own list. The full rocket is too tall for the Vehicle Assembly Building. The F-104 opens in the Spaceplane Hangar as usual.
 
-No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (not tested in the game yet). For that, the tanker, depot, refuelable and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
+No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (one launch flown so far). For that, the tanker, depot, refuelable and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
 To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon` and `F104` from `GameData`. Craft in flight that use the parts are lost.
 
