@@ -144,10 +144,17 @@ namespace StarshipAutopilot
             setArms = arms;
             m = s.mass;
             this.g = g;
-            ve = s.ve3 > 100 ? s.ve3 : 3200;
+            ve = Exhaust(s.ve3 > 100 ? s.ve3 : 3200, s.f3, n == 3 ? s.f3 : s.f6);
             ground = floor;
             SetThrust(s, n);
             SetSpeeds(arms);
+        }
+
+        /// Exhaust speed of all six engines, from that of the three and both pushes. A vacuum engine burns about as
+        /// much as a sea-level one, but near the ground it pushes only a third as hard.
+        public static double Exhaust(double ve3, double three, double all)
+        {
+            return all < 1.02 * three || three < 1 ? ve3 : ve3 * all / (2 * three);
         }
 
         /// The engines' push at the ground and in space, worked out from the push here.
@@ -289,6 +296,7 @@ namespace StarshipAutopilot
         public double push = 1; // the first stage's throttle, 0 to 1
         public V3 plane; // at right angles to the plane to climb in, given afresh every step; zero: straight east
         public Burner burn = new Burner();
+        Burner rest = new Burner(); // the same burn on three engines
         public bool home; // has been in orbit
         public bool landing; // on the way down
         public bool burning; // landing burn started
@@ -360,7 +368,7 @@ namespace StarshipAutopilot
                 return;
             burn.swing = SwingTime(s.spinUp);
             if (ret.burn != burn || ret.way < Way.Coast)
-                burn.Set(w, s, s.f3 / s.mass > 1.9 * g ? 3 : 6, g, ret.goal.Mag - w.radius, ret.arms);
+                burn.Set(w, s, Three(s.f3, s.mass, g) ? 3 : 6, g, ret.goal.Mag - w.radius, ret.arms);
             ret.burn = burn;
         }
 
@@ -459,12 +467,14 @@ namespace StarshipAutopilot
             Air A = w.air(1000);
             for (int i = 0; i < 4; i++)
             {
-                double m = dry + keep * .6,
-                    F = s.low3 / m > 1.9 * g ? s.low3 : Math.Max(s.low6, 1.3 * g * m),
+                double m = dry + keep * .4,
+                    F = Three(s.low3, m, g) ? s.low3 : Math.Max(s.low6, 1.3 * g * m),
+                    // a heavy ship starts on six engines and finishes on three
+                    ve = s.ve3 + .6 * (Burner.Exhaust(s.ve3, s.low3, F) - s.ve3),
                     brake = Math.Min(7, .75 * (F / m - g)),
                     v = Math.Sqrt(2 * m * 1000 * g / (A.rho * cda)),
                     t = v / Math.Max(.5, brake) + SwingTime(s.spinUp);
-                double land = dry * (Math.Exp((v + g * t) * 1.5 / s.ve3) - 1),
+                double land = dry * (Math.Exp((v + g * t) * 1.5 / ve) - 1),
                     down = 0;
                 if (!landing || low > .3 * w.top)
                 {
@@ -475,7 +485,7 @@ namespace StarshipAutopilot
                     down = Math.Sqrt(w.mu * 2 * now / hi / (hi + now)) - Math.Sqrt(w.mu * 2 * aim / hi / (hi + aim));
                     down = (dry + land) * (Math.Exp(1.2 * down / s.ve3) - 1);
                 }
-                keep = land + down + (arms ? dry * (Math.Exp(g * 14 / s.ve3) - 1) : 0);
+                keep = land + down + (arms ? dry * (Math.Exp(g * 18 / s.ve3) - 1) : 0);
             }
             return keep;
         }
@@ -560,11 +570,32 @@ namespace StarshipAutopilot
                 BellyFirst(s, o, f.up);
         }
 
+        /// Are the three sea-level engines strong enough to land on? All six burn twice as much for a third more push.
+        static bool Three(double push, double mass, double g)
+        {
+            return push / mass > 1.5 * g;
+        }
+
+        /// The engines to land on. Once lit: up to six if the three grow too weak, down to three when they can finish.
         int PickEngines(Flight s, double g)
         {
-            if (burning && set > 0 && (set == 6 || s.f3 / s.mass > 1.2 * g))
-                return set;
-            return s.f3 / s.mass > 1.9 * g ? 3 : 6;
+            if (!burning || set == 0)
+                return Three(s.f3, s.mass, g) ? 3 : 6;
+            if (set == 3)
+                return s.f3 / s.mass > 1.2 * g ? 3 : 6;
+            return ThreeCanFinish(s, g) ? 3 : 6;
+        }
+
+        /// Upright, and no faster than the three engines could still stop from this height.
+        bool ThreeCanFinish(Flight s, double g)
+        {
+            V3 up = s.r.Unit;
+            if (s.f3 / s.mass < 1.3 * g || V3.Dot(s.nose, up) < .95)
+                return false;
+            bool there = ret != null && ret.way >= Way.Coast,
+                arm = there && ret.arms;
+            rest.Set(w, s, 3, g, there ? ret.goal.Mag - w.radius : s.r.Mag - w.radius - s.height, arm);
+            return -V3.Dot(s.v, up) < .97 * rest.Want(Math.Max(0, s.height - (arm ? .3 : 2)));
         }
 
         /// The height to flip at, and whether that moment has come.

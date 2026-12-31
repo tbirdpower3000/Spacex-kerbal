@@ -109,7 +109,7 @@ So trust the simulator for comparing two designs or finding faults. Do not trust
 
 ## Next, in order
 
-1. Fly build hud-17, which has the guard, the new separation and the launch window, and look for "refused a bad" in `KSP.log`.
+1. Fly build hud-19, which has the guard, the broken-engine handling and the new landing and catch, and look for "refused a bad" in `KSP.log`.
 2. Split the KSP side, one part at a time, with a flight after each.
 3. Test engine failures: one engine out in the landing burn, for the booster and for Starship.
 4. Score the way home again after three recorded landings.
