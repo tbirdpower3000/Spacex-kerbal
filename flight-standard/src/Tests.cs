@@ -47,6 +47,11 @@ static partial class Tests
         LongGap();
         BadOrders();
         ShipReadings();
+        RealGround();
+        OrbitalDrag();
+        ShipBeside();
+        Balanced();
+        NoJump();
         Systems();
         Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");
         return failed == 0 ? 0 : 1;
@@ -460,6 +465,183 @@ static partial class Tests
             guard.rejected == 0,
             guard.rejected + " refused, fault: " + guard.fault
         );
+    }
+
+    // ---- the real ground, and the air at orbital speed
+
+    /// Super Heavy falling so far from its tower, m, over land so high, m. Where it ended and how fast it was.
+    static Flown FallAway(double off, double land, double from)
+    {
+        Craft s;
+        Guide g = Plant.Start(out s);
+        double tower = g.target.Mag;
+        V3 up = (g.target.Unit + new V3(0, 1, 0) * (off / tower)).Unit;
+        s.r = up * (g.w.radius + from);
+        s.v = up * -700;
+        s.nose = up;
+        s.prop = 200;
+        s.mass = g.b.dry + s.prop;
+        s.sees = true;
+        g.phase = Phase.Fins;
+        var f = new Flown();
+        for (; f.time < 300; f.time += Plant.Dt)
+        {
+            s.ground = s.r.Mag - g.w.radius - land;
+            f.final = f.guard.Step(g, s, Plant.Dt);
+            if (g.phase == Phase.Lost || s.ground < .3)
+                break;
+            Plant.Move(g, f.final, ref s);
+        }
+        f.end = g.phase;
+        f.fuel = s.prop;
+        f.last = s;
+        return f;
+    }
+
+    static void RealGround()
+    {
+        foreach (double land in new[] { 0.0, 600, 2290 })
+        foreach (double off in new[] { 950.0, 1400, 4000, 60000 })
+        {
+            Flown f = FallAway(off, land, 25000);
+            Is(
+                "FS-23",
+                "Super Heavy " + off / 1000 + " km from its tower lands softly on ground " + land + " m high",
+                f.last.ground < .5 && f.last.v.Mag < 4 && f.last.nose.Off(f.last.r.Unit).Mag < .1,
+                Tell(f) + ", " + f.last.ground.ToString("F1") + " m up at " + f.last.v.Mag.ToString("F1") + " m/s"
+            );
+        }
+        Flown near = FallAway(0, 0, 25000);
+        Is("FS-23", "over its tower it still stops at the arms", near.last.ground > 90, Tell(near));
+        Flown blind = Fly(
+            (t, s) =>
+            {
+                s.sees = true;
+                s.ground = double.NaN;
+                return s;
+            }
+        );
+        Is("FS-23", "a ground height that is not a number is not used", blind.end == Phase.Caught, Tell(blind));
+    }
+
+    /// KSP's own multipliers for drag, from its Physics.cfg: they are for all speeds, ours are fitted below Mach 5.
+    static void OrbitalDrag()
+    {
+        var fast = new Dictionary<double, double> { { 4, 1 }, { 10, .85 / .6 }, { 14, .9 / .6 }, { 25, .95 / .6 } };
+        foreach (var k in fast)
+            Near("FS-24", "drag at Mach " + k.Key, Home.Fast(k.Key), k.Value, .05 * k.Value);
+        var thin = new Dictionary<double, double> { { .0001, 3 }, { .01, 2 }, { .1, 1.2 }, { 1, 1 } };
+        foreach (var k in thin)
+            Near("FS-24", "drag in air of density times speed " + k.Key, Home.Thin(k.Key), k.Value, .05 * k.Value);
+    }
+
+    /// Fly home pressed with another ship beside it: seconds until it's clear by thrusters, or -1 if they never come.
+    static string Leave(double clearAfter, double stopAfter)
+    {
+        var d = new Departure();
+        d.Press();
+        double asked = -1;
+        int tries = 0;
+        for (double t = 0; t < 200; t += .5)
+        {
+            bool crowded = clearAfter < 0 || asked < 0 || t < asked + clearAfter,
+                backing = clearAfter >= 0 && asked >= 0 && crowded && t < asked + stopAfter;
+            Act a = d.Next(crowded, backing, t);
+            if (a == Act.BackAway)
+            {
+                asked = t;
+                tries++;
+            }
+            if (a == Act.Go)
+                return crowded ? "went too early" : "went when clear";
+            if (a == Act.GiveUp)
+                return "gave up after " + tries;
+        }
+        return "never ended";
+    }
+
+    static void ShipBeside()
+    {
+        string a = Leave(60, 1e9),
+            b = Leave(60, 20),
+            c = Leave(-1, 0);
+        Is("FS-25", "with a ship beside it, it backs away first and then goes home", a == "went when clear", a);
+        Is("FS-25", "stopped halfway by the pilot, it doesn't go", b == "gave up after 1", b);
+        Is("FS-25", "without thrusters to move it, it doesn't go", c == "gave up after 3", c);
+        var alone = new Departure();
+        alone.Press();
+        Is("FS-25", "with nobody near it goes at once", alone.Next(false, false, 0) == Act.Go, "went");
+    }
+
+    /// The Tanker that tipped over: 100 t empty, 12 t in the nose, 26 t in the main tank, on the real Earth.
+    static void Balanced()
+    {
+        double[] at = { 43.8, 35.6, 20.1 },
+            have = { 12, 0, 25.6 },
+            room = { 0, 100, 1560 };
+        const double Rear = 7.8,
+            Span = 38;
+        double before = Balance.Effort((Center(at, have) - Rear) / Span);
+        int from,
+            to,
+            steps = 0;
+        while (Balance.Pump(at, have, room, out from, out to) && steps++ < 1000)
+        {
+            double t = Math.Min(.02, have[from]);
+            have[from] -= t;
+            room[from] += t;
+            have[to] += t;
+            room[to] -= t;
+        }
+        double after = Balance.Effort((Center(at, have) - Rear) / Span);
+        Is("FS-26", "the Tanker that tipped over had no travel left", before > .9, before.ToString("P0"));
+        Is("FS-26", "pumped down, its flaps can hold it", after < .65 && steps < 1000, after.ToString("P0"));
+        Near("FS-26", "pumping loses no fuel", have[0] + have[1] + have[2], 37.6, 1e-9);
+        Is("FS-26", "thrusters come on 10 degrees off and stay until 4", Balance.Thrusters(false, .2)
+            && Balance.Thrusters(true, .1) && !Balance.Thrusters(true, .05) && !Balance.Thrusters(false, .1), "yes");
+    }
+
+    static double Center(double[] at, double[] fuel)
+    {
+        double sum = 100 * 20.8,
+            mass = 100;
+        for (int i = 0; i < at.Length; i++)
+        {
+            sum += at[i] * fuel[i];
+            mass += fuel[i];
+        }
+        return sum / mass;
+    }
+
+    /// Falling through 480 m/s with the tower 1,000 km away: the wanted direction must turn, not jump.
+    static void NoJump()
+    {
+        World w = Plant.Kerbin();
+        V3 up = new V3(1, 0, 0),
+            east = new V3(0, 1, 0);
+        var home = new Home(w);
+        home.Start();
+        home.way = Way.Fall;
+        home.goal = (up + east * 1.5).Unit * w.radius;
+        var s = new Flight { r = up * (w.radius + 22000), mass = 230, cda = 235, prop = 50, f3 = 4000, f6 = 7000, low3 = 3900,
+            low6 = 5169, ve = 3000, ve3 = 2942, thrust = 7000, height = 22000, spinUp = .1 };
+        var guide = new ShipGuide(w, s.r) { ret = home };
+        double most = 0;
+        V3 was = new V3(0, 0, 0);
+        for (int i = 0; i < 400; i++)
+        {
+            double speed = 520 - .2 * i;
+            s.v = (up * -.6 + east * .8) * speed;
+            s.time += .02;
+            if (i == 0)
+                s.nose = (up * .8 + east * .6).Unit;
+            ShipOrder o = guide.Go(s);
+            if (i > 0)
+                most = Math.Max(most, V3.Cross(was, o.nose).Mag);
+            was = s.nose = o.nose;
+        }
+        Is("FS-26", "from the glide to falling flat the wanted direction doesn't jump", most < .004,
+            (most * 57.3).ToString("F2") + " degrees at most in a step");
     }
 
     static void ShipReadings()

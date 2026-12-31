@@ -43,12 +43,14 @@ namespace StarshipAutopilot
         }
 
         /// Starship's drag area for its attitude, m2: nose first, belly first or tail first. size: its length over V3's.
+        /// It counts how much harder the game's air brakes at orbital speed and in very thin air (Home.Fast, Home.Thin).
         public static double ShipArea(V3 nose, V3 v, double mach, double q, double size)
         {
             double angle = Math.Atan2(V3.Cross(nose, v).Mag, V3.Dot(nose, v));
             if (angle > 2.36)
                 return size * Burner.Drag(Math.PI - angle, q);
-            return Math.Max(NoseFirst, size * Home.Drag(angle, mach));
+            double thin = 2000 * q / Math.Max(1, v.Mag); // density times speed, kg/m2 s
+            return Math.Max(NoseFirst, size * Home.Drag(angle, mach) * Home.Fast(mach) * Home.Thin(thin));
         }
 
         /// Super Heavy's, m2.
