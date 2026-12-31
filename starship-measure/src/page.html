@@ -86,6 +86,12 @@
 <div class="sc-card" id="booster"><h2>Our booster lands slower</h2><p class="mut">Started from Flight 16's real separation, the simulator's landing burn lasts <b data-draw="b1" data-source="landing" data-field="sim_burn_s" data-row="0">—</b> seconds. The real one lasted <b data-draw="b2" data-source="landing" data-field="real_burn_s" data-row="0">—</b>. In KSP the tower has caught it twice, <b data-draw="b3" data-source="landing" data-field="off_m" data-row="0">—</b> and <b data-draw="b4" data-source="landing" data-field="off2_m" data-row="0">—</b> m off centre.</p>
 <div class="sc-wrap"><table data-source="booster" data-row-key="flight"><thead><tr><th data-field="flight">Highest point, km</th><th class="r" data-field="top_real">Real</th><th class="r" data-field="top_sim">Simulator</th><th class="r" data-field="diff">Difference</th></tr></thead><tbody data-draw="booster"></tbody></table></div></div>
 </section>
+<section class="sc-card" id="landings">
+<h2>Where they come down</h2>
+<p class="mut">The target is the center of each picture, seen from above, with the craft flying up the page. Each picture has its own scale. A dot came down safely, a cross crashed. A landing whose direction wasn't saved is only in the table.</p>
+<div class="sc-two"><div><h3>Super Heavy</h3><div class="sc-plot" data-draw="aim-booster" data-source="landings"></div></div><div><h3>Starship</h3><div class="sc-plot" data-draw="aim-ship" data-source="landings"></div></div></div>
+<div class="sc-wrap"><table data-source="landings" data-row-key="id"><thead><tr><th data-field="when">When</th><th data-field="craft">Craft</th><th data-field="world">Planet</th><th data-field="build">Autopilot</th><th data-field="end">Ending</th><th class="r" data-field="miss_m">Miss, m</th><th class="r" data-field="past_m">Long (+) or short (−), m</th><th class="r" data-field="right_m">Right (+) or left (−), m</th><th class="r" data-field="down_ms">Falling, m/s</th><th class="r" data-field="fuel_t">Fuel left, t</th><th class="r" data-field="lat">Latitude</th><th class="r" data-field="lon">Longitude</th><th class="r" data-field="height_m">Height, m</th></tr></thead><tbody data-draw="landings"></tbody></table></div>
+</section>
 <section class="sc-card" id="library">
 <h2>Flight library</h2>
 <p class="mut">Every flight we have kept so far. Misses are against real Flight 16, and only for climbs from the real Earth. This page shows the library as it was when the page was last updated.</p>
@@ -123,6 +129,29 @@ table('uncertain', 'id', [['what'], ['t', n], ['real', g3], ['real_pm', g3], ['o
 table('shares', 'id', [['what'], ['pm'], ['speed', (v) => n(Math.round(Math.abs(v)))], ['alt', (v) => Math.abs(+v).toFixed(1)], ['part_pct', (v) => v + '%']]);
 table('missions', 'id', [['cargo'], ['left', n], ['pm', n], ['plan', n]]);
 table('library', 'id', [['kind'], ['world'], ['part'], ['note'], ['speed_pct', pc], ['alt_pct', pc]]);
+const no = (f) => (v) => v === null || v === '' || v === undefined ? '—' : f(v), deg = no((v) => (+v).toFixed(4));
+table('landings', 'id', [['when'], ['craft'], ['world'], ['build'], ['end'], ['miss_m', no(g3)], ['past_m', no(sg3)], ['right_m', no(sg3)], ['down_ms', no(p1)], ['fuel_t', no(p1)], ['lat', deg], ['lon', deg], ['height_m', no((v) => n(Math.round(+v)))]]);
+function target(name, craft) {
+  dash.draw(name, (el) => {
+    const all = ok('landings'); if (!all) { el.textContent = '—'; return; }
+    const d = all.filter((r) => r.craft === craft && r.past_m !== null && r.past_m !== ''), W = Math.min(el.clientWidth || 300, 420), H = 300, cx = W / 2, cy = H / 2; el.replaceChildren(); if (!d.length) { el.textContent = 'None with a saved place yet.'; return; }
+    const far = d3.max(d, (r) => Math.hypot(+r.past_m, +r.right_m)), step = d3.tickStep(0, far * 1.15, 3), rings = Math.ceil(far * 1.05 / step), k = 128 / (rings * step), size = (v) => (v >= 1000 ? v / 1000 + ' km' : +v.toFixed(2) + ' m');
+    const s = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', craft + ' landings around the target: ' + d.map((r) => `${r.end}, ${sg3(r.past_m)} m along, ${sg3(r.right_m)} m to the right`).join('; '));
+    for (let i = 1; i <= rings; i++) s.append('circle').attr('cx', cx).attr('cy', cy).attr('r', i * step * k).attr('fill', 'none').style('stroke', 'var(--cds-chart-grid)');
+    for (const [a, b] of [[128, 0], [0, 128]]) s.append('line').attr('x1', cx - a).attr('x2', cx + a).attr('y1', cy - b).attr('y2', cy + b).style('stroke', 'var(--cds-chart-reference)');
+    for (let i = 1; i <= rings; i++) s.append('text').attr('x', cx + 4).attr('y', cy - i * step * k + 12).text(size(i * step));
+    s.append('text').attr('x', cx - 6).attr('y', cy - 118).attr('text-anchor', 'end').text('Long'); s.append('text').attr('x', cx - 6).attr('y', cy + 126).attr('text-anchor', 'end').text('Short');
+    const tip = document.createElement('div'); tip.className = 'sc-tip'; tip.hidden = true; el.append(tip);
+    for (const r of d) {
+      const x = cx + r.right_m * k, y = cy - r.past_m * k, g = s.append('g').attr('transform', `translate(${x},${y})`).attr('tabindex', 0);
+      if (r.end === 'Crashed') g.append('path').attr('d', 'M-6-6L6 6M-6 6L6-6').style('stroke', C[0]).attr('stroke-width', 3).attr('stroke-linecap', 'round'); else g.append('circle').attr('r', 5).style('fill', C[0]).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+      g.append('circle').attr('r', 14).attr('fill', 'transparent');
+      const show = () => { tip.replaceChildren(...[`${r.when}, ${r.build}`, `${r.end}, ${g3(r.miss_m)} m off`, `${g3(Math.abs(r.past_m))} m ${r.past_m < 0 ? 'short' : 'long'}, ${g3(Math.abs(r.right_m))} m ${r.right_m < 0 ? 'left' : 'right'}`].map((t) => { const e = document.createElement('div'); e.textContent = t; return e; })); tip.hidden = false; tip.style.left = Math.max(0, Math.min(x + 12, W - tip.offsetWidth)) + 'px'; tip.style.top = Math.max(0, y - tip.offsetHeight - 8) + 'px'; }, hide = () => { tip.hidden = true; };
+      g.on('pointerenter', show).on('focus', show).on('pointerleave', hide).on('blur', hide);
+    }
+  });
+}
+target('aim-booster', 'Super Heavy'); target('aim-ship', 'Starship');
 word('e1', 'entry', (r) => r.id === 'v-900', (r) => n(Math.round(+r.ours_pm))); word('e2', 'entry', (r) => r.id === 'v-900', (r) => sg0(r.error));
 table('scores', 'id', [['what'], ['against'], ['speed_pct', (v) => p1(v) + '%'], ['speed_kmh', n], ['alt_km', p1], ['flights', n], ['kind']]);
 table('repeat', 't', [['t'], ['real_kmh', p1], ['read_kmh', p1], ['with12_kmh', p1], ['real_km', (v) => (+v).toFixed(2)], ['read_km', (v) => (+v).toFixed(2)]]);

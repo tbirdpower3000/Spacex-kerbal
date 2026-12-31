@@ -2,11 +2,12 @@
 
 Measures how close our Starship flights come to the real ones (accuracy) and how alike repeated flights are (precision). It compares three things: real flights, flights in KSP, and our simulator.
 
-State on 2026-12-31: the recorder has run in the game once, on Kerbin, and saved the whole flight. It missed Starship's crash in `landings.csv`. The version after that flight closes that gap. It passes its tests outside the game and hasn't been flown.
+State on 2026-12-31: the recorder has run in the game once, on Kerbin, and saved the whole flight. It missed Starship's crash in `landings.csv`. The version after that flight closes that gap and keeps every place. It builds, its sums pass their tests outside the game, and it hasn't been flown.
 
 ## The recorder (`plugin`, installs as `GameData/StarshipMeasure`)
 
-- Records every flight of our craft twice a second into `PluginData/flights`, and every landing or catch into `PluginData/landings.csv`.
+- Records every flight of our craft twice a second into `PluginData/flights`, and every landing, catch and crash into `PluginData/landings.csv`.
+- Each of those keeps where it came down (latitude, longitude, height), the miss from its target (long or short, left or right, along the course it flew from 30 km up), the speed, the fuel left and the parts lost. Loose pieces of a tonne or more are kept too, with their place, if they fall within KSP's physics range of the craft being flown.
 - A target icon in KSP's toolbar opens "Accuracy and precision". On the real Earth it compares the climb with Flight 16 live.
 - Landing accuracy is how far the middle of the landings is from the target. Landing precision is their scatter around that middle. Precision needs three or more flights of the same kind.
 - It only watches: it never touches the controls, the craft or the saved game. If something goes wrong it stops itself.
@@ -72,6 +73,8 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 ## The flight library (`library`)
 
 Keeps every flight, real, in KSP or simulated: `flights.csv` (one line each, with the plugin build), `tracks` (speed and height), `scores.csv` (error against Flight 16) and `landings.csv`. It only grows, and adding a flight twice changes nothing. The recorder notes which plugin builds flew in `PluginData/builds.csv`.
+
+`python src/library.py aim` groups the misses by craft and autopilot build, for correcting the autopilot, and writes `out/aim.json`.
 
 After flying, `python src/library.py add <GameData/StarshipMeasure/PluginData>` takes the new flights in. Vessel names are replaced, since the repository is public. `python src/library.py test` tests it. Real tracks are Flight Replay's readings under its [MIT licence](library/LICENSE-flight-replay.txt).
 

@@ -1,3 +1,4 @@
-when,craft,role,world,end,target,pilot,t_s,east_m,north_m,down_ms,sideways_ms,lean_deg,fuel_t,parts_lost
-2026-12-31 11:58:31,Super Heavy,booster,Kerbin,caught,tower,,349.7,-0.33,0.32,0.60,0.06,0.2,42.3,0
-2026-12-31 12:09:52,Starship,ship,Kerbin,lost,tower,autopilot,2525.5,-308.77,-107.60,29.52,5.83,2.2,0.0,2
+when,craft,role,world,end,target,pilot,autopilot,miss_m,past_m,right_m,east_m,north_m,lat,lon,height_m,course_deg,down_ms,sideways_ms,lean_deg,fuel_t,parts_lost,t_s
+2026-12-31,Super Heavy,booster,Kerbin,caught,tower,,hud-3,0.44,,,,,,,,,0.7,0.07,0.2,40.2,0,
+2026-12-31 11:58:31,Super Heavy,booster,Kerbin,caught,tower,,hud-9,0.46,0.35,0.30,-0.33,0.32,-5.232540,-79.541024,148.2,272.8,0.60,0.06,0.2,42.3,0,349.7
+2026-12-31 12:09:52,Starship,ship,Kerbin,lost,tower,autopilot,hud-9,326.98,-310.78,101.65,-308.77,-107.60,-5.236805,-79.604858,88.5,88.9,29.52,5.83,2.2,0.0,2,2525.5
