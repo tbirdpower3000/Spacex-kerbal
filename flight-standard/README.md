@@ -44,7 +44,7 @@ NASA sorts software into classes A (carries people in space) to F (office use). 
 | Starship, `Ship.cs` | 67 | 15 | meets the rules |
 | KSP side, `Autopilot.cs` and `Hud.cs` | 46 and 96 | same | **does not meet them.** It can only be tested inside KSP, so splitting it needs a test flight |
 | Test flights, `Sim.cs` | 71 | same | does not meet them. The accuracy tools read this file, so both change together |
-| Docking and launch windows, `starship-refuel/src` | 72 | same | do not meet them. Written before this standard, so their state on the day it started is the baseline |
+| Docking and launch windows, `starship-refuel/src` | 73 | same | do not meet them. Written before this standard, so their state on the day it started is the baseline |
 
 The complexity counts agree with Microsoft's own C# analyzer (rule CA1502) on all seven functions it reported.
 
