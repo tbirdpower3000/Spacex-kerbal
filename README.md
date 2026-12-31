@@ -6,10 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-<<<<<<< HEAD
-**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, automatic docking, the Moon lander, the flight recorder, and the F-104.
-=======
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, one booster catch by the tower, and one launch on the real Earth. Checked outside the game only: automatic docking, Starship's own flight back to Starbase, the Moon lander and the F-104. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, one booster catch by the tower, and one launch on the real Earth. Checked outside the game only: automatic docking, Starship's own flight back to Starbase, the Moon lander, the flight recorder and the F-104. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
@@ -31,7 +28,6 @@ All models, textures and plugins are our own, and all of it is built from the co
 | Moon lander | [Starship HLS](https://en.wikipedia.org/wiki/Starship_HLS), the lander for NASA | Main facts are published, some details come from unconfirmed renders, the legs and lift are our design |
 
 The real-Earth figures are compared with [webcast readings](starship-sim/README.md) of Flights 11 to 16. The crew cabin, landing legs and steering thrusters don't exist on the real Version 3. On Kerbin, weights and thrust are tuned for play.
->>>>>>> origin/main
 
 ## Install
 

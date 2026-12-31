@@ -143,11 +143,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Starship's automatic flip and landing burn | Flown down to 160 m, never to touchdown |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports | Load in the game, not used in flight |
-<<<<<<< HEAD
-| Automatic docking, Moon lander, F-104, flight recorder | Checked outside the game only |
-=======
-| Automatic docking, Starship's flight home to Starbase, Moon lander, F-104 | Checked outside the game only |
->>>>>>> origin/main
+| Automatic docking, Starship's flight home to Starbase, Moon lander, F-104, flight recorder | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
