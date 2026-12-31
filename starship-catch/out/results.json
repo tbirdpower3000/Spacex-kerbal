@@ -1,0 +1,327 @@
+{
+ "check_sim": [
+  {
+   "drag": 48,
+   "theirs": {
+    "t": "278s",
+    "left": "42",
+    "ignition": "8457"
+   },
+   "ours": {
+    "end": "caught",
+    "t": 278,
+    "left": 42,
+    "ignition": 8453
+   }
+  },
+  {
+   "drag": 90,
+   "theirs": {
+    "t": "278s",
+    "left": "72",
+    "ignition": "4653"
+   },
+   "ours": {
+    "end": "caught",
+    "t": 278,
+    "left": 72,
+    "ignition": 4651
+   }
+  }
+ ],
+ "check_ksp": {
+  "ksp": {
+   "t": 352,
+   "left": 40.2,
+   "ign_h": 21159.4,
+   "ign_v": 1135.8,
+   "off": 0.44,
+   "speed": 0.7,
+   "burn": 62
+  },
+  "ours": {
+   "t": 359.96,
+   "left": 38.77,
+   "ign_h": 22234.53,
+   "ign_v": 1146.03,
+   "off": 0.41,
+   "speed": 0.6,
+   "burn": 67.8
+  },
+  "end": "caught"
+ },
+ "why": {
+  "only wind": {
+   "caught": 231,
+   "flights": 240,
+   "pct": 96.2,
+   "low": 93.0,
+   "high": 98.3,
+   "ends": {
+    "caught": 231,
+    "dry_wait": 9
+   },
+   "swung": 10
+  },
+  "without wind": {
+   "caught": 231,
+   "flights": 240,
+   "pct": 96.2,
+   "low": 93.0,
+   "high": 98.3,
+   "ends": {
+    "caught": 231,
+    "dry_wait": 2,
+    "dry_arms": 7
+   },
+   "swung": 19
+  },
+  "only weight": {
+   "caught": 240,
+   "flights": 240,
+   "pct": 100.0,
+   "low": 98.5,
+   "high": 100,
+   "ends": {
+    "caught": 240
+   },
+   "swung": 0
+  },
+  "without weight": {
+   "caught": 228,
+   "flights": 240,
+   "pct": 95.0,
+   "low": 91.4,
+   "high": 97.4,
+   "ends": {
+    "caught": 228,
+    "dry_wait": 7,
+    "dry_arms": 4,
+    "hit": 1
+   },
+   "swung": 31
+  },
+  "only engines": {
+   "caught": 233,
+   "flights": 240,
+   "pct": 97.1,
+   "low": 94.1,
+   "high": 98.8,
+   "ends": {
+    "caught": 233,
+    "dry_arms": 7
+   },
+   "swung": 14
+  },
+  "without engines": {
+   "caught": 227,
+   "flights": 240,
+   "pct": 94.6,
+   "low": 90.9,
+   "high": 97.1,
+   "ends": {
+    "caught": 227,
+    "dry_wait": 13
+   },
+   "swung": 6
+  },
+  "only air": {
+   "caught": 240,
+   "flights": 240,
+   "pct": 100.0,
+   "low": 98.5,
+   "high": 100,
+   "ends": {
+    "caught": 240
+   },
+   "swung": 0
+  },
+  "without air": {
+   "caught": 223,
+   "flights": 240,
+   "pct": 92.9,
+   "low": 88.9,
+   "high": 95.8,
+   "ends": {
+    "caught": 223,
+    "dry_wait": 9,
+    "dry_arms": 6,
+    "hit": 2
+   },
+   "swung": 28
+  },
+  "only sensors": {
+   "caught": 240,
+   "flights": 240,
+   "pct": 100.0,
+   "low": 98.5,
+   "high": 100,
+   "ends": {
+    "caught": 240
+   },
+   "swung": 0
+  },
+  "without sensors": {
+   "caught": 219,
+   "flights": 240,
+   "pct": 91.2,
+   "low": 86.9,
+   "high": 94.5,
+   "ends": {
+    "caught": 219,
+    "dry_wait": 12,
+    "dry_arms": 5,
+    "hit": 4
+   },
+   "swung": 30
+  },
+  "only launch": {
+   "caught": 240,
+   "flights": 240,
+   "pct": 100.0,
+   "low": 98.5,
+   "high": 100,
+   "ends": {
+    "caught": 240
+   },
+   "swung": 0
+  },
+  "without launch": {
+   "caught": 218,
+   "flights": 240,
+   "pct": 90.8,
+   "low": 86.5,
+   "high": 94.2,
+   "ends": {
+    "caught": 218,
+    "dry_wait": 16,
+    "dry_arms": 3,
+    "hit": 3
+   },
+   "swung": 26
+  }
+ },
+ "size": {
+  "standard": {
+   "caught": 221,
+   "flights": 240,
+   "pct": 92.1,
+   "low": 87.9,
+   "high": 95.2,
+   "ends": {
+    "caught": 221,
+    "dry_wait": 14,
+    "dry_arms": 3,
+    "hit": 2
+   }
+  },
+  "gps_wide_area": {
+   "caught": 221,
+   "flights": 240,
+   "pct": 92.1,
+   "low": 87.9,
+   "high": 95.2,
+   "ends": {
+    "caught": 221,
+    "dry_wait": 15,
+    "dry_arms": 2,
+    "hit": 1,
+    "low": 1
+   }
+  },
+  "drag_170": {
+   "caught": 209,
+   "flights": 240,
+   "pct": 87.1,
+   "low": 82.2,
+   "high": 91.1,
+   "ends": {
+    "caught": 209,
+    "dry_wait": 26,
+    "dry_arms": 2,
+    "hit": 2,
+    "low": 1
+   }
+  }
+ },
+ "kerbin": {
+  "caught": 997,
+  "flights": 1000,
+  "pct": 99.7,
+  "low": 99.1,
+  "high": 99.9,
+  "ends": {
+   "caught": 997,
+   "low": 3
+  },
+  "left": [
+   22.3,
+   39.4,
+   57.3
+  ],
+  "off": [
+   0.35,
+   0.39,
+   0.41
+  ],
+  "swung": 0,
+  "swung_missed": 0,
+  "weather_ok": 1983,
+  "weather": 2000
+ },
+ "fresh": {
+  "autopilot": {
+   "caught": 890,
+   "flights": 1000,
+   "pct": 89.0,
+   "low": 86.9,
+   "high": 90.9,
+   "ends": {
+    "caught": 890,
+    "dry_wait": 75,
+    "dry_arms": 18,
+    "dry_other": 2,
+    "hit": 9,
+    "low": 2,
+    "nosep": 4
+   },
+   "swung": 155,
+   "left": [
+    15.7,
+    59.1,
+    85.3
+   ]
+  },
+  "autopilot-try": {
+   "caught": 983,
+   "flights": 1000,
+   "pct": 98.3,
+   "low": 97.3,
+   "high": 99.0,
+   "ends": {
+    "caught": 983,
+    "dry_wait": 11,
+    "dry_other": 2,
+    "nosep": 4
+   },
+   "swung": 98,
+   "left": [
+    29.0,
+    57.9,
+    83.3
+   ]
+  },
+  "fixed": 93,
+  "broken": 0
+ },
+ "kerbin_try": {
+  "caught": 300,
+  "flights": 300,
+  "pct": 100.0,
+  "low": 98.8,
+  "high": 100,
+  "ends": {
+   "caught": 300
+  }
+ }
+}
