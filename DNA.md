@@ -89,6 +89,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 30 of 32 returns.
+- `starship-v4/forecast` holds a prediction of SpaceX's first V4 flight, dated 31 December 2026, to compare with the real one. **[owner]** The booster lets go at about T+2:09 at 40 km, 10 s sooner and 15 km lower than on Flight 16. Simulated, and learned from Flights 12 to 16. It is not a prediction for the game: our V4 in KSP has its own figures there. Don't run it again after V4 has flown.
 
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
