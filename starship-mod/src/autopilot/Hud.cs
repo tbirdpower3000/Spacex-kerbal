@@ -8,7 +8,7 @@ class ShipPilot {
     public Vessel v; public Part hull; public ShipGuide guide; public ShipOrder order; public Flight now; public ModuleBoosterReturn booster; public bool on; public string dropped = ""; float set = -1; double cda = 240; readonly List<ModuleEnginesFX> sl = new List<ModuleEnginesFX>(), vac = new List<ModuleEnginesFX>(); int parts = -1; CelestialBody body; World world;
     public bool Good { get { return v != null && hull != null && hull.vessel == v; } }
     /// A space station in orbit, even one still joined to the Starship that carried it up: nothing here flies it. On the way up it is just cargo.
-    static bool Station(Vessel v) { return (v.situation == Vessel.Situations.ORBITING || v.situation == Vessel.Situations.ESCAPING) && v.ctrlState.mainThrottle < .01f && v.parts.Any(p => p.partInfo.name.StartsWith("WheelStation.")) && !v.parts.Any(p => p.partInfo.name == U.Cluster); }
+    static bool Station(Vessel v) { return (v.situation == Vessel.Situations.ORBITING || v.situation == Vessel.Situations.ESCAPING) && v.ctrlState.mainThrottle < .01f && v.parts.Any(p => p.partInfo.name.StartsWith("WheelStation.") || p.partInfo.name == "StationBuild.hub") && !v.parts.Any(p => p.partInfo.name == U.Cluster); }
     public static Part Hull(Vessel v) { return v == null || !v.loaded || Station(v) ? null : v.parts.FirstOrDefault(p => p.partInfo.name == U.Ship); }
     public ShipPilot(Vessel v, Part hull) { this.v = v; this.hull = hull; v.OnPreAutopilotUpdate += Touch; v.OnFlyByWire += Fly; }
     public void Off() { if (v != null) { v.OnPreAutopilotUpdate -= Touch; v.OnFlyByWire -= Fly; } }
@@ -221,7 +221,7 @@ public class Hud : MonoBehaviour, IPen {
         Aim(v); if (Time.realtimeSinceStartup < next) return; next = Time.realtimeSinceStartup + .15f; Fill(v);
     }
     void Tanks(Vessel v) {
-        if (b != null && b.vessel != null) boostFull = Math.Max(1, Cap(b.vessel, "StarshipV3.boost")); if (pilot != null) shipFull = Math.Max(1, Cap(v, "StarshipV3.ship"));
+        if (b != null && b.vessel != null) boostFull = Math.Max(1, Cap(b.vessel, "StarshipV3.boost")); if (pilot != null) shipFull = Math.Max(1, Cap(v, "StarshipV3.ship") + Cap(v, "StationBuild.cargo"));
         blocked = false; if (v.situation == Vessel.Situations.PRELAUNCH) { var t = Tower.Find(v.mainBody); if (t != null) foreach (var o in FlightGlobals.Vessels) if (o != v && o.vesselType != VesselType.Debris && (o.GetWorldPos3D() - (Vector3d)t.Catch).magnitude < 60 && o.vesselType != VesselType.EVA && o.vesselType != VesselType.Flag) blocked = true; if (t != null) foreach (var o in FlightGlobals.Vessels) if (o != v && o.loaded && o.FindPartModulesImplementing<ModuleBoosterReturn>().Any(m => m.caught) && (o.GetWorldPos3D() - (Vector3d)t.Catch).magnitude < 150) blocked = true; }
     }
     static double Room(Part q) { double f = 0; foreach (var r in q.Resources) if (r.resourceName == "LiquidFuel" || r.resourceName == "Oxidizer") f += r.maxAmount * r.info.density; return f; } static double Cap(Vessel v, string kind) { double f = 0; foreach (var q in v.parts) if (q.partInfo.name.StartsWith(kind)) f += Room(q); return f; }
