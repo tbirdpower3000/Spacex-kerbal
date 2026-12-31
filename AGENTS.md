@@ -16,6 +16,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
+| `flight-replay/` | Web page that plays KSP flights next to the real Flight 16. `build.py` makes `flights.js`, `node check.js` tests it |
 
 ## The models and SpaceX, in brief
 

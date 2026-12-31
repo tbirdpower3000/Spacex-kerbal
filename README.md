@@ -51,6 +51,7 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoo
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
+| `flight-replay` | [Web page that plays KSP flights next to the real Flight 16](flight-replay/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 
 Some notes mention a `release/` folder. Those are older test builds and aren't kept here.
@@ -78,7 +79,7 @@ The pictures need Blender's Python package, `bpy` 4.2. Each folder's notes give 
 
 ## Credits
 
-- Flight telemetry in `starship-sim/data`: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
+- Flight telemetry in `starship-sim/data` and `flight-replay/flights.js`: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
 - Starship sizes: [spacecraft-models/starship](https://github.com/spacecraft-models/starship/blob/main/dimensions.md). The F-104's shape comes from the GEO-VR project by the same owner, [Apache 2.0 licence](f104/src/LICENSE-geo-vr.txt). Other sources are named in each folder's notes.
 
 No licence has been chosen for the mod yet.

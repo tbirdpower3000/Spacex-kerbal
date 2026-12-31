@@ -12,7 +12,7 @@ Key facts, as of 2026-12-31:
 - Checked outside the game only: launch windows for meeting a ship in orbit, Starship's catch by the tower, the lights and the F-104.
 - Not finished: Starship's own flight back to Starbase was flown once. It ran out of fuel near the tower and hit the ground at 29.5 m/s. Automatic docking was tried once and ran out of fuel before reaching the other ship. The corrected versions have not been flown.
 - Accuracy: main sizes are published figures. Smaller shapes are estimates from photos. The crew cabin, landing legs and steering thrusters are the project's own design. Weights and thrust on Kerbin are tuned for play and are not SpaceX data.
-- Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` is by another author under the MIT licence, and the F-104 is based on a model from the GEO-VR project under Apache 2.0.
+- Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` and `flight-replay/flights.js` is by another author under the MIT licence, and the F-104 is based on a model from the GEO-VR project under Apache 2.0.
 
 ## How the 3D models are made
 
@@ -53,5 +53,6 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 ## Optional
 
 - [Checks against real flights](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-sim/README.md): comparison with webcast telemetry of Starship Flights 11 to 16
+- [Flight 16 replay](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-replay/README.md): a web page that plays KSP flights next to the real Flight 16
 - [Refueling study](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/orbital-refueling/README.md): the numbers behind moving fuel between ships
 - [Source code on GitHub](https://github.com/tbirdpower3000/spacex-kerbal)

@@ -129,6 +129,12 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Compares our numbers with webcast readings of Flights 11 to 16. Flight 16, where both ships were caught, is the one we follow. **[ours]**
 - KSP's own drag is about 2 to 3 times too high for the ship's re-entry and 3 to 4 times too low for the falling booster. This is calculated, not measured in the game.
 
+### Flight replay: `flight-replay`
+
+- A web page that plays our KSP flights next to the real Flight 16, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
+- It opens recordings from the game's flight recorder directly. Flight 16's side is webcast readings, not SpaceX data.
+- "Scaled to the planet" divides speed by low-orbit speed over the ground (7,363 m/s on Earth, 2,041 m/s on Kerbin) and height by 100 km or 70 km. **[ours]**
+
 ## 5. What has really been tried
 
 As of 2026-12-31. Update a row when the game's log shows it.
