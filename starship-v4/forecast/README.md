@@ -41,7 +41,7 @@ All 24 figures are in `prediction.json`. "Likely" holds 8 of 10 simulated flight
 
 ## Our V4 in the game is a separate prediction
 
-`ingame.py` flies the mod's V4 with the autopilot, in the autopilot's own simulator, on the real Earth, and writes `ingame.json`. With 50 t of cargo it separates at T+2:07, 45 km and 4,670 km/h, and stops its engines at T+7:23. It has not been flown in the game. The ship's flight home is left out: on 31 December 2026 the game's drag at orbital speed was up to 1.9 times our simulator's.
+`ingame.py` flies the mod's V4 with the autopilot, in the autopilot's own simulator, on the real Earth, and writes `ingame.json`. With 50 t of cargo it separates at T+2:07, 45 km and 4,670 km/h, and stops its engines at T+7:23. These are simulator figures: a crewed V4 has flown once in the game, on the real Earth, and crashed on its way home. The ship's flight home is left out: on 31 December 2026 the game's drag at orbital speed was up to 1.9 times our simulator's.
 
 ## When V4 has flown
 
