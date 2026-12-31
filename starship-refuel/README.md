@@ -19,13 +19,20 @@ Unofficial, fan-made, our own models. Needs the StarshipV3 parts, including the 
 Physical time warp (Alt + .) works. In fast warp the transfer pauses, because KSP can't push the ships there and the liquid would float off.
 "Settling rules: Off" skips settling and moves fuel 20 times faster, for quick tests.
 
+## Launch windows
+- On the pad of a world with air, with a ship in orbit set as target (or else the nearest one whose port fits), a refueling port's right-click menu and the HUD show when to launch, e.g. "Launch in 12 min for Starship V3 Refuelable", the heading, and "Skip to the launch window", which warps to 30 s before.
+- `Launch.cs` weighs three things: the pad passing under the other ship's orbit, the other ship being the right distance ahead when the climb ends, and the wait (25 minutes count as 1 m/s of fuel). It aims to arrive about 15 km behind.
+- How far the ship falls behind during the climb: 27.5 degrees on Kerbin, measured in two recorded autopilot flights (27.2 and 28.0); 19 degrees on the real Earth, from the autopilot's simulator only. The plugin measures each later climb and adjusts (`PluginData/climbs.txt`).
+- Check (`LaunchSim.cs`): 90 of 90 met the other ship. Kerbin: about 125 m/s after a window, about 500 m/s after launching due east at a random time. Not yet used in KSP.
+
 ## Automatic docking
 - From another orbit (`Meet.cs`): matches the orbit's tilt, waits for the right moment, burns onto a transfer orbit (Lambert's problem, the same sum real missions solve), makes a small correction, brakes 500 m behind the other ship. With the HUD's "Auto time warp" switch on (or without the HUD) it skips the wait with KSP's own time warp. With it off, warp by hand or press "Skip the wait" in the port's menu; it slows the warp down before each burn. The other ship is never moved.
 - Close in (`Dock.cs`): goes round the other ship at a safe distance, stops 30 m out in front of the port, lines up, comes in slower and slower, touches at about 0.08 m/s. If it drifts out of line it backs off and tries again.
 - Everything is done with the main engines and the steering thrusters, which burn fuel, and the reaction wheels, which turn the ship. No orbit or position is ever set. The ports' own magnets are turned nearly off meanwhile.
 - Any flight key (turning, sliding, throttle) hands the ship back at once with SAS on. "Stop docking" does the same.
+- Time warp is held while it burns, corrects or docks, because fast warp carries the ship along its orbit without thrust. If it still ends up far off it plans again, and it stops by itself if it uses clearly more fuel than planned.
 - It refuses when the fuel above "Keep for own use" isn't enough, and drops nothing: separate the booster first.
-- In simulation (`DockSim.cs`, `MeetSim.cs`): 300 of 300 random dockings and 200 of 200 random meetings worked. The simulation has KSP's thruster rules and gravity but not its joints, collisions or time steps. Not yet flown in KSP.
+- In simulation (`DockSim.cs`, `MeetSim.cs`): 300 of 300 random dockings and 200 of 200 random meetings worked, and 120 of 120 meetings with eight careless time jumps each. The simulation has KSP's thruster rules and gravity but not its joints, collisions or time steps. First KSP flight (2026-12-31): plane, transfer burn and first correction worked; time warp during the next correction carried it past the braking point and it burned its fuel chasing. Fixed since, not yet flown again.
 
 ## What is real and what isn't
 Real or from the study (orbital-refueling/): docking back to back, 0.0001 g push, about 16 minutes of settling, 150 and 425 kg/s, 1.1 % lost as pushing gas, flow slowed near empty, boil-off 0.62 t/day insulated and 6.5 t/day bare.

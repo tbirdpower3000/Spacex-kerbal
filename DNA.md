@@ -114,7 +114,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - The method comes from our study: dock back to back, push the pair gently at 0.0001 g so the fuel settles, and move it by tank pressure. **[ours]**
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
-- Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s.
+- Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. **[ours]**
+- On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on two flights) and 19 degrees on the real Earth (simulated only).
 
 ### Moon lander: `starship-moon`
 
@@ -146,7 +147,8 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
-| Automatic docking, automatic time warp, lights, F-104 | Checked outside the game only |
+| Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
+| Launch windows, automatic time warp, lights, F-104 | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading

@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches by the tower, and one launch on the real Earth. Checked outside the game only: automatic docking, Starship's catch by the tower, the lights and the F-104. Starship's own flight back from orbit has been flown once and crashed near the tower; the fix hasn't been flown. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches by the tower, and one launch on the real Earth. Checked outside the game only: launch windows, Starship's catch by the tower, the lights and the F-104. Starship's own flight back from orbit has been flown once and crashed near the tower, and automatic docking has been tried once and ran out of fuel before it got there. The fixes haven't been flown. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
