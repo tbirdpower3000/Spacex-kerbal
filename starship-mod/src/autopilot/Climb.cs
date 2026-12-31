@@ -47,7 +47,7 @@ namespace StarshipAutopilot
             bool big = w.radius > 3e6;
             orbit = w.top > 0 ? w.top * (big ? 1.45 : 1.45) : 30000;
             turnEnd = .5 * w.top;
-            lowest = big ? 28 : 35;
+            lowest = Lowest(w, 1);
             twoBurns = !big;
             V3 up = r.Unit;
             normal = V3.Cross(up, V3.Cross(w.spin, up).Unit).Unit;
@@ -60,6 +60,16 @@ namespace StarshipAutopilot
         V3 letGoNose; // where the ship pointed when it was let go
         double letGoSpeed, // its level speed then, m/s
             letGoAt; // and its height, m
+
+        /// The first stage's lean when it's complete, degrees above level. Starship V4 is so heavy for its booster that
+        /// Super Heavy lets go lower and slower; on the Earth it climbs steeper, to have room to turn round and fly
+        /// home. Our own choice, from simulated launches (starship-v4/README.md).
+        public static double Lowest(World w, double size)
+        {
+            if (w.radius < 3e6)
+                return 35;
+            return size > 1.2 ? 40 : 28;
+        }
 
         /// The autopilot's first-stage throttle. 95 % on a planet the Earth's size keeps our climb close to the real
         /// flights, whose engines push a little less than ours (starship-measure/README.md; the project owner's

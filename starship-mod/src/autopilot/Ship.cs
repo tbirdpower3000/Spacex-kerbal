@@ -39,7 +39,7 @@ namespace StarshipAutopilot
         public double thrust; // push of what's lit now, flat out, kN
         public double ve; // its exhaust speed, m/s
         public double f3; // push of three ship engines here, kN
-        public double f6; // and of six, kN
+        public double f6; // and of all of them, six on V3 and nine on V4, kN
         public double ve3; // exhaust speed of the three, m/s
         public double height; // the ship's foot above the ground, m
         public double spinUp; // turning speed gained each second, rad/s2
@@ -47,9 +47,16 @@ namespace StarshipAutopilot
         public double cda; // drag area lying flat, m2
         public double low3; // push of three engines at the ground, kN
         public double low6; // and of six, kN
+        public double sets; // how many times the three's fuel all of them burn: 2 with three vacuum engines, 3 with V4's six; 0 counts as 2
+        public double size; // how much longer the ship is than V3, for the air's push on it: 1.34 for V4; 0 counts as 1
         public bool booster; // Super Heavy is still attached
         public bool ground; // standing on something
         public double time; // game time, s
+
+        public double Size
+        {
+            get { return size > 0 ? size : 1; }
+        }
     }
 
     public class ShipOrder
@@ -83,6 +90,7 @@ namespace StarshipAutopilot
         public double off; // height above it where the slow part starts, m
         public double v0 = 1.5; // speed to have there, m/s
         public double share = .95; // share of the braking it plans with
+        double size = 1; // the ship's length over V3's, for the air's push
         double sea; // air pressure at sea level, kPa
         double[] sq = new double[1]; // squares of the speeds to have, every dh metres
         const double dh = 20;
@@ -143,18 +151,19 @@ namespace StarshipAutopilot
             setN = n;
             setArms = arms;
             m = s.mass;
+            size = s.Size;
             this.g = g;
-            ve = Exhaust(s.ve3 > 100 ? s.ve3 : 3200, s.f3, n == 3 ? s.f3 : s.f6);
+            ve = Exhaust(s.ve3 > 100 ? s.ve3 : 3200, s.f3, n == 3 ? s.f3 : s.f6, s.sets);
             ground = floor;
             SetThrust(s, n);
             SetSpeeds(arms);
         }
 
-        /// Exhaust speed of all six engines, from that of the three and both pushes. A vacuum engine burns about as
+        /// Exhaust speed of all the engines, from that of the three and both pushes. A vacuum engine burns about as
         /// much as a sea-level one, but near the ground it pushes only a third as hard.
-        public static double Exhaust(double ve3, double three, double all)
+        public static double Exhaust(double ve3, double three, double all, double sets)
         {
-            return all < 1.02 * three || three < 1 ? ve3 : ve3 * all / (2 * three);
+            return all < 1.02 * three || three < 1 ? ve3 : ve3 * all / ((sets > 1 ? sets : 2) * three);
         }
 
         /// The engines' push at the ground and in space, worked out from the push here.
@@ -202,7 +211,7 @@ namespace StarshipAutopilot
 
         double Held(double v, double h)
         {
-            return w.top <= 0 || h > w.top ? 0 : .5 * At(Math.Max(0, h)).rho * v * v / 1000 * 60 / m;
+            return w.top <= 0 || h > w.top ? 0 : .5 * At(Math.Max(0, h)).rho * v * v / 1000 * 60 * size / m;
         } // what the air alone takes off, m/s2, a little low
 
         public double Engines(double h)
@@ -274,9 +283,9 @@ namespace StarshipAutopilot
                     );
                 V3 lean = n.Off(back);
                 double b = Math.Atan2(lean.Mag, V3.Dot(n, back));
-                V3 a = n * (th * F / mass) + back * (q * Drag(b, q) / mass) - u * g;
+                V3 a = n * (th * F / mass) + back * (q * size * Drag(b, q) / mass) - u * g;
                 if (lean.Mag > .01)
-                    a = a - lean.Unit * (q * Side(b, q) / mass);
+                    a = a - lean.Unit * (q * size * Side(b, q) / mass);
                 side = side + a.Off(u) * dt;
                 dn -= V3.Dot(a, u) * dt;
                 at = at + side * dt;
@@ -366,9 +375,10 @@ namespace StarshipAutopilot
         {
             if (ret == null)
                 return;
+            ret.Resize(s.Size);
             burn.swing = SwingTime(s.spinUp);
             if (ret.burn != burn || ret.way < Way.Coast)
-                burn.Set(w, s, Three(s.f3, s.mass, g) ? 3 : 6, g, ret.goal.Mag - w.radius, ret.arms);
+                burn.Set(w, s, Three(s.f3, s.mass, Surface) ? 3 : 6, g, ret.goal.Mag - w.radius, ret.arms);
             ret.burn = burn;
         }
 
@@ -381,6 +391,7 @@ namespace StarshipAutopilot
                 o.step = Step.Down;
                 return;
             }
+            set = 0;
             o.step = Step.Pad;
             o.nose = up;
             o.aim = true;
@@ -407,6 +418,7 @@ namespace StarshipAutopilot
             {
                 home = true;
                 landing = burning = false;
+                set = 0;
             }
             else if (home || vy < -30 && s.throttle < .02)
                 landing = true;
@@ -420,6 +432,7 @@ namespace StarshipAutopilot
         void Rise(Flight s, ShipOrder o)
         {
             climb.push = push;
+            climb.lowest = Climb.Lowest(w, s.Size);
             if (plane.Mag > .5)
                 climb.Follow(plane);
             Order c = climb.Step(s.r, s.v, s.mass, s.thrust, s.ve, s.booster);
@@ -462,7 +475,7 @@ namespace StarshipAutopilot
                 return -1;
             double dry = s.mass - s.prop,
                 g = w.mu / w.radius / w.radius,
-                cda = s.cda > 50 ? s.cda : 240,
+                cda = s.cda > 50 ? s.cda : 240 * s.Size,
                 keep = 40;
             Air A = w.air(1000);
             for (int i = 0; i < 4; i++)
@@ -470,7 +483,7 @@ namespace StarshipAutopilot
                 double m = dry + keep * .4,
                     F = Three(s.low3, m, g) ? s.low3 : Math.Max(s.low6, 1.3 * g * m),
                     // a heavy ship starts on six engines and finishes on three
-                    ve = s.ve3 + .6 * (Burner.Exhaust(s.ve3, s.low3, F) - s.ve3),
+                    ve = s.ve3 + .6 * (Burner.Exhaust(s.ve3, s.low3, F, s.sets) - s.ve3),
                     brake = Math.Min(7, .75 * (F / m - g)),
                     v = Math.Sqrt(2 * m * 1000 * g / (A.rho * cda)),
                     t = v / Math.Max(.5, brake) + SwingTime(s.spinUp);
@@ -570,17 +583,25 @@ namespace StarshipAutopilot
                 BellyFirst(s, o, f.up);
         }
 
+        /// Gravity on the ground, m/s2: the engines are chosen for the landing, not for where the ship is now.
+        double Surface
+        {
+            get { return w.mu / w.radius / w.radius; }
+        }
+
         /// Are the three sea-level engines strong enough to land on? All six burn twice as much for a third more push.
         static bool Three(double push, double mass, double g)
         {
             return push / mass > 1.5 * g;
         }
 
-        /// The engines to land on. Once lit: up to six if the three grow too weak, down to three when they can finish.
+        /// The engines to land on. While falling: three stay chosen unless they really are too weak, because thicker
+        /// air takes some of their push, and changing its mind halfway moves the place it aims for by hundreds of
+        /// metres. Once lit: up to six if the three grow too weak, down to three when they can finish.
         int PickEngines(Flight s, double g)
         {
             if (!burning || set == 0)
-                return Three(s.f3, s.mass, g) ? 3 : 6;
+                return Three(s.f3, s.mass, Surface) || set == 3 && s.f3 / s.mass > 1.35 * Surface ? 3 : 6;
             if (set == 3)
                 return s.f3 / s.mass > 1.2 * g ? 3 : 6;
             return ThreeCanFinish(s, g) ? 3 : 6;
@@ -601,7 +622,7 @@ namespace StarshipAutopilot
         /// The height to flip at, and whether that moment has come.
         void TimeToLight(Flight s, ShipOrder o, Descent f, bool noAir)
         {
-            double cda = s.cda > 50 ? s.cda : 240;
+            double cda = s.cda > 50 ? s.cda : 240 * s.Size;
             o.flipAt = noAir ? 0 : Room(-f.vy, f.h - s.height, s.mass, f.g, s.spinUp, cda) * 1.1 + (f.arm ? 80 : 40);
             if (!burning && f.vy < -20 && s.v.Mag < 400)
             {
@@ -692,7 +713,7 @@ namespace StarshipAutopilot
                 sp = s.v.Mag,
                 q = w.top > 0 && f.h < w.top ? .5 * w.air(Math.Max(0, f.h)).rho * sp * sp / 1000 : 0,
                 power = Math.Max(.3, Math.Min(1, ay * s.mass / f.F)) * f.F,
-                wins = power - 640 * q;
+                wins = power - 640 * s.Size * q;
             V3 e = (ret.goal - s.r).Off(f.up) - burn.Carry(f.up, H, s.v.Off(f.up), -f.vy, s.mass, s.nose, out T);
             ret.way = Way.Land;
             ret.goal = spot;

@@ -179,7 +179,7 @@ public class Recorder : MonoBehaviour {
     static string Role(Vessel v) {
         bool boost = false, ship = false, moon = false, jet = false;
         foreach (var p in v.parts) {
-            string n = p.partInfo == null ? "" : p.partInfo.name;
+            string n = Plain(p);
             if (n == "StarshipV3.boostCluster")
                 boost = true;
             else if (n == "StarshipV3.shipEngine" || n == "StarshipRefuel.depotEngine")
@@ -193,8 +193,10 @@ public class Recorder : MonoBehaviour {
     }
     /// A big loose piece of one of our craft: a tonne or more
     static bool Ours(Vessel v) { return v.totalMass > 1 && v.parts.Any(p => Own(p)); }
+    /// A V4 part does the same job as the V3 part of that name.
+    static string Plain(Part p) { return p.partInfo == null ? "" : p.partInfo.name.Replace("StarshipV4.", "StarshipV3."); }
     static bool Own(Part p) {
-        string n = p.partInfo == null ? "" : p.partInfo.name;
+        string n = Plain(p);
         return n.StartsWith("StarshipV3.") || n.StartsWith("StarshipRefuel.") || n.StartsWith("StarshipMoon.") || n.StartsWith("F104.");
     }
     static double Fuel(Vessel v) {
@@ -208,7 +210,7 @@ public class Recorder : MonoBehaviour {
     static double Lean(Vessel v) { return v.rootPart == null ? 0 : Vector3d.Angle(Nose(v), v.upAxis); }
     static Vector3d Nose(Vessel v) {
         foreach (var p in v.parts)
-            if (p.partInfo != null && (p.partInfo.name.StartsWith("StarshipV3.boostTank") || p.partInfo.name.StartsWith("StarshipV3.shipTank") ||
+            if (p.partInfo != null && (Plain(p).StartsWith("StarshipV3.boostTank") || Plain(p).StartsWith("StarshipV3.shipTank") ||
                                        p.partInfo.name == "StarshipRefuel.depotTank" || p.partInfo.name == "StarshipMoon.landerTank"))
                 return p.partTransform.up;
         return v.ReferenceTransform.up;

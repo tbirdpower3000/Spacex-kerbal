@@ -12,6 +12,7 @@ def picture(p):
 shutil.rmtree(N, ignore_errors=True); G = os.path.join(N, "GameData"); cp = lambda a, b: shutil.copytree(os.path.join(R, a), b, dirs_exist_ok=True)
 cp("starship-mod/out/KSP/GameData/StarshipV3", os.path.join(G, "StarshipV3")); cp("starbase-jsc/out/GameData/StarbaseJSC", os.path.join(G, "StarbaseJSC")); cp("starship-refuel/out/GameData/StarshipRefuel", os.path.join(G, "StarshipRefuel")); cp("starship-moon/out/GameData/StarshipMoon", os.path.join(G, "StarshipMoon"))
 shutil.move(os.path.join(G, "StarshipV3", "Ships"), os.path.join(N, "Ships")); cp("starship-refuel/out/crafts", os.path.join(N, "Ships", "VAB")); cp("starship-refuel/out/crafts-real-earth", os.path.join(N, "Ships-real-Earth", "VAB"))
+cp("starship-v4/out/GameData/StarshipV4", os.path.join(G, "StarshipV4")); cp("starship-v4/out/crafts", os.path.join(N, "Ships", "VAB")); cp("starship-v4/out/crafts-real-earth", os.path.join(N, "Ships-real-Earth", "VAB"))
 cp("starship-moon/out/crafts", os.path.join(N, "Ships", "VAB")); cp("starship-moon/out/crafts-real-earth", os.path.join(N, "Ships-real-Earth", "VAB"))
 cp("f104/out/GameData/F104", os.path.join(G, "F104")); cp("f104/out/crafts", os.path.join(N, "Ships", "SPH"))
 os.makedirs(os.path.join(G, "StarshipGauge", "Plugins")); shutil.copy(os.path.join(R, "starship-gauge/out/plugin/StarshipGauge.dll"), os.path.join(G, "StarshipGauge", "Plugins"))

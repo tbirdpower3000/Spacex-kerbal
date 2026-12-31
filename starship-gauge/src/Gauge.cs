@@ -63,8 +63,9 @@ namespace StarshipGauge
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class Gauge : MonoBehaviour, IPen
     {
-        const string Hulls = "StarshipV3.shipEngine StarshipMoon.landerEngine StarshipRefuel.depotEngine",
-            Booster = "StarshipV3.boostCluster";
+        const string Hulls = "StarshipV3.shipEngine StarshipV4.shipEngine StarshipMoon.landerEngine StarshipRefuel.depotEngine",
+            Booster = "StarshipV3.boostCluster StarshipV4.boostCluster";
+        const double Longer = 1.34; // a V4 ship's length over V3's, as in the autopilot's Hud.cs
         readonly Card card = new Card();
         readonly Watch watch = new Watch();
         readonly Shelf shelf = new Shelf();
@@ -322,7 +323,7 @@ namespace StarshipGauge
                 best = Math.Max(best, isp);
                 all += F;
                 allFlow += F / isp;
-                if (e.part.partInfo.name.StartsWith("StarshipV3.raptor"))
+                if (Plain(e.part).StartsWith("StarshipV3.raptor"))
                 {
                     push += F;
                     flow += F / isp;
@@ -336,6 +337,12 @@ namespace StarshipGauge
             s.push = Math.Max(1, push);
             s.ve = flow > 0 ? push / flow * 9.80665 : 3300;
             s.dockVe = best > 0 ? best * 9.80665 : 3300;
+        }
+
+        /// A V4 part does the same job as the V3 part of that name.
+        static string Plain(Part p)
+        {
+            return p.partInfo.name.Replace("StarshipV4.", "StarshipV3.");
         }
 
         /// The autopilot's own sum for braking, flipping and landing at home. Same readings as its display uses (Hud.cs, ShipPilot.Read).
@@ -352,6 +359,9 @@ namespace StarshipGauge
                 l6 = 0,
                 f3 = 0,
                 f6 = 0,
+                grip = .259,
+                vacs = 0,
+                size = v.parts.Exists(q => q.partInfo.name == "StarshipV4.shipEngine") ? Longer : 1,
                 isp3 = 300,
                 arm = 18;
             Part hull = v.parts.Find(q => Hulls.Contains(q.partInfo.name));
@@ -361,12 +371,13 @@ namespace StarshipGauge
                 double vac = Math.Max(1, e.atmosphereCurve.Evaluate(0)),
                     low = e.maxThrust * Math.Max(1, e.atmosphereCurve.Evaluate((float)sea)) / vac,
                     now = Math.Max(1, e.atmosphereCurve.Evaluate((float)p));
-                if (e.part.partInfo.name == "StarshipV3.raptorVac")
+                if (Plain(e.part) == "StarshipV3.raptorVac")
                 {
                     l6 += low;
                     f6 += e.maxThrust * now / vac;
+                    vacs++;
                 }
-                if (e.part.partInfo.name != "StarshipV3.raptorSl")
+                if (Plain(e.part) != "StarshipV3.raptorSl")
                     continue;
                 l3 += low;
                 l6 += low;
@@ -376,13 +387,16 @@ namespace StarshipGauge
                 arm = first ? d : Math.Max(arm, d);
                 if (first)
                     isp3 = now;
+                var gimbal = e.part.FindModuleImplementing<ModuleGimbal>();
+                if (gimbal != null)
+                    grip = Math.Sin(gimbal.gimbalRange * Math.PI / 180);
                 first = false;
             }
             if (first)
                 return null;
             var guide = new AP.ShipGuide(world, new AP.V3(world.radius + 1e5, 0, 0)) { arms = Find(v, "ModuleShipCatch") != null, landing = v.altitude < world.top && v.verticalSpeed < 0 };
-            double spin = (.8 * f3 * .259 * arm + 2000) / Math.Max(1, v.MOI.x);
-            return (dry, low, high) => guide.Reserve(new AP.Flight { mass = dry + fuel, prop = fuel, low3 = l3, low6 = l6, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), ve3 = isp3 * 9.80665, spinUp = spin, cda = 240 }, low, high);
+            double spin = (.8 * f3 * grip * arm + 2000) / Math.Max(1, v.MOI.x);
+            return (dry, low, high) => guide.Reserve(new AP.Flight { mass = dry + fuel, prop = fuel, low3 = l3, low6 = l6, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), ve3 = isp3 * 9.80665, spinUp = spin, cda = 240 * size, size = size, sets = 1 + vacs / 3 }, low, high);
         }
 
         /// The planet's air as a table, the same way the autopilot reads it (Autopilot.cs, U.Planet).

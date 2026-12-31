@@ -1,0 +1,70 @@
+{
+ "launches": [
+  {
+   "world": "kerbin",
+   "cargo_t": 0,
+   "separation_km": 29.0,
+   "orbit": true,
+   "ship_fuel_left_t": 361.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 387.0,
+   "booster_fuel_left_t": 29.0
+  },
+  {
+   "world": "kerbin",
+   "cargo_t": 100,
+   "separation_km": 27.0,
+   "orbit": true,
+   "ship_fuel_left_t": 315.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 376.0,
+   "booster_fuel_left_t": 34.0
+  },
+  {
+   "world": "kerbin",
+   "cargo_t": 200,
+   "separation_km": 26.0,
+   "orbit": true,
+   "ship_fuel_left_t": 274.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 348.0,
+   "booster_fuel_left_t": 26.0
+  },
+  {
+   "world": "earth",
+   "cargo_t": 0,
+   "separation_km": 47.0,
+   "orbit": true,
+   "ship_fuel_left_t": 282.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 446.0,
+   "booster_fuel_left_t": 51.0
+  },
+  {
+   "world": "earth",
+   "cargo_t": 100,
+   "separation_km": 44.0,
+   "orbit": true,
+   "ship_fuel_left_t": 187.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 446.0,
+   "booster_fuel_left_t": 53.0
+  },
+  {
+   "world": "earth",
+   "cargo_t": 200,
+   "separation_km": 41.0,
+   "orbit": true,
+   "ship_fuel_left_t": 90.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 443.0,
+   "booster_fuel_left_t": 54.0
+  }
+ ],
+ "ship_home": "caught in 30 of 32 flights, 2 landed beside the tower",
+ "missed": [
+  "ship landing Earth, 17 t of fuel, 0 t of cargo, by hand: flip at 612 m, touches down at 0.6 m/s, sideways 2.6, leaning 11 deg, burnt 9 t",
+  "return Kerbin from 100 km, 209 t of fuel, 0 t of cargo, drag x1.15 lift x0.8, tilted 0: waits 0.3 h, -8 km to the side of 25, belly flop from 235 m off, flip 65 m off at 4500 m, flip 442 m off at 2618 m, lands 335 m off at 3.2 m/s, leaning 2 deg, 98 t left, hardest air 17 kPa",
+  "needs 19 t: return Earth from 360 km, 19 t of fuel, 0 t of cargo, drag x1 lift x1, tilted 0: waits 0.4 h, 124 km to the side of 245, belly flop from 6 m off, flip 3 m off at 980 m, lands 16 m off at 3.5 m/s, leaning 1 deg, 3 t left, hardest air 7 kPa"
+ ]
+}
