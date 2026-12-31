@@ -351,6 +351,7 @@ namespace StarshipGauge
                 l3 = 0,
                 l6 = 0,
                 f3 = 0,
+                f6 = 0,
                 isp3 = 300,
                 arm = 18;
             Part hull = v.parts.Find(q => Hulls.Contains(q.partInfo.name));
@@ -358,15 +359,19 @@ namespace StarshipGauge
             foreach (ModuleEnginesFX e in v.FindPartModulesImplementing<ModuleEnginesFX>())
             {
                 double vac = Math.Max(1, e.atmosphereCurve.Evaluate(0)),
-                    low = e.maxThrust * Math.Max(1, e.atmosphereCurve.Evaluate((float)sea)) / vac;
+                    low = e.maxThrust * Math.Max(1, e.atmosphereCurve.Evaluate((float)sea)) / vac,
+                    now = Math.Max(1, e.atmosphereCurve.Evaluate((float)p));
                 if (e.part.partInfo.name == "StarshipV3.raptorVac")
+                {
                     l6 += low;
+                    f6 += e.maxThrust * now / vac;
+                }
                 if (e.part.partInfo.name != "StarshipV3.raptorSl")
                     continue;
                 l3 += low;
                 l6 += low;
-                double now = Math.Max(1, e.atmosphereCurve.Evaluate((float)p));
                 f3 += e.maxThrust * now / vac;
+                f6 += e.maxThrust * now / vac;
                 double d = Vector3.Dot(v.CoM - e.part.partTransform.position, hull.partTransform.up);
                 arm = first ? d : Math.Max(arm, d);
                 if (first)
@@ -377,7 +382,7 @@ namespace StarshipGauge
                 return null;
             var guide = new AP.ShipGuide(world, new AP.V3(world.radius + 1e5, 0, 0)) { arms = Find(v, "ModuleShipCatch") != null, landing = v.altitude < world.top && v.verticalSpeed < 0 };
             double spin = (.8 * f3 * .259 * arm + 2000) / Math.Max(1, v.MOI.x);
-            return (dry, low, high) => guide.Reserve(new AP.Flight { mass = dry + fuel, prop = fuel, low3 = l3, low6 = l6, ve3 = isp3 * 9.80665, spinUp = spin, cda = 240 }, low, high);
+            return (dry, low, high) => guide.Reserve(new AP.Flight { mass = dry + fuel, prop = fuel, low3 = l3, low6 = l6, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), ve3 = isp3 * 9.80665, spinUp = spin, cda = 240 }, low, high);
         }
 
         /// The planet's air as a table, the same way the autopilot reads it (Autopilot.cs, U.Planet).
