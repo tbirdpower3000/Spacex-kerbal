@@ -100,7 +100,7 @@ def craft(title, kind, world="kerbin"):
     for i, (pid, az) in enumerate(dict(ship=[("port_drogue", 180)], tanker=[("port_probe", 180)], depot=[("port_drogue", 180), ("port_probe_big", 0)])[kind]):
         rel = np.array((R * cos(radians(az)), AFT_PORT_Z - S_ENG_TOP, R * sin(radians(az)))); u = f"{NAME[pid]}_{num - 100 * i}"; f = lambda v: ",".join(f"{x:.7g}" for x in v); q = (0, sin(radians(-az) / 2), 0, cos(radians(az) / 2)); out = OUT_F if pid == "port_drogue" else OUT_P
         b = [list(e) for e in model if e[0] not in ("link", "attN", "srfN") and not isinstance(e[1], list)]
-        for key, v in (("part", u), ("persistentId", 712046000 + i), ("pos", f(P0 + rel)), ("attPos0", f(rel)), ("rot", f(q)), ("attRot0", f(q))): put(b, key, v)
+        for key, v in (("part", u), ("persistentId", 712046000 + i), ("pos", f(P0 + rel)), ("attPos0", f(rel)), ("rot", f(q)), ("attRot0", f(q)), ("autostrutMode", "Grandparent"), ("rigidAttachment", "True")): put(b, key, v)      # unlike the thrusters, a port has a body of its own and carries the docked ship
         v = f"{out:g}|0|0"; b += [["attN", f"top,Null_0_{v}_1|0|0_{v}_1|0|0"], ["srfN", f"srfAttach,{get(aft, 'part')},col0,0|0|0,1|0|0,0|0|0"], ["EVENTS", []], ["ACTIONS", []], ["PARTDATA", []],
             ["MODULE", [["name", "ModuleRefuelPort"], ["isEnabled", "True"], ["keep", "0" if kind == "depot" else str(KEEP[world])], ["push", "0.1"], ["real", "True"], ["stagingEnabled", "True"], ["EVENTS", []], ["ACTIONS", []], ["UPGRADESAPPLIED", []]]]]
         C.append(["PART", b]); at = max(j for j, e in enumerate(aft) if e[0] in ("link", "sameVesselCollision", "modSize")); aft.insert(at + 1, ["link", u])

@@ -1,7 +1,7 @@
 """Writes the flyable set: every part as a KSP part, the real-Earth patch and a ready-made craft file.
 python kspparts.py  ->  out/KSP/GameData/StarshipV3
 Every part is plain and fixed for now: flaps, grid fins and legs don't move yet."""
-import shield
+import shield, lights
 import os, sys, json, shutil, numpy as np
 from math import pi, cos, sin, radians
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import spec, parts, textures, muwrite, stats, dragcube; from spec import *; from build import png
@@ -117,6 +117,8 @@ EXTRA = dict(
     boost_cluster=[effects([("running_all", "thrustTransform", "fx_smokeTrail_veryLarge"), ("running_mid", "thrustMid", "fx_smokeTrail_veryLarge"), ("running_center", "thrustCenter", "fx_smokeTrail_light")]),
         ("MODULE", [("name", "MultiModeEngine"), ("primaryEngineID", "All33"), ("primaryEngineModeDisplayName", "All 33 engines"), ("secondaryEngineID", "Center3"), ("secondaryEngineModeDisplayName", "3 center engines (landing)")]),
         engine("All33", "running_all", "thrustTransform", 33, "sl"), engine("Center3", "running_center", "thrustCenter", 3, "sl"), MID13, gimbal(8), alt(30)])
+HOLD_Z = 42.0                                    # E height above the ship's foot where the catch arms take it: just under the forward flaps, whose lowest edge is at 42.4
+LAST = dict(ship_engine=[("MODULE", [("name", "ModuleShipCatch"), ("pinHeight", round((HOLD_Z - S_ENG_TOP) * S, 3))])])      # after everything else, so ships already flying keep their saved settings in order
 LOOK = dict(thruster=("Control", "Turns and slides Starship and Super Heavy in space. Press R to switch RCS on. Burns the main tanks' own fuel."), ship_cabin=("Pods", "Seats for 16 Kerbals. Goes where the payload bay goes. The inside view is KSP's own."), ship_nose=("Pods", "Flight computer, batteries, steady power, reaction wheels and a small landing-fuel tank for Starship."), ship_payload=("Structural", "Payload bay. The door doesn't open yet."), ship_tank=("FuelTank", "Starship's main tanks."), ship_engine=("Structural", "Holds three sea-level and three vacuum Raptors."),
     ship_flap_fl=("Aero", "Folds to steer Starship while it falls belly first."), ship_flap_fr=("Aero", "Folds to steer Starship while it falls belly first."), ship_flap_aft=("Aero", "Folds to steer Starship while it falls belly first."), raptor_sl=("Engine", "Steers up to 15 degrees."), raptor_vac=("Engine", "Efficient in space, weak near the ground."), ship_leg=("Ground", "Our own design. Doesn't unfold yet."),
     boost_top=("Coupling", "Lets go of Starship at staging, then flies Super Heavy home to be caught by the tower."), boost_tank=("FuelTank", "Super Heavy's main tanks."), boost_engine=("Structural", "Joins the tank to the engines."), boost_cluster=("Engine", "All 33 engines in one part. Switch to the 3 center engines for landing."), grid_fin=("Aero", "Steers Super Heavy while it falls tail first. Can be folded by hand."), boost_leg=("Ground", "Our own design. Doesn't unfold yet."))
@@ -132,7 +134,7 @@ def config(pid, title, veh, T, com, dc):
     b += [("TechRequired", "start"), ("entryCost", 0), ("cost", round(sum(stats.units(t["prop"])) * .9) if "prop" in t else round(t["mass"] * 400)), ("category", cat), ("subcategory", 0), ("title", f"{veh.replace('Both', 'Starship')} V3 {title}"), ("manufacturer", "Unofficial Starship V3 Parts"), ("description", desc + " Unofficial and fan-made."), ("mass", round(t["mass"] - shield.less(pid), 3)),
         ("dragModelType", "default"), ("maximum_drag", .2), ("minimum_drag", .2), ("angularDrag", 2), ("crashTolerance", 20), ("breakingForce", 200000), ("breakingTorque", 200000), ("maxTemp", 2400), ("bulkheadProfiles", f"size{SIZE}, srf")] + [(n, "%.3f, %.3f, %.3f" % tuple(com)) for n in ("CoMOffset", "CoPOffset", "CoLOffset")] + ([("DRAG_CUBE", [("cube", c) for c in dc])] if dc else [])
     if "prop" in t: b += [("RESOURCE", [("name", n), ("amount", a), ("maxAmount", a)]) for n, a in zip(("LiquidFuel", "Oxidizer"), stats.units(t["prop"]))]
-    return "// Unofficial fan-made part. Written by kspparts.py; edit the script, not this file.\n" + block("PART", b + EXTRA.get(pid, []) + shield.modules(pid), 0) + "\n"
+    return "// Unofficial fan-made part. Written by kspparts.py; edit the script, not this file.\n" + block("PART", b + EXTRA.get(pid, []) + shield.modules(pid) + LAST.get(pid, []) + lights.module(pid), 0) + "\n"
 def earth_engines():
     o = []
     for pid, eid, n, kind in (("raptor_sl", "SL", 1, "sl"), ("raptor_vac", "Vac", 1, "vac"), ("boost_cluster", "All33", 33, "sl"), ("boost_cluster", "Mid13", 13, "sl"), ("boost_cluster", "Center3", 3, "sl")):

@@ -81,6 +81,10 @@ namespace StarshipRefuel
         }
         [KSPEvent(guiActive = false, guiName = "Stop sending")] public void Stop() { Finish("stopped by hand"); }
         [KSPEvent(guiActive = false, guiName = "Dock automatically")] public void AutoDock() { Docking.Begin(); }
+        [KSPField(isPersistant = true)] public float thrusters = -1;      // the thrusters' own limiter while docking has them turned down; a game saved in mid-docking is put right from this
+        [KSPField(guiActive = false, guiName = "Launch window")] public string window = "";
+        [KSPEvent(guiActive = false, guiName = "Skip to the launch window")] public void ToWindow() { LaunchWindow.Skip(); }
+        [KSPEvent(guiActive = false, guiName = "Skip the wait")] public void AutoSkip() { Docking.Skip(); }
         [KSPEvent(guiActive = false, guiName = "Stop docking")] public void AutoStop() { Docking.Stop(); }
         [KSPAction("Stop sending fuel")] public void StopAction(KSPActionParam p) { if (sending) Finish("stopped by hand"); }
 
@@ -176,7 +180,7 @@ namespace StarshipRefuel
         public void Update()
         {
             if (!HighLogic.LoadedSceneIsFlight || vessel == null || !vessel.loaded || node == null) return;
-            ModuleRefuelPort o = Partner(); Events["Send"].guiActive = o != null && !sending && !o.sending; Events["Stop"].guiActive = sending; bool here = vessel == FlightGlobals.ActiveVessel; Events["AutoDock"].guiActive = here && o == null && !Docking.On && node.state == "Ready" && Docking.Offer() != null; Events["AutoStop"].guiActive = here && Docking.On; gap = angles = "";
+            ModuleRefuelPort o = Partner(); Events["Send"].guiActive = o != null && !sending && !o.sending; Events["Stop"].guiActive = sending; bool here = vessel == FlightGlobals.ActiveVessel; Events["AutoDock"].guiActive = here && o == null && !Docking.On && node.state == "Ready" && Docking.Offer() != null; Events["AutoStop"].guiActive = here && Docking.On; Events["AutoSkip"].guiActive = here && Docking.Waiting; string lw = here ? LaunchWindow.Offer() : null; bool has = !string.IsNullOrEmpty(lw); Fields["window"].guiActive = has; Events["ToWindow"].guiActive = has && LaunchWindow.Launch > Planetarium.GetUniversalTime() + 60; if (has) window = lw; gap = angles = "";
             if (o != null) { if (!sending && !o.sending && (status == "Not docked" || status == "")) { status = "Docked, ready"; Log("docked: " + part.name + " to " + o.part.name); } }
             else if (!sending) { status = "Not docked"; Aim(); }
             Fields["gap"].guiActive = gap != ""; Fields["angles"].guiActive = angles != "";

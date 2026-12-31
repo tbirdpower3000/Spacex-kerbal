@@ -7,15 +7,17 @@ using System;
 namespace StarshipAutopilot {
 public enum Leg { Pad, Rise, Turn, Raise, Coast, Insert, Orbit, Dry }
 public class Climb {
-    public World w; public double orbit, turnEnd, lowest, padAlt; public V3 normal; public Leg leg = Leg.Pad; public double togo, wantV, haveV, q; public double untilBurn, wait; public bool twoBurns; double lean = 0;      // orbit: target height, m; normal: at right angles to the plane of the climb
+    public World w; public double orbit, turnEnd, lowest, padAlt; public V3 normal; public Leg leg = Leg.Pad; public double togo, wantV, haveV, q; public double untilBurn, wait, push = 1; public bool twoBurns; double lean = 0;      // orbit: target height, m; normal: at right angles to the plane of the climb
     public Climb(World w, V3 r) { this.w = w; bool big = w.radius > 3e6; orbit = w.top > 0 ? w.top * (big ? 1.45 : 1.45) : 30000; turnEnd = .5 * w.top; lowest = big ? 28 : 35; twoBurns = !big; V3 up = r.Unit; normal = V3.Cross(up, V3.Cross(w.spin, up).Unit).Unit; padAlt = r.Mag - w.radius; }
+    /// The autopilot's first-stage throttle. 95 % on a planet the Earth's size keeps our climb close to the real flights, whose engines push a little less than ours (starship-measure/README.md; the project owner's choice). Flying by hand, the aim stays at full.
+    public static double Push(World w) { return w.radius > 3e6 ? .95 : 1; }
     /// r, v: position and speed over the ground. thrust: everything now lit, flat out, kN. ve: exhaust speed, m/s.
     public Order Step(V3 r, V3 v, double mass, double thrust, double ve, bool booster) {
         V3 up = r.Unit, fwd = V3.Cross(normal, up).Unit, vo = v + V3.Cross(w.spin, r); double h = r.Mag - w.radius, rt = w.radius + orbit; Air A = h < w.top ? w.air(h) : new Air { sound = 300 }; q = .5 * A.rho * V3.Dot(v, v) / 1000; var o = new Order { nose = up, throttle = 1 };
         double vh = V3.Dot(vo, fwd), vy = V3.Dot(vo, up), side = V3.Dot(vo, normal), across = V3.Dot(r, normal) / r.Mag * vh; wantV = Math.Sqrt(Math.Max(0, w.mu * (2 / r.Mag - 1 / rt))); haveV = vh;
         if (leg == Leg.Orbit || leg == Leg.Dry) { o.nose = fwd; o.throttle = 0; return o; }
         if (booster) {
-            double k = Math.Min(1, Math.Max(0, (h - padAlt - 200) / turnEnd)), p = (90 - (90 - lowest) * Math.Sqrt(k)) * Math.PI / 180; leg = k > 0 ? Leg.Turn : Leg.Rise; o.nose = up * Math.Sin(p) + fwd * Math.Cos(p);
+            double k = Math.Min(1, Math.Max(0, (h - padAlt - 200) / turnEnd)), p = (90 - (90 - lowest) * Math.Sqrt(k)) * Math.PI / 180; leg = k > 0 ? Leg.Turn : Leg.Rise; o.throttle = push; o.nose = up * Math.Sin(p) + fwd * Math.Cos(p);
         } else {
             double dv = wantV - vh, a = thrust / Math.Max(1, mass);
             if (twoBurns && leg != Leg.Insert) {

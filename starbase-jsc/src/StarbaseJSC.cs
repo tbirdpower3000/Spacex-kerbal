@@ -76,9 +76,12 @@ public class Builder : MonoBehaviour {
              m.altitude = alt;
             Call(pqs, "SetupMods"); Call(pqs, "SetupBuildDelegates", false); if (pqs.isStarted) pqs.RebuildSphere();
             Info.Log("Starbase at " + lat.ToString("F5") + ", " + lon.ToString("F5") + ", ground wanted " + alt.ToString("F2") + " m, terrain now gives " + Ground(lat, lon).ToString("F2") + " m");
-            var s = Holder(Info.Site, lat, lon, alt + 6); foreach (var p in new[] { "pad", "tower", "arms", "farm" }) Add(s, "starbase_" + p, Vector3.zero); Add(s, "starbase_bay", new Vector3(-420, -4, 120));
-            Add(s, "starbase_arm_e", new Vector3(6.9f, 96, 18.4f), -17); Add(s, "starbase_arm_w", new Vector3(-6.9f, 96, 18.4f), 17);   // parked open; the booster catch plugin finds and turns these
+            var s = Pad(Info.Site, lat, lon, alt + 6, 0); Add(s, "starbase_farm", Vector3.zero); Add(s, "starbase_bay", new Vector3(-180, -4, 300));
             var sp = new GameObject("spawn"); sp.transform.SetParent(s.transform, false); sp.transform.localPosition = new Vector3(0, (float)Info.D(cfg, "restHeight", 17.412), 0); Register(s, lat, lon); vis.sites.Add(s);
+            try {   // the second pad: same layout, placed and turned like the real one. A place to catch, not a launch site
+                var n = cfg.GetNode("SECONDPAD"); double a = lat, b = lon, turn = Info.D(n, "turn", -10); Shift(ref a, ref b, Info.D(n, "east", -357), Info.D(n, "north", 63)); var two = Pad(Info.Site + "2", a, b, alt + 6, (float)turn); vis.sites.Add(two);
+                Vector3 at = s.transform.InverseTransformPoint(two.transform.position); Info.Log("second pad at " + a.ToString("F5") + ", " + b.ToString("F5") + ", " + at.ToString("F1") + " m from the first, turned " + turn + ", ground " + Ground(a, b).ToString("F2") + " m");
+            } catch (Exception e) { Info.Log("second pad failed: " + e); }
         } catch (Exception e) { Info.Log("Starbase failed: " + e); }
         try {   // Mission Control and Rocket Park, on the grass south-west of KSP's own launch pad
             var j = cfg.GetNode("JOHNSON"); double a = klat, b = klon; Shift(ref a, ref b, Info.D(j, "east", -650), Info.D(j, "north", -550)); var s = Holder("JohnsonSpaceCenter", a, b, Ground(a, b) + 1); Add(s, "jsc_mission", Vector3.zero);
@@ -89,6 +92,11 @@ public class Builder : MonoBehaviour {
     static void Call(object o, string n, params object[] a) { var m = o.GetType().GetMethod(n, Info.Any); if (m == null) Info.Log("missing method " + n); else m.Invoke(o, a); }
     GameObject Holder(string name, double lat, double lon, double alt) {
         var g = new GameObject(name); g.transform.SetParent(pqs.transform, false); Vector3d up = Dir(lat, lon); g.transform.localPosition = up * (pqs.radius + alt); g.transform.localRotation = Quaternion.LookRotation(North(lat, lon), up); return g;
+    }
+    /// One launch pad with its tower. The catch arms are parked open; the booster catch plugin finds them by name and turns them.
+    GameObject Pad(string name, double lat, double lon, double alt, float turn) {
+        var s = Holder(name, lat, lon, alt); s.transform.localRotation *= Quaternion.Euler(0, turn, 0); foreach (var p in new[] { "pad", "tower", "arms" }) Add(s, "starbase_" + p, Vector3.zero);
+        Add(s, "starbase_arm_e", new Vector3(6.9f, 96, 18.4f), -17); Add(s, "starbase_arm_w", new Vector3(-6.9f, 96, 18.4f), 17); return s;
     }
     static void Add(GameObject parent, string model, Vector3 at, float turn = 0) {
         var g = GameDatabase.Instance.GetModel("StarbaseJSC/Models/" + model); if (g == null) { Info.Log("model missing: " + model); return; }

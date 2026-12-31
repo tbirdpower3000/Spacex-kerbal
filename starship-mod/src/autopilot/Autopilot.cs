@@ -14,16 +14,23 @@ static class U {
         return new World { mu = b.gravParameter, radius = b.Radius, top = top, spin = V(b.angularVelocity), air = h => { double x = Math.Max(0, Math.Min(n, h / Math.Max(1, top) * n)); int i = (int)x; double k = x - i; Air a = t[i], c = t[i + 1]; return new Air { p = a.p + (c.p - a.p) * k, rho = a.rho + (c.rho - a.rho) * k, sound = a.sound + (c.sound - a.sound) * k }; } };
     }
 }
-/// The tower built by StarbaseJSC, if there is one: where it is, and its two arms.
+/// The towers built by StarbaseJSC, if there are any: where they are, and their two arms. Super Heavy always goes back to the first, where it launched; Starship takes whichever is free.
 class Tower {
-    public Transform root, east, west; public const float Rail = 96.9f, Parked = 17f, Shut = -2f, Rate = 3.8f; float open = Parked;
-    static Tower last;
-    public static Tower Find(CelestialBody b) {
-        if (last != null && last.root != null) return last; last = null; if (b == null || b.pqsController == null) return null; foreach (Transform t in b.pqsController.transform) if (t.name == "Starbase") { last = new Tower { root = t, east = t.Find("starbase_arm_e"), west = t.Find("starbase_arm_w") }; break; } return last;
+    public Transform root, east, west; public const float Rail = 96.9f, Parked = 17f, Shut = -2f, Rate = 3.8f; float open = Parked; public string Name { get { return root.name == "Starbase" ? "the tower" : "the second tower"; } }
+    static readonly List<Tower> all = new List<Tower>(); static float look = -99; static CelestialBody on;
+    public static List<Tower> All(CelestialBody b) {
+        if (b == null || b.pqsController == null) return new List<Tower>(); bool gone = all.RemoveAll(t => t.root == null) > 0; if (on == b && !gone && all.Count > 0 && Time.realtimeSinceStartup < look + (all.Count < 2 ? 5 : 60)) return all;
+        on = b; look = Time.realtimeSinceStartup; foreach (Transform t in b.pqsController.transform) if ((t.name == "Starbase" || t.name == "Starbase2") && !all.Any(o => o.root == t)) all.Add(new Tower { root = t, east = t.Find("starbase_arm_e"), west = t.Find("starbase_arm_w") }); all.RemoveAll(t => t.root.parent != b.pqsController.transform); all.Sort((x, y) => string.CompareOrdinal(x.root.name, y.root.name)); return all;
+    }
+    public static Tower Find(CelestialBody b) { return All(b).FirstOrDefault(t => t.root.name == "Starbase"); }
+    /// Whatever stands on this tower's mount or hangs in its arms, or is on its way there. Bits of wreckage don't count.
+    public bool Free(Vessel me) {
+        foreach (var o in FlightGlobals.Vessels) { if (o == me || o == null) continue; if ((o.loaded ? o.parts.Count : o.protoVessel != null ? o.protoVessel.protoPartSnapshots.Count : 0) < 4) continue; Vector3 d = root.InverseTransformPoint(o.GetWorldPos3D()); if (new Vector2(d.x, d.z).magnitude < 40 && d.y > -20 && d.y < 260) return false; if (o.loaded && root.name == "Starbase") { var m = o.FindPartModuleImplementing<ModuleBoosterReturn>(); if (m != null && m.flying && m.OnTower) return false; } }
+        return root.name != "Starbase" || !Records.Coming;
     }
     float eastY = float.NaN, westY; public void Sag(float d) { if (east == null || west == null) return; if (float.IsNaN(eastY)) { eastY = east.localPosition.y; westY = west.localPosition.y; } var a = east.localPosition; a.y = eastY + d; east.localPosition = a; a = west.localPosition; a.y = westY + d; west.localPosition = a; }      // the arms dip while they take the weight
     public Vector3 Catch { get { return root.TransformPoint(0, Rail, 0); } }
-    public float claimed = -9;                       // when a booster last used the arms; otherwise they park open
+    public float claimed = -9;                       // when a ship last used the arms; otherwise they park open
     public bool Closed { get { return open <= Shut + .1f; } }
     public void Move(bool close, float dt) { open = Mathf.MoveTowards(open, close ? Shut : Parked, Rate * dt); if (east) east.localRotation = Quaternion.Euler(0, -open, 0); if (west) west.localRotation = Quaternion.Euler(0, open, 0); }
     public void Ignore(Vessel v) { var mine = root.GetComponentsInChildren<Collider>(true).Where(c => { var t = c.transform; while (t != null && t != root) { if (t.name.StartsWith("starbase_arm")) return true; t = t.parent; } return false; }).ToArray(); foreach (var p in v.parts) foreach (var c in p.GetComponentsInChildren<Collider>()) foreach (var a in mine) if (c != null && !c.isTrigger && c.enabled && a.enabled && a.gameObject.activeInHierarchy) Physics.IgnoreCollision(a, c, true); }
@@ -68,22 +75,46 @@ public class ModuleGridFin : PartModule, ITorqueProvider, IMultipleDragCube {
     public void GetPotentialTorque(out Vector3 pos, out Vector3 neg) { pos = neg = Vector3.zero; if (vessel == null || vessel.ReferenceTransform == null || !Working) return; Vector3 t = vessel.ReferenceTransform.InverseTransformDirection(Vector3.Cross(part.partTransform.position - vessel.CoM, Push * (force * (float)vessel.dynamicPressurekPa))); pos = neg = new Vector3(Mathf.Abs(t.x), Mathf.Abs(t.y), Mathf.Abs(t.z)); }
     public override string GetInfo() { return "Stays open like the real one, and can be folded by hand. Steers Super Heavy while it falls tail first."; }
 }
+/// Hanging in a tower's arms: the same for both ships.
+public class ModuleTowerHeld : PartModule {
+    [KSPField] public float pinHeight = 1.8f;         // where the arms take hold, metres above this part's origin
+    [KSPField(isPersistant = true)] public bool caught; internal Tower tower; GameObject anchor; Joint hold; Damper soft; Vector3 restP; Quaternion restR; protected string who = "booster";
+    public virtual bool OnTower { get { return caught; } }
+    protected virtual Quaternion Facing { get { return Quaternion.LookRotation(tower.root.forward, tower.root.up); } }
+    internal virtual Tower Whose() { return Tower.Find(vessel.mainBody); }
+    protected void Pose(out Vector3 p, out Quaternion r) { r = Facing; p = tower.Catch - tower.root.up * pinHeight; }
+    protected void LetGo() { if (hold) Destroy(hold); if (anchor) Destroy(anchor); }
+    protected void Stay() { part.PermanentGroundContact = true; if (vessel != null) { vessel.Landed = true; vessel.skipGroundPositioning = true; if (vessel.mainBody.pqsController != null) { vessel.PQSminLevel = vessel.mainBody.pqsController.minLevel; vessel.PQSmaxLevel = vessel.mainBody.pqsController.maxLevel; } } }
+    protected void Grab(bool snap) {
+        tower = Whose(); if (tower == null) return; if (hold) Destroy(hold); if (anchor) Destroy(anchor); tower.Ignore(vessel); Vector3 p; Quaternion r; Pose(out p, out r); if (snap) { vessel.SetRotation(r, true); vessel.SetPosition(p, true); vessel.SetWorldVelocity(Vector3d.zero); }
+        Transform root = tower.root, me = part.partTransform; anchor = new GameObject("StarshipCatch"); anchor.transform.SetParent(root, true); anchor.transform.position = me.position; anchor.transform.rotation = me.rotation; var rb = anchor.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; rb.interpolation = RigidbodyInterpolation.None;
+        var j = part.gameObject.AddComponent<FixedJoint>(); j.connectedBody = rb; j.breakForce = float.PositiveInfinity; j.breakTorque = float.PositiveInfinity; hold = j; soft = null; if (snap) return;
+        // the arms take over with the movement the booster has now, then bring it to rest
+        Vector3 spin = part.rb.angularVelocity, move = (Vector3)vessel.srf_velocity + Vector3.Cross(spin, me.position - (Vector3)vessel.CoMD); float ang; Vector3 ax; Quaternion dq = Quaternion.Inverse(root.rotation) * me.rotation * Quaternion.Inverse(Quaternion.Inverse(root.rotation) * r); dq.ToAngleAxis(out ang, out ax); if (ang > 180) ang -= 360; if (Mathf.Abs(ang) < .001f || float.IsInfinity(ax.x)) { ang = 0; ax = Vector3.up; }
+        restP = root.InverseTransformPoint(p); restR = Quaternion.Inverse(root.rotation) * r; soft = new Damper { p = U.V((Vector3d)(root.InverseTransformPoint(me.position) - restP)), v = U.V((Vector3d)root.InverseTransformDirection(move)), lean = U.V((Vector3d)(ax * ang * Mathf.Deg2Rad)), spin = U.V((Vector3d)root.InverseTransformDirection(spin)) };
+        U.Log("the arms took the " + who + " at " + move.magnitude.ToString("F1") + " m/s, " + soft.p.Mag.ToString("F1") + " m from the resting place, turned " + ang.ToString("F1") + " deg");
+    }
+    protected void Settle() {
+        if (!OnTower || vessel == null) return; if (tower == null) tower = Whose(); if (tower == null) return; tower.claimed = Time.time; tower.Move(true, TimeWarp.fixedDeltaTime * (soft == null ? 100 : 1)); if (soft == null || !anchor || vessel.packed) return;
+        soft.Step(TimeWarp.fixedDeltaTime); Vector3 l = U.F(soft.lean); Quaternion q = Quaternion.AngleAxis(l.magnitude * Mathf.Rad2Deg, l.sqrMagnitude > 1e-12f ? l.normalized : Vector3.up) * restR; var rb = anchor.GetComponent<Rigidbody>(); rb.MovePosition(tower.root.TransformPoint(restP + U.F(soft.p))); rb.MoveRotation(tower.root.rotation * q); tower.Sag(Mathf.Clamp((float)soft.p.y, -2, .4f));
+        if (soft.Still) { U.Log(who + " at rest on the arms; they sank " + (-soft.sink).ToString("F1") + " m, hardest pull " + soft.peak.ToString("F1") + " m/s2"); soft = null; tower.Sag(0); }
+    }
+}
 /// The booster's flight computer.
-public class ModuleBoosterReturn : PartModule {
-    [KSPField] public float pinHeight = 1.8f;         // catch pins above this part's origin, metres
+public class ModuleBoosterReturn : ModuleTowerHeld {
     [KSPField] public float engineArm = 60f;          // how far the engines' pivots sit below this part's origin, metres
     [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Super Heavy flown by"), UI_Toggle(enabledText = "Autopilot", disabledText = "You")] public bool armed = true;      // the HUD's switch. By hand only counts while you are at its controls: left alone, the autopilot flies it
     [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Separate when it's time"), UI_Toggle(enabledText = "By itself", disabledText = "By hand")] public bool letGo = false;
-    [KSPField(isPersistant = true)] public bool flying, caught, hadShip; public bool Hands { get { return !armed && vessel == FlightGlobals.ActiveVessel; } } bool handsWas; public double margin, rate; double marginAt; double lastNeed; bool sent; [KSPField(isPersistant = true)] public string home = "";      // lat, lon, alt, rotation of this part when it's back, and whether that's on the tower
+    [KSPField(isPersistant = true)] public bool flying, hadShip; public bool Hands { get { return !armed && vessel == FlightGlobals.ActiveVessel; } } bool handsWas; public double margin, rate; double marginAt; double lastNeed; bool sent; [KSPField(isPersistant = true)] public string home = "";      // lat, lon, alt, rotation of this part when it's back, and whether that's on the tower
     [KSPField(guiActive = true, guiName = "Booster")] public string state = "Ready";
-    public Guide g; public Order last; public double fuel, need = -1; public bool Alone; public bool lost; int parts = -1; World world; Booster own; bool hooked; Vessel on; Tower tower; float closeSoon; GameObject anchor; Joint hold; bool finsOut; float nextIgnore, nextAgain; Damper soft; double nextNeed, nextLog; bool busy; int staging; StreamWriter csv;
+    public Guide g; public Order last; public double fuel, need = -1; public bool Alone; public bool lost; int parts = -1; World world; Booster own; bool hooked; Vessel on; float closeSoon; bool finsOut; float nextIgnore, nextAgain; double nextNeed, nextLog; bool busy; int staging; StreamWriter csv;
     ModuleEnginesFX[] sets; MultiModeEngine modes; volatile Answer answer; class Answer { public bool ok; public double time, left, ut; public string why; }
 
     [KSPAction("Fly the booster home now")] public void HomeAction(KSPActionParam p) { if (Alone && !flying && !caught) Begin(); }
     [KSPEvent(guiActive = true, guiName = "Fly home now")] public void HomeNow() { if (Alone && !flying && !caught) Begin(); }
 
     public override void OnStart(StartState s) { if (!HighLogic.LoadedSceneIsFlight) return; GameEvents.onVesselGoOffRails.Add(OffRails); GameEvents.onVesselChange.Add(Changed); if (caught) Keep(); }
-    public void OnDestroy() { GameEvents.onVesselGoOffRails.Remove(OffRails); GameEvents.onVesselChange.Remove(Changed); Unhook(); if (anchor) Destroy(anchor); if (csv != null) csv.Close(); }
+    public void OnDestroy() { GameEvents.onVesselGoOffRails.Remove(OffRails); GameEvents.onVesselChange.Remove(Changed); Unhook(); LetGo(); if (csv != null) csv.Close(); }
     void Changed(Vessel v) { if (hooked && vessel != null) vessel.vesselRanges = Far(); }
     static VesselRanges Far() { var r = new VesselRanges(); foreach (var s in new[] { r.flying, r.subOrbital, r.orbit, r.escaping }) { s.load = 70000; s.unload = 75000; s.unpack = 60000; s.pack = 66000; } return r; }
 
@@ -102,8 +133,7 @@ public class ModuleBoosterReturn : PartModule {
         if (onTower) Pose(out p, out r); var b = vessel.mainBody; Quaternion q = Quaternion.Inverse(b.bodyTransform.rotation) * r; home = string.Join(";", new[] { U.N(b.GetLatitude(p)), U.N(b.GetLongitude(p)), U.N(b.GetAltitude(p)), U.N(q.x), U.N(q.y), U.N(q.z), U.N(q.w), onTower ? "1" : "0" });
         U.Log("will come back to " + (onTower ? "the Starbase tower" : "its launch spot") + ": " + home);
     }
-    void Pose(out Vector3 p, out Quaternion r) { r = Quaternion.LookRotation(tower.root.forward, tower.root.up); p = tower.Catch - tower.root.up * pinHeight; }
-    public bool OnTower { get { return home.EndsWith(";1"); } }
+    public override bool OnTower { get { return home.EndsWith(";1"); } }
     double[] Home() { return home.Split(';').Select(x => double.Parse(x, U.C)).ToArray(); }
     void HomePose(out Vector3d p, out Quaternion r) { var h = Home(); var b = vessel.mainBody; p = b.GetWorldSurfacePosition(h[0], h[1], h[2]); r = b.bodyTransform.rotation * new Quaternion((float)h[3], (float)h[4], (float)h[5], (float)h[6]); }
     Guide Make() { if (world == null) world = U.Planet(vessel.mainBody); var b = own.Copy(); return new Guide(world, b) { towerCatch = OnTower, still = 4, tol = 2.2, upright = .988 }; }
@@ -156,23 +186,8 @@ public class ModuleBoosterReturn : PartModule {
     public static string Words(Guide g) { switch (g.phase) { case Phase.Wait: return "Letting go"; case Phase.Flip: return "Turning round"; case Phase.Boostback: return "Burning back towards the tower"; case Phase.Coast: return "Coasting back"; case Phase.Fins: return "Falling, steering with the grid fins"; case Phase.Landing13: return "Landing burn, 13 engines"; case Phase.Landing3: return "Landing burn, 3 engines"; case Phase.Hold: return "Between the arms"; case Phase.Lost: return "Lost: " + g.why; default: return "Home"; } }
     // ------------------------------------------------ caught
     void Caught() { caught = true; flying = false; g.phase = Phase.Caught; Unhook(); U.Log((OnTower ? "CAUGHT" : "LANDED") + " with " + fuel.ToString("F0") + " t of fuel left"); if (csv != null) { csv.Close(); csv = null; } Keep(); if (OnTower) Grab(false); Hud.Done(this); }
-    void Keep() { state = OnTower ? "Caught by the tower" : "Landed"; if (OnTower) { part.PermanentGroundContact = true; if (vessel != null) { vessel.Landed = true; vessel.skipGroundPositioning = true; if (vessel.mainBody.pqsController != null) { vessel.PQSminLevel = vessel.mainBody.pqsController.minLevel; vessel.PQSmaxLevel = vessel.mainBody.pqsController.maxLevel; } } } }
+    void Keep() { state = OnTower ? "Caught by the tower" : "Landed"; if (OnTower) Stay(); }
     void OffRails(Vessel v) { if (v == vessel && caught && OnTower) { Keep(); Grab(true); } }
-    void Grab(bool snap) {
-        tower = Tower.Find(vessel.mainBody); if (tower == null) return; if (hold) Destroy(hold); if (anchor) Destroy(anchor); tower.Ignore(vessel); Vector3 p; Quaternion r; Pose(out p, out r); if (snap) { vessel.SetRotation(r, true); vessel.SetPosition(p, true); vessel.SetWorldVelocity(Vector3d.zero); }
-        Transform root = tower.root, me = part.partTransform; anchor = new GameObject("StarshipCatch"); anchor.transform.SetParent(root, true); anchor.transform.position = me.position; anchor.transform.rotation = me.rotation; var rb = anchor.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; rb.interpolation = RigidbodyInterpolation.None;
-        var j = part.gameObject.AddComponent<FixedJoint>(); j.connectedBody = rb; j.breakForce = float.PositiveInfinity; j.breakTorque = float.PositiveInfinity; hold = j; soft = null; if (snap) return;
-        // the arms take over with the movement the booster has now, then bring it to rest
-        Vector3 spin = part.rb.angularVelocity, move = (Vector3)vessel.srf_velocity + Vector3.Cross(spin, me.position - (Vector3)vessel.CoMD); float ang; Vector3 ax; Quaternion dq = Quaternion.Inverse(root.rotation) * me.rotation * Quaternion.Inverse(Quaternion.Inverse(root.rotation) * r); dq.ToAngleAxis(out ang, out ax); if (ang > 180) ang -= 360; if (Mathf.Abs(ang) < .001f || float.IsInfinity(ax.x)) { ang = 0; ax = Vector3.up; }
-        restP = root.InverseTransformPoint(p); restR = Quaternion.Inverse(root.rotation) * r; soft = new Damper { p = U.V((Vector3d)(root.InverseTransformPoint(me.position) - restP)), v = U.V((Vector3d)root.InverseTransformDirection(move)), lean = U.V((Vector3d)(ax * ang * Mathf.Deg2Rad)), spin = U.V((Vector3d)root.InverseTransformDirection(spin)) };
-        U.Log("the arms took the booster at " + move.magnitude.ToString("F1") + " m/s, " + soft.p.Mag.ToString("F1") + " m from the resting place, turned " + ang.ToString("F1") + " deg");
-    }
-    Vector3 restP; Quaternion restR;
-    void Settle() {
-        if (!OnTower) return; if (tower == null) tower = Tower.Find(vessel.mainBody); if (tower == null) return; tower.claimed = Time.time; tower.Move(true, TimeWarp.fixedDeltaTime * (soft == null ? 100 : 1)); if (soft == null || !anchor || vessel.packed) return;
-        soft.Step(TimeWarp.fixedDeltaTime); Vector3 l = U.F(soft.lean); Quaternion q = Quaternion.AngleAxis(l.magnitude * Mathf.Rad2Deg, l.sqrMagnitude > 1e-12f ? l.normalized : Vector3.up) * restR; var rb = anchor.GetComponent<Rigidbody>(); rb.MovePosition(tower.root.TransformPoint(restP + U.F(soft.p))); rb.MoveRotation(tower.root.rotation * q); tower.Sag(Mathf.Clamp((float)soft.p.y, -2, .4f));
-        if (soft.Still) { U.Log("booster at rest on the arms; they sank " + (-soft.sink).ToString("F1") + " m, hardest pull " + soft.peak.ToString("F1") + " m/s2"); soft = null; tower.Sag(0); }
-    }
     // ------------------------------------------------ too far away for KSP: calculate the rest
     void HandOver() {
         busy = true; var q = g.Copy(); var s = Now(); Aim(q, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up)); double ut = Planetarium.GetUniversalTime(); U.Log("handing over to calculation in phase " + g.phase + ", " + s.prop.ToString("F0") + " t left");
@@ -199,12 +214,36 @@ public class ModuleBoosterReturn : PartModule {
     }
     public override string GetInfo() { return "Flies Super Heavy back after separation. Launched from Starbase, the tower catches it; launched from elsewhere, it lands where it took off."; }
 }
+/// Lets a tower's arms catch Starship under its forward flaps, on autopilot or by hand. It sits on the engine section and only watches: whoever flies brings the ship down between the arms.
+public class ModuleShipCatch : ModuleTowerHeld {
+    [KSPField(isPersistant = true)] public string site = "Starbase"; [KSPField(isPersistant = true)] public bool turned; [KSPField(guiActive = true, guiName = "Tower catch")] public string state = "Ready"; float closeSoon, nextIgnore, nextLook, saidWhy; Tower near; ModuleBoosterReturn below; int parts = -1;
+    // flaps out to the sides, over the arms, and the heat shield away from the tower, or towards it if it came in that way round
+    protected override Quaternion Facing { get { return Quaternion.LookRotation(tower.root.right * (turned ? -1 : 1), tower.root.up); } }
+    internal override Tower Whose() { return Tower.All(vessel.mainBody).FirstOrDefault(t => t.root.name == site); }
+    public override void OnStart(StartState s) { who = "ship"; if (!HighLogic.LoadedSceneIsFlight) return; GameEvents.onVesselGoOffRails.Add(OffRails); if (caught) Hold(); }
+    public void OnDestroy() { GameEvents.onVesselGoOffRails.Remove(OffRails); LetGo(); }
+    void Hold() { state = "Caught by " + (site == "Starbase" ? "the tower" : "the second tower"); Stay(); }
+    void OffRails(Vessel v) { if (v == vessel && caught) { Hold(); Grab(true); } }
+    public Vector3 Pin { get { return part.partTransform.position + part.partTransform.up * pinHeight; } }
+    void FixedUpdate() {
+        if (!HighLogic.LoadedSceneIsFlight || vessel == null || !FlightGlobals.ready) return; if (caught) { Settle(); return; } if (vessel.packed || vessel.LandedOrSplashed || vessel.altitude > 6000) { near = null; return; }
+        if (parts != vessel.parts.Count) { parts = vessel.parts.Count; below = vessel.FindPartModuleImplementing<ModuleBoosterReturn>(); } if (below != null) return;
+        if (Time.time > nextLook) { nextLook = Time.time + .5f; near = null; foreach (var t in Tower.All(vessel.mainBody)) { Vector3 q = t.root.InverseTransformPoint(Pin); if (new Vector2(q.x, q.z).magnitude < 120 && q.y > 60 && q.y < 3000 && t.root.gameObject.activeInHierarchy && t.Free(vessel)) near = t; } } if (near == null || near.root == null) return;
+        if (Time.time > nextIgnore) { nextIgnore = Time.time + 1; near.Ignore(vessel); } Vector3 d = near.root.InverseTransformPoint(Pin); float up = d.y - Tower.Rail, off = new Vector2(d.x, d.z).magnitude, down = -(float)vessel.verticalSpeed, lean = Vector3.Angle(part.partTransform.up, near.root.up), sp = (float)vessel.srfSpeed, dt = TimeWarp.fixedDeltaTime;
+        if (up < Mathf.Min(25, Mathf.Max(3, 5.5f * down + 1)) && up > -3 && off < 3 && down > -1.5f) closeSoon = 1; near.claimed = Time.time; near.Move(closeSoon > 0, dt); closeSoon -= dt;
+        if (!near.Closed || Mathf.Abs(up) > 1.5f) return; if (off < 2.2f && sp < 4 && lean < 9) { tower = near; site = near.root.name; turned = Vector3.Dot(part.partTransform.right, near.root.forward) > 0; caught = true; foreach (var p in vessel.parts) foreach (var e in p.FindModulesImplementing<ModuleEnginesFX>()) if (e.EngineIgnited) e.Shutdown(); if (vessel == FlightGlobals.ActiveVessel) FlightInputHandler.state.mainThrottle = 0; vessel.ctrlState.mainThrottle = 0;
+            U.Log("CAUGHT Starship at " + site + ", " + sp.ToString("F1") + " m/s, " + off.ToString("F1") + " m off centre, leaning " + lean.ToString("F1") + " deg"); Hold(); Grab(false); ScreenMessages.PostScreenMessage("Starship: " + state + "!", 6); }
+        else if (Time.time > saidWhy) { saidWhy = Time.time + 2; U.Log("the arms can't take Starship yet: " + sp.ToString("F1") + " m/s, " + off.ToString("F1") + " m off centre, leaning " + lean.ToString("F1") + " deg"); }
+    }
+    public override string GetInfo() { return "Starbase's catch arms can take Starship under its forward flaps."; }
+}
 /// Boosters whose flight home is being calculated. Kept in the saved game until they arrive.
 [KSPScenario(ScenarioCreationOptions.AddToAllGames, GameScenes.FLIGHT, GameScenes.TRACKSTATION, GameScenes.SPACECENTER)]
 public class Records : ScenarioModule {
     static Records me; static ConfigNode carry; static double carryAt; readonly List<ConfigNode> list = new List<ConfigNode>(); float next;
     public override void OnAwake() { base.OnAwake(); me = this; if (!HighLogic.LoadedSceneIsFlight) Hud.NoRide(); }
     public static void Add(ConfigNode v, double at) { if (me == null) return; var n = new ConfigNode("BOOSTER"); n.AddValue("arrives", U.N(at)); n.AddNode(v); me.list.Add(n); }
+    public static bool Coming { get { return me != null && me.list.Any(b => { var v = b.GetNode("VESSEL"); return v != null && v.GetNodes("PART").Any(p => p.GetNodes("MODULE").Any(m => m.GetValue("name") == "ModuleBoosterReturn" && (m.GetValue("home") ?? "").EndsWith(";1"))); }); } }      // a booster due at the first tower
     public static void Carry(ConfigNode v, double at) { carry = v; carryAt = at; }
     public override void OnLoad(ConfigNode n) { list.Clear(); foreach (var b in n.GetNodes("BOOSTER")) list.Add(b.CreateCopy()); if (carry != null) { Add(carry, carryAt); carry = null; } }
     public override void OnSave(ConfigNode n) { foreach (var b in list) n.AddNode(b.CreateCopy()); }

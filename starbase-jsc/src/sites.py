@@ -178,6 +178,8 @@ def farm():
     for i in range(6): b.box(fx + 20 + (i % 3) * 8, fx + 26 + (i % 3) * 8, fy - 32 + 12 * (i // 3), fy - 23 + 12 * (i // 3), 0, 4.5, "panel", "grid", du=6, dv=5)   # pumps and chillers
     for k in range(4): y = fy + 3 + k * 1.3 - 2; b.beam((x0 + 6, y, 3 + .0 * k), (x1 + 88, y, 3), .6, ("tank", "white", "steel", "white")[k])                         # pipe rack to the pad
     for x in np.arange(x0 + 6, x1 + 88, 9): b.beam((x, fy + .4, 2.5), (x, fy + 5.6, 2.5), .3, "dark"); b.beam((x, fy + .6, -PLINTH - 1), (x, fy + .6, 2.6), .3, "dark"); b.beam((x, fy + 5.4, -PLINTH - 1), (x, fy + 5.4, 2.6), .3, "dark")
+    for k in range(4): y = 46.9 + k * 1.3; b.beam((x0 + 14, y, 3), (-292, y, 3), .6, ("tank", "white", "steel", "white")[k])       # pipe rack to the second pad
+    for x in np.arange(-290, x0 + 14, 9.4): b.beam((x, 46.3, 2.5), (x, 51.4, 2.5), .3, "dark"); b.beam((x, 46.4, -PLINTH - 1), (x, 46.4, 2.6), .3, "dark"); b.beam((x, 51.3, -PLINTH - 1), (x, 51.3, 2.6), .3, "dark")
     return b
 
 def bay():
