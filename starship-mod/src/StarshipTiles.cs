@@ -54,6 +54,9 @@ namespace StarshipV3
 
         public override void OnStart(StartState state)
         {
+            // A part KSP gives no body of its own (our thrusters) must not be strutted: the strut's joint then sits on the part above,
+            // and when KSP's own ground anchor on the root part lets go, Unity reports the break to every joint there and the thrusters drop off.
+            if (part.PhysicsSignificance == 1) part.autoStrutMode = Part.AutoStrutMode.Off;
             ring = TileMath.Parse(rings); flap = part.FindModuleImplementing<ModuleStarshipFlap>(); started = true;
             share = 1f; if (HighLogic.LoadedSceneIsFlight && Applies()) Set();
         }
