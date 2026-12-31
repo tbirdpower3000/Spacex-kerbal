@@ -110,6 +110,8 @@ Swap y and z in every point and normal, and reverse the order of each triangle. 
 - Colour goes in the RGB channels, shine in the alpha channel. A second file ending in `_NRM` holds the surface bumps.
 - KSP has no mirror metal. Paint bare metal a little darker and give it strong shine.
 - Textures from `textures.py` keep 16 plain colours in a strip along the bottom. `sw("steel")` points a face at one of them.
+- Engines, grid fins, legs and thrusters are different: they are in the `FINE` list in `parts.py`, so every face points at a patch of real texture (`PATCH` in `meshkit.py`, painted by `fine()` in `textures.py`) with its own bumps. The heat colours and soot are our own drawing. To give another small part the same, add its name to `FINE`.
+- A part made of many short pieces, like the grid fin, needs an even patch. Strong stains break up at every piece and look like camouflage.
 
 ### The settings file
 

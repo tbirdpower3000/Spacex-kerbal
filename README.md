@@ -10,7 +10,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ## How the models are made
 
-- Every Starship part is drawn at true size by Python code from one [file of measurements](starship-mod/src/spec.py): 18 parts, about 149,000 triangles for the whole rocket. The textures, with their heat tiles, weld lines and rivets, are drawn by code too.
+- Every Starship part is drawn at true size by Python code from one [file of measurements](starship-mod/src/spec.py): 18 parts, about 149,000 triangles for the whole rocket. The textures, with their heat tiles, weld lines, rivets and heat-stained engine bells, are drawn by code too.
 - Our own scripts write KSP's model files directly, so Unity isn't needed. Blender makes the pictures. The F-104 is the exception: its shape was built by code in Blender, then cut into parts.
 - Overall height, hull width and flap span match the published figures. The build stops if one is more than 2 % off.
 - Smaller shapes, such as the fins, flaps and nose, are measured from photos.

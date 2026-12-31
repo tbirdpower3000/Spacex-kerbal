@@ -207,6 +207,9 @@ ship_flap_fr = lambda: flap_fwd("r")
 _d = pol(1, 112, 0); _u = (FT - FB) / np.linalg.norm(FT - FB)
 HINGE = dict(ship_flap_aft=((0, R + .3, 7.8), (0, 0, 1)), ship_flap_fl=(tuple((FB + FT) / 2 - _d * .1), tuple(_u)), ship_flap_fr=(tuple(((FB + FT) / 2 - _d * .1) * (1, -1, 1)), tuple(_u * (1, -1, 1))))   # pivot point, hinge line
 SPLIT = dict(ship_flap_aft=ship_flap_aft, ship_flap_fl=lambda what: flap_fwd("l", what), ship_flap_fr=lambda what: flap_fwd("r", what))
+FINE = "raptor_sl raptor_vac boost_cluster grid_fin ship_leg boost_leg thruster".split()      # drawn with real texture on every face, not one flat color
+for _p in FINE: globals()[_p] = fine(globals()[_p])
+for _p in VAR: VAR[_p] = fine(VAR[_p])
 ORIGIN = dict(ship_nose=(0, 0, S_NOSE), ship_payload=(0, 0, S_TANK_TOP), ship_cabin=(0, 0, S_TANK_TOP), ship_tank=(0, 0, (S_ENG_TOP + S_TANK_TOP) / 2),
     ship_engine=(0, 0, S_ENG_TOP), ship_flap_fl=tuple((FB + FT) / 2), ship_flap_fr=tuple((FB + FT) / 2 * (1, -1, 1)), ship_flap_aft=(0, R, 7.3),
     raptor_sl=(0, 0, 2.6), raptor_vac=(0, 0, 4.1), ship_leg=(0, 0, 0), boost_leg=(0, 0, 0), boost_top=(0, 0, B_TANK_TOP), boost_tank=(0, 0, (B_BAND_TOP + B_TANK_TOP) / 2),
