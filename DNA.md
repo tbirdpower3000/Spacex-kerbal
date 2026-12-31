@@ -135,8 +135,9 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
-- The crewed Starship with the refueling socket and a crew docking port on the bare steel side of its nose cone, 40.4 m up. **[owner]** The port's place and shape are our choice. **[ours]** SpaceX is to put a docking assembly on a Version 3's nose cone for Artemis III.
+- The crewed Starship with the refueling socket and a crew docking port. **[owner]** The port slides 1 m out when a ship with a matching port is within 150 m and pulls in again, out of the way of refueling. **[owner]** It sits on the cabin's bare steel, 34.6 m up and 54 degrees round from the refueling side, so a tanker and the lander can be docked at the same time, 1.5 m apart at the nearest place. The port's place and shape are our choice. **[ours]** SpaceX is to put a docking assembly on a Version 3's nose cone for Artemis III.
 - The lander docks to it nose first, and crews cross without a spacewalk. Automatic docking does it from either ship and opens the lander's nose cap. In our simulator 300 of 300 worked. Not flown in KSP.
+- Fuel only goes through refueling ports. A ship on a crew port keeps its own fuel, and with three ships docked the settling push still goes through their common centre of mass. **[ours]**
 - Coming back from the real Moon it must brake into low orbit on its engines before Fly home. Our heat sums give about 7,350 K for a straight return, and the steel takes 3,000 K. **[ours]**
 - Elon Musk's "6 to 8" refueling flights for a landing is the target. **[owner]** Our sums reach it with V4 tankers: 6 to land and climb back to low Moon orbit, against 12 with V3. That counts on SpaceX's planned 200 t a flight. Bringing the crew home in this ship takes 7 more (14 with V3). Topping up in a higher orbit saves none. `starship-crew/src/tankers.js` does the sums.
 
