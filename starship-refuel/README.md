@@ -20,7 +20,7 @@ Physical time warp (Alt + .) works. In fast warp the transfer pauses, because KS
 "Settling rules: Off" skips settling and moves fuel 20 times faster, for quick tests.
 
 ## Automatic docking
-- From another orbit (`Meet.cs`): matches the orbit's tilt, waits for the right moment, burns onto a transfer orbit (Lambert's problem, the same sum real missions solve), makes a small correction, brakes 500 m behind the other ship. It skips the wait with KSP's own time warp. The other ship is never moved.
+- From another orbit (`Meet.cs`): matches the orbit's tilt, waits for the right moment, burns onto a transfer orbit (Lambert's problem, the same sum real missions solve), makes a small correction, brakes 500 m behind the other ship. With the HUD's "Auto time warp" switch on (or without the HUD) it skips the wait with KSP's own time warp. With it off, warp by hand or press "Skip the wait" in the port's menu; it slows the warp down before each burn. The other ship is never moved.
 - Close in (`Dock.cs`): goes round the other ship at a safe distance, stops 30 m out in front of the port, lines up, comes in slower and slower, touches at about 0.08 m/s. If it drifts out of line it backs off and tries again.
 - Everything is done with the main engines and the steering thrusters, which burn fuel, and the reaction wheels, which turn the ship. No orbit or position is ever set. The ports' own magnets are turned nearly off meanwhile.
 - Any flight key (turning, sliding, throttle) hands the ship back at once with SAS on. "Stop docking" does the same.

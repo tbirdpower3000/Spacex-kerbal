@@ -35,3 +35,7 @@ Starbase has a marker in map view and the tracking station, the same kind KSP gi
 ## Real Earth (Real Solar System)
 
 Starbase stands at 25.996613, -97.154206, on ground levelled to 4 m above sea level. Real Solar System 20.2's height map gives 1.5 m there and sea from about 3 km east. Its ground has a point only every 330 m, so the level patch is wider there (`flatRadius` 1500, `blendRadius` 4000 in the EARTH part of sites.cfg; Kerbin 420 and 900). Checked against the height map and Kopernicus's code, not yet run in the game. KSP's own space center stays at Cape Canaveral, where Real Solar System puts it.
+
+## Second pad
+
+`Starbase2` is a second pad with its own tower and catch arms, 357 m west and 63 m north of the first and turned 10 degrees counterclockwise. The distance comes from [Launch Library's positions](https://ll.thespacedevs.com/2.3.0/locations/143/). The turn was measured from [NOAA aerial photos of January 2026](https://registry.opendata.aws/noaa-eri/), give or take about 5 degrees; it follows the line from the ring to the tower. Simplified: it reuses the first pad's layout, so its flame trench runs about 45 degrees off the real one. It is a place to catch, not a launch site. The Mega Bay moved to 180 m west, 300 m north to make room. Settings: SECONDPAD in sites.cfg.
