@@ -443,19 +443,41 @@ public class Recorder : MonoBehaviour {
         string when = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
         file = new StreamWriter(root + "PluginData/flights/" + when + "_" + n + ".csv") { AutoFlush = true };
         fileFor = v.id;
-        file.WriteLine("t_s,ut,world,role,pilot,altitude_m,speed_ms,climb_ms,lat,lon,lean_deg,air_kpa,mach,g,mass_t,fuel_t,throttle,hottest_pct");
+        file.WriteLine("t_s,ut,world,role,pilot,altitude_m,speed_ms,climb_ms,lat,lon,lean_deg,air_kpa,mach,g,mass_t,fuel_t,throttle,hottest_pct,"
+                       + "drag_kn,drag_expected_kn,drag_error_pct");
     }
     void Write(Vessel v, string role, double now) {
         double hot = 0;
         foreach (var p in v.parts)
             hot = Math.Max(hot, Math.Max(p.skinTemperature / p.skinMaxTemp, p.temperature / p.maxTemp));
+        air = Drag();
         string pilot = role == "booster" ? "" : auto ? "autopilot" : "hand";
         Func<double, string, string> N = Landing.N;
         var row = new[] { N(v.missionTime, "F2"), N(now, "F2"), v.mainBody.bodyName, role, pilot, N(v.altitude, "F1"), N(v.srfSpeed, "F2"),
                           N(v.verticalSpeed, "F2"), N(v.latitude, "F6"), N(v.longitude, "F6"), N(Lean(v), "F1"), N(v.dynamicPressurekPa, "F3"),
                           N(v.mach, "F2"), N(v.geeForce, "F2"), N(v.totalMass, "F1"), N(Fuel(v), "F1"), N(v.ctrlState.mainThrottle, "F2"),
-                          N(hot * 100, "F0") };
+                          N(hot * 100, "F0"), Air(0), Air(1), Air(2) };
         file.WriteLine(string.Join(",", row));
+    }
+    // Drag as measured, as expected (kN) and the difference in percent, worked out by the autopilot's plugin. Looked up by name, so the recorder
+    // works without it; the columns are empty then, and where there is too little air.
+    static Func<double[]> drag;
+    static bool looked;
+    double[] air;
+    string Air(int i) { return air == null ? "" : Landing.N(air[i], "F1"); }
+    static double[] Drag() {
+        if (!looked) {
+            looked = true;
+            foreach (var a in AssemblyLoader.loadedAssemblies) {
+                var t = a.assembly.GetType("StarshipAutopilot.Shared", false);
+                var m = t == null ? null : t.GetMethod("Drag", Type.EmptyTypes);
+                if (m != null)
+                    drag = Delegate.CreateDelegate(typeof(Func<double[]>), m, false) as Func<double[]>;
+            }
+            Log(drag == null ? "no drag figures from the autopilot" : "drag figures from the autopilot found");
+        }
+        var d = drag == null ? null : drag();
+        return d != null && d.Length == 3 ? d : null;
     }
     void Close() {
         if (file == null)

@@ -6,6 +6,24 @@ using UnityEngine;
 
 namespace StarshipAutopilot
 {
+    /// What other plugins may read. The flight recorder finds it by name.
+    public static class Shared
+    {
+        static DragWatch air;
+
+        /// The drag comparison of the ship being flown now; null when there is none.
+        internal static void Set(DragWatch now)
+        {
+            air = now;
+        }
+
+        /// Drag measured and expected, kN, and the difference in percent. Null where there is too little air.
+        public static double[] Drag()
+        {
+            return air != null && air.live ? new[] { air.actual, air.expected, air.Error } : null;
+        }
+    }
+
     static class Vehicle
     {
         /// The inertia tensor of the whole ship about its centre of mass, in the axes KSP steers it in, t m2. A part's
