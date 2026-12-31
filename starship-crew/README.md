@@ -32,7 +32,7 @@ Unofficial, fan-made, our own models. The crewed Starship, plus the tanker's ref
 Fly home only starts from a low orbit, and `heat_cases.py` in `starship-mod/src` says why on the real Earth: from low orbit the steel reaches about 2,550 K of its 3,000 K, and straight from the Moon about 7,350 K. On Kerbin even the straight return stays at about 1,550 K. These are our heat sums, not a flight. The one flight they were compared with ran cooler than they said.
 
 ## Tanker flights for the real Moon
-Real-Earth figures, 5 % extra on every burn, from `src/tankers.js`. "V4" is SpaceX's planned 200 t to orbit against 100 t for Version 3 ([Wikipedia](https://en.wikipedia.org/wiki/SpaceX_Starship)). It hasn't flown, and our own V4 isn't finished.
+Real-Earth figures, 5 % extra on every burn, from `src/tankers.js`. "V4" is SpaceX's planned 200 t to orbit against 100 t for Version 3 ([Wikipedia](https://en.wikipedia.org/wiki/SpaceX_Starship)). It hasn't flown. [Our own V4](../starship-v4/README.md) delivers 250 t in our simulator, which is generous, so this table stays with 200 t.
 
 | Trip | V3 tankers | V4 tankers |
 |---|---|---|

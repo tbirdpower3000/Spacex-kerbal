@@ -35,6 +35,7 @@ namespace StarshipAutopilot
         public string why = ""; // why it could not go on
         public double kD = 1; // real drag over the figures below, learned on the way down
         public double kL = 1; // the same for lift
+        double size = 1; // the ship's length over V3's
         public double alpha; // steering: nose angle on top of the usual, radians
         public double bank; // steering: roll, radians
         public double stopAt = 1500; // height where the flip starts, m
@@ -363,12 +364,20 @@ namespace StarshipAutopilot
             way = Way.Wait;
             burnAt = -1;
             alpha = bank = 0;
-            kD = 1;
-            kL = .88;
+            kD = size;
+            kL = .88 * size;
             nextLook = 0;
             hasOld = flat = false;
             lastMiss = 1e99;
             waited = 0;
+        }
+
+        /// The air pushes harder on a longer ship. The figures above are V3's, so what was learned grows with it.
+        public void Resize(double by)
+        {
+            kD *= by / size;
+            kL *= by / size;
+            size = by;
         }
 
         /// One step. True while this part of the flight is its business; the flip and landing burn use Aim().

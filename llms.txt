@@ -1,6 +1,6 @@
 # SpaceX craft for Kerbal Space Program
 
-> An unofficial, fan-made mod for Kerbal Space Program (KSP) 1.12. It adds SpaceX's Starship and Super Heavy at real size (9 m wide, 124.4 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, a Moon lander, and a crewed Starship that can be refueled to bring its crew home. An F-104 Starfighter jet comes with it. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
+> An unofficial, fan-made mod for Kerbal Space Program (KSP) 1.12. It adds SpaceX's Starship and Super Heavy at real size (9 m wide, 124.4 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, a Moon lander, a crewed Starship that can be refueled to bring its crew home, and SpaceX's planned Starship V4 (151 m tall) beside today's V3. An F-104 Starfighter jet comes with it. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
 
 Key facts, as of 2026-12-31:
 
@@ -9,7 +9,7 @@ Key facts, as of 2026-12-31:
 - Made with: Python scripts that write every model, texture, part setting and rocket file, and small C# plugins.
 - Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, twice, on autopilot; Starship caught by them once, on autopilot; a launch at the right moment to meet another Starship in orbit, and 208 t of fuel moved between them; re-entry with the tiled side as heat shield; one launch on the real Earth. The flight recorder has saved a day of flights.
 - Loads in the game but not used in flight: depot and the Moon lander.
-- Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels and docks with the lander, the lights and the F-104.
+- Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels and docks with the lander, Starship V4, the lights and the F-104.
 - Automatic saves before risky steps worked on one flight on Kerbin, but none has been loaded back yet. Checked outside the game only: the figures of a fuel gauge that says whether the ship can dock, land or come home; and failure practice, which switches off engines or jams a flap when the player asks.
 - Not finished: Starship's own flight back to Starbase was flown twice. It crashed near the tower the first time and was caught the second time, with 3.7 t of fuel left. Automatic docking ran out of fuel the first time. The second time it reached the port, but the ports caught only after the game was loaded again. That is fixed since, not flown yet.
 - Accuracy: main sizes are published figures. Smaller shapes are estimates from photos. The crew cabin, landing legs and steering thrusters are the project's own design. Weights and thrust on Kerbin are tuned for play and are not SpaceX data.
@@ -27,6 +27,7 @@ Key facts, as of 2026-12-31:
 ## The real SpaceX vehicles it is based on
 
 - Starship and Super Heavy Version 3: 52.1 m ship, 72.3 m booster, 9 m wide, 6 and 33 Raptor engines, 1,600 t and 3,650 t of propellant. These are published figures. Empty weights are estimates. Version 3 first flew on Flight 12 in May 2026.
+- Starship and Super Heavy Version 4: SpaceX's plan, which hasn't flown. 70 m ship, 81 m booster, 9 and 33 engines. Our V4 puts 250 t in orbit in our simulator, against the "more than 200 t" stated, but the simulator is generous and the empty weights are estimates.
 - Flight profile: hot staging, boostback, fall on the grid fins, landing burn, catch by the tower's arms. The model for it is Flight 16 in December 2026, where the tower caught both the booster and the ship. SpaceX has not published its guidance, so the steering code is the project's own.
 - Starbase, Texas: tower, catch arms, launch mount, tank farm and Mega Bay. Tower height is published. The tank farm and Mega Bay are estimates.
 - Tanker and depot: SpaceX plans to refuel in orbit. The method and the ports here come from the project's own study, not from SpaceX.
@@ -48,6 +49,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Autopilot and flight display](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-mod/src/autopilot/README.md): booster return, tower catch, Starship's climb and landing
 - [Starbase](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starbase-jsc/README.md): the launch site, and the space center as Johnson Space Center
 - [Tanker and depot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-refuel/README.md): refueling ports and automatic docking
+- [Starship V4](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-v4/README.md): the bigger tanker, cargo and crewed ships, every figure with its source, and how it compares with what SpaceX says
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
 - [Fuel gauge and autosaves](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-gauge/README.md): what it shows, what the figures rest on, and when it saves
 - [Failure practice](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-failures/README.md): what can be broken, and which failures the autopilot survives in the simulator

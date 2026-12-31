@@ -8,7 +8,9 @@ static class U {
     public static V3 V(Vector3d a) { return new V3(a.x, a.y, a.z); } public static Vector3 F(V3 a) { return new Vector3((float)a.x, (float)a.y, (float)a.z); }
     public static readonly CultureInfo C = CultureInfo.InvariantCulture; public static string N(double d) { return d.ToString("R", C); }
     public const string Ship = "StarshipV3.shipEngine", Cluster = "StarshipV3.boostCluster", RideSave = "Starship before booster ride";
-    static readonly HashSet<string> Riders = new HashSet<string> { Ship, "StarshipMoon.landerEngine", "StarshipRefuel.depotEngine" }; public static bool Rider(string part) { return Riders.Contains(part); }      // engine sections that ride on the booster: Starship, the Moon lander, the depot
+    /// A V4 part goes by its V3 name: the same job, so the same handling.
+    public static string Plain(string part) { return part.Replace("StarshipV4.", "StarshipV3."); }
+    static readonly HashSet<string> Riders = new HashSet<string> { Ship, "StarshipMoon.landerEngine", "StarshipRefuel.depotEngine" }; public static bool Rider(string part) { return Riders.Contains(Plain(part)); }      // engine sections that ride on the booster: Starship, the Moon lander, the depot
     public static World Planet(CelestialBody b) {       // the air is tabulated once, so the guidance can also run on another thread
         double top = b.atmosphere ? b.atmosphereDepth : 0; const int n = 2000; var t = new Air[n + 2]; for (int i = 0; i < n + 2; i++) { double h = top * i / n, p = b.GetPressure(h), T = b.GetTemperature(h), d = b.GetDensity(p, T); t[i] = new Air { p = p, rho = d, sound = Math.Max(150, d > 0 ? b.GetSpeedOfSound(p, d) : 300) }; }
         return new World { mu = b.gravParameter, radius = b.Radius, top = top, spin = V(b.angularVelocity), air = h => { double x = Math.Max(0, Math.Min(n, h / Math.Max(1, top) * n)); int i = (int)x; double k = x - i; Air a = t[i], c = t[i + 1]; return new Air { p = a.p + (c.p - a.p) * k, rho = a.rho + (c.rho - a.rho) * k, sound = a.sound + (c.sound - a.sound) * k }; } };
@@ -152,7 +154,7 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     void Weigh(out double mass, out double prop) { mass = prop = 0; foreach (var p in Mine()) { mass += p.mass; foreach (var r in p.Resources) { double m = r.amount * r.info.density; mass += m; if (r.resourceName == "LiquidFuel" || r.resourceName == "Oxidizer") prop += m; } } }
     public double Fuel() { double m, f; Weigh(out m, out f); return f; } public double SepIn { get { return marginAt <= 0 || rate <= .1 ? -1 : (margin - rate * (Planetarium.GetUniversalTime() - marginAt)) / rate; } }      // seconds until it has only the fuel it needs to get home
     bool FindEngines() {
-        if (sets != null) return sets[1] != null; sets = new ModuleEnginesFX[3]; foreach (var p in Mine()) if (p.partInfo.name == U.Cluster) { modes = p.FindModuleImplementing<MultiModeEngine>(); foreach (var e in p.FindModulesImplementing<ModuleEnginesFX>()) { if (e.engineID == "All33") sets[0] = e; if (e.engineID == "Mid13") sets[1] = e; if (e.engineID == "Center3") sets[2] = e; } }
+        if (sets != null) return sets[1] != null; sets = new ModuleEnginesFX[3]; foreach (var p in Mine()) if (U.Plain(p.partInfo.name) == U.Cluster) { modes = p.FindModuleImplementing<MultiModeEngine>(); foreach (var e in p.FindModulesImplementing<ModuleEnginesFX>()) { if (e.engineID == "All33") sets[0] = e; if (e.engineID == "Mid13") sets[1] = e; if (e.engineID == "Center3") sets[2] = e; } }
         if (sets[1] != null) { var c = sets[2]; own = new Booster { f1Vac = c.maxThrust / 3, ispVac = c.atmosphereCurve.Evaluate(0), ispSl = c.atmosphereCurve.Evaluate(1) }; own.f1Sl = own.f1Vac * own.ispSl / own.ispVac; CheckEngines(); } return sets[1] != null;
     }
     public int Lit { get { return lit >= 0 ? lit : sets != null && sets[0] != null && sets[0].EngineIgnited ? 33 : 0; } } public void Pick(int n) { if (FindEngines()) Light(n); }

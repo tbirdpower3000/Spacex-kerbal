@@ -73,6 +73,23 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The crew cabin has 16 seats and swaps with the payload bay. The cabin, the legs and the steering thrusters are our own design. These legs don't unfold yet, and the payload door doesn't open yet.
 - 12 steering thrusters burn the main tanks' own fuel.
 
+### Starship V4: `starship-v4`
+
+- New rockets beside V3: tanker, cargo and crewed. V3's parts and rockets stay as they are, and there is no V1 or V2. **[owner]**
+- V3's nose, bay, flaps, legs and fins, with longer tanks, nine engines on the ship and stronger engines. **[ours]**
+
+| | Kerbin **[ours]** | Real Earth | Basis on the real Earth |
+|---|---|---|---|
+| Ship, booster, stack height | 70, 81, 151 m | the same | stated plans |
+| Ship fuel, empty mass | 720 t, 234 t | 2,560 t, 131 t | Elon Musk's "over 60 % more"; estimate |
+| Booster fuel, empty mass | 1,650 t, 315 t | 4,050 t, 290 t | planned; estimate |
+| Fuel a tanker delivers | 420 t | 250 t | simulated; Elon Musk says more than 200 t |
+
+- The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
+- Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
+- The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
+- Simulated only: the booster was caught in all 6 launches, the ship in 30 of 32 returns.
+
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
 - The black-tiled belly is the heat shield. **[owner]** The engine end is bare steel. **[ours]**
@@ -220,13 +237,14 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. No such save has been loaded back yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
+| Starship V4, and autopilot build hud-21 made for it | Checked outside the game only |
 | Failure practice, Moon trip plan | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
-2. Next version: Starship V4. **[owner]**
+2. Starship V4: built beside V3, not flown in the game yet. **[owner]**
 3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**

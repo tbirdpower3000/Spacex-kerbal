@@ -21,14 +21,20 @@ namespace StarshipFailures
 
         readonly Dictionary<ModuleEngines, Whole> whole = new Dictionary<ModuleEngines, Whole>();
 
+        /// A V4 part does the same job as the V3 part of that name.
+        static string Plain(Part p)
+        {
+            return p.partInfo.name.Replace("StarshipV4.", "StarshipV3.");
+        }
+
         public static bool Raptor(Part p)
         {
-            return p.partInfo.name == "StarshipV3.raptorSl" || p.partInfo.name == "StarshipV3.raptorVac";
+            return Plain(p) == "StarshipV3.raptorSl" || Plain(p) == "StarshipV3.raptorVac";
         }
 
         public static bool Booster(Part p)
         {
-            return p.partInfo.name == Cluster;
+            return Plain(p) == Cluster;
         }
 
         public static PartModule Flap(Part p)
