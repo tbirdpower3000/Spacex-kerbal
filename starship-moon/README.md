@@ -16,7 +16,7 @@ Unofficial, fan-made, our own models. Based on what is published about SpaceX's 
 3. Burn for the Mun, brake into a low orbit, brake for landing on the Raptors.
 4. G lowers the legs. About 100 m up and falling slowly, press 1 for the landing engines. The switch cuts the throttle to zero, so bring it up at once: "Throttle to hover" in the ring's menu says how much. Touch down under about 3 m/s.
 5. Crew cabin menu: open the lift, let Kerbals out onto it, send it down. It can be called from the ground.
-6. To dock a crew ship with a standard KSP port, open the nose cap.
+6. To dock the [crewed Starship](../starship-crew/README.md), press Dock on the display: the nose cap opens by itself. By hand, or for any other ship with a standard KSP port, open the cap first.
 
 ## Let it land by itself
 1. Fly the lander alone into a low orbit round a world without air, such as the Mun. Its high point must be lower than the world's own radius. The "Automatic landing" panel appears.

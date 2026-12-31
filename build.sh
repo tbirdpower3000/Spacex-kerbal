@@ -12,8 +12,9 @@ run() { "$@" > "$T/$n.log" 2>&1 || { echo "FAILED: $*"; tail -20 "$T/$n.log"; re
 T=$(mktemp -d); pids=""; n=0
 for s in starship-mod/src/build.py starship-mod/src/kspparts.py starbase-jsc/src/build.py starship-refuel/src/makeparts.py starship-moon/src/mission.py starship-moon/src/makelander.py f104/src/makeparts.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
 for p in $pids; do wait $p; done
+n=$((n+1)); run "$PY" starship-crew/src/makecrew.py      # reads the lander's and the refueling parts' scripts
 cp starbase-jsc/src/sites.cfg starbase-jsc/out/GameData/StarbaseJSC/
-pids=""; for s in tools/assemble.py starship-mod/src/balance.py starship-mod/src/rcscheck.py starship-mod/src/gimbalcheck.py starship-mod/src/turncheck.py starship-moon/src/check.py f104/src/check.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
+pids=""; for s in tools/assemble.py starship-mod/src/balance.py starship-mod/src/rcscheck.py starship-mod/src/gimbalcheck.py starship-mod/src/turncheck.py starship-moon/src/check.py starship-crew/src/check.py f104/src/check.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
 if command -v mcs >/dev/null && command -v mono >/dev/null; then n=$((n+1)); run "$PY" starship-refuel/src/check.py & pids="$pids $!"; n=$((n+1)); run sh starship-gauge/src/check.sh & pids="$pids $!"; n=$((n+1)); run sh starship-failures/src/check.sh & pids="$pids $!"; n=$((n+1)); run sh starship-measure/plugin/make.sh & pids="$pids $!"; else echo "skipped: starship-refuel/src/check.py, starship-gauge/src/check.sh, starship-failures/src/check.sh and starship-measure/plugin/make.sh (need Mono)"; fi
 if command -v node >/dev/null; then n=$((n+1)); run node flight-replay/check.js & pids="$pids $!"; n=$((n+1)); run env PYTHON="$PY" node mission-planner/check.js & pids="$pids $!"; else echo "skipped: flight-replay/check.js and mission-planner/check.js (need Node)"; fi
 for p in $pids; do wait $p; done
