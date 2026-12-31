@@ -27,13 +27,23 @@ Unofficial, fan-made, our own models. Based on what is published about SpaceX's 
 
 How it works: `Planner.cs` picks the spot and flies the landing ahead, `Descent.cs` steers, `Landing.cs` connects them to KSP. The braking curve is Apollo's (Klumpp, "Apollo lunar descent guidance", 1974). SpaceX hasn't published its own, so every limit is ours.
 
-Test flights without KSP, on made-up hills, with wrong push (7 % weak to 5 % strong), engines up to 0.8 s late, controls at 60 to 110 %, ground up to 8 m off, and now and then an impossible reading, 500 flights a batch:
+Test flights without KSP, on made-up hills, with wrong push (7 % weak to 5 % strong), engines up to 0.8 s late, controls at 60 to 110 %, ground up to 8 m off, now and then an impossible reading, and in one flight of four a second in which the ground seems to be 3 m under the soles, 250 flights a batch:
 
 | World | Flights | Landed | Refused | Lost | Worst touchdown |
 |---|---|---|---|---|---|
-| Mun | 500 | 500 | 0 | 0 | 1.2 m/s, 1.1 degrees, 1 m off |
-| Minmus | 1,000 | 1,000 | 0 | 0 | 1.1 m/s, 1.7 degrees, 1 m off |
-| The real Moon | 500 | 486 | 14, too heavy for the landing engines | 0 | 1.2 m/s, 1.2 degrees, 3 m off |
+| Mun | 1,000 | 1,000 | 0 | 0 | 1.2 m/s, 1.0 degrees, 19 m off |
+| Minmus | 1,000 | 1,000 | 0 | 0 | 1.1 m/s, 1.6 degrees, 4 m off |
+| The real Moon | 1,000 | 1,000 | 0 | 0 | 1.2 m/s, 1.0 degrees, 4 m off |
+
+The build before this one (moon-4) lost 19 of the same 3,000 flights and refused 37. What changed:
+
+- A turn is never faster than the reaction wheels alone can stop. Before, a turn begun with the engines' swing could run on after they shut down.
+- Below 16 m, and near the spot, it only stands still. Before, it could still be sliding toward the spot when it touched down.
+- While it waits near the ground it holds a height. Before, engines weaker than believed let it sink all the way.
+- A height that jumps by more than 15 m and an eighth of the height is not believed for 2 seconds. This follows Apollo's lander, which tested its landing radar in the same way (50 feet and an eighth): `SERVICER.agc` in the [Luminary 099 listing](https://github.com/chrislgarry/Apollo-11), public domain. The idea is Apollo's, the code is ours.
+- "Too heavy" now goes by the weight after braking.
+
+Weak spot, not solved: if the engines push much less than the ship believes, it can still crash. With 33 % missing, 42 of 60 landed on the Mun and 10 of 60 on the real Moon. Apollo's lander measured its engine's push with its accelerometers; ours doesn't.
 
 Not simulated: legs flexing or sliding on the ground, fuel sloshing, rocks, and KSP's own engine and steering behavior.
 Run them with `mcs -out:land.exe Descent.cs Planner.cs LandSim.cs && mono land.exe 100`.

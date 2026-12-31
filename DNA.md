@@ -148,7 +148,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Its nose cap swings right back (175 degrees), so it can dock against a flat hull.
 - It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
-- In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
+- In our simulator with wrong push, late engines, weak controls, wrong ground height and false height readings, the last 3,000 random flights (1,000 each on the Mun, Minmus and the real Moon) lost none and refused none. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
