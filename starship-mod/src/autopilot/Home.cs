@@ -663,8 +663,12 @@ namespace StarshipAutopilot
             V3 u = goal.Unit,
                 off = (r - goal).Off(u);
             miss = off.Mag;
-            return ((off * -.22).Cap(Cross(off.Mag)) - v.Off(u)) * .55;
+            if (off.Mag < 6)
+                drift = (drift + off * .02).Cap(60); // called 50 times a second
+            return ((off * -.22 - drift * .04).Cap(Cross(off.Mag)) - v.Off(u)) * .55;
         }
+
+        V3 drift; // steady error while settling, m s: a dead engine pushes the ship off to one side
 
         static double Cross(double off)
         {

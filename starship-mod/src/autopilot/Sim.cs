@@ -44,17 +44,21 @@ static class Sim {
         bool ok = g.phase == Phase.Caught; Console.WriteLine("{0,-36} {1,-7} {2,4:F0}s  need {3,4:F0} t  start {4,4:F0}  left {5,4:F0} t  maxq {6,3:F0}  ignition {7,5:F0} m at {8,4:F0} m/s, burn {9,3:F0}s  gap {10:F1}, up to {12:F0} m/s, {13:F0} km high, {14:F0} km from the tower  {11}", c.name, ok ? "CAUGHT" : g.phase.ToString(), t, needed, start, prop, maxq, hig, vig, t - tig, minGap, g.why, top, high / 1000, far / 1000); return ok;
     }
     /// A whole automatic launch: Climb.cs flies the stack, the fuel check chooses the moment to separate, the ship goes on to orbit; the booster's flight home is then flown as a separate case.
-    static Case Launch(bool earth, double cargo) {
+    static Case Launch(bool earth, double cargo, double tilt = 0) {
         World w = Planet(earth); Booster b = earth ? new Booster { dry = 275, f1Sl = 2451.7, f1Vac = 2576.8, ispSl = 333, ispVac = 350 } : new Booster(); double la = Lat(earth), ship = (earth ? 100 : 180) + cargo, fuel = earth ? 1600 : 450, prop = earth ? 3650 : 1500, q, t = 0, dt = .05; V3 up0 = new V3(Math.Cos(la), 0, Math.Sin(la)), r = up0 * (w.radius + Ground(earth) + 80), v = new V3(0, 0, 0), nose = up0;
         double slF = earth ? 2451.7 : 1300, slI0 = earth ? 350 : 330, slI1 = earth ? 333 : 300, vF = earth ? 2697 : 1500, vI0 = earth ? 380 : 355, vI1 = earth ? 120 : 100; if (!earth) slF = 1300;
-        var g = new Guide(w, b) { target = up0 * (w.radius + Ground(earth) + 66), away = new V3(up0.z, 0, -up0.x) }; var c = new Climb(w, r) { push = Climb.Push(w) }; double check = 0, need = 1e9, maxq = 0, sep = 0, worst = 0; Case back = null;
+        var g = new Guide(w, b) { target = up0 * (w.radius + Ground(earth) + 66), away = new V3(up0.z, 0, -up0.x) }; var c = new Climb(w, r) { push = Climb.Push(w) }; V3 plane0 = Rot(c.normal, up0 * (tilt * Math.PI / 180)); double check = 0, need = 1e9, maxq = 0, sep = 0, worst = 0; Case back = null;
         for (; t < 1500; t += dt) {
             double h = r.Mag - w.radius, p = h < w.top ? w.air(h).p / 101.325 : 0, F, ve, m; bool on = back == null; if (on) { F = b.Thrust(33, p * 101.325); ve = b.Isp(p * 101.325) * Guide.G0; m = ship + fuel + b.dry + prop; } else { double f1 = 3 * slF / slI1 * slI0, i1 = slI0 + (slI1 - slI0) * p, f2 = 3 * vF, i2 = vI0 + (vI1 - vI0) * p, d1 = f1 / slI0, d2 = f2 / vI0; F = d1 * i1 + d2 * i2; ve = F / (d1 + d2) * Guide.G0; m = ship + fuel; }
+            if (tilt != 0)
+                c.Follow(Rot(plane0, w.spin * -t)); // a plane fixed among the stars
             Order o = c.Step(r, v, m, F, ve, on); maxq = Math.Max(maxq, c.q); if (c.leg == Leg.Orbit || fuel <= 0) break; double turn = Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(nose, o.nose)))), step = Math.Min(turn, .07 * dt); if (turn > 1e-6) nose = (nose * Math.Cos(step) + o.nose.Off(nose).Unit * Math.Sin(step)).Unit; if (t > 5) worst = Math.Max(worst, turn);
             F *= o.throttle; v = v + (g.Accel(r, v, m, on ? 45 : 40, out q) + nose * (F / m)) * dt; r = r + v * dt; if (on) prop -= F / ve * dt; else fuel -= F / ve * dt;
             if (on && t > check && h > .15 * w.top) { check = t + 1; need = g.FuelNeeded(r, v); if (need < 900 && prop <= need && h > .25 * w.top) { V3 u = r.Unit; sep = t; back = new Case { name = (earth ? "Earth" : "Kerbin") + " automatic launch, " + cargo + " t", earth = earth, alt = h, vh = v.Off(u).Mag, vv = V3.Dot(v, u), prop = prop, cross = Math.Acos(V3.Dot(u, up0)) * w.radius }; } }
             if (on && prop <= 0) break;
         }
+        if (tilt != 0)
+            OffPlane(tilt, V3.Cross(r, v + V3.Cross(w.spin, r)).Unit, c.normal);
         double low, high; c.Ends(r, v, out low, out high); bool ok = c.leg == Leg.Orbit && low > w.top * 1.1 && high < w.top * 2; if (!ok) calcBad++; Console.WriteLine("{0} automatic launch with {1} t of cargo: booster lets go at T+{2:F0} s, {3:F0} km; {4} at T+{5:F0} s, orbit {6:F0} x {7:F0} km, {8:F0} t of ship fuel left, hardest air {9:F0} kPa, furthest off its aim {10:F0} deg{11}", earth ? "Earth" : "Kerbin", cargo, sep, back == null ? 0 : back.alt / 1000, c.leg, t, low / 1000, high / 1000, fuel, maxq, worst * 57.3, ok ? "" : "  <-- NOT IN ORBIT"); return back ?? new Case { name = "never separated", prop = 0 };
     }
     /// The way down, flown by following the advice: belly flop, flip, burn. human: reacts .5 s late, throttle in steps of 5 %, turns gently.
@@ -217,8 +221,31 @@ static class Sim {
         return bad;
     }
 
+    /// How far the orbit's plane is from the one it was given.
+    static void OffPlane(double tilt, V3 round, V3 wanted)
+    {
+        double off = Math.Acos(Math.Min(1, V3.Dot(round, wanted))) * 57.3;
+        Console.WriteLine("plane tilted {0} deg from east: ends {1:F2} deg off it", tilt, off);
+        if (off > .3)
+            calcBad++;
+    }
+
+    /// Automatic launches into tilted planes, as for a launch window, and the booster's way home from each.
+    static int Planes()
+    {
+        int bad = 0;
+        foreach (bool earth in new[] { false, true })
+            foreach (double tilt in new[] { -40.0, -10, 10, 40 })
+                if (!Fly(Launch(earth, 20, tilt), false))
+                    bad++;
+        bad += calcBad;
+        Console.WriteLine(bad == 0 ? "ALL AS EXPECTED" : bad + " NOT AS EXPECTED");
+        return bad;
+    }
+
     static int Main(string[] a) {
-        return a.Length > 0 && a[0] == "apart" ? Apart() : Flights(a);
+        string what = a.Length > 0 ? a[0] : "";
+        return what == "apart" ? Apart() : what == "plane" ? Planes() : Flights(a);
     }
 
     static int Flights(string[] a) {
