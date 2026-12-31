@@ -26,7 +26,7 @@ class ShipPilot {
         Transform t = hull.partTransform; Vector3 com = v.CoM; double arm = sl.Count > 0 ? sl.Max(e => Vector3.Dot(com - e.part.partTransform.position, t.up)) : 18, mass = v.totalMass, air = v.dynamicPressurekPa, thr = v.ctrlState.mainThrottle; Vector3 dir = ((Vector3)v.srf_velocity).normalized;
         if (booster == null && (thr < .01 || Lit == 0) && air > 1 && Mathf.Abs(Vector3.Dot(dir, t.up)) < .5f && !v.packed) { double c = Math.Max(100, Math.Min(900, v.geeForce * 9.81 * mass / air)); cda += (c - cda) * .02; }       // how much the air holds it back lying flat, measured on the way down
         now = new Flight { r = U.V(v.CoMD - body.position), v = U.V(v.srf_velocity), nose = U.V((Vector3d)t.up), belly = U.V((Vector3d)t.right), mass = mass, thrust = F, ve = F / flow * Guide.G0, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), low3 = l3, low6 = l6, ve3 = i3 * Guide.G0, height = v.radarAltitude - arm - 3, spinUp = (.8 * f3 * .259 * arm + 2000) / Math.Max(1, v.MOI.x), throttle = Lit == 0 && booster == null ? 0 : thr, cda = cda, booster = booster != null, time = Planetarium.GetUniversalTime(), ground = v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH };
-        if (guide == null) guide = new ShipGuide(world, now.r); if (hold == null) hold = hull.FindModuleImplementing<ModuleShipCatch>(); guide.push = on ? Climb.Push(world) : 1; guide.arms = hold != null && booster == null && body == FlightGlobals.GetHomeBody() && Tower.Find(body) != null; if (hold != null && hold.caught) { order = new ShipOrder { nose = now.nose, step = Step.Down }; guide.ret = null; return; } var h = guide.ret; if (h != null) { if (Spot(body)) { Vector3d g = goal.At(body, goal.alt); h.goal = U.V(g - body.position); h.arms = goal.t != null; if (h.arms) { h.away = U.V(body.GetWorldSurfacePosition(goal.lat2, goal.lon2, goal.alt) - g).Off(h.goal.Unit).Unit; if (h.way >= Way.Coast) now.height = body.GetAltitude((Vector3d)hold.Pin) - goal.rail; } } var was = h.way; order = Guarded();
+        if (guide == null) guide = new ShipGuide(world, now.r); if (hold == null) hold = hull.FindModuleImplementing<ModuleShipCatch>(); guide.push = on ? Climb.Push(world) : 1; guide.plane = Window.Plane(); guide.arms = hold != null && booster == null && body == FlightGlobals.GetHomeBody() && Tower.Find(body) != null; if (hold != null && hold.caught) { order = new ShipOrder { nose = now.nose, step = Step.Down }; guide.ret = null; return; } var h = guide.ret; if (h != null) { if (Spot(body)) { Vector3d g = goal.At(body, goal.alt); h.goal = U.V(g - body.position); h.arms = goal.t != null; if (h.arms) { h.away = U.V(body.GetWorldSurfacePosition(goal.lat2, goal.lon2, goal.alt) - g).Off(h.goal.Unit).Unit; if (h.way >= Way.Coast) now.height = body.GetAltitude((Vector3d)hold.Pin) - goal.rail; } } var was = h.way; order = Guarded();
             if (guide.ret != null && h.way == Way.None) { guide.ret = null; if (on) Give(h.why); } else if (h.lost && goal != null && goal.t != null) { Vector3d c = v.CoMD; double la = body.GetLatitude(c), lo = body.GetLongitude(c), al = Math.Max(0, body.TerrainAltitude(la, lo, true)); U.Log(h.why + " " + Told(h)); goal = new Place { lat = la, lon = lo, alt = al, rail = al, lat2 = la, lon2 = lo }; h.arms = false; U.Log("Starship's way home ends at " + Where + ": " + la.ToString("F5") + ", " + lo.ToString("F5") + ", " + al.ToString("F1") + " m"); } else if (h.way != was) U.Log("way home: " + h.way + " at " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h)); if (h.way >= Way.Coast && now.time > nextNote) { nextNote = now.time + 10; if (v.altitude < world.top) U.Log("way home: " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h)); } } else order = Guarded();
     }
     readonly Guard guard = new Guard(); string faulty = "";
@@ -70,13 +70,23 @@ class ShipPilot {
     public void Take() { if (on || !Steers) return; on = true; set = -1; dropped = ""; v.ActionGroups.SetGroup(KSPActionGroup.SAS, false); U.Log("Starship on autopilot at " + v.altitude.ToString("F0") + " m, " + order.step); }
     public void Give(string why) { if (!on) return; on = false; Hud.ShipAuto = false; dropped = why; if (guide != null && guide.ret != null && guide.ret.way < Way.Coast) guide.ret = null;      // not braked yet: forget it, there will be another pass
         v.ActionGroups.SetGroup(KSPActionGroup.SAS, true); U.Log("Starship back to manual: " + why); }
+    public bool waiting; // lift off by itself when the launch window comes
+    const double Ignition = 2; // s from the key to the push
+    bool Due()
+    {
+        double at = Window.Launch;
+        if (!waiting || double.IsNaN(at) || now.time < at - Ignition || now.time > at + 15) return false;
+        waiting = false;
+        U.Log("lifting off for the launch window");
+        return true;
+    }
     public void LiftOff() { Throttle(null, 1); StageManager.ActivateNextStage(); }
     void Throttle(FlightCtrlState c, double x) { set = (float)x; FlightInputHandler.state.mainThrottle = set; if (c != null) c.mainThrottle = set; }
     void Touch(FlightCtrlState c) {       // before SAS adds its own: this is what the person is pressing
         if (!on || v != FlightGlobals.ActiveVessel) return; if (Math.Abs(c.pitch - c.pitchTrim) > .15 || Math.Abs(c.yaw - c.yawTrim) > .15 || Math.Abs(c.roll - c.rollTrim) > .15 || set >= 0 && Math.Abs(c.mainThrottle - set) > .03) Give("You took over. Starship is yours.");
     }
     void Fly(FlightCtrlState c) {
-        if (!on || v != FlightGlobals.ActiveVessel || v.packed || !Good) return; Read(); if (now.ground && now.throttle < .01 && set <= 0) return;       // waiting on the pad
+        if (!on || v != FlightGlobals.ActiveVessel || v.packed || !Good) return; Read(); if (now.ground && now.throttle < .01 && set <= 0) { if (Due()) LiftOff(); return; }       // waiting on the pad
         if (order.step == Step.Down) { Throttle(c, 0); Pick(0); bool held = hold != null && hold.caught; Give(held ? hold.state + "." : "Landed."); if (held) v.ActionGroups.SetGroup(KSPActionGroup.SAS, false); return; } if (order.step == Step.InOrbit || guide.climb != null && guide.climb.leg == Leg.Orbit && !guide.landing && !GoingHome) { Throttle(c, 0); Give("You're in orbit. Starship is yours."); return; } if (!Steers) { Give("The autopilot can't help here. Starship is yours."); return; }
         if (booster == null && order.engines > 0 && !now.ground) Pick(order.engines); Throttle(c, order.throttle);
         Transform r = v.ReferenceTransform; V3 side = now.belly, wantSide = order.belly.Mag > .5 ? order.belly : side; V3 e = Attitude.Error(now.nose, order.nose, side, wantSide); Vector3 le = r.InverseTransformDirection(U.F(e)), T = Vector3.zero, p, n;
@@ -94,6 +104,68 @@ static class Dock {
     static T Try<T>(Func<T> f) { try { return f(); } catch (Exception e) { U.Log("docking: " + e.Message); offer = null; return default(T); } }      // if it breaks, leave it out for the rest of the game
     public static bool On { get { return Find() && Try(on); } } public static string Offer { get { return Find() ? Try(offer) : null; } } public static string Title { get { return Find() ? Try(title) ?? "" : ""; } } public static string Detail { get { return Find() ? Try(detail) ?? "" : ""; } }
     public static void Begin() { if (Find()) Try(() => { begin(); return 0; }); } public static void Stop() { if (Find()) Try(() => { stop(); return 0; }); }
+}
+/// The launch window to a ship in orbit, also worked out by StarshipRefuel. Nothing shows without it or without a target.
+static class Window
+{
+    static bool looked;
+    static Func<string> offer, detail;
+    static Func<double> launch;
+    static Func<double[]> plane;
+    static Action skip;
+
+    static T Get<T>(Type t, string n) where T : class
+    {
+        var p = t.GetProperty(n);
+        var m = p != null ? p.GetGetMethod() : t.GetMethod(n, Type.EmptyTypes);
+        return m == null ? null : Delegate.CreateDelegate(typeof(T), m, false) as T;
+    }
+
+    static bool Find()
+    {
+        if (!looked)
+        {
+            looked = true;
+            foreach (var a in AssemblyLoader.loadedAssemblies)
+            {
+                var t = a.assembly.GetType("StarshipRefuel.LaunchWindow", false);
+                if (t == null) continue;
+                offer = Get<Func<string>>(t, "Offer");
+                detail = Get<Func<string>>(t, "Detail");
+                launch = Get<Func<double>>(t, "Launch");
+                plane = Get<Func<double[]>>(t, "Plane");
+                skip = Get<Action>(t, "Skip");
+                U.Log("launch windows " + (Ready ? "found" : "found, but they don't fit this HUD"));
+                break;
+            }
+        }
+        return Ready;
+    }
+
+    static bool Ready
+    {
+        get { return offer != null && detail != null && launch != null && plane != null && skip != null; }
+    }
+
+    // if it breaks, leave it out for the rest of the game
+    static T Try<T>(Func<T> f, T none)
+    {
+        try { return Find() ? f() : none; }
+        catch (Exception e) { U.Log("launch windows: " + e.Message); offer = null; return none; }
+    }
+
+    public static string Offer { get { return Try(() => offer(), null) ?? ""; } }
+    public static string Detail { get { return Try(() => detail(), null) ?? ""; } }
+    public static double Launch { get { return Try(() => launch(), double.NaN); } }
+    public static void Skip() { Try(() => { skip(); return 0; }, 0); }
+
+    public static V3 Plane()
+    {
+        double[] n = Try(() => plane(), null);
+        if (n == null || n.Length != 3) return new V3(0, 0, 0);
+        var p = new V3(n[0], n[1], n[2]);
+        return p.Mag > .9 && p.Mag < 1.1 ? p : new V3(0, 0, 0);
+    }
 }
 [KSPAddon(KSPAddon.Startup.Flight, false)]
 public class Hud : MonoBehaviour, IPen {
@@ -203,13 +275,29 @@ public class Hud : MonoBehaviour, IPen {
         }
         return false;
     }
+    /// On the pad with a ship in orbit to fly to: when to go.
+    void FillWindow(string offer)
+    {
+        double left = Window.Launch - Planetarium.GetUniversalTime();
+        if (!pilot.on) pilot.waiting = false;
+        if (pilot.on)
+        {
+            p.keys.Add(new Press("Wait for the window", () => pilot.waiting = !pilot.waiting, pilot.waiting));
+            p.keys.Add(new Press("Lift off now", pilot.LiftOff, false, !pilot.waiting));
+        }
+        if (left > 45) p.keys.Add(new Press("Skip ahead", Window.Skip));
+        string how = pilot.on
+            ? pilot.waiting ? " It lifts off by itself." : ""
+            : " Full throttle, then Space.";
+        Say("Launch window", offer, Window.Detail + how);
+    }
     void FillShip(Vessel v, bool joined) {
         var o = pilot.order; bool me = !pilot.on; string where = o.aim ? Where(v, o.nose) + " " : ""; string path = "Low point " + Panel.High(o.low) + ", high point " + (o.high > 0 && o.high < 1e9 ? Panel.High(o.high) : "away from here") + "."; double sep = joined ? b.SepIn : -1;
         if (!joined && me && o.step != Step.Pad) { int l = pilot.Lit; foreach (int k in new[] { 6, 3, 0 }) { int kk = k; p.keys.Add(new Press(k == 0 ? "Off" : k.ToString(), () => pilot.Pick(kk), l == (k == 6 ? 3 : k == 3 ? 1 : 0))); } }
         if (joined && FillSplit(v, me)) return;
         string sepNote = sep > 0 && sep < 600 ? " Separation in " + S(sep) + "." : ""; Leg leg = pilot.guide.climb != null ? pilot.guide.climb.leg : Leg.Pad;
         switch (o.step) {
-            case Step.Pad: if (joined && pilot.on) { p.keys.Add(new Press("Lift off", pilot.LiftOff, false, true)); Say("On the pad", "Ready: press Lift off", "The autopilot flies to a " + Panel.High(pilot.guide.orbit) + " orbit and separates when it's time."); } else Say("On the pad", "Full throttle, then Space", "Go straight up first. The dot shows when to start leaning."); break;
+            case Step.Pad: string window = Window.Offer; if (joined && window != "") FillWindow(window); else if (joined && pilot.on) { p.keys.Add(new Press("Lift off", pilot.LiftOff, false, true)); Say("On the pad", "Ready: press Lift off", "The autopilot flies to a " + Panel.High(pilot.guide.orbit) + " orbit and separates when it's time."); } else Say("On the pad", "Full throttle, then Space", "Go straight up first. The dot shows when to start leaning."); break;
             case Step.Up: Say("Lift-off", me ? "Straight up" : "Climbing straight up", "Stay on the dot until you're clear of the tower." + sepNote); break;
             case Step.Lean: Say("Climbing", me ? "Lean over with the dot" : "Leaning over", where + sepNote); break;
             case Step.Raise: Say("Climbing", me ? "Burn along the dot" : "Raising the high point", where + "Until the high point reaches " + Panel.High(pilot.guide.orbit) + ". Now " + Panel.High(o.high) + "."); break;

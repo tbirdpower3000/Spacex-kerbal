@@ -153,7 +153,7 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     public double Fuel() { double m, f; Weigh(out m, out f); return f; } public double SepIn { get { return marginAt <= 0 || rate <= .1 ? -1 : (margin - rate * (Planetarium.GetUniversalTime() - marginAt)) / rate; } }      // seconds until it has only the fuel it needs to get home
     bool FindEngines() {
         if (sets != null) return sets[1] != null; sets = new ModuleEnginesFX[3]; foreach (var p in Mine()) if (p.partInfo.name == U.Cluster) { modes = p.FindModuleImplementing<MultiModeEngine>(); foreach (var e in p.FindModulesImplementing<ModuleEnginesFX>()) { if (e.engineID == "All33") sets[0] = e; if (e.engineID == "Mid13") sets[1] = e; if (e.engineID == "Center3") sets[2] = e; } }
-        if (sets[1] != null) { var c = sets[2]; own = new Booster { f1Vac = c.maxThrust / 3, ispVac = c.atmosphereCurve.Evaluate(0), ispSl = c.atmosphereCurve.Evaluate(1) }; own.f1Sl = own.f1Vac * own.ispSl / own.ispVac; } return sets[1] != null;
+        if (sets[1] != null) { var c = sets[2]; own = new Booster { f1Vac = c.maxThrust / 3, ispVac = c.atmosphereCurve.Evaluate(0), ispSl = c.atmosphereCurve.Evaluate(1) }; own.f1Sl = own.f1Vac * own.ispSl / own.ispVac; CheckEngines(); } return sets[1] != null;
     }
     public int Lit { get { return lit >= 0 ? lit : sets != null && sets[0] != null && sets[0].EngineIgnited ? 33 : 0; } } public void Pick(int n) { if (FindEngines()) Light(n); }
     int lit = -1; void Light(int n) { if (n == lit) return; lit = n; int k = n == 33 ? 0 : n == 13 ? 1 : n == 3 ? 2 : -1; if (modes != null) modes.autoSwitch = false; for (int i = 0; i < 3; i++) { var e = sets[i]; if (e == null) continue; if (i == k) { e.isEnabled = true; e.manuallyOverridden = false; e.Activate(); } else { if (e.EngineIgnited) e.Shutdown(); e.isEnabled = i == 0 && k < 0; e.manuallyOverridden = !e.isEnabled; } } }
@@ -185,7 +185,7 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     void Watch() {
         if (vessel != FlightGlobals.ActiveVessel || home == "" || vessel.situation == Vessel.Situations.PRELAUNCH || vessel.packed || !FindEngines()) return; double m; Weigh(out m, out fuel);
         { double t0 = Planetarium.GetUniversalTime(); if (need > 0 && need < 1e4) { double d = fuel - need; if (marginAt > 0 && need != lastNeed && t0 > marginAt + .3) { double k = (margin - d) / (t0 - marginAt); rate = rate <= 0 ? k : rate + (k - rate) * .4; margin = d; marginAt = t0; lastNeed = need; } else if (marginAt <= 0) { margin = d; marginAt = t0; lastNeed = need; } } } if (staging > 0) { if (--staging == 0) StageManager.ActivateNextStage(); return; }
-        double now = Planetarium.GetUniversalTime(); if (!busy && now > nextNeed) { nextNeed = now + .7; busy = true; tower = Tower.Find(vessel.mainBody); var q = Make(); q.b.dry = m - fuel; Aim(q, -28); V3 r = U.V(vessel.CoMD - vessel.mainBody.position), v = U.V(vessel.srf_velocity); ThreadPool.QueueUserWorkItem(_ => { try { need = q.FuelNeeded(r, v); } catch (Exception e) { need = 1e9; U.Log("fuel check: " + e.Message); } busy = false; }); }
+        double now = Planetarium.GetUniversalTime(); if (!busy && now > nextNeed) { nextNeed = now + .7; busy = true; tower = Tower.Find(vessel.mainBody); CheckEngines(); var q = Make(); q.b.dry = m - fuel; Aim(q, -28); V3 r = U.V(vessel.CoMD - vessel.mainBody.position), v = U.V(vessel.srf_velocity); ThreadPool.QueueUserWorkItem(_ => { try { need = q.FuelNeeded(r, v); } catch (Exception e) { need = 1e9; U.Log("fuel check: " + e.Message); } busy = false; }); }
         var dec = part.FindModuleImplementing<ModuleDecouple>(); if ((letGo || Hud.ShipAuto) && !sent && need > 0 && need < 900 && fuel <= need && vessel.altitude > .25 * vessel.mainBody.atmosphereDepth && vessel.verticalSpeed > 0 && sets[0].EngineIgnited && dec != null && !dec.isDecoupled && part.inverseStage == StageManager.CurrentStage - 1) { U.Log("separating with " + fuel.ToString("F0") + " t in the booster, needs " + need.ToString("F0") + " t"); Light(3); staging = 25; sent = true; }
     }
     // ------------------------------------------------ on its own
@@ -206,8 +206,26 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
             + g.miss.ToString("F0") + " m, fuel " + fuel.ToString("F0") + " t, drag area " + g.b.cda.ToString("F0") + " m2 "
             + g.why);
     }
+    // How much of an engine set's push is still there: the share of its nozzles that still get any. They all push
+    // equally. Not the sum of their shares, which stays the same when the working ones are raised to make up for it.
+    double Well(int set)
+    {
+        var e = sets[set];
+        return e == null ? 1 : Booster.Working(e.thrustTransformMultipliers);
+    }
+    void CheckEngines()
+    {
+        double w3 = Well(2), w13 = Well(1);
+        if (Math.Abs(w3 - own.well3) > .01 || Math.Abs(w13 - own.well13) > .01)
+            U.Log("Super Heavy's push now: center 3 " + w3.ToString("P0") + ", middle 13 " + w13.ToString("P0"));
+        own.well3 = w3;
+        own.well13 = w13;
+        if (g == null) return;
+        g.b.well3 = w3;
+        g.b.well13 = w13;
+    }
     void Fly(FlightCtrlState c) {
-        if (g == null || vessel == null || vessel.packed || caught || lost) return; var s = Now(); Transform t = part.partTransform; Aim(g, Vector3.Dot(vessel.CoM - t.position, t.up)); g.gap = Gap(); var was = g.phase; bool mine = Hands; double air = vessel.dynamicPressurekPa; if (mine != handsWas) { handsWas = mine; g.Again(s, air); U.Log(mine ? "you have the booster" : "the autopilot has the booster"); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, mine); if (mine) FlightInputHandler.state.mainThrottle = c.mainThrottle = (float)(lit > 0 ? last.throttle : 0); }
+        if (g == null || vessel == null || vessel.packed || caught || lost) return; var s = Now(); Transform t = part.partTransform; Aim(g, Vector3.Dot(vessel.CoM - t.position, t.up)); g.gap = Gap(); CheckEngines(); var was = g.phase; bool mine = Hands; double air = vessel.dynamicPressurekPa; if (mine != handsWas) { handsWas = mine; g.Again(s, air); U.Log(mine ? "you have the booster" : "the autopilot has the booster"); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, mine); if (mine) FlightInputHandler.state.mainThrottle = c.mainThrottle = (float)(lit > 0 ? last.throttle : 0); }
         if (mine) { if (c.mainThrottle < .01f || lit <= 0) g.EnginesCut(); if (Time.time > nextAgain) { nextAgain = Time.time + 2; if (g.phase == Phase.Coast || g.phase >= Phase.Landing13 || air > 1.5) g.Again(s, air); } } last = Guarded(s); state = mine ? "You're flying" : Words(g);
         if (OnTower && tower != null && g.height < 3000 && Time.time > nextIgnore) { nextIgnore = Time.time + 1; tower.Ignore(vessel); }       // again and again: KSP forgets it when Starbase is switched off for being far away
         if (g.phase != was) Tell(was);
