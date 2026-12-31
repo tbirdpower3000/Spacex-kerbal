@@ -1,0 +1,87 @@
+# Accuracy and precision
+
+Measures how close our Starship flights come to the real ones (accuracy) and how alike repeated flights are (precision). It compares three things: real flights, flights in KSP, and our simulator.
+
+State on 2026-12-31: the recorder has run in the game once, on Kerbin, and saved the whole flight. It missed Starship's crash in `landings.csv`. The version after that flight closes that gap and keeps every place. It builds, its sums pass their tests outside the game, and it hasn't been flown.
+
+## The recorder (`plugin`, installs as `GameData/StarshipMeasure`)
+
+- Records every flight of our craft twice a second into `PluginData/flights`, and every landing, catch and crash into `PluginData/landings.csv`.
+- Each of those keeps where it came down (latitude, longitude, height), the miss from its target (long or short, left or right, along the course it flew from 30 km up), the speed, the fuel left and the parts lost. Loose pieces of a tonne or more are kept too, with their place, if they fall within KSP's physics range of the craft being flown.
+- A target icon in KSP's toolbar opens "Accuracy and precision". On the real Earth it compares the climb with Flight 16 live.
+- Landing accuracy is how far the middle of the landings is from the target. Landing precision is their scatter around that middle. Precision needs three or more flights of the same kind.
+- It only watches: it never touches the controls, the craft or the saved game. If something goes wrong it stops itself.
+- It reads the autopilot's own `[StarshipAutopilot]` log lines to learn the target and the catch. If those lines change, `Recorder.cs` must change too.
+- To uninstall, delete `GameData/StarshipMeasure`.
+
+`sh plugin/make.sh` tests the sums (needs Mono). `sh plugin/make.sh <KSP's Managed folder>` also builds the plugin.
+`python src/flights.py <PluginData folder>` scores recorded flights afterwards, and `python src/flights.py test` tests that script.
+
+## Results so far
+
+Miss is the root mean square difference in speed. Every real-Earth KSP figure rests on one flight, so KSP has no precision score yet. Two Kerbin climbs, each started by hand, matched within 0.2 % in speed and 12 m in height. Against the second one the Kerbin simulator is 3.7 % off.
+
+| What | Compared with | Speed miss | Altitude miss | Kind |
+|---|---|---|---|---|
+| KSP launch, real Earth | real Flight 16 | 5.2 % | 8.3 km | flown, first 30 s by hand, no cargo |
+| Simulator launch, real Earth | real Flight 16 | 15.6 % | 5.6 km | prediction, on its own path |
+| Simulator launch, real Earth | KSP | 2.2 % | 0.3 km | given the same hand-flown start |
+| Simulator launch, Kerbin | KSP | 3.4 % | 0.1 km | prediction |
+| Simulator booster return, Kerbin | KSP | 7.3 % | 2.2 km | given the same separation |
+| Re-entry model | real Flight 12 | 2.5 % | 1.4 km | prediction; 0.1 degrees of start angle moves it between about 1 and 6 % |
+| Re-entry model | real Flight 16 | 4.0 % | 2.2 km | fitted to this flight |
+
+### Error against real Flight 16, first two minutes
+
+Error is ours minus real. The steady part (bias) and the changing part (scatter) combine into the total. The real numbers are webcast readings, good to about 1.2 % in speed and 1.6 % in altitude.
+
+| | Steady | Changing | Total | Total, % | Times the uncertainty |
+|---|---|---|---|---|---|
+| KSP speed | +82 km/h | 64 km/h | 104 km/h | 5.2 % | 4.3 |
+| KSP altitude | +6.1 km | 5.5 km | 8.3 km | 58.4 % | 36 |
+| Simulator speed | +270 km/h | 155 km/h | 311 km/h | 15.6 % | 13 |
+| Simulator altitude | +4.3 km | 3.5 km | 5.6 km | 39.3 % | 24 |
+
+`python src/error.py` also gives it at 30, 60, 90 and 120 seconds.
+
+### How sure we are (propagation of uncertainty)
+
+`python src/uncertainty.py` moves each input by its uncertainty, runs the simulator again and adds the changes as the root of the sum of squares. 400 runs with every input drawn at random agree with it to within 4 %. The input uncertainties are our own judgement. With 44 t of cargo (our estimate for Flight 16), two minutes after liftoff:
+
+- Simulator speed: 5,342 ± 407 km/h, real 4,825 ± 35 km/h. The error, +517 ± 409 km/h, is 1.3 times its uncertainty.
+- Simulator altitude: 49.9 ± 5.1 km, real 39.8 ± 0.4 km. The error is 2.0 times its uncertainty.
+- 85 % of the speed uncertainty comes from the engine push (3 %), 9 % from the booster's fuel load (55 t).
+- Re-entry of Flight 12, 15 minutes in: good to 1,336 km/h either way, off by 976. A single degree of belly tilt makes 93 % of that.
+
+### What the data suggests (`python src/improve.py`)
+
+Suggestions only. No ship, autopilot or simulator has been changed.
+
+- **5 % less engine push during the climb, with a limit of 2.68 g.** Fitted on Flights 13 and 14 only. On Flights 15 and 16, which the fit never saw, the typical speed miss falls from 238 and 263 to 49 and 37 km/h. On Flight 12 it falls from 500 to 231. The real engines may be as strong as ours and throttled lower.
+- In the automatic simulator the same push brings the error at two minutes from +517 to -58 km/h and from +10.1 to +1.3 km.
+- The owner chose to have the autopilot throttle to 95 % on the real-Earth climb. In the simulator it still reaches orbit, with about 4 t less ship fuel. It is in autopilot build hud-10, not flown yet.
+- **Fuel margin for a real-Earth mission:** in a 200 km orbit the simulator has 190, 146 and 99 t left with 0, 50 and 100 t of cargo, each ± 16 t. Plan on 164, 120 and 73 t.
+
+### Other findings
+
+- Real Flights 13 to 16 are within about 8 to 23 km/h of each other (one standard deviation, first two minutes). That is less than the webcast can be read to, 12 to 35 km/h. Flight 12 flew a slower climb.
+- On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast. The real one probably throttles back more.
+- From Flight 16's real separation, the simulator's landing burn lasts 47 s. The real one lasted 16 s.
+- The tower has caught Super Heavy twice in KSP: 0.44 and 0.46 m off centre, both at 0.6 m/s. A third catch gives a precision score.
+- Starship's first full flight home (2026-12-31, hud-9) came down short of the second tower, hovered at about 135 m until its fuel ran out, and crashed 330 m short at about 30 m/s. Its line in `landings.csv` was added by hand from the recording.
+
+## The flight library (`library`)
+
+Keeps every flight, real, in KSP or simulated: `flights.csv` (one line each, with the plugin build), `tracks` (speed and height), `scores.csv` (error against Flight 16) and `landings.csv`. It only grows, and adding a flight twice changes nothing. The recorder notes which plugin builds flew in `PluginData/builds.csv`.
+
+`python src/library.py aim` groups the misses by craft and autopilot build, for correcting the autopilot, and writes `out/aim.json`.
+
+After flying, `python src/library.py add <GameData/StarshipMeasure/PluginData>` takes the new flights in. Vessel names are replaced, since the repository is public. `python src/library.py test` tests it. Real tracks are Flight Replay's readings under its [MIT licence](library/LICENSE-flight-replay.txt).
+
+## Files
+
+- `src/logs.py` takes flights out of KSP's log into `data`. `src/simtrace.py` runs the autopilot's own test simulator and saves what it flew.
+- `src/measure.py` makes `out/results.json` and `results.txt` (needs numpy, scipy, Mono and Node). It also uses `starship-heat` and an older autopilot build, `starship-mod/release/hud-3`, which are not in the repository, so the re-entry rows and `uncertainty.py` can only be remade in the shared project folder.
+- `src/error.py` works out the errors above into `out/error.json`. `src/flight16.py` writes the Flight 16 table for the plugin. `src/page.py` writes the files behind the scoreboard page, and `src/page.html` is that page.
+
+Real figures are readings of SpaceX's webcasts by [Flight Replay](https://github.com/egnaro9/flight-replay) (Erik Hill, MIT licence). They are not SpaceX data.

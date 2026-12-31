@@ -97,6 +97,55 @@
   "worst_complexity": 71,
   "silent_catches": 0
  },
+ "starship-moon/src/StarshipMoon.cs": {
+  "long_lines": 29,
+  "long_functions": 0,
+  "complex_functions": 2,
+  "worst_complexity": 24,
+  "silent_catches": 0
+ },
+ "starship-moon/src/check.py": {
+  "long_lines": 18,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 26,
+  "silent_catches": 0
+ },
+ "starship-moon/src/figures.py": {
+  "long_lines": 3,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 0,
+  "silent_catches": 0
+ },
+ "starship-moon/src/makelander.py": {
+  "long_lines": 41,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 48,
+  "silent_catches": 0
+ },
+ "starship-moon/src/mission.py": {
+  "long_lines": 15,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 6,
+  "silent_catches": 0
+ },
+ "starship-moon/src/moonshapes.py": {
+  "long_lines": 38,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 15,
+  "silent_catches": 0
+ },
+ "starship-moon/src/pictures.py": {
+  "long_lines": 12,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 16,
+  "silent_catches": 0
+ },
  "starship-refuel/src/Dock.cs": {
   "long_lines": 19,
   "long_functions": 0,

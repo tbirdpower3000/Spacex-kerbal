@@ -2,7 +2,7 @@
 
 Unofficial, fan-made, our own models. Based on what is published about SpaceX's lunar lander for NASA. Needs the StarshipV3 parts and the StarshipRefuel refueling port.
 
-**State:** loads in KSP 1.12.4 without errors and has stood on the launch pad. Launch, landing, lift and lights not yet proven in the game.
+**State:** loads in KSP 1.12.4 without errors and has stood on the launch pad. Launch, landing, lift, lights and the automatic landing not yet proven in the game.
 
 ## Install (KSP closed)
 - `out/GameData/StarshipMoon` goes into `GameData`.
@@ -18,6 +18,26 @@ Unofficial, fan-made, our own models. Based on what is published about SpaceX's 
 5. Crew cabin menu: open the lift, let Kerbals out onto it, send it down. It can be called from the ground.
 6. To dock a crew ship with a standard KSP port, open the nose cap.
 
+## Let it land by itself
+1. Fly the lander alone into a low orbit round a world without air, such as the Mun. Its high point must be lower than the world's own radius. The "Automatic landing" panel appears.
+2. Press "Find a landing spot". It shows the slope, the time, the fuel it takes, and whether enough is left to climb back to orbit. To come down near a ship that already stands there, set that ship as your target first. Your orbit must pass over it.
+3. Press "Land there". It does the burns, lowers the legs and changes to the landing engines.
+4. "Skip the waits with time warp" is off until you turn it on. "Skip ahead" skips one wait.
+5. Any flight key, or "Stop", gives you the ship.
+
+How it works: `Planner.cs` picks the spot and flies the landing ahead, `Descent.cs` steers, `Landing.cs` connects them to KSP. The braking curve is Apollo's (Klumpp, "Apollo lunar descent guidance", 1974). SpaceX hasn't published its own, so every limit is ours.
+
+Test flights without KSP, on made-up hills, with wrong push (7 % weak to 5 % strong), engines up to 0.8 s late, controls at 60 to 110 %, ground up to 8 m off, and now and then an impossible reading, 500 flights a batch:
+
+| World | Flights | Landed | Refused | Lost | Worst touchdown |
+|---|---|---|---|---|---|
+| Mun | 500 | 500 | 0 | 0 | 1.2 m/s, 1.1 degrees, 1 m off |
+| Minmus | 1,000 | 1,000 | 0 | 0 | 1.1 m/s, 1.7 degrees, 1 m off |
+| The real Moon | 500 | 486 | 14, too heavy for the landing engines | 0 | 1.2 m/s, 1.2 degrees, 3 m off |
+
+Not simulated: legs flexing or sliding on the ground, fuel sloshing, rocks, and KSP's own engine and steering behavior.
+Run them with `mcs -out:land.exe Descent.cs Planner.cs LandSim.cs && mono land.exe 100`.
+
 ## The trip in numbers
 `out/mission.json`, from `src/mission.py`. Fuel left after each step, starting with full tanks (450 t) in a 100 km orbit of Kerbin, no cargo:
 leave Kerbin 311 t, Mun orbit 273 t, landed 179 t, back in Mun orbit 118 t, back in Kerbin orbit on engines only 35 t.
@@ -32,4 +52,4 @@ Sources are listed in `src/figures.py`.
 
 ## Rebuild
 Python 3.11 with bpy 4.2.0, scipy, numpy<2, from `src`: `sh make_plugin.sh <KSP Managed folder>`, `python mission.py`, `python makelander.py`, `python check.py`, `python pictures.py landed launch lift legs pods nose stack thumb`.
-Log lines in KSP.log start with `[StarshipMoon]`, with one line every 2 seconds in the last 5 km of a landing.
+Log lines in KSP.log start with `[StarshipMoon]`, with one line every 2 seconds in the last 5 km of a landing. The automatic landing's lines start with `[StarshipMoon] landing:`.
