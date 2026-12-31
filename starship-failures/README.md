@@ -15,24 +15,23 @@ A toolbar button in flight (a flame with a red bar) opens a small window. Nothin
 - What is broken stays broken in saves made while it is. Loading an older save brings the ship back as it was then.
 - When the flight ends, a message says whether the ship was caught, came down in one piece, broke up or was destroyed.
 
-Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep the push they had, and a stuck flap stops steering. Starship's autopilot sees a dead engine, because it reads each one's thrust. Super Heavy's 33 engines are one part, so its autopilot has to count the working ones. It does so from build hud-17, which isn't in this repository yet. Older builds, like the one here, don't notice.
+Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep the push they had, and a stuck flap stops steering. Starship's autopilot sees a dead engine, because it reads each one's thrust. Super Heavy's 33 engines are one part, so its autopilot has to count the working ones. It does so from build hud-17. Older builds don't notice.
 
 ## What the autopilot survives, in our simulator
 
-Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Suggested" is the autopilot with `src/suggested.patch` and steering that cancels a crooked push. The changes in the patch went into build hud-17, not flown yet; the steering did not. Its author flew the same failures: Super Heavy's return 19 of 22, Starship's 82 of 88, climb 12 of 14. "Now" is the build in this repository, hud-14.
+Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is the build in this repository, hud-19, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
 
-| Failures tried | Autopilot now | Suggested |
+| Failures tried | Before | Now |
 |---|---|---|
 | Starship's return: 22 failures, both worlds, light and heavy (88 flights) | 80 survive | 82 |
-| Super Heavy's return: 11 failures, both worlds (22 flights) | 4 survive | 19 |
+| Super Heavy's return: 11 failures, both worlds (22 flights) | 4 survive | 20 |
 | Climb to orbit: 7 failures, both worlds (14 flights) | 12 survive | 12 |
 
-- **One dead engine on Starship:** always caught. With a center engine dead it often hovers a meter or two off center, and in many flights the tanks were nearly empty when it was caught.
-- **Two of three center engines dead in the landing burn:** Starship is lost. The autopilot doesn't light the vacuum engines to help. With the change it is caught on Earth. On Kerbin the ship is still too heavy for what is left.
-- **Two dead before the flip:** caught, except heavy (209 t of fuel) on Kerbin.
-- **Jammed flaps:** a front flap, or a rear flap stuck open or where it was, is always caught. A rear flap stuck folded is the bad one: 3 of 8 flights were lost, and one came down on the ground beside the tower. Such a ship also turns far off its heat shield, and we don't simulate the heat of that.
-- **Super Heavy, one of the three center engines dead:** lost in 6 of 8 flights. The guidance expects the full push, comes to a hover it can't leave, and runs out of fuel. Told how much push is really there, it is caught in all 8.
-- **Super Heavy, one of the ring of ten dead:** caught. Three dead: lost.
+- **One dead engine on Starship:** always caught. With a center engine dead it often hovers a meter or two off center.
+- **Two of three center engines dead, in the landing burn or before the flip:** caught, except heavy (209 t of fuel) on Kerbin.
+- **Jammed flaps:** a front flap, or a rear flap stuck open or where it was, is always caught. A rear flap stuck folded is the bad one: 4 of 8 flights were lost, two of them against the tower. Such a ship also turns far off its heat shield, and we don't simulate the heat of that.
+- **Super Heavy, one or two of the three center engines dead:** always caught. On Kerbin little fuel is left when they die at separation, 2 t in the worst flight. Before, one dead center engine lost it in 6 of 8 flights.
+- **Super Heavy, ring of ten:** one dead, or three dead from separation, is caught. Three dying at the landing burn is not: it comes down below the arms.
 - **Climb:** Kerbin reaches orbit even with 6 of 33 engines out from T+20 s. On the real Earth, 1 out is fine, and 3 or 6 out is not, with 20 t of cargo.
 
 These results rest on our own model of the ship (`ShipBody.cs`: a stiff body, six separate engines, four flaps). Weights and thrust are the mod's. The air's push on the flaps is estimated.

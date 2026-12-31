@@ -94,12 +94,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Fuel kept for the booster's return: about 380 to 435 t on Kerbin and 475 to 530 t on the real Earth.
 - The tower catches the booster only after a launch from Starbase. From anywhere else the booster lands on its engines where it took off.
 - "Fly home" brings Starship back from orbit by real burns, into the arms of the first free tower: Starbase, then the second pad. If neither is free, it lands on the ground nearby. **[ours]**
+- Starship lands on its three sea-level engines when they push more than 1.5 times its weight. A heavier ship starts on six and drops to three once three can finish. Near the ground a vacuum engine burns as much as a sea-level one for a third of the push, which used up nearly all the fuel at the first tower catch. Since build hud-18, tested in the simulator, not yet flown in KSP. **[ours]**
+- Super Heavy's catch in wind: at most 12 degrees of lean near the end of the burn, a wait beside the arms until the drift has stopped, and a correction for steady wind. Since build hud-19, tested in the simulator, not yet flown in KSP. **[ours]**
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
-- After separation the upper stage never coasts before it is clear, and the booster doesn't turn or light its engines behind it with less than 60 m of room, unless 15 s have passed. Starship burns straight ahead until it has gained 45 m/s. This came from a flight on 2026-12-31 where Super Heavy knocked a heavy Starship. Since build hud-14, tested in the simulator, not yet flown in KSP. **[ours]**
-- Launch window: with a ship in orbit as target, the display counts down to the best moment and the autopilot can lift off by itself then. The climb asks the docking plugin (`StarshipRefuel.LaunchWindow.Plane()`) for the target's plane at every step, because our axes turn with the planet near the ground. Without a target it climbs due east. In simulation it ends within 0.25 degrees of the plane. Since build hud-15, not yet flown in KSP. **[ours]**
+- After separation the upper stage never coasts before it is clear, and the booster doesn't turn or light its engines behind it with less than 60 m of room, unless 15 s have passed. Starship burns straight ahead until it has gained 45 m/s. This came from a flight on 2026-12-31 where Super Heavy knocked a heavy Starship. Since build hud-14. Flown once on Kerbin with hud-15, with 61 m of room. **[ours]**
+- Launch window: with a ship in orbit as target, the display counts down to the best moment and the autopilot can lift off by itself then. The climb asks the docking plugin (`StarshipRefuel.LaunchWindow.Plane()`) for the target's plane at every step, because our axes turn with the planet near the ground. Without a target it climbs due east. In simulation it ends within 0.25 degrees of the plane. Since build hud-15, flown once on Kerbin. **[ours]**
 - Broken engines: Super Heavy plans its burns with the push its nozzles really have left, never with the full figure. A dead one is found by counting the nozzles whose `thrustTransformMultipliers` is above 0, because their sum stays 1. Since build hud-17, tested in the simulator, not yet flown in KSP. **[ours]**
 - A guard (`Guard.cs`) refuses readings and orders that can't be true. Without good readings it holds the last good order for 0.5 s and then cuts the engines, except in the last 100 m, where it keeps holding. In the plugin since build hud-13. Tested in the simulator, not yet flown in KSP. **[ours]**
 - The guidance, tests and simulator follow [our flight code standard](flight-standard/README.md), taken from NASA's published rules and what SpaceX people have said in public. It is not a certification. **[ours]**
@@ -117,7 +119,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The method comes from our study: dock back to back, push the pair gently at 0.0001 g so the fuel settles, and move it by tank pressure. **[ours]**
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
 - Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin burns their fuel and changes the orbit by the speed they would have given, about 2.4 m/s for a full transfer. It is the only place where the mod sets an orbit. **[ours]**
-- Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. **[ours]**
+- Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
 - On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 19 degrees on the real Earth (simulated only).
 
 ### Moon lander: `starship-moon`
@@ -141,7 +143,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
-- In our simulator the autopilot brings Starship home with one engine dead or most jammed flaps (80 of 88 return flights). It loses Super Heavy in 18 of 22, and usually misses the catch with one of its three center engines dead, because its guidance expects the full push and hovers until the fuel is gone. Build hud-17 corrects that in the simulator, 19 of 22. Results and suggested changes are in the folder's README. Not flown in KSP.
+- In our simulator, with build hud-19, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 20 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
 
 ### Moon trip planner: `mission-planner`
 
@@ -162,7 +164,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### How often the catch works: `starship-catch`
 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
-- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. It isn't in the mod and hasn't been flown in the game.
+- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Not flown in the game yet.
 
 ### Flight replay: `flight-replay`
 
