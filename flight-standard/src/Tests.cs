@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using StarshipAutopilot;
 
-static class Tests
+static partial class Tests
 {
     static int failed;
     static readonly CultureHold hold = new CultureHold();
@@ -47,6 +47,7 @@ static class Tests
         LongGap();
         BadOrders();
         ShipReadings();
+        Systems();
         Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");
         return failed == 0 ? 0 : 1;
     }

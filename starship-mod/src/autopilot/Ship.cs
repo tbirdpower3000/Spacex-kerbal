@@ -309,6 +309,8 @@ namespace StarshipAutopilot
         public bool home; // has been in orbit
         public bool landing; // on the way down
         public bool burning; // landing burn started
+        public bool quit; // orbit is out of reach: stay on the way down, whatever the engines are still doing
+        public bool loft; // straight up, for time to get rid of fuel before coming down
         public bool arms; // count the slow last stretch into a tower's arms in the fuel to keep
         int set; // engines chosen for the landing burn
         public Home ret; // the flight back to Starbase, when it's asked for
@@ -388,10 +390,12 @@ namespace StarshipAutopilot
                 ret = null;
             if (!s.booster && landing)
             {
+                quit = loft = false;
                 o.step = Step.Down;
                 return;
             }
             set = 0;
+            quit = loft = false;
             o.step = Step.Pad;
             o.nose = up;
             o.aim = true;
@@ -404,16 +408,17 @@ namespace StarshipAutopilot
         /// Going up or coming down? Sets landing, burning and home.
         void ChooseWay(Flight s, double vy, bool round)
         {
-            if (landing && vy > 15 && s.throttle > .5 && FuelForOrbit(s))
+            if (landing && !quit && vy > 15 && s.throttle > .5 && FuelForOrbit(s))
             { // taking off again, if there's fuel for orbit; if not it stays on the way down
                 landing = burning = home = false;
                 ret = null;
                 climb = new Climb(w, s.r);
             }
-            if (landing && !home && !burning && s.throttle > .3 && s.r.Mag - w.radius > .6 * w.top)
-                landing = false; // lit late, still going for orbit
+            if (LitLate(s))
+                landing = false;
             if (s.booster)
                 return;
+            landing |= quit;
             if (round)
             {
                 home = true;
@@ -422,6 +427,12 @@ namespace StarshipAutopilot
             }
             else if (home || vy < -30 && s.throttle < .02)
                 landing = true;
+        }
+
+        /// The engines lit late, but it's still going for orbit.
+        bool LitLate(Flight s)
+        {
+            return landing && !quit && !home && !burning && s.throttle > .3 && s.r.Mag - w.radius > .6 * w.top;
         }
 
         bool FuelForOrbit(Flight s)
@@ -445,6 +456,12 @@ namespace StarshipAutopilot
             {
                 o.wait = climb.wait;
                 o.engines = -1;
+            }
+            if (loft && !s.booster)
+            {
+                o.nose = s.r.Unit;
+                o.throttle = 1;
+                o.engines = 6;
             }
             o.step = StepOf(climb.leg);
         }
