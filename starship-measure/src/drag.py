@@ -3,6 +3,7 @@ python drag.py add <recording.csv> <KSP.log> <from hh:mm:ss> <to hh:mm:ss> <flig
 python drag.py test                                                                                     checks the sums
 expected: the autopilot's own drag table (Home.Drag in starship-mod/src/autopilot/Home.cs) at the recorded air pressure, Mach number and mass,
           with the nose angle from its "way home" log lines. This is what its path to the tower is planned with before it has felt any air.
+          It is the table of builds up to hud-21. Later builds multiply it by Home.Fast and Home.Thin: add those here before adding such a flight.
 actual:   how fast the recording slows down, with gravity taken out. Both in g.
 autopilot: the correction the autopilot had worked out for itself at that moment (its log's "drag x"); it starts at 0.15 kPa.
 Stop below: from there the ship no longer flew belly first, so the expected figure means nothing."""

@@ -183,6 +183,8 @@ namespace StarshipAutopilot
         public double mass; // t
         public double prop; // fuel, t
         public double pivot; // turning inertia / (mass * distance from the centre of mass to the engines), m
+        public double ground; // height above the real ground below it, m. Counts only when "sees" is set
+        public bool sees; // is that height being measured
     }
 
     public struct Order
@@ -232,6 +234,8 @@ namespace StarshipAutopilot
         double cda0; // drag area it started with, m2
         double lastMiss = 1e99; // smallest miss so far in this burn, m
         public bool towerCatch = true; // false: land on the ground
+        public bool here; // it can't reach its place: it lands on the ground below, whatever its height
+        const double TooFar = 1000; // further off than this when the engines are due, it can't get there, m
 
         public Guide(World w, Booster b)
         {
@@ -506,6 +510,7 @@ namespace StarshipAutopilot
         {
             clock += dt;
             inPhase += dt;
+            WatchGround(s);
             Moment m = Read(s);
             CheckLost(s);
             LearnDrag(s, m, dt);
@@ -549,6 +554,49 @@ namespace StarshipAutopilot
                 F13 = b.Thrust(13, A.p),
                 F3 = b.Thrust(3, A.p),
             };
+        }
+
+        /// The real ground counts wherever it comes down. Too far from its place when the engines are due, or already
+        /// below the arms: it lands right here, by the measured height, instead of falling on towards a place that is
+        /// lower than the ground, or somewhere else.
+        void WatchGround(Craft s)
+        {
+            if (!Sees(s) || phase < Phase.Fins || phase >= Phase.Caught)
+                return;
+            if (!here && CannotReach(s))
+            {
+                here = true;
+                towerCatch = false;
+                away = new V3(0, 0, 0);
+                why = "too far from its place, landing on the ground here";
+                target = s.r;
+            }
+            if (!here)
+                return;
+            V3 below = phase == Phase.Fins && miss < 1e8 ? hit : target;
+            target = below.Unit * (s.r.Mag - s.ground);
+        }
+
+        bool CannotReach(Craft s)
+        {
+            double h = s.r.Mag - target.Mag;
+            bool due = phase == Phase.Fins && Math.Min(h, s.ground) < lightAt + 1500;
+            bool uphill = h - s.ground > 200 && miss > 200; // the land here is higher than its place
+            return due && (miss > TooFar || uphill) || h < -40 || h < 150 && CannotCross(s);
+        }
+
+        /// Hovering beside its place without the fuel to get across and down: about 7 m/s, and 25 s to line up.
+        bool CannotCross(Craft s)
+        {
+            double off = (s.r - target).Off(Up).Mag,
+                time = off / 7 + 25;
+            return phase != Phase.Fins && off > 30 && s.prop < time * s.mass / b.Isp(100) + 3;
+        }
+
+        /// A measured height that can be true.
+        static bool Sees(Craft s)
+        {
+            return s.sees && Math.Abs(s.ground) < 2e5;
         }
 
         void CheckLost(Craft s)
@@ -812,6 +860,7 @@ namespace StarshipAutopilot
         /// Same guidance, simpler booster: it can lean at 6 degrees a second.
         public bool Finish(Craft s, out double time, out double left)
         {
+            s.sees = false; // only the real booster measures its height
             s.pivot = 0;
             const double dt = .05;
             double arms = 0;
