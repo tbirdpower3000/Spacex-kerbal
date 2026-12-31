@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches by the tower, and one launch on the real Earth. Checked outside the game only: launch windows, Starship's catch by the tower, the lights and the F-104. Starship's own flight back from orbit has been flown once and crashed near the tower, and automatic docking has been tried once and ran out of fuel before it got there. The fixes haven't been flown. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches by the tower, and one launch on the real Earth. Checked outside the game only: launch windows, Starship's catch by the tower, the Moon lander's automatic landing, the lights and the F-104. Starship's own flight back from orbit has been flown once and crashed near the tower, and automatic docking has been tried once and ran out of fuel before it got there. The fixes haven't been flown. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
@@ -38,7 +38,7 @@ The real-Earth figures are compared with [webcast readings](starship-sim/README.
 
 No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (one launch flown so far). For that, the tanker, depot, refuelable and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
-To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon`, `StarshipGauge` and `F104` from `GameData`. Craft in flight that use the parts are lost.
+To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon`, `StarshipGauge`, `StarshipFailures`, `StarshipMeasure` and `F104` from `GameData`. Craft in flight that use the parts are lost.
 
 ## What's here
 
@@ -50,10 +50,14 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoo
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
+| `starship-failures` | [Failure practice: switch off an engine or jam a flap in flight](starship-failures/README.md), off by default, not tried in the game yet |
+| `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
+| `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has saved one flight in the game so far |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `starship-catch` | [1,000 simulated booster catches with real weather: how often it works and why it misses](starship-catch/README.md) |
+| `flight-replay` | [Web page that plays KSP flights next to the real Flight 16](flight-replay/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 
 Some notes mention a `release/` folder. Those are older test builds and aren't kept here.
@@ -81,7 +85,7 @@ The pictures need Blender's Python package, `bpy` 4.2. Each folder's notes give 
 
 ## Credits
 
-- Flight telemetry in `starship-sim/data`: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
+- Flight telemetry in `starship-sim/data`, `flight-replay/flights.js`, `starship-measure` and the flight recorder: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
 - Starship sizes: [spacecraft-models/starship](https://github.com/spacecraft-models/starship/blob/main/dimensions.md). The F-104's shape comes from the GEO-VR project by the same owner, [Apache 2.0 licence](f104/src/LICENSE-geo-vr.txt). Other sources are named in each folder's notes.
 
 No licence has been chosen for the mod yet.

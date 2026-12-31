@@ -15,10 +15,14 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
 | `starship-gauge/` | The "Can I make it?" fuel gauge and the autosaves. It compiles the autopilot's and docking's sums in unchanged: rebuild its plugin when those change |
+| `starship-failures/` | Failure practice: engines out and jammed flaps, in the game and in our simulator. `src/suggested.patch` holds the changes it suggests for the autopilot |
+| `mission-planner/` | Web page that plans Moon trips step by step. Copies its weights from `stats.py` and `figures.py`; `node check.js` fails when they differ |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
 | `flight-standard/` | The rules for the flight code, taken from NASA's published ones, with the requirements, tests and checker. Read it before changing guidance |
 | `starship-catch/` | 1,000 simulated booster catches with wind and errors. Fly them again after changing the booster's guidance |
+| `starship-measure/` | Accuracy and precision: the flight recorder plugin and the comparison with real flights |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
+| `flight-replay/` | Web page that plays KSP flights next to the real Flight 16. `build.py` makes `flights.js`, `node check.js` tests it |
 
 ## The models and SpaceX, in brief
 

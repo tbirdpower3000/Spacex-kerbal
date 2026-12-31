@@ -1,0 +1,49 @@
+--- a/Core.cs
++++ b/Core.cs
+@@ -111,6 +111,9 @@
+         public double cda = 48; // drag area, m2; from the parts' own drag cubes
+         public double lift = 14900; // sideways push = lift * q * mach curve * sin^2(tilt)
+ 
++        public double well3 = 1; // share of the three-engine set's push that is really there, 0 to 1
++        public double well13 = 1; // the same for the 13-engine set
++
+         public Booster Copy()
+         {
+             return (Booster)MemberwiseClone();
+@@ -118,7 +121,7 @@
+ 
+         public double Thrust(int n, double p)
+         {
+-            return Math.Max(0, n * (f1Vac + (f1Sl - f1Vac) * p / 101.325));
++            return Math.Max(0, n * (f1Vac + (f1Sl - f1Vac) * p / 101.325)) * (n == 3 ? well3 : n == 13 ? well13 : 1);
+         }
+ 
+         public double Isp(double p)
+--- a/Home.cs
++++ b/Home.cs
+@@ -663,9 +663,13 @@
+             V3 u = goal.Unit,
+                 off = (r - goal).Off(u);
+             miss = off.Mag;
+-            return ((off * -.22).Cap(Cross(off.Mag)) - v.Off(u)) * .55;
++            if (off.Mag < 6)
++                drift = (drift + off * .02).Cap(60); // called 50 times a second
++            return ((off * -.22 - drift * .04).Cap(Cross(off.Mag)) - v.Off(u)) * .55;
+         }
+ 
++        V3 drift; // steady error while settling, m s: a dead engine pushes the ship off to one side
++
+         static double Cross(double off)
+         {
+             return Clamp(Math.Sqrt(1.1 * off), 6, 25);
+--- a/Ship.cs
++++ b/Ship.cs
+@@ -562,7 +562,7 @@
+ 
+         int PickEngines(Flight s, double g)
+         {
+-            if (burning && set > 0)
++            if (burning && set > 0 && (set == 6 || s.f3 / s.mass > 1.2 * g))
+                 return set;
+             return s.f3 / s.mass > 1.9 * g ? 3 : 6;
+         }
