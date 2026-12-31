@@ -27,6 +27,104 @@
   "worst_complexity": 8,
   "silent_catches": 0
  },
+ "starship-measure/plugin/Check.cs": {
+  "long_lines": 15,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 13,
+  "silent_catches": 0
+ },
+ "starship-measure/plugin/Recorder.cs": {
+  "long_lines": 44,
+  "long_functions": 0,
+  "complex_functions": 5,
+  "worst_complexity": 41,
+  "silent_catches": 2
+ },
+ "starship-measure/plugin/Stats.cs": {
+  "long_lines": 23,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 7,
+  "silent_catches": 0
+ },
+ "starship-measure/src/error.py": {
+  "long_lines": 5,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 10,
+  "silent_catches": 0
+ },
+ "starship-measure/src/flight16.py": {
+  "long_lines": 2,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 6,
+  "silent_catches": 0
+ },
+ "starship-measure/src/flights.py": {
+  "long_lines": 5,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 16,
+  "silent_catches": 0
+ },
+ "starship-measure/src/improve.py": {
+  "long_lines": 5,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 7,
+  "silent_catches": 0
+ },
+ "starship-measure/src/library.py": {
+  "long_lines": 28,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 16,
+  "silent_catches": 0
+ },
+ "starship-measure/src/logs.py": {
+  "long_lines": 2,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 11,
+  "silent_catches": 0
+ },
+ "starship-measure/src/measure.py": {
+  "long_lines": 26,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 6,
+  "silent_catches": 0
+ },
+ "starship-measure/src/measure_data.py": {
+  "long_lines": 2,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 6,
+  "silent_catches": 0
+ },
+ "starship-measure/src/page.py": {
+  "long_lines": 10,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 1,
+  "silent_catches": 0
+ },
+ "starship-measure/src/simtrace.py": {
+  "long_lines": 8,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 3,
+  "silent_catches": 0
+ },
+ "starship-measure/src/uncertainty.py": {
+  "long_lines": 17,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 11,
+  "silent_catches": 0
+ },
  "starship-mod/src/autopilot/Autopilot.cs": {
   "long_lines": 107,
   "long_functions": 0,
