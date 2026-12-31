@@ -130,6 +130,13 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
 - It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
 
+### Failure practice: `starship-failures`
+
+- In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
+- Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
+- Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's is not told, because all 33 are one part. **[ours]**
+- In our simulator the autopilot brings Starship home with one engine dead or most jammed flaps (80 of 88 return flights). It loses Super Heavy in 18 of 22, and usually misses the catch with one of its three center engines dead, because its guidance expects the full push and hovers until the fuel is gone. Results and suggested changes are in the folder's README. Not flown in KSP.
+
 ### F-104 Starfighter: `f104`
 
 A real-size jet made from the owner's GEO-VR model. It shows how to bring in an existing model.
@@ -156,7 +163,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
 | Launch windows, automatic time warp, lights, F-104 | Checked outside the game only |
-| Fuel gauge, autosaves | Checked outside the game only |
+| Fuel gauge, autosaves, failure practice | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
