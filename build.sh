@@ -15,5 +15,6 @@ for p in $pids; do wait $p; done
 cp starbase-jsc/src/sites.cfg starbase-jsc/out/GameData/StarbaseJSC/
 pids=""; for s in tools/assemble.py starship-mod/src/balance.py starship-mod/src/rcscheck.py starship-mod/src/gimbalcheck.py starship-mod/src/turncheck.py starship-moon/src/check.py f104/src/check.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
 if command -v mcs >/dev/null && command -v mono >/dev/null; then n=$((n+1)); run "$PY" starship-refuel/src/check.py & pids="$pids $!"; else echo "skipped: starship-refuel/src/check.py (needs Mono)"; fi
+if command -v node >/dev/null; then n=$((n+1)); run env PYTHON="$PY" node mission-planner/check.js & pids="$pids $!"; else echo "skipped: mission-planner/check.js (needs Node)"; fi
 for p in $pids; do wait $p; done
 rm -rf "$T"

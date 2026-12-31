@@ -48,6 +48,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Starbase](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starbase-jsc/README.md): the launch site, and the space center as Johnson Space Center
 - [Tanker and depot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-refuel/README.md): refueling ports and automatic docking
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
+- [Moon trip planner](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/mission-planner/README.md): a web page that lays out burns, tanker flights and launch windows, for KSP's Mun and the real Moon; worked out on paper, not flown
 - [F-104 Starfighter](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/f104/README.md): the jet, how close it is to the real one, and its sources
 
 ## Optional

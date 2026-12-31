@@ -119,6 +119,13 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Filled up in Kerbin orbit, it lands on the Mun and gets back to Kerbin orbit with about 35 t left. Without refueling it only gets back to Mun orbit.
 - On the real Earth it can't bring its crew home. That needs a second ship, which is also NASA's plan.
 
+### Moon trip planner: `mission-planner`
+
+- A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
+- Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; about 26 when a second ship, which isn't built, brings the crew home to Earth.
+- It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
+
 ### F-104 Starfighter: `f104`
 
 A real-size jet made from the owner's GEO-VR model. It shows how to bring in an existing model.
@@ -143,7 +150,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
-| Automatic docking, automatic time warp, lights, F-104 | Checked outside the game only |
+| Automatic docking, automatic time warp, lights, F-104, Moon trip plan | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
