@@ -72,7 +72,8 @@ namespace StarshipRefuel
         bool ToGo(double now, V3 r, V3 v, V3 R, V3 W, bool any, out V3 d)
         {
             V3 P = R, Q = W, x, y; Orbits.Coast(mu, ref P, ref Q, t2 - now); V3 h = V3.Cross(r, v); d = new V3(0, 0, 0); double best = 1e99; int a = any ? 0 : Math.Max(0, turns - 1), b = turns + 1;
-            for (int n = a; n <= b; n++) for (int k = 0; k < (n == 0 ? 1 : 2); k++) { if (Orbits.Lambert(mu, r, Spot(P, Q), t2 - now, h, n, k == 1, out x, out y) && (x - v).Mag < best && (n == 0 && t2 - now < .5 * Orbits.Period(mu, r, x) || Orbits.Low(mu, r, x) > floor - 2000)) { best = (x - v).Mag; d = x - v; } }
+            for (int n = a; n <= b; n++) for (int k = 0; k < (n == 0 ? 1 : 2); k++) { if (Orbits.Lambert(mu, r, Spot(P, Q), t2 - now, h, n, k == 1, out x, out y) && (x - v).Mag + (y - Q).Mag < best && (n == 0 && t2 - now < .5 * Orbits.Period(mu, r, x) || Orbits.Low(mu, r, x) > floor - 2000)) { best = (x - v).Mag + (y - Q).Mag; d = x - v; }      // the braking at the end counts too: the cheapest burn now can arrive far too fast
+                }
             return best < 1e98;
         }
         public Order Go(double now, V3 r, V3 v, V3 R, V3 W, double error, double dt)                                       // error: angle between the nose and the last aim, radians
@@ -107,6 +108,11 @@ namespace StarshipRefuel
                     }
                 case Way.Brake:
                     {   if (dist0 > 1e98) dist0 = dist; if (dist > 15000 && dist > dist0 + 3000) { way = Way.Start; dist0 = 1e99; why = "Too far off, planning again"; return o; } dist0 = Math.Min(dist0, dist);      // time warp or a poor burn carried it past   // stop beside the other ship: always slow enough to stop in the distance left
+                        double fast = Arrival(now, r, v, R, W);
+                        if (missed < 1500 && t2 - now > fast / (.7 * main) + 200 / Math.Max(fast, 5) + 10)
+                        {   // still on course: turn round and let the orbits bring the two together. Most of the speed now is only the curve of the paths and goes by itself
+                            o.point = fast > 4; o.aim = -last.Unit; left = last; return o;
+                        }
                         V3 s = r - Spot(R, W), g = -s.Unit; if (V3.Dot(-p, g) > 0 && V3.Dot(-p, g) < s.Mag && p.Off(g).Mag < 250) s = p.Unit * (dist - Trail);      // never fly past the other ship to reach the far side
                         double d = s.Mag; if (dist < 1800 && q.Mag < 4 && dist > 150 + 12 * q.Mag) { way = Way.There; return o; } double most = Math.Sqrt(2 * .35 * main * Math.Max(0, d - 200)) + 4; V3 toward = -s.Unit; double close = V3.Dot(q, toward);
                         V3 want = toward * Math.Min(most, Math.Max(close, Math.Min(12, 3 + d / 400))); V3 e = want - q; V3 slip = q.Off(toward); left = e; o.point = true; o.aim = q.Mag > 8 ? -q.Unit : e.Unit;
@@ -118,7 +124,8 @@ namespace StarshipRefuel
         static double Sq(double a) { return a * a; }
         static V3 Level(V3 r, V3 v, V3 H) { V3 up = r.Unit; double rise = V3.Dot(v, up); V3 flat = v - up * rise, along = V3.Cross(H, up).Unit; return along * flat.Mag - flat; }
         // speed between the two ships at the end of the coast: the braking must be planned for that, not for the speed now
-        double Arrival(double now, V3 r, V3 v, V3 R, V3 W) { missed = 0; if (t2 <= now) return 0; Orbits.Coast(mu, ref r, ref v, t2 - now); Orbits.Coast(mu, ref R, ref W, t2 - now); missed = (r - Spot(R, W)).Mag; return (v - W).Mag; }
+        double Arrival(double now, V3 r, V3 v, V3 R, V3 W) { missed = 0; if (t2 <= now) return 0; Orbits.Coast(mu, ref r, ref v, t2 - now); Orbits.Coast(mu, ref R, ref W, t2 - now); missed = (r - Spot(R, W)).Mag; last = v - W; return last.Mag; }
+        V3 last;            // speed against the other ship at that moment
         double missed;      // m from the aim point at the end of the coast, if nothing more is done
         double dist0 = 1e99; double Lead(double q) { return 100 + q / (.35 * main) ; }
         // point, wait for the moment, burn; returns false when done
