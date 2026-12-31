@@ -41,9 +41,17 @@ class ShipPilot {
         double f3 = 0, f6 = 0, l3 = 0, l6 = 0, air0 = body.atmosphere ? body.atmospherePressureSeaLevel / 101.325 : 0; foreach (var e in sl) { f3 += Push(e, p, out isp); l3 += Push(e, air0, out isp); } f6 = f3; l6 = l3; foreach (var e in vac) l6 += Push(e, air0, out isp); double i3 = sl.Count > 0 ? Math.Max(1, sl[0].atmosphereCurve.Evaluate((float)p)) : 300; foreach (var e in vac) f6 += Push(e, p, out isp); if (F < 1) { if (booster != null) { F = 47000; flow = F / 310; } else { F = f6; flow = F / 340; } }
         Transform t = hull.partTransform; Vector3 com = v.CoM; double arm = sl.Count > 0 ? sl.Max(e => Vector3.Dot(com - e.part.partTransform.position, t.up)) : 18, mass = v.totalMass, air = v.dynamicPressurekPa, thr = v.ctrlState.mainThrottle; Vector3 dir = ((Vector3)v.srf_velocity).normalized;
         if (booster == null && (thr < .01 || Lit == 0) && air > 1 && Mathf.Abs(Vector3.Dot(dir, t.up)) < .5f && !v.packed) { double c = Math.Max(100, Math.Min(900, v.geeForce * 9.81 * mass / air)); cda += (c - cda) * .02; }       // how much the air holds it back lying flat, measured on the way down
-        now = new Flight { r = U.V(v.CoMD - body.position), v = U.V(v.srf_velocity), nose = U.V((Vector3d)t.up), belly = U.V((Vector3d)t.right), mass = mass, thrust = F, ve = F / flow * Guide.G0, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), low3 = l3, low6 = l6, ve3 = i3 * Guide.G0, height = v.radarAltitude - arm - 3, spinUp = (.8 * f3 * grip * arm + 2000) / Math.Max(1, v.MOI.x), throttle = Lit == 0 && booster == null ? 0 : thr, cda = cda, size = size, sets = 1 + vac.Count / 3.0, booster = booster != null, time = Planetarium.GetUniversalTime(), ground = v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH };
-        if (guide == null) guide = new ShipGuide(world, now.r); if (hold == null) hold = hull.FindModuleImplementing<ModuleShipCatch>(); guide.push = on ? Climb.Push(world) : 1; guide.plane = Window.Plane(); guide.arms = hold != null && booster == null && body == FlightGlobals.GetHomeBody() && Tower.Find(body) != null; if (hold != null && hold.caught) { order = new ShipOrder { nose = now.nose, step = Step.Down }; guide.ret = null; return; } var h = guide.ret; if (h != null) { if (Spot(body)) { Vector3d g = goal.At(body, goal.alt); h.goal = U.V(g - body.position); h.arms = goal.t != null; if (h.arms) { h.away = U.V(body.GetWorldSurfacePosition(goal.lat2, goal.lon2, goal.alt) - g).Off(h.goal.Unit).Unit; if (h.way >= Way.Coast) now.height = body.GetAltitude((Vector3d)hold.Pin) - goal.rail; } } var was = h.way; order = Guarded();
-            if (guide.ret != null && h.way == Way.None) { guide.ret = null; if (on) Give(h.why); } else if (h.lost && goal != null && goal.t != null) { Vector3d c = v.CoMD; double la = body.GetLatitude(c), lo = body.GetLongitude(c), al = Math.Max(0, body.TerrainAltitude(la, lo, true)); U.Log(h.why + " " + Told(h)); goal = new Place { lat = la, lon = lo, alt = al, rail = al, lat2 = la, lon2 = lo }; h.arms = false; U.Log("Starship's way home ends at " + Where + ": " + la.ToString("F5") + ", " + lo.ToString("F5") + ", " + al.ToString("F1") + " m"); } else if (h.way != was) U.Log("way home: " + h.way + " at " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h)); if (h.way >= Way.Coast && now.time > nextNote) { nextNote = now.time + 10; if (v.altitude < world.top) U.Log("way home: " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h)); } } else order = Guarded();
+        now = new Flight { r = U.V(v.CoMD - body.position), v = U.V(v.srf_velocity), nose = U.V((Vector3d)t.up), belly = U.V((Vector3d)t.right), mass = mass, prop = Fuel(), thrust = F, ve = F / flow * Guide.G0, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), low3 = l3, low6 = l6, ve3 = i3 * Guide.G0, height = v.radarAltitude - arm - 3, spinUp = (.8 * f3 * grip * arm + 2000) / Math.Max(1, v.MOI.x), throttle = Lit == 0 && booster == null ? 0 : thr, cda = cda, size = size, sets = 1 + vac.Count / 3.0, booster = booster != null, time = Planetarium.GetUniversalTime(), ground = v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH };
+        if (guide == null) guide = new ShipGuide(world, now.r); if (hold == null) hold = hull.FindModuleImplementing<ModuleShipCatch>(); guide.push = on ? Climb.Push(world) : 1; guide.plane = Window.Plane(); guide.arms = hold != null && booster == null && body == FlightGlobals.GetHomeBody() && Tower.Find(body) != null; if (hold != null && hold.caught) { order = new ShipOrder { nose = now.nose, step = Step.Down }; guide.ret = null; return; } var h = guide.ret; if (h != null) { if (Spot(body)) { Vector3d g = goal.At(body, goal.alt); h.goal = U.V(g - body.position); h.arms = goal.t != null; if (h.arms) { h.away = U.V(body.GetWorldSurfacePosition(goal.lat2, goal.lon2, goal.alt) - g).Off(h.goal.Unit).Unit; if (h.way >= Way.Coast) now.height = Up(now.height, now.r, h.goal); } } var was = h.way; order = Guarded();
+            if (guide.ret != null && h.way == Way.None) { guide.ret = null; if (on) Give(h.why); } else if (h.lost && goal != null && !goal.here) { Vector3d c = body.position + new Vector3d(h.falls.x, h.falls.y, h.falls.z); double la = body.GetLatitude(c), lo = body.GetLongitude(c), al = Math.Max(0, body.TerrainAltitude(la, lo, true)); U.Log(h.why + " " + Told(h)); goal = new Place { lat = la, lon = lo, alt = al, rail = al, lat2 = la, lon2 = lo, here = true }; h.arms = false; U.Log("Starship's way home ends at " + Where + ": " + la.ToString("F5") + ", " + lo.ToString("F5") + ", " + al.ToString("F1") + " m"); } else if (h.way != was) U.Log("way home: " + h.way + " at " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h)); if (h.way >= Way.Coast && now.time > nextNote) { nextNote = now.time + 10; if (v.altitude < world.top) U.Log("way home: " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h)); } } else order = Guarded();
+    }
+    const double AtTower = 5000; // this near the tower its arms count too, m
+    // The height left to come down, m: the measured distance to the ground below, wherever that is. Near a tower that
+    // will catch it, the way down to the arms, unless the ground is nearer.
+    double Up(double ground, V3 r, V3 place)
+    {
+        if ((r - place).Off(place.Unit).Mag > AtTower) return ground;
+        return Math.Min(ground, body.GetAltitude((Vector3d)hold.Pin) - goal.rail);
     }
     readonly Guard guard = new Guard(); string faulty = "";
     // every reading and order goes through the guard; a refused one is written to the log once
@@ -60,7 +68,7 @@ class ShipPilot {
     double nextNote; string Told(Home h) { return "miss " + h.miss.ToString("F0") + " m, nose " + (h.alpha * 57.3).ToString("F1") + " roll " + (h.bank * 57.3).ToString("F0") + " deg, drag x" + h.kD.ToString("F2") + " lift x" + h.kL.ToString("F2") + ", off the wanted heading " + (Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(now.nose, order.nose)))) * 57.3).ToString("F0") + " deg, fuel " + Fuel().ToString("F0") + " t"; }
     public bool Steers { get { return order != null && order.aim && order.step != Step.InOrbit && order.step != Step.Down && order.step != Step.NoAir; } }
     /// Where Starship can come home to at Starbase: a tower's arms, or bare levelled ground 270 m from the first tower (picked with the Starbase models). Kept as places on the planet, so they're exact however far away the ship is.
-    class Place { public Tower t; public double lat, lon, alt, rail, lat2, lon2; public Vector3d At(CelestialBody b, double a) { return b.GetWorldSurfacePosition(lat, lon, a); } }
+    class Place { public bool here; public Tower t; public double lat, lon, alt, rail, lat2, lon2; public Vector3d At(CelestialBody b, double a) { return b.GetWorldSurfacePosition(lat, lon, a); } }
     static readonly List<Place> places = new List<Place>(); static CelestialBody placesOn; Place goal; double nextPick; public ModuleShipCatch hold;
     static Place Make(CelestialBody b, Tower t, Tower first, float pin) { Vector3d p = t != null ? t.root.TransformPoint(0, Tower.Rail - pin, 0) : first.root.TransformPoint(-150, -6, -200), q = (t ?? first).root.TransformPoint(0, 0, -100); return new Place { t = t, lat = b.GetLatitude(p), lon = b.GetLongitude(p), alt = b.GetAltitude(p), rail = b.GetAltitude(p) + (t != null ? pin : 0), lat2 = b.GetLatitude(q), lon2 = b.GetLongitude(q) }; }
     const float Foot = 7.3f;       // the engine section's origin above the ship's foot, metres
@@ -70,7 +78,7 @@ class ShipPilot {
         var first = Tower.Find(b); if (first == null) return goal != null && placesOn == b; hold = hull.FindModuleImplementing<ModuleShipCatch>(); var ts = Tower.All(b); if (placesOn != b || places.Count == 0 || places.Any(p => p.t != null && p.t.root == null) || places.Count != ts.Count + 1) { placesOn = b; places.Clear(); foreach (var t in ts) places.Add(Make(b, t, first, (hold != null ? hold.pinHeight : 34.7f) + Foot)); places.Add(Make(b, null, first, 0)); }
         var was = goal; goal = places.FirstOrDefault(p => p.t != null && hold != null && p.t.Free(v)) ?? places.Last(); if (goal != was) U.Log("Starship's way home ends at " + Where + ": " + goal.lat.ToString("F5") + ", " + goal.lon.ToString("F5") + ", " + goal.alt.ToString("F1") + " m"); return true;
     }
-    public string Where { get { return goal == null || goal.t == null ? "the ground beside the towers" : goal.t.Name; } } public bool ToArms { get { return goal != null && goal.t != null; } }
+    public string Where { get { return goal != null && goal.here ? "the ground below" : goal == null || goal.t == null ? "the ground beside the towers" : goal.t.Name; } } public bool ToArms { get { return goal != null && goal.t != null; } }
     public bool GoingHome { get { return guide != null && guide.ret != null && guide.ret.way != Way.None; } }
     public string ComeHome(double keep) {       // empty: on its way. Otherwise the reason it can't
         if (booster != null || guide == null || guide.climb == null || v.mainBody != FlightGlobals.GetHomeBody() || !Spot(v.mainBody)) return "Starship can only fly home to Starbase, and there's none here.";
@@ -86,6 +94,32 @@ class ShipPilot {
     public void Take() { if (on || !Steers) return; on = true; set = -1; dropped = ""; v.ActionGroups.SetGroup(KSPActionGroup.SAS, false); U.Log("Starship on autopilot at " + v.altitude.ToString("F0") + " m, " + order.step); }
     public void Give(string why) { if (!on) return; on = false; Hud.ShipAuto = false; dropped = why; if (guide != null && guide.ret != null && guide.ret.way < Way.Coast) guide.ret = null;      // not braked yet: forget it, there will be another pass
         v.ActionGroups.SetGroup(KSPActionGroup.SAS, true); U.Log("Starship back to manual: " + why); }
+    // On the way home: fuel pumped down to where the flaps can hold the ship, thrusters only when the nose strays.
+    Tanks tanks;
+    void Trim()
+    {
+        if (!GoingHome || guide.ret.way > Way.Fall || now.throttle > .01) return;
+        if (guide.ret.way != Way.Brake) Fuels.Pump(TimeWarp.fixedDeltaTime);
+        if (guide.ret.way < Way.Coast || v.altitude > world.top) return;
+        double off = Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(now.nose, order.nose))));
+        bool lit = v.ActionGroups[KSPActionGroup.RCS], want = Balance.Thrusters(lit, off);
+        if (want != lit) v.ActionGroups.SetGroup(KSPActionGroup.RCS, want);
+    }
+    Tanks Fuels { get { return tanks = tanks ?? new Tanks(v, hull.partTransform); } }
+    /// The flaps' share of travel it takes to hold it flat on the way down. More than 1: they can't.
+    public double Effort { get { return Fuels.Effort(); } }
+    /// On its way home, but the braking burn hasn't started.
+    public bool BeforeBurn { get { return GoingHome && guide.ret.way < Way.Brake; } }
+    public bool Turning { get { return GoingHome && guide.ret.way == Way.Turn; } }
+    /// The braking burn, m/s, in the game's axes.
+    public Vector3d Burn
+    {
+        get
+        {
+            V3 b = (now.v + V3.Cross(world.spin, now.r)).Unit * -guide.ret.brakeV;
+            return new Vector3d(b.x, b.y, b.z);
+        }
+    }
     public bool waiting; // lift off by itself when the launch window comes
     const double Ignition = 2; // s from the key to the push
     bool Due()
@@ -107,6 +141,7 @@ class ShipPilot {
         if (booster == null && order.engines > 0 && !now.ground) Pick(order.engines); Throttle(c, order.throttle);
         Transform r = v.ReferenceTransform; V3 side = now.belly, wantSide = order.belly.Mag > .5 ? order.belly : side; V3 e = Attitude.Error(now.nose, order.nose, side, wantSide); Vector3 le = r.InverseTransformDirection(U.F(e)), T = Vector3.zero, p, n;
         foreach (var q in v.parts) foreach (var m in q.Modules) { var tp = m as ITorqueProvider; if (tp == null || m is ModuleRCS && !v.ActionGroups[KSPActionGroup.RCS]) continue; tp.GetPotentialTorque(out p, out n); T += new Vector3(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(n.x)), Mathf.Max(Mathf.Abs(p.y), Mathf.Abs(n.y)), Mathf.Max(Mathf.Abs(p.z), Mathf.Abs(n.z))); }
+        Trim();
         if (order.throttle < .05) T *= .5f;      // engines off: turn gently enough for the wheels to stop it again
         V3 k = Attitude.Command(U.V((Vector3d)le), U.V((Vector3d)v.angularVelocity), U.V((Vector3d)v.MOI), U.V((Vector3d)T)); c.pitch = -(float)k.x; c.roll = -(float)k.y; c.yaw = -(float)k.z;
     }
@@ -114,8 +149,31 @@ class ShipPilot {
 /// Automatic docking lives in another plugin, StarshipRefuel. Looked up by name, so the HUD works the same without it.
 static class Dock {
     static bool looked; static Func<string> offer, title, detail; static Func<bool> on; static Action begin, stop;
+    // backing away after undocking, since refuel-17: without these four an older plugin still docks
+    static Func<bool> away, leaving;
+    static Func<string> near;
+    static Func<Vector3d, double, double> room;
+    static void Fresh(Type t)
+    {
+        away = Get<Func<bool>>(t, "Away");
+        leaving = Get<Func<bool>>(t, "Leaving");
+        near = Get<Func<string>>(t, "Near");
+        var m = t.GetMethod("Room", new[] { typeof(Vector3d), typeof(double) });
+        var kind = typeof(Func<Vector3d, double, double>);
+        if (m != null) room = Delegate.CreateDelegate(kind, m, false) as Func<Vector3d, double, double>;
+    }
+    public static bool CanLeave { get { return Find() && away != null && leaving != null && near != null; } }
+    public static bool Leaving { get { return CanLeave && Try(leaving); } }
+    public static string Near { get { return CanLeave ? Try(near) : null; } }
+    /// Starts backing away from a ship that is too close. False: it can't, or needn't.
+    public static bool Away() { return CanLeave && Try(away); }
+    /// The smallest gap to any other ship in the next so many seconds, m, after a change of speed now.
+    public static double Room(Vector3d dv, double seconds)
+    {
+        return CanLeave && room != null ? Try(() => room(dv, seconds)) : 1e9;
+    }
     static T Get<T>(Type t, string n) where T : class { var m = t.GetMethod(n, Type.EmptyTypes) ?? (t.GetProperty(n) != null ? t.GetProperty(n).GetGetMethod() : null); if (m != null) return Delegate.CreateDelegate(typeof(T), m, false) as T; var f = t.GetField(n); if (f == null) return null; if (typeof(T) == typeof(Func<bool>)) return (T)(object)(Func<bool>)(() => (bool)f.GetValue(null)); if (typeof(T) == typeof(Func<string>)) return (T)(object)(Func<string>)(() => (string)f.GetValue(null)); return null; }
-    static bool Find() { if (!looked) { looked = true; foreach (var a in AssemblyLoader.loadedAssemblies) { var t = a.assembly.GetType("StarshipRefuel.Docking", false); if (t == null) continue; offer = Get<Func<string>>(t, "Offer"); title = Get<Func<string>>(t, "Title"); detail = Get<Func<string>>(t, "Detail"); on = Get<Func<bool>>(t, "On"); begin = Get<Action>(t, "Begin"); stop = Get<Action>(t, "Stop"); U.Log("docking " + (Ready ? "found" : "found, but it doesn't fit this HUD")); break; } } return Ready; }
+    static bool Find() { if (!looked) { looked = true; foreach (var a in AssemblyLoader.loadedAssemblies) { var t = a.assembly.GetType("StarshipRefuel.Docking", false); if (t == null) continue; offer = Get<Func<string>>(t, "Offer"); title = Get<Func<string>>(t, "Title"); detail = Get<Func<string>>(t, "Detail"); on = Get<Func<bool>>(t, "On"); begin = Get<Action>(t, "Begin"); stop = Get<Action>(t, "Stop"); Fresh(t); U.Log("docking " + (Ready ? "found" : "found, but it doesn't fit this HUD")); break; } } return Ready; }
     static bool Ready { get { return offer != null && title != null && detail != null && on != null && begin != null && stop != null; } }
     static T Try<T>(Func<T> f) { try { return f(); } catch (Exception e) { U.Log("docking: " + e.Message); offer = null; return default(T); } }      // if it breaks, leave it out for the rest of the game
     public static bool On { get { return Find() && Try(on); } } public static string Offer { get { return Find() ? Try(offer) : null; } } public static string Title { get { return Find() ? Try(title) ?? "" : ""; } } public static string Detail { get { return Find() ? Try(detail) ?? "" : ""; } }
@@ -188,7 +246,7 @@ public class Hud : MonoBehaviour, IPen {
     static ModuleBoosterReturn b; static string note = "", home = ""; static double due = -1; static bool dueTower; static Guid rideShip; static bool riding; static ConfigNode result; static double resultAt; public static bool ShipAuto;       // Starship's switch: off unless the person turns it on
     public static void Pending(double at) { due = at; dueTower = true; } public static void NoRide() { riding = false; result = null; ShipAuto = false; } public static void Show(ModuleBoosterReturn m) { b = m; note = home = ""; } public static void Later(double at, bool tower) { due = at; dueTower = tower; note = ""; }
     public static void Home() { due = -1; home = "Back on the tower"; ScreenMessages.PostScreenMessage("Super Heavy is home.", 6); }
-    public static void Done(ModuleBoosterReturn m) { home = m.OnTower ? "Caught by the tower" : "Landed where it took off"; ScreenMessages.PostScreenMessage("Super Heavy: " + home + "!", 6); if (riding) { result = m.Store(); resultAt = Planetarium.GetUniversalTime(); } }
+    public static void Done(ModuleBoosterReturn m) { home = m.OnTower ? "Caught by the tower" : m.Moved ? "Landed away from the tower" : "Landed where it took off"; ScreenMessages.PostScreenMessage("Super Heavy: " + home + "!", 6); if (riding) { result = m.Store(); resultAt = Planetarium.GetUniversalTime(); } }
     readonly Panel p = new Panel(); ShipPilot pilot; bool first = true, hidden; float next, slow; Vector2 at = new Vector2(-1, -1), grab; bool drag; double keep = -1, boostFull = 1, shipFull = 1; bool blocked;
     static string Notes { get { return KSPUtil.ApplicationRootPath + "GameData/StarshipV3/PluginData/hud.txt"; } }
     // Why did a part blow up? KSP only says that it did, so write down the reason.
@@ -205,9 +263,55 @@ public class Hud : MonoBehaviour, IPen {
     void FixedUpdate() {
         if (!FlightGlobals.ready || FlightGlobals.ActiveVessel == null) return; foreach (var t in Tower.All(FlightGlobals.GetHomeBody())) if (Time.time - t.claimed > 1) t.Move(false, first ? 100 : Time.fixedDeltaTime); first = false;
         var v = FlightGlobals.ActiveVessel; if (pilot != null && (!pilot.Good || pilot.v != v || ShipPilot.Hull(v) == null)) { if (pilot.v == v && pilot.on) pilot.Give("You're in orbit. The autopilot leaves a space station alone."); pilot.Off(); pilot = null; } if (pilot == null) { var h = ShipPilot.Hull(v); if (h != null) pilot = new ShipPilot(v, h); }
-        if (pilot == null) return; if (!pilot.on || v.packed) pilot.Read(); if (ShipAuto && !pilot.on && !Dock.On) { pilot.Take(); }
+        if (pilot == null) { leave.Cancel(); return; } if (!pilot.on || v.packed) pilot.Read();
+        Leave(v); if (ShipAuto && !pilot.on && !Dock.On) { pilot.Take(); }
         if (pilot.on && v.packed && pilot.order.wait >= 0 && pilot.order.wait < (pilot.order.step == Step.Ready ? 95 + TimeWarp.CurrentRate * .1 : 40) && TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false);       // out of time warp in time for the next burn
         Warp(v);
+    }
+    // ------------------------------------------------ another ship close by
+    readonly Departure leave = new Departure();
+    Vessel leaver;
+    static string Taken
+    {
+        get
+        {
+            return Dock.Leaving ? "Backing away from the other ship first. Let it finish."
+                : "Docking has the controls. Stop docking first.";
+        }
+    }
+    static string DockWord { get { return Dock.Leaving ? "Backing away" : "Docking"; } }
+    static string StopWord { get { return Dock.Leaving ? "Stop" : "Stop docking"; } }
+    void StopDock() { leave.Cancel(); Dock.Stop(); }
+    // Fly home starts only when no other ship is near, and steps back if one comes near before the braking burn.
+    void Leave(Vessel v)
+    {
+        if (pilot.on) { Interrupt(v); return; }
+        if (!leave.waiting) return;
+        if (v != leaver) { leave.Cancel(); return; }
+        if (v.packed) { TimeWarp.SetRate(0, false); return; }
+        string near = Neighbors.Near(v);
+        Act act = leave.Next(near != null, Dock.Leaving, Time.time);
+        if (act == Act.Go) StartHome();
+        else if (act == Act.GiveUp)
+            note = "Fly home didn't start: " + near + ". Back away on the thrusters, then press it again.";
+        else if (act == Act.BackAway)
+        {
+            note = "Backing away first: " + near + ". Then Fly home starts by itself.";
+            U.Log("Fly home waits: " + near + (Dock.Away() ? ", backing away" : ", no thruster control for it"));
+        }
+    }
+    void Interrupt(Vessel v)
+    {
+        if (!pilot.BeforeBurn) return;
+        string near = Neighbors.Near(v);
+        double room = near == null && pilot.Turning ? Neighbors.Room(pilot.Burn) : 1e9;
+        if (near == null && room >= Neighbors.BurnRoom) return;
+        string why = near ?? "the braking burn would pass " + room.ToString("F0") + " m from another ship";
+        TimeWarp.SetRate(0, false);
+        U.Log("Fly home stops: " + why);
+        pilot.Give("Fly home waits: " + why + ".");
+        leaver = v;
+        leave.Press();
     }
     // ------------------------------------------------ time warp
     // The autopilot asks KSP to warp once for each wait and stops in good time. Slow it down or stop it with KSP's own keys and that wait is yours. Never while Super Heavy is flying: KSP would stop simulating it
@@ -225,10 +329,11 @@ public class Hud : MonoBehaviour, IPen {
     // ------------------------------------------------ the switches
     void SetBoost(bool auto) { if (b == null) return; b.armed = auto; note = auto ? "" : b.Alone && b.vessel != FlightGlobals.ActiveVessel ? "Press Fly Super Heavy to take its controls. Until then the autopilot keeps flying it." : ""; }
     void SetShip(bool auto) {
+        if (!auto) leave.Cancel();
         if (!auto) { if (pilot != null && pilot.on) pilot.Give("Starship is yours."); ShipAuto = false; return; }
         if (pilot == null && !riding) { note = "There's no autopilot for this ship: it has none of Starship's flaps. Super Heavy's works as usual."; return; }
         if (pilot == null) { note = "You're at Super Heavy's controls. Starship's autopilot takes over when you go back to it."; ShipAuto = true; return; }
-        if (Dock.On) { note = "Docking has the controls. Stop docking first."; return; }
+        if (Dock.On) { note = Taken; return; }
         if (!pilot.Steers) { note = pilot.order != null && pilot.order.step == Step.InOrbit ? "In orbit, press Fly home and the autopilot brings Starship back to Starbase." : "The autopilot can't help here."; return; } note = ""; pilot.dropped = ""; ShipAuto = true;
     }
     // ------------------------------------------------ what it says
@@ -262,7 +367,7 @@ public class Hud : MonoBehaviour, IPen {
         // changing seats
         if (b != null && b.flying && !riding && !atB && b.vessel.loaded && !b.vessel.packed) p.keys.Add(new Press(b.armed ? "Ride Super Heavy" : "Fly Super Heavy", Ride, false, !b.armed)); if (riding) p.keys.Add(new Press("Back to ship", Back, false, b == null || !b.flying));
         bool low = keep > 0 && A.there && A.fuel < keep; string kept = "Keep " + keep.ToString("F0") + " t to brake, flip and land. You have " + A.fuel.ToString("F0") + " t."; if (low && pilot != null && pilot.order.step == Step.InOrbit) Say("In orbit", A.fuel < keep * .67 ? "Not enough fuel left to land" : "Down to your landing fuel: come home now", kept, true);
-        if (pilot != null && !joined && Dock.On) { Say("Docking", Dock.Title, Dock.Detail); p.keys.Clear(); p.keys.Add(new Press("Stop docking", Dock.Stop, false, true)); A.status = "Docking by itself"; p.aim = false; }
+        if (pilot != null && !joined && Dock.On) { Say(DockWord, Dock.Title, Dock.Detail); p.keys.Clear(); p.keys.Add(new Press(StopWord, StopDock, false, true)); A.status = "Docking by itself"; p.aim = false; }
         else if (pilot != null && pilot.order != null && pilot.order.step == Step.InOrbit && !joined && !pilot.on) { string offer = Dock.Offer; if (!string.IsNullOrEmpty(offer)) p.keys.Add(new Press(offer.Length > 21 ? "Dock" : offer, Dock.Begin, false, true)); if (!string.IsNullOrEmpty(offer) && offer.Length > 21 && !low) p.small = offer + ". " + p.small; }
         p.foot = low ? "Low on landing fuel. " + kept : note != "" ? note : riding ? "KSP flies one ship at a time. Go back and Starship carries on from the moment of separation; Super Heavy's flight home still counts." : pilot != null && pilot.dropped != "" ? pilot.dropped : pilot != null && pilot.on ? (pilot.GoingHome ? (pilot.ToArms ? "Heading for the arms of " + pilot.Where + ". " : "Landing on " + pilot.Where + ". ") : "") + "Touch any flight or throttle key and Starship is yours again." + (warpMine ? " Time warp is yours for this wait." : "") : blocked ? "Something is standing on the tower's arms. Recover it before you launch." : joined && b != null && !b.armed ? "At separation, press Fly Super Heavy to take it home yourself. Starship waits for you at that moment." : b != null && b.flying && !atB ? "The autopilot flies Super Heavy home while you fly Starship." : "You fly Starship. The dot shows where to point; its Autopilot switch is there if you want it.";
     }
@@ -270,14 +375,14 @@ public class Hud : MonoBehaviour, IPen {
         var g = b.g; if (b.caught || g == null || !b.flying) { Say("Super Heavy", b.state, riding ? "Go back to Starship when you're ready." : ""); return; } bool me = b.Hands; int n = b.last.engines; string pw = n == 0 ? "engines off" : n + " engines, " + Pct(b.last.throttle); double drift = v.horizontalSrfSpeed;
         if (me) foreach (int k in new[] { 33, 13, 3, 0 }) { int kk = k; p.keys.Add(new Press(k == 0 ? "Off" : k.ToString(), () => b.Pick(kk), b.Lit == k, b.Lit != k && n == k && k > 0)); }
         double light = (g.height - g.lightAt) / Math.Max(1, -v.verticalSpeed); bool wrong = me && b.Lit != n; string miss = g.miss < 0 || g.miss > 1e8 ? "" : "It would come down " + Panel.High(g.miss) + " from the tower. ";
-        if (!me) { Say("Super Heavy", ModuleBoosterReturn.Words(g), g.phase == Phase.Fins ? "Engines light in " + S(light) + ". " + miss : g.phase >= Phase.Landing13 ? Panel.High(g.height) + " above " + (b.OnTower ? "the arms." : "the pad.") : miss); return; }
+        if (!me) { Say("Super Heavy", ModuleBoosterReturn.Words(g), g.phase == Phase.Fins ? "Engines light in " + S(light) + ". " + miss : g.phase >= Phase.Landing13 ? Panel.High(g.height) + " above " + (b.OnTower ? "the arms." : b.Moved ? "the ground." : "the pad.") : miss); return; }
         switch (g.phase) {
             case Phase.Wait: Say("Separated", "Get ready to flip", "Let Starship pull clear first: light its engines."); break;
             case Phase.Flip: Say("Flip", "Swing round to the dot", "Light 3 engines at " + Pct(b.last.throttle) + ": they turn it.", wrong); break;
             case Phase.Boostback: Say("Boostback", "Burn: " + pw, miss + "Cut the engines when that is under 400 m.", wrong); break;
             case Phase.Coast: Say("Coasting", "Engines off, stay on the dot", miss + "The grid fins steer once there's air.", b.Lit != 0 && v.ctrlState.mainThrottle > .01); break;
             case Phase.Fins: Say("Falling", light < 15 ? "Light 13 engines in " + S(light) : "Tail first, stay on the dot", miss + "Landing burn in " + S(light) + ".", light < 6); break;
-            default: Say("Landing burn", wrong ? "Switch to " + n + " engines" : "Stay on the dot: " + pw, Panel.High(g.height) + " above " + (b.OnTower ? "the arms" : "the pad") + ", " + (V3Off(g, v)).ToString("F0") + " m off centre, drifting " + drift.ToString("F1") + " m/s, falling " + (-v.verticalSpeed).ToString("F0") + " m/s.", wrong); break;
+            default: Say("Landing burn", wrong ? "Switch to " + n + " engines" : "Stay on the dot: " + pw, Panel.High(g.height) + " above " + (b.OnTower ? "the arms" : b.Moved ? "the ground" : "the pad") + ", " + (V3Off(g, v)).ToString("F0") + " m off centre, drifting " + drift.ToString("F1") + " m/s, falling " + (-v.verticalSpeed).ToString("F0") + " m/s.", wrong); break;
         }
     }
     static double V3Off(Guide g, Vessel v) { return (U.V(v.CoMD - v.mainBody.position) - g.target).Off(g.target.Unit).Mag; }
@@ -332,7 +437,17 @@ public class Hud : MonoBehaviour, IPen {
     }
     static string S2(double t) { return t < 90 ? S(t) : t < 5400 ? (t / 60).ToString("F0") + " min" : (t / 3600).ToString("F1") + " hours"; }
     void Skip() { if (pilot != null && pilot.GoingHome && pilot.guide.ret.wait > 130) TimeWarp.fetch.WarpTo(pilot.guide.ret.burnAt - 95); }
-    void FlyHome() { if (pilot == null || pilot.on) return; if (Dock.On) { note = "Docking has the controls. Stop docking first."; return; } if (pilot.v.packed) { note = "Stop time warp first."; return; } string why = pilot.ComeHome(keep); note = why; if (why == "") { pilot.dropped = ""; ShipAuto = true; } else U.Log("not flying home: " + why); }
+    void FlyHome() { if (pilot == null || pilot.on) return; if (Dock.On && !Dock.Leaving) { note = Taken; return; } if (pilot.v.packed) { note = "Stop time warp first."; return; } leaver = pilot.v; leave.Press(); }
+    void StartHome()
+    {
+        string why = pilot.ComeHome(keep);
+        double effort = pilot.Effort;
+        U.Log("flaps for the fall: " + (effort * 100).ToString("F0") + " % of their travel");
+        note = why == "" && effort > Balance.Most
+            ? "Careful: with this cargo the nose is too heavy for the flaps. Starship may tip over on the way down." : why;
+        if (why == "") { pilot.dropped = ""; ShipAuto = true; }
+        else U.Log("not flying home: " + why);
+    }
     string Heavy(Vessel v) { double g = 9.81, most = pilot.now.f6 / (1.25 * g) - (v.totalMass - pilot.Fuel()); return " Burn or dump fuel until " + Math.Max(0, most).ToString("F0") + " t is left; you have " + pilot.Fuel().ToString("F0") + " t."; }
     string Roll(ShipOrder o) { if (o.belly.Mag < .5) return ""; V3 n = pilot.now.nose, a = pilot.now.belly.Off(n).Unit, c = o.belly.Off(n).Unit; double r = Math.Atan2(V3.Dot(V3.Cross(a, c), n), V3.Dot(a, c)) * 57.3; return Math.Abs(r) < 12 ? "" : "Roll " + (r > 0 ? "left " : "right ") + Math.Abs(r).ToString("F0") + "° to put the heat shield first. "; }
     // ------------------------------------------------ riding, and coming back

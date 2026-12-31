@@ -115,6 +115,7 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
             faulty = guard.fault;
             U.Log(faulty == "" ? "booster readings are good again" : "booster: refused a bad " + faulty);
         }
+        if (g.here && !moved) Elsewhere();
         return o;
     }
     [KSPField] public float engineArm = 60f;          // how far the engines' pivots sit below this part's origin, metres
@@ -170,7 +171,8 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     void HomePose(out Vector3d p, out Quaternion r) { var h = Home(); var b = vessel.mainBody; p = b.GetWorldSurfacePosition(h[0], h[1], h[2]); r = b.bodyTransform.rotation * new Quaternion((float)h[3], (float)h[4], (float)h[5], (float)h[6]); }
     Guide Make() { if (world == null) world = U.Planet(vessel.mainBody); var b = own.Copy(); return new Guide(world, b) { towerCatch = OnTower, still = 4, tol = 2.2, upright = .988 }; }
     void Aim(Guide q, double comAbove) {       // the target moves with the planet, so it's worked out afresh every step
-        Vector3d p; Quaternion r; HomePose(out p, out r); Vector3 up = r * Vector3.up; q.w.spin = U.V(vessel.mainBody.angularVelocity); q.target = U.V(p + (Vector3d)up * (comAbove - (OnTower ? 0 : .7)) - vessel.mainBody.position); q.away = OnTower && tower != null ? U.V(-tower.root.forward) : U.V(r * Vector3.right);
+        q.w.spin = U.V(vessel.mainBody.angularVelocity); if (q.here) return;
+        Vector3d p; Quaternion r; HomePose(out p, out r); Vector3 up = r * Vector3.up; q.target = U.V(p + (Vector3d)up * (comAbove - (OnTower ? 0 : .7)) - vessel.mainBody.position); q.away = OnTower && tower != null ? U.V(-tower.root.forward) : U.V(r * Vector3.right);
     }
 
     void FixedUpdate() {
@@ -193,13 +195,35 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     // ------------------------------------------------ on its own
     void Begin() {
         if (!FindEngines() || home == "") { state = "Can't fly home: " + (home == "" ? "it doesn't know where it launched from" : "no engines"); U.Log(state); return; }
-        flying = true; FindRider(); double m; Weigh(out m, out fuel); tower = Tower.Find(vessel.mainBody); own.dry = m - fuel; g = Make(); Aim(g, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up)); if (vessel.verticalSpeed < -50) g.phase = vessel.dynamicPressurekPa > 1.5 ? Phase.Fins : Phase.Flip;
+        flying = true; FindRider(); double m; Weigh(out m, out fuel); tower = Tower.Find(vessel.mainBody); own.dry = m - fuel; moved = false; g = Make(); Aim(g, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up)); if (vessel.verticalSpeed < -50) g.phase = vessel.dynamicPressurekPa > 1.5 ? Phase.Fins : Phase.Flip;
         lit = -1; Light(0); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false); vessel.ActionGroups.SetGroup(KSPActionGroup.RCS, false); finsOut = false; vessel.vesselRanges = Far(); vessel.OnFlyByWire += Fly; hooked = true; busy = false; answer = null; Hud.Show(this); if (OnTower && tower != null) tower.Ignore(vessel);
         try { Directory.CreateDirectory(KSPUtil.ApplicationRootPath + "GameData/StarshipV3/PluginData"); csv = new StreamWriter(KSPUtil.ApplicationRootPath + "GameData/StarshipV3/PluginData/booster-flight.csv") { AutoFlush = true }; csv.WriteLine("ut,phase,altitude_m,speed_ms,vertical_ms,above_target_m,miss_m,fuel_t,engines,throttle,q_kpa,drag_area_m2,tilt_deg,off_centre_m,sideways_ms,pivot_m"); } catch (Exception e) { U.Log("no flight log: " + e.Message); }
         U.Log("booster on its own at " + vessel.altitude.ToString("F0") + " m, " + vessel.srfSpeed.ToString("F0") + " m/s, " + fuel.ToString("F0") + " t of fuel, " + own.dry.ToString("F0") + " t empty");
     }
     void Unhook() { if (hooked && on != null) on.OnFlyByWire -= Fly; hooked = false; }
-    Craft Now() { double m; Weigh(out m, out fuel); return new Craft { r = U.V(vessel.CoMD - vessel.mainBody.position), v = U.V(vessel.srf_velocity), nose = U.V((Vector3d)part.partTransform.up), mass = m, prop = fuel, pivot = Math.Min(40, vessel.MOI.x / m / Math.Max(5, engineArm + Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up))) }; }
+    // The booster's height above the real ground below it, measured from the ends of its engines, m
+    double Above()
+    {
+        Transform t = part.partTransform;
+        return vessel.radarAltitude - engineArm - Vector3.Dot(vessel.CoM - t.position, t.up) - 3;
+    }
+    bool Watching { get { return vessel.loaded && !vessel.packed && vessel.mainBody.pqsController != null; } }
+    // It can't reach its place and lands on the ground below: from now on that is where it's going, for the display,
+    // the saved game and the log.
+    void Elsewhere()
+    {
+        moved = true;
+        var b = vessel.mainBody;
+        Vector3d p = b.position + new Vector3d(g.target.x, g.target.y, g.target.z);
+        Quaternion q = Quaternion.Inverse(b.bodyTransform.rotation) * part.partTransform.rotation;
+        home = string.Join(";", new[] { U.N(b.GetLatitude(p)), U.N(b.GetLongitude(p)), U.N(b.GetAltitude(p)),
+            U.N(q.x), U.N(q.y), U.N(q.z), U.N(q.w), "0" });
+        U.Log("lands on the ground below, " + Above().ToString("F0") + " m down: " + g.why);
+        ScreenMessages.PostScreenMessage("Super Heavy can't reach its place: landing on the ground below it", 8);
+    }
+    bool moved;
+    public bool Moved { get { return moved; } }
+    Craft Now() { double m; Weigh(out m, out fuel); return new Craft { sees = Watching, ground = Above(), r = U.V(vessel.CoMD - vessel.mainBody.position), v = U.V(vessel.srf_velocity), nose = U.V((Vector3d)part.partTransform.up), mass = m, prop = fuel, pivot = Math.Min(40, vessel.MOI.x / m / Math.Max(5, engineArm + Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up))) }; }
     void Tell(Phase was)
     {
         if (was == Phase.Wait && rider != null)
