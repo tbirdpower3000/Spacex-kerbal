@@ -14,6 +14,13 @@ starship-moon/out/*
 !starship-moon/out/mission.json
 starship-gauge/out/*
 !starship-gauge/out/plugin/
+starship-failures/out/*
+!starship-failures/out/plugin/
+starship-measure/out/*
+!starship-measure/out/plugin/
+!starship-measure/out/*.json
+!starship-measure/out/results.txt
+starship-measure/GameData/
 f104/out/*
 !f104/out/plugin/
 # never commit KSP's own files or saves
@@ -22,4 +29,5 @@ Assembly-CSharp*.dll
 UnityEngine*.dll
 *.sfs
 PluginData/
+!ready-to-install/GameData/StarshipMeasure/PluginData/
 KSP.log

@@ -1,0 +1,640 @@
+// Automatic Moon landing in KSP. Planner.cs picks the spot and Descent.cs flies; this file reads the game, works the
+// controls and draws the small panel. It moves the ship only with its engines, which burn fuel as usual, and turns it with
+// the reaction wheels and the engines' own swing. Any flight key hands the ship back.
+// A HUD can find the static members of Landing by name, as with StarshipRefuel.Docking: Offer, Begin, Stop, On, Title, Detail.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using UnityEngine;
+
+namespace StarshipMoon
+{
+    public static class Landing
+    {
+        internal static Pilot me;
+
+        public static bool On
+        {
+            get { return me != null && me.on; }
+        }
+
+        public static string Title
+        {
+            get { return me != null ? me.Title() : ""; }
+        }
+
+        public static string Detail
+        {
+            get { return me != null ? me.Detail() : ""; }
+        }
+
+        /// The words for a button, or null when there is nothing to offer.
+        public static string Offer()
+        {
+            bool free = me != null && !me.on && me.planner == null && Pilot.Fits(FlightGlobals.ActiveVessel);
+            return free ? "Land on " + Pilot.Name(FlightGlobals.ActiveVessel) : null;
+        }
+
+        /// Finds a spot and flies there.
+        public static void Begin()
+        {
+            if (Offer() != null)
+                me.Look(true);
+        }
+
+        public static void Stop()
+        {
+            if (me != null)
+                me.End("Landing stopped. The ship is yours.");
+        }
+    }
+
+    /// Everything on the lander that the landing needs to read or work.
+    class Rig
+    {
+        const double G0 = 9.80665;
+        public readonly Vessel v;
+        public readonly ModuleMoonThrust swap;
+        public Engines raptors, small;
+        readonly ModuleEnginesFX ring;
+        readonly List<ModuleEnginesFX> main = new List<ModuleEnginesFX>();
+        readonly List<ModuleMoonLeg> legs = new List<ModuleMoonLeg>();
+        readonly List<ITorqueProvider> turners = new List<ITorqueProvider>();
+        readonly int parts;
+
+        public Rig(Vessel v)
+        {
+            this.v = v;
+            parts = v.parts.Count;
+            foreach (Part p in v.parts)
+            {
+                if (p.partInfo.name.StartsWith("StarshipV3.raptor"))
+                    main.AddRange(p.FindModulesImplementing<ModuleEnginesFX>());
+                legs.AddRange(p.FindModulesImplementing<ModuleMoonLeg>());
+                foreach (PartModule m in p.Modules)
+                    if (m is ITorqueProvider && !(m is ModuleRCS))
+                        turners.Add((ITorqueProvider)m);
+                if (swap == null)
+                    swap = p.FindModuleImplementing<ModuleMoonThrust>();
+            }
+            if (swap != null)
+                ring = swap.part.FindModuleImplementing<ModuleEnginesFX>();
+            Weigh();
+        }
+
+        public bool Whole
+        {
+            get { return v != null && v.loaded && swap != null && ring != null && main.Count > 0 && legs.Count > 0 && v.parts.Count == parts; }
+        }
+
+        /// The push there is with every engine that can still burn.
+        public void Weigh()
+        {
+            raptors = Sum(main);
+            small = ring == null ? new Engines() : Sum(new List<ModuleEnginesFX> { ring });
+        }
+
+        static Engines Sum(List<ModuleEnginesFX> list)
+        {
+            double push = 0, flow = 0;
+            foreach (ModuleEnginesFX e in list)
+            {
+                if (e == null || !e.isEnabled || e.EngineIgnited && e.flameout)
+                    continue;
+                double f = e.maxThrust * e.thrustPercentage / 100;
+                push += f;
+                flow += f / (e.atmosphereCurve.Evaluate(0) * G0);
+            }
+            return new Engines(push, flow > 0 ? push / flow : 1);
+        }
+
+        /// Fuel aboard that the engines can use, t.
+        public double Fuel()
+        {
+            double t = 0;
+            foreach (Part p in v.parts)
+                foreach (PartResource r in p.Resources)
+                    if (r.flowState && (r.resourceName == "LiquidFuel" || r.resourceName == "Oxidizer"))
+                        t += r.amount * r.info.density;
+            return t;
+        }
+
+        /// m from the centre of mass down to the soles.
+        public double Feet()
+        {
+            Transform t = swap.part.transform;
+            return swap.feet + Vector3d.Dot(v.CoMD - (Vector3d)t.position, (Vector3d)t.up);
+        }
+
+        /// m of air under the soles.
+        public double Above(double feet)
+        {
+            double h = v.radarAltitude;
+            RaycastHit hit;
+            if (!v.packed && h < 1500 && Physics.Raycast(v.CoM, -v.upAxis, out hit, 2000, 1 << 15))
+                h = hit.distance;
+            return h - feet;
+        }
+
+        public bool LegsDown()
+        {
+            return legs.TrueForAll(l => l.at >= 1);
+        }
+
+        public void LowerLegs()
+        {
+            foreach (ModuleMoonLeg l in legs)
+                l.down = true;
+        }
+
+        /// The turning force there is now, kN m, about the ship's right, nose and back.
+        public Vector3 Torque()
+        {
+            Vector3 sum = Vector3.zero, a, b;
+            foreach (ITorqueProvider t in turners)
+            {
+                t.GetPotentialTorque(out a, out b);
+                sum += new Vector3(Most(a.x, b.x), Most(a.y, b.y), Most(a.z, b.z));
+            }
+            return sum;
+        }
+
+        static float Most(float a, float b)
+        {
+            return Mathf.Max(Mathf.Abs(a), Mathf.Abs(b));
+        }
+
+        /// 0 none, 1 Raptors, 2 landing engines. Lights what is needed; an engine at zero throttle burns nothing.
+        public void Light(int which)
+        {
+            if (which == 0)
+                return;
+            if (swap.on != (which == 2))
+                swap.Swap();
+            if (which == 2)
+            {
+                if (!ring.EngineIgnited)
+                    ring.Activate();
+                return;
+            }
+            foreach (ModuleEnginesFX e in main)
+                if (e != null && !e.EngineIgnited)
+                    e.Activate();
+        }
+    }
+
+    [KSPAddon(KSPAddon.Startup.Flight, false)]
+    public class Pilot : MonoBehaviour
+    {
+        const string Lock = "StarshipMoonLanding";
+        const float KeyPush = .15f; // of full stick: more than this is the player taking over
+        const long Slice = 6; // ms of planning in each picture
+        internal bool on;
+        internal Planner planner;
+        Rig rig;
+        Guide guide;
+        Plan plan;
+        Order order;
+        double lat, lon; // degrees, of the spot
+        V3 north, zero, east; // the world's own axes when the search began
+        bool go, warp, locked, rcsWas, hidden;
+        double began; // s, game time when the search began
+        float since, set;
+        double warped = -1;
+        string note = "";
+        Stage was;
+
+        static void Log(string s)
+        {
+            U.Log("landing: " + s);
+        }
+
+        static V3 V(Vector3d a)
+        {
+            return new V3(a.x, a.y, a.z);
+        }
+
+        static Vector3 F(V3 a)
+        {
+            return new Vector3((float)a.x, (float)a.y, (float)a.z);
+        }
+
+        internal static string Name(Vessel v)
+        {
+            return v.mainBody.GetDisplayName().Replace("^N", "").Replace("The ", "the ");
+        }
+
+        public void Awake()
+        {
+            Landing.me = this;
+            GameEvents.onHideUI.Add(Hide);
+            GameEvents.onShowUI.Add(Show);
+        }
+
+        public void OnDestroy()
+        {
+            if (on)
+                Release();
+            GameEvents.onHideUI.Remove(Hide);
+            GameEvents.onShowUI.Remove(Show);
+            if (Landing.me == this)
+                Landing.me = null;
+        }
+
+        void Hide()
+        {
+            hidden = true;
+        }
+
+        void Show()
+        {
+            hidden = false;
+        }
+
+        /// The lander by itself, in orbit round a world with ground and no air.
+        internal static bool Fits(Vessel v)
+        {
+            if (v == null || !v.loaded || v.situation != Vessel.Situations.ORBITING || v.mainBody.atmosphere || !v.mainBody.hasSolidSurface)
+                return false;
+            bool lander = false;
+            foreach (Part p in v.parts)
+            {
+                if (p.partInfo.name == "StarshipV3.shipEngine" || p.partInfo.name == "StarshipV3.boostCluster")
+                    return false;
+                lander |= p.partInfo.name == "StarshipMoon.landerRing";
+            }
+            return lander;
+        }
+
+        // ---- finding a spot
+        internal void Look(bool fly)
+        {
+            Vessel v = FlightGlobals.ActiveVessel;
+            rig = new Rig(v);
+            plan = null;
+            go = fly;
+            note = "";
+            if (!rig.Whole)
+            {
+                note = "Something is missing on the lander.";
+                return;
+            }
+            CelestialBody b = v.mainBody;
+            north = V(b.GetSurfaceNVector(90, 0));
+            zero = V(b.GetSurfaceNVector(0, 0));
+            east = V(b.GetSurfaceNVector(0, 90));
+            Moon m = World(b);
+            m.ground = d => b.TerrainAltitude(Latitude(d), Longitude(d), true);
+            V3 sun = V((Planetarium.fetch.Sun.position - b.position).normalized);
+            began = Planetarium.GetUniversalTime();
+            planner = new Planner(m, Read(), Wanted(v), d => V3.Dot(d, sun) > .15);
+            Log(string.Format("looking for a spot on {0}, mass {1:F0} t, orbit {2:F0} by {3:F0} m", b.name, v.totalMass, v.orbit.PeA, v.orbit.ApA));
+        }
+
+        static Moon World(CelestialBody b)
+        {
+            return new Moon { mu = b.gravParameter, radius = b.Radius, spin = V(b.angularVelocity) };
+        }
+
+        double Latitude(V3 d)
+        {
+            return Math.Asin(Steer.Limit(V3.Dot(d, north), -1, 1)) * 180 / Math.PI;
+        }
+
+        double Longitude(V3 d)
+        {
+            return Math.Atan2(V3.Dot(d, east), V3.Dot(d, zero)) * 180 / Math.PI;
+        }
+
+        /// Where the player's target stands, if it stands on this world.
+        static V3 Wanted(Vessel v)
+        {
+            ITargetable t = FlightGlobals.fetch.VesselTarget;
+            Vessel w = t == null ? null : t.GetVessel();
+            if (w == null || w == v || w.mainBody != v.mainBody || !w.LandedOrSplashed)
+                return new V3(0, 0, 0);
+            return V(v.mainBody.GetSurfaceNVector(w.latitude, w.longitude));
+        }
+
+        public void Update()
+        {
+            if (planner == null)
+                return;
+            if (rig.v != FlightGlobals.ActiveVessel || !Fits(rig.v))
+            {
+                planner = null;
+                return;
+            }
+            Stopwatch clock = Stopwatch.StartNew();
+            while (!planner.done && clock.ElapsedMilliseconds < Slice)
+                planner.Work();
+            if (!planner.done)
+                return;
+            Planner p = planner;
+            planner = null;
+            note = p.why.Length > 0 && p.best == null ? p.why + "." : "";
+            plan = p.best;
+            if (plan == null)
+            {
+                Log("no spot: " + p.why);
+                return;
+            }
+            Place();
+            if (go)
+                Begin();
+        }
+
+        /// The spot's own latitude and longitude, from now on.
+        void Place()
+        {
+            lat = Latitude(plan.site);
+            lon = Longitude(plan.site);
+            string text = "spot at {0:F4}, {1:F4}, {2:F0} m high, slope {3:F1} deg, {4:F0} t of {5:F0} t, down in {6:F0} s on {7}";
+            Log(string.Format(text, lat, lon, plan.siteHeight, plan.slope * 57.3, plan.fuel, rig.Fuel(), plan.takes, rig.v.mainBody.name));
+        }
+
+        // ---- start and end
+        void Begin()
+        {
+            if (plan == null || !Fits(rig.v) || !rig.Whole)
+                return;
+            if (rig.v.packed)
+            {
+                note = "Stop time warp first.";
+                return;
+            }
+            double left = plan.burnAt - Planetarium.GetUniversalTime();
+            if (left < 30)
+            {
+                Look(true);
+                return;
+            }
+            guide = new Guide(World(rig.v.mainBody), plan.burnAt, plan.low);
+            on = true;
+            since = Time.time;
+            was = Stage.Wait;
+            warped = -1;
+            note = "";
+            set = 0;
+            FlightInputHandler.state.mainThrottle = 0;
+            rcsWas = rig.v.ActionGroups[KSPActionGroup.RCS];
+            rig.v.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
+            rig.v.ActionGroups.SetGroup(KSPActionGroup.RCS, false);
+            rig.v.OnPreAutopilotUpdate += Touch;
+            rig.v.OnFlyByWire += Fly;
+            Log("start");
+        }
+
+        void Release()
+        {
+            on = false;
+            plan = null;
+            Hold(false);
+            FlightInputHandler.state.mainThrottle = 0;
+            if (rig.v == null)
+                return;
+            rig.v.OnPreAutopilotUpdate -= Touch;
+            rig.v.OnFlyByWire -= Fly;
+            rig.v.ActionGroups.SetGroup(KSPActionGroup.RCS, rcsWas);
+            rig.v.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
+        }
+
+        internal void End(string why)
+        {
+            planner = null;
+            if (!on)
+                return;
+            Release();
+            if (TimeWarp.CurrentRateIndex > 0)
+                TimeWarp.SetRate(0, false);
+            note = why;
+            Log("end: " + why);
+            ScreenMessages.PostScreenMessage(why, 6f);
+        }
+
+        /// Before SAS adds its own: this is what the player is pressing.
+        void Touch(FlightCtrlState c)
+        {
+            if (!on || Time.time - since < .7f || rig.v != FlightGlobals.ActiveVessel)
+                return;
+            float turn = Mathf.Max(Mathf.Abs(c.pitch - c.pitchTrim), Mathf.Max(Mathf.Abs(c.yaw - c.yawTrim), Mathf.Abs(c.roll - c.rollTrim)));
+            if (turn > KeyPush || Mathf.Abs(c.mainThrottle - set) > .03f)
+                End("You took over. The ship is yours.");
+        }
+
+        // ---- every physics step
+        Ship Read()
+        {
+            Vessel v = rig.v;
+            CelestialBody b = v.mainBody;
+            double feet = rig.Feet();
+            Vector3 torque = rig.Torque(), inertia = v.MOI;
+            return new Ship
+            {
+                time = Planetarium.GetUniversalTime(),
+                r = V(v.CoMD - b.position),
+                v = V(v.obt_velocity),
+                nose = V((Vector3d)rig.swap.part.transform.up),
+                site = plan == null ? V(v.CoMD - b.position) : V(b.GetSurfaceNVector(lat, lon)) * (b.Radius + plan.siteHeight),
+                mass = v.totalMass,
+                fuel = rig.Fuel(),
+                feet = feet,
+                above = rig.Above(feet),
+                quick = Math.Min(torque.x / Math.Max(1, inertia.x), torque.z / Math.Max(1, inertia.z)),
+                legsDown = rig.LegsDown(),
+                standing = v.Landed,
+                raptors = rig.raptors,
+                small = rig.small,
+            };
+        }
+
+        public void FixedUpdate()
+        {
+            if (!on)
+                return;
+            if (!rig.Whole || rig.v != FlightGlobals.ActiveVessel)
+            {
+                End("Landing stopped: the ship has changed.");
+                return;
+            }
+            rig.Weigh();
+            Ship s = Read();
+            order = guide.Step(s, TimeWarp.fixedDeltaTime);
+            if (order.legs && !s.legsDown)
+                rig.LowerLegs();
+            if (guide.stage != was)
+                Changed(s);
+            if (guide.stage == Stage.Failed)
+                End("Landing stopped: " + guide.why + ". The ship is yours.");
+            else if (guide.stage == Stage.Down)
+                End("Landed on " + Name(rig.v) + " with " + s.fuel.ToString("F0") + " t of fuel left.");
+            else if (s.fuel < .1)
+                End("Out of fuel. The ship is yours.");
+            else
+                Wait(s);
+        }
+
+        void Changed(Ship s)
+        {
+            was = guide.stage;
+            string text = "{0}: {1:F0} m up, {2:F0} m to go, {3:F1} m/s down, {4:F1} along, {5:F0} t, fuel {6:F0} t, refused {7} bad readings";
+            Log(string.Format(text, was,
+                guide.high, guide.off, guide.down, guide.along, s.mass, s.fuel, guide.refused));
+        }
+
+        // Time warp carries the ship along its orbit without thrust, so it is locked while there is work to do.
+        void Hold(bool to)
+        {
+            if (to == locked)
+                return;
+            locked = to;
+            if (to)
+                InputLockManager.SetControlLock(ControlTypes.TIMEWARP, Lock);
+            else
+                InputLockManager.RemoveControlLock(Lock);
+        }
+
+        void Wait(Ship s)
+        {
+            bool busy = order.wait <= 0;
+            Hold(busy);
+            int rate = TimeWarp.CurrentRateIndex;
+            if (busy && rate > 0)
+            {
+                TimeWarp.SetRate(0, rig.v.packed);
+                return;
+            }
+            // slow down in time, also when the player warps
+            if (rate > 0 && order.wait < TimeWarp.CurrentRate * .5)
+                TimeWarp.SetRate(rate - 1, true, false);
+            else if (warp && rate == 0 && order.wait > 15 && Math.Abs(s.time + order.wait - warped) > 60)
+                Skip(s.time);
+        }
+
+        void Skip(double now)
+        {
+            warped = now + order.wait;
+            TimeWarp.fetch.WarpTo(warped);
+        }
+
+        void Fly(FlightCtrlState c)
+        {
+            if (!on || rig.v == null || rig.v.packed || rig.v != FlightGlobals.ActiveVessel)
+                return;
+            rig.Light(order.engines);
+            Transform t = rig.v.ReferenceTransform;
+            V3 nose = V((Vector3d)rig.swap.part.transform.up), x = V3.Cross(nose, order.nose);
+            double angle = nose.Angle(order.nose);
+            // pointing exactly backwards: any way round will do
+            V3 turn = x.Mag > 1e-6 ? x.Unit * angle : V((Vector3d)t.right) * angle;
+            Vector3 e = t.InverseTransformDirection(F(turn)), w = rig.v.angularVelocity, i = rig.v.MOI, torque = rig.Torque();
+            c.pitch = -(float)Steer.Axis(e.x, w.x, i.x, torque.x);
+            c.roll = -(float)Steer.Axis(0, w.y, i.y, torque.y);
+            c.yaw = -(float)Steer.Axis(e.z, w.z, i.z, torque.z);
+            set = order.engines == 0 ? 0 : (float)order.throttle;
+            c.mainThrottle = set;
+            FlightInputHandler.state.mainThrottle = set;
+        }
+
+        // ---- words and the panel
+        internal string Title()
+        {
+            if (planner != null)
+                return "Looking for flat ground";
+            if (!on)
+                return plan != null ? "Landing spot found" : "";
+            switch (guide.stage)
+            {
+                case Stage.Wait:
+                    return "Waiting for the first burn";
+                case Stage.Lower:
+                    return "Lowering the orbit";
+                case Stage.Coast:
+                    return "Coasting down";
+                case Stage.Brake:
+                    return "Braking";
+                case Stage.Descend:
+                    return "Coming down";
+                default:
+                    return "On the landing engines";
+            }
+        }
+
+        internal string Detail()
+        {
+            if (planner != null)
+                return "This takes a few seconds.";
+            if (!on)
+                return plan != null ? Offered() : note;
+            string s = guide.stage == Stage.Wait || guide.stage == Stage.Coast ? Long(order.wait) + " until there is something to do. " : "";
+            if (guide.stage != Stage.Wait && guide.stage != Stage.Lower)
+                s += Far(guide.high) + " up, " + Far(guide.off) + " to go, "
+                    + guide.down.ToString("F1") + " m/s down, " + guide.along.ToString("F0") + " m/s along. ";
+            return s + "Any flight key gives you the ship.";
+        }
+
+        string Offered()
+        {
+            double g = Math.Sqrt(rig.v.mainBody.gravParameter / rig.v.mainBody.Radius), have = rig.Fuel();
+            double landed = rig.v.totalMass - plan.fuel, climb = landed * (1 - Math.Exp(-1.12 * g / rig.raptors.exhaust));
+            string back = have - plan.fuel > climb * 1.1 ? "Enough is left to climb back to a low orbit." : "Not enough is left to climb back to orbit.";
+            string text = "Slope {0:F0} degrees, down in {1}. It takes about {2:F0} t of your {3:F0} t of fuel. {4}";
+            return string.Format(text, plan.slope * 57.3, Long(began + plan.takes - Planetarium.GetUniversalTime()), plan.fuel, have, back);
+        }
+
+        static string Long(double s)
+        {
+            return s < 90 ? Math.Max(0, s).ToString("F0") + " s" : (s / 60).ToString("F0") + " min";
+        }
+
+        static string Far(double m)
+        {
+            return Math.Abs(m) < 5000 ? m.ToString("F0") + " m" : (m / 1000).ToString("F1") + " km";
+        }
+
+        const string Help = "Finds flat ground under your orbit and lands there. Set a landed ship as your target to come down near it.";
+        Rect box = new Rect(-1, 0, 330, 0);
+
+        public void OnGUI()
+        {
+            if (hidden || !on && planner == null && !Fits(FlightGlobals.ActiveVessel))
+                return;
+            GUI.skin = HighLogic.Skin;
+            if (box.x < 0)
+                box = new Rect(Screen.width - 420, Screen.height * .3f, 330, 0);
+            box = GUILayout.Window(0x4C414E44, box, Draw, "Automatic landing");
+            box.x = Mathf.Clamp(box.x, 0, Screen.width - box.width);
+            box.y = Mathf.Clamp(box.y, 0, Screen.height - 60);
+        }
+
+        void Draw(int id)
+        {
+            string title = Title();
+            if (title.Length > 0)
+                GUILayout.Label("<b>" + title + "</b>");
+            string detail = Detail();
+            GUILayout.Label(detail.Length > 0 ? detail : Help);
+            Keys();
+            GUI.DragWindow();
+        }
+
+        void Keys()
+        {
+            bool to = GUILayout.Toggle(warp, " Skip the waits with time warp");
+            if (to != warp)
+                warp = to;
+            if (on && order.wait > 15 && !warp && TimeWarp.CurrentRateIndex == 0 && GUILayout.Button("Skip ahead"))
+                Skip(Planetarium.GetUniversalTime());
+            if (on || planner != null)
+            {
+                if (GUILayout.Button("Stop"))
+                    End("Landing stopped. The ship is yours.");
+                return;
+            }
+            if (plan != null && GUILayout.Button("Land there"))
+                Begin();
+            if (GUILayout.Button(plan != null ? "Find another spot" : "Find a landing spot"))
+                Look(false);
+        }
+    }
+}
