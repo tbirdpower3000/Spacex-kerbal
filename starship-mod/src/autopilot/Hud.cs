@@ -40,6 +40,7 @@ class ShipPilot {
         if (booster == null && order.engines > 0 && !now.ground) Pick(order.engines); Throttle(c, order.throttle);
         Transform r = v.ReferenceTransform; V3 side = now.belly, wantSide = order.belly.Mag > .5 ? order.belly : side; V3 e = Attitude.Error(now.nose, order.nose, side, wantSide); Vector3 le = r.InverseTransformDirection(U.F(e)), T = Vector3.zero, p, n;
         foreach (var q in v.parts) foreach (var m in q.Modules) { var tp = m as ITorqueProvider; if (tp == null || m is ModuleRCS && !v.ActionGroups[KSPActionGroup.RCS]) continue; tp.GetPotentialTorque(out p, out n); T += new Vector3(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(n.x)), Mathf.Max(Mathf.Abs(p.y), Mathf.Abs(n.y)), Mathf.Max(Mathf.Abs(p.z), Mathf.Abs(n.z))); }
+        if (order.throttle < .05) T *= .5f;      // engines off: turn gently enough for the wheels to stop it again
         V3 k = Attitude.Command(U.V((Vector3d)le), U.V((Vector3d)v.angularVelocity), U.V((Vector3d)v.MOI), U.V((Vector3d)T)); c.pitch = -(float)k.x; c.roll = -(float)k.y; c.yaw = -(float)k.z;
     }
 }

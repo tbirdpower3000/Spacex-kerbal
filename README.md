@@ -1,12 +1,12 @@
 # SpaceX craft for Kerbal Space Program
 
-An unofficial, fan-made mod for KSP 1.12 that adds Starship and Super Heavy at real size (9 m wide, about 124 m tall), a Starbase launch site, and a tanker and depot for refueling in orbit. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
+An unofficial, fan-made mod for KSP 1.12 that adds Starship and Super Heavy at real size (9 m wide, about 124 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, and a Moon lander. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
 
 All models, textures and plugins are our own, and all of it is built from the code in this repository.
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, and automatic docking.
+**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, automatic docking, and the Moon lander.
 
 ## Install
 
@@ -15,9 +15,9 @@ All models, textures and plugins are our own, and all of it is built from the co
 3. Copy the files in `ready-to-install/Ships/VAB` into your save's `Ships/VAB`.
 4. Start KSP and launch from the launch pad's own list. The full rocket is too tall for the Vehicle Assembly Building.
 
-No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (not tested in the game yet). For that, the tanker, depot and refuelable rockets are in `ready-to-install/Ships-real-Earth`.
+No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (not tested in the game yet). For that, the tanker, depot, refuelable and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
-To uninstall, delete `StarshipV3`, `StarbaseJSC` and `StarshipRefuel` from `GameData`. Craft in flight that use the parts are lost.
+To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel` and `StarshipMoon` from `GameData`. Craft in flight that use the parts are lost.
 
 ## What's here
 
@@ -27,6 +27,7 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC` and `StarshipRefuel` from `Game
 | `starship-mod` | Starship and Super Heavy: models, part settings, flaps, heat shield, [autopilot and flight display](starship-mod/src/autopilot/README.md). [Parts list](starship-mod/PARTS.md) |
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
+| `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 

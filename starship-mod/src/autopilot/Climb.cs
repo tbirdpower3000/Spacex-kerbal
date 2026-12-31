@@ -23,7 +23,8 @@ public class Climb {
                 if (leg != Leg.Coast || high < orbit - 3000 && h < w.top) {
                     if (high >= orbit + 300) leg = Leg.Coast; else { leg = Leg.Raise; double k = Math.Min(1, Math.Max(0, (h - padAlt - 200) / turnEnd)), p = Math.Max(10, (90 - (90 - lowest) * Math.Sqrt(k)) - Math.Max(0, h - turnEnd) / turnEnd * 25) * Math.PI / 180; o.nose = up * Math.Sin(p) + fwd * Math.Cos(p); o.throttle = Math.Max(.1, Math.Min(1, (orbit + 500 - high) / 6000)); }
                 }
-                if (leg == Leg.Coast) { o.throttle = 0; o.nose = fwd; if (wait <= 0) leg = Leg.Insert; }
+                if (leg == Leg.Coast) {      // engines off, only the wheels steer: in thin air even a small lean overpowers them, so stay along the path until it's gone
+                    o.throttle = 0; o.nose = q > .05 && v.Mag > 100 ? v.Unit : fwd; if (wait <= 0) leg = Leg.Insert; }
             } else leg = Leg.Insert;
             if (leg == Leg.Insert) {
              if (dv < .3) { leg = Leg.Orbit; o.nose = fwd; o.throttle = 0; return o; }

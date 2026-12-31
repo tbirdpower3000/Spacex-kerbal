@@ -35,5 +35,5 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 
 ## Limits
 - KSP simulates only craft near the one being watched. Past 55 km the same guidance finishes the flight as a calculation, and the booster appears on the tower at its arrival time.
-- Game flights 2026-12-31: everything from separation to hovering between the arms worked in KSP; the catch itself has not yet. On the third flight the calculated return put the booster on the tower with 88 t left.
-- The HUD and Starship's autopilot have only flown in our simulator so far: climbs to orbit, and landings by autopilot and by a late, coarse "hand". Our simulator says nothing about how the flaps balance the ship in KSP.
+- Game flight 4, 2026-12-31 (HUD build 3): Starship's autopilot flew the climb and separated, the booster flew all the way back and was CAUGHT live by the arms at 0.6 m/s with 40 t of fuel left, and Starship's autopilot finished the climb to orbit. After separation Starship tumbled: it turned level while there was still thin air, with only its wheels to steer. The next build waits until the air is gone.
+- Still only flown in our simulator: Starship's landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.
