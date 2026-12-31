@@ -28,7 +28,7 @@
   "silent_catches": 0
  },
  "starship-mod/src/autopilot/Autopilot.cs": {
-  "long_lines": 108,
+  "long_lines": 107,
   "long_functions": 0,
   "complex_functions": 5,
   "worst_complexity": 46,
@@ -112,24 +112,45 @@
   "silent_catches": 0
  },
  "starship-refuel/src/Docking.cs": {
-  "long_lines": 58,
+  "long_lines": 60,
   "long_functions": 0,
-  "complex_functions": 4,
-  "worst_complexity": 44,
+  "complex_functions": 5,
+  "worst_complexity": 51,
   "silent_catches": 1
  },
+ "starship-refuel/src/Launch.cs": {
+  "long_lines": 11,
+  "long_functions": 0,
+  "complex_functions": 0,
+  "worst_complexity": 10,
+  "silent_catches": 0
+ },
+ "starship-refuel/src/LaunchSim.cs": {
+  "long_lines": 12,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 23,
+  "silent_catches": 0
+ },
+ "starship-refuel/src/LaunchWindow.cs": {
+  "long_lines": 18,
+  "long_functions": 0,
+  "complex_functions": 1,
+  "worst_complexity": 24,
+  "silent_catches": 0
+ },
  "starship-refuel/src/Meet.cs": {
-  "long_lines": 45,
+  "long_lines": 46,
   "long_functions": 0,
   "complex_functions": 2,
-  "worst_complexity": 64,
+  "worst_complexity": 72,
   "silent_catches": 0
  },
  "starship-refuel/src/MeetSim.cs": {
   "long_lines": 11,
   "long_functions": 0,
   "complex_functions": 1,
-  "worst_complexity": 32,
+  "worst_complexity": 36,
   "silent_catches": 0
  },
  "starship-refuel/src/Physics.cs": {
