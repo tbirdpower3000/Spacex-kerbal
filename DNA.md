@@ -98,6 +98,9 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
+- After separation the upper stage never coasts before it is clear, and the booster doesn't turn or light its engines behind it with less than 60 m of room, unless 15 s have passed. Starship burns straight ahead until it has gained 45 m/s. This came from a flight on 2026-12-31 where Super Heavy knocked a heavy Starship. Since build hud-14, tested in the simulator, not yet flown in KSP. **[ours]**
+- A guard (`Guard.cs`) refuses readings and orders that can't be true. Without good readings it holds the last good order for 0.5 s and then cuts the engines, except in the last 100 m, where it keeps holding. In the plugin since build hud-13. Tested in the simulator, not yet flown in KSP. **[ours]**
+- The guidance, tests and simulator follow [our flight code standard](flight-standard/README.md), taken from NASA's published rules and what SpaceX people have said in public. It is not a certification. **[ours]**
 - SpaceX hasn't published its guidance. Ours follows the real order of events with our own steering rules.
 
 ### Starbase and Johnson Space Center: `starbase-jsc`
@@ -119,6 +122,13 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Six Raptors, 18 small landing engines high on the hull, four seats, a lift, and no heat shield.
 - Filled up in Kerbin orbit, it lands on the Mun and gets back to Kerbin orbit with about 35 t left. Without refueling it only gets back to Mun orbit.
 - On the real Earth it can't bring its crew home. That needs a second ship, which is also NASA's plan.
+
+### Fuel gauge and autosaves: `starship-gauge`
+
+- A card in flight answers "Can I make it?" for docking, landing and coming home, in tonnes, before the pilot commits. **[owner]**
+- The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree.
+- A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
+- It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
 
 ### F-104 Starfighter: `f104`
 
@@ -152,6 +162,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
 | Launch windows, automatic time warp, lights, F-104 | Checked outside the game only |
+| Fuel gauge, autosaves | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
@@ -169,6 +180,7 @@ Open questions for the owner: which licence the mod gets (needed before listing 
 
 - Changes go in as pull requests to `main`. The owner merges them.
 - `sh build.sh` remakes everything into `ready-to-install/` and runs the checks. Run it before a pull request that changes parts.
+- Flight code meets [flight-standard](flight-standard/README.md): requirements with tests, short functions, no compiler warnings. The owner asked for NASA and SpaceX standards **[owner]**; which rules fit a game mod is our choice **[ours]**. `sh flight-standard/run.sh full` checks it, and GitHub runs it on every pull request.
 - Each system has its own folder, `GameData` folder, plugin and log tag, such as `[StarshipV3]`. New systems import the shared scripts and don't change them.
 - After a test flight, read `KSP.log` for our tags before asking the player what happened.
 - Copy files into a game only while KSP is closed. Ask before changing anything outside our own mod folders, above all saved games.

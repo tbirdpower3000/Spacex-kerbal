@@ -38,7 +38,7 @@ The real-Earth figures are compared with [webcast readings](starship-sim/README.
 
 No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (one launch flown so far). For that, the tanker, depot, refuelable and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
-To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon` and `F104` from `GameData`. Craft in flight that use the parts are lost.
+To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon`, `StarshipGauge` and `F104` from `GameData`. Craft in flight that use the parts are lost.
 
 ## What's here
 
@@ -49,7 +49,9 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoo
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
+| `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
+| `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `flight-replay` | [Web page that plays KSP flights next to the real Flight 16](flight-replay/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
