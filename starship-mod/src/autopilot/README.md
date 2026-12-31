@@ -1,0 +1,39 @@
+# Autopilot and HUD for Starship and Super Heavy
+
+Launch from Starbase and the tower catches the booster. Launch from anywhere else and it lands on its engines where it took off. Unofficial, fan-made, needs no other mods.
+
+## Files
+- `Core.cs`: the guidance. Plain maths, no KSP, shared by the game and the test simulator.
+- `Autopilot.cs`: the KSP side of Super Heavy: engines, grid fins, catch arms, saving.
+- `Climb.cs`, `Ship.cs`: Starship's guidance: climb, orbit, heat shield first, belly flop, flip, landing burn. The HUD shows it, or the autopilot follows it.
+- `Panel.cs`: how the HUD looks. `Hud.cs`: the HUD in KSP and Starship's autopilot. `Preview.cs`: draws the HUD to a web page without KSP.
+- `Sim.cs`: test flights. `sh make.sh <copy of KSP_x64_Data/Managed>` flies them all, then builds the plugin. Then run `python ../kspparts.py`.
+- Flight log in the game: `GameData/StarshipV3/PluginData/booster-flight.csv` (twice a second). KSP.log lines start with `[StarshipAutopilot]`.
+- To undo: put back the same five part/patch files from `release/flaps-1` and delete `Plugins/StarshipAutopilot.dll`.
+
+## Two switches
+- Each ship has Autopilot or Manual on the HUD, changeable in flight. Starship starts on Manual, Super Heavy on Autopilot.
+- Starship: pressing any turning or throttle key hands it back. The autopilot flies the climb (and separates), and on the way down holds heat shield first, flips and lands where it falls. It does nothing in orbit and doesn't aim at the tower yet.
+- Super Heavy by hand: at separation press Fly Super Heavy. The game is saved there first, and Back to ship returns to that moment with the booster's result kept. The arms still close and catch. Left alone, the autopilot flies it even on Manual, because KSP flies one craft at a time.
+- On the dial, pull the nose towards the dot. The mark beside it is the throttle to aim for.
+- Separation is by hand unless Starship is on autopilot, or "Separate when it's time" is on in the booster's menu.
+- The HUD can be dragged; the place is kept in `PluginData/hud.txt`.
+
+## What follows the real flights
+- Order of events and engine counts: flip, 13-engine boostback ending on 3, tail-first fall on the grid fins, landing burn on 13 then 3, catch between the arms. Sources: https://en.wikipedia.org/wiki/Starship_flight_test_5 and https://www.nasaspaceflight.com/2024/10/spacex-aces-flight-5-flight-6/
+
+## What is our estimate
+- The steering rules themselves. SpaceX has not published its guidance.
+- Grid fin force, catch pin height, arm speed, reaction wheels standing in for the cold gas thrusters.
+- Fuel kept for the way back: about 380-435 t on Kerbin and 475-530 t on the real Earth in simulated launches. The booster works out the figure during each climb and separates when it is reached.
+- Simulated landing burns last 45-68 s, against about 24 s on Flight 5, and use part throttle: gentler than the real one.
+
+## Fins and arms
+- The grid fins stay open the whole flight, like the real ones (https://www.teslarati.com/spacex-starship-new-simplicity-extremes/). A button and three actions fold and open them by hand: hinge 0.4 m outside the hull, folded tip at 69.2 m, just under the truss at 69.3 m.
+- The arms take a booster moving at up to 4 m/s, leaning up to 9 degrees and up to 2.2 m off centre, then bring it to rest in about 7 s, sinking up to 0.6 m (`Damper` in Core.cs). Our numbers: we found no published ones.
+- Turning by swinging the engines also shoves the booster sideways the wrong way. The first game flight swayed in a circle because of this. The guidance now steers the point that doesn't feel the shove (`pivot`).
+
+## Limits
+- KSP simulates only craft near the one being watched. Past 55 km the same guidance finishes the flight as a calculation, and the booster appears on the tower at its arrival time.
+- Game flights 2026-12-31: everything from separation to hovering between the arms worked in KSP; the catch itself has not yet. On the third flight the calculated return put the booster on the tower with 88 t left.
+- The HUD and Starship's autopilot have only flown in our simulator so far: climbs to orbit, and landings by autopilot and by a late, coarse "hand". Our simulator says nothing about how the flaps balance the ship in KSP.

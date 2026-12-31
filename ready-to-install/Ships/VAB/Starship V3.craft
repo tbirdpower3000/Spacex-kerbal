@@ -1,0 +1,1665 @@
+ship = Starship V3
+version = 1.12.4
+description = Starship and Super Heavy at real size. Unofficial and fan-made. Launch it straight from the launch pad's list.
+type = VAB
+size = 17,124.9,17
+steamPublishedFileId = 0
+persistentId = 712044001
+rot = 0,0,0,0
+missionFlag = Squad/Flags/default
+vesselType = Ship
+OverrideDefault = False,False,False,False
+OverrideActionControl = 0,0,0,0
+OverrideAxisControl = 0,0,0,0
+OverrideGroupNames = ,,,
+PART
+{
+	part = StarshipV3.shipNose_4294600000
+	partName = Part
+	persistentId = 712045000
+	pos = 0,113.2,0
+	attPos = 0,0,0
+	attPos0 = 0,113.2,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = -10
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.shipPayload_4294599900
+	link = StarshipV3.shipFlapFl_4294598600
+	link = StarshipV3.shipFlapFr_4294598500
+	attN = bottom,StarshipV3.shipPayload_4294599900_0|0|0_0|-1|0_0|0|0_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	MODULE
+	{
+		name = ModuleCommand
+		isEnabled = True
+		activeControlPointName = belly
+		stagingEnabled = True
+		EVENTS
+		{
+		}
+		ACTIONS
+		{
+		}
+		UPGRADESAPPLIED
+		{
+		}
+	}
+	RESOURCE
+	{
+		name = LiquidFuel
+		amount = 1080
+		maxAmount = 1080
+		flowState = True
+		isTweakable = True
+		hideFlow = False
+		isVisible = True
+		flowMode = Both
+	}
+	RESOURCE
+	{
+		name = Oxidizer
+		amount = 1320
+		maxAmount = 1320
+		flowState = True
+		isTweakable = True
+		hideFlow = False
+		isVisible = True
+		flowMode = Both
+	}
+}
+PART
+{
+	part = StarshipV3.shipPayload_4294599900
+	partName = Part
+	persistentId = 712045001
+	pos = 0,107.7,0
+	attPos = 0,0,0
+	attPos0 = 0,-5.5,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.shipTank_4294599800
+	link = StarshipV3.thruster_4294596900
+	link = StarshipV3.thruster_4294596800
+	attN = top,StarshipV3.shipNose_4294600000_0|5.5|0_0|1|0_0|5.5|0_0|1|0
+	attN = bottom,StarshipV3.shipTank_4294599800_0|0|0_0|-1|0_0|0|0_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipTank_4294599800
+	partName = Part
+	persistentId = 712045002
+	pos = 0,94.9,0
+	attPos = 0,0,0
+	attPos0 = 0,-12.8,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.shipEngine_4294599700
+	attN = top,StarshipV3.shipPayload_4294599900_0|12.8|0_0|1|0_0|12.8|0_0|1|0
+	attN = bottom,StarshipV3.shipEngine_4294599700_0|-12.8|0_0|-1|0_0|-12.8|0_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	RESOURCE
+	{
+		name = LiquidFuel
+		amount = 39420
+		maxAmount = 39420
+		flowState = True
+		isTweakable = True
+		hideFlow = False
+		isVisible = True
+		flowMode = Both
+	}
+	RESOURCE
+	{
+		name = Oxidizer
+		amount = 48180
+		maxAmount = 48180
+		flowState = True
+		isTweakable = True
+		hideFlow = False
+		isVisible = True
+		flowMode = Both
+	}
+}
+PART
+{
+	part = StarshipV3.shipEngine_4294599700
+	partName = Part
+	persistentId = 712045003
+	pos = 0,82.1,0
+	attPos = 0,0,0
+	attPos0 = 0,-12.8,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.boostTop_4294599600
+	link = StarshipV3.raptorSl_4294599200
+	link = StarshipV3.raptorSl_4294599100
+	link = StarshipV3.raptorSl_4294599000
+	link = StarshipV3.raptorVac_4294598900
+	link = StarshipV3.raptorVac_4294598800
+	link = StarshipV3.raptorVac_4294598700
+	link = StarshipV3.shipFlapAft_4294598400
+	link = StarshipV3.shipFlapAft_4294598300
+	link = StarshipV3.shipLeg_4294598200
+	link = StarshipV3.shipLeg_4294598100
+	link = StarshipV3.shipLeg_4294598000
+	link = StarshipV3.shipLeg_4294597900
+	link = StarshipV3.thruster_4294597100
+	link = StarshipV3.thruster_4294597000
+	attN = top,StarshipV3.shipTank_4294599800_0|0|0_0|1|0_0|0|0_0|1|0
+	attN = bottom,StarshipV3.boostTop_4294599600_0|-7.3|0_0|-1|0_0|-7.3|0_0|-1|0
+	attN = sl1,StarshipV3.raptorSl_4294599200_1.05|-4.1|0_0|-1|0_1.05|-4.1|0_0|-1|0
+	attN = sl2,StarshipV3.raptorSl_4294599100_-0.525|-4.1|0.9093267_0|-1|0_-0.525|-4.1|0.9093267_0|-1|0
+	attN = sl3,StarshipV3.raptorSl_4294599000_-0.525|-4.1|-0.9093267_0|-1|0_-0.525|-4.1|-0.9093267_0|-1|0
+	attN = vac1,StarshipV3.raptorVac_4294598900_1.5|-3.05|2.598076_0|-1|0_1.5|-3.05|2.598076_0|-1|0
+	attN = vac2,StarshipV3.raptorVac_4294598800_-3|-3.05|3.67394e-16_0|-1|0_-3|-3.05|3.67394e-16_0|-1|0
+	attN = vac3,StarshipV3.raptorVac_4294598700_1.5|-3.05|-2.598076_0|-1|0_1.5|-3.05|-2.598076_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostTop_4294599600
+	partName = Part
+	persistentId = 712045004
+	pos = 0,64.5,0
+	attPos = 0,0,0
+	attPos0 = 0,-17.6,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 0
+	sqor = 0
+	sepI = 0
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.boostTank_4294599500
+	link = StarshipV3.gridFin_4294597800
+	link = StarshipV3.gridFin_4294597700
+	link = StarshipV3.gridFin_4294597600
+	link = StarshipV3.thruster_4294596300
+	link = StarshipV3.thruster_4294596200
+	link = StarshipV3.thruster_4294596100
+	link = StarshipV3.thruster_4294596000
+	attN = top,StarshipV3.shipEngine_4294599700_0|10.3|0_0|1|0_0|10.3|0_0|1|0
+	attN = bottom,StarshipV3.boostTank_4294599500_0|0|0_0|-1|0_0|0|0_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostTank_4294599500
+	partName = Part
+	persistentId = 712045005
+	pos = 0,35.975,0
+	attPos = 0,0,0
+	attPos0 = 0,-28.525,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.boostEngine_4294599400
+	link = StarshipV3.boostLeg_4294597500
+	link = StarshipV3.boostLeg_4294597400
+	link = StarshipV3.boostLeg_4294597300
+	link = StarshipV3.boostLeg_4294597200
+	link = StarshipV3.thruster_4294596700
+	link = StarshipV3.thruster_4294596600
+	link = StarshipV3.thruster_4294596500
+	link = StarshipV3.thruster_4294596400
+	attN = top,StarshipV3.boostTop_4294599600_0|28.525|0_0|1|0_0|28.525|0_0|1|0
+	attN = bottom,StarshipV3.boostEngine_4294599400_0|-28.525|0_0|-1|0_0|-28.525|0_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+	RESOURCE
+	{
+		name = LiquidFuel
+		amount = 135000
+		maxAmount = 135000
+		flowState = True
+		isTweakable = True
+		hideFlow = False
+		isVisible = True
+		flowMode = Both
+	}
+	RESOURCE
+	{
+		name = Oxidizer
+		amount = 165000
+		maxAmount = 165000
+		flowState = True
+		isTweakable = True
+		hideFlow = False
+		isVisible = True
+		flowMode = Both
+	}
+}
+PART
+{
+	part = StarshipV3.boostEngine_4294599400
+	partName = Part
+	persistentId = 712045006
+	pos = 0,7.45,0
+	attPos = 0,0,0
+	attPos0 = 0,-28.525,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	link = StarshipV3.boostCluster_4294599300
+	attN = top,StarshipV3.boostTank_4294599500_0|0|0_0|1|0_0|0|0_0|1|0
+	attN = bottom,StarshipV3.boostCluster_4294599300_0|-2.2|0_0|-1|0_0|-2.2|0_0|-1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostCluster_4294599300
+	partName = Part
+	persistentId = 712045007
+	pos = 0,5.25,0
+	attPos = 0,0,0
+	attPos0 = 0,-2.2,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 1
+	resPri = 0
+	dstg = 0
+	sidx = 0
+	sqor = 1
+	sepI = 0
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.boostEngine_4294599400_0|0|0_0|1|0_0|0|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.raptorSl_4294599200
+	partName = Part
+	persistentId = 712045008
+	pos = 1.05,77.7,0
+	attPos = 0,0,0
+	attPos0 = 1.05,-4.4,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 1
+	sqor = 0
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.shipEngine_4294599700_0|0.3|0_0|1|0_0|0.3|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.raptorSl_4294599100
+	partName = Part
+	persistentId = 712045009
+	pos = -0.525,77.7,0.9093267
+	attPos = 0,0,0
+	attPos0 = -0.525,-4.4,0.9093267
+	rot = 0,-0.8660254,0,0.5
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.8660254,0,0.5
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 2
+	sqor = 0
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.shipEngine_4294599700_0|0.3|0_0|1|0_0|0.3|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.raptorSl_4294599000
+	partName = Part
+	persistentId = 712045010
+	pos = -0.525,77.7,-0.9093267
+	attPos = 0,0,0
+	attPos0 = -0.525,-4.4,-0.9093267
+	rot = 0,-0.8660254,0,-0.5
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.8660254,0,-0.5
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 3
+	sqor = 0
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.shipEngine_4294599700_0|0.3|0_0|1|0_0|0.3|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.raptorVac_4294598900
+	partName = Part
+	persistentId = 712045011
+	pos = 1.5,79.05,2.598076
+	attPos = 0,0,0
+	attPos0 = 1.5,-3.05,2.598076
+	rot = 0,-0.5,0,0.8660254
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.5,0,0.8660254
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 4
+	sqor = 0
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.shipEngine_4294599700_0|0|0_0|1|0_0|0|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.raptorVac_4294598800
+	partName = Part
+	persistentId = 712045012
+	pos = -3,79.05,3.67394e-16
+	attPos = 0,0,0
+	attPos0 = -3,-3.05,3.67394e-16
+	rot = 0,-1,0,6.123234e-17
+	attRot = 0,0,0,1
+	attRot0 = 0,-1,0,6.123234e-17
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 5
+	sqor = 0
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.shipEngine_4294599700_0|0|0_0|1|0_0|0|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.raptorVac_4294598700
+	partName = Part
+	persistentId = 712045013
+	pos = 1.5,79.05,-2.598076
+	attPos = 0,0,0
+	attPos0 = 1.5,-3.05,-2.598076
+	rot = 0,-0.5,0,-0.8660254
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.5,0,-0.8660254
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = 6
+	sqor = 0
+	sepI = -1
+	attm = 0
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	attN = top,StarshipV3.shipEngine_4294599700_0|0|0_0|1|0_0|0|0_0|1|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipFlapFl_4294598600
+	partName = Part
+	persistentId = 712045014
+	pos = -0.429349,120.75,3.054977
+	attPos = 0,0,0
+	attPos0 = -0.429349,7.55,3.054977
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipNose_4294600000,col0,0|0|0,-0.139173|0|0.990268,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipFlapFr_4294598500
+	partName = Part
+	persistentId = 712045015
+	pos = -0.429349,120.75,-3.054977
+	attPos = 0,0,0
+	attPos0 = -0.429349,7.55,-3.054977
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipNose_4294600000,col0,0|0|0,-0.139173|0|-0.990268,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipFlapAft_4294598400
+	partName = Part
+	persistentId = 712045016
+	pos = 0,82.1,4.5
+	attPos = 0,0,0
+	attPos0 = 0,0,4.5
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,6.12323e-17|0|1,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipFlapAft_4294598300
+	partName = Part
+	persistentId = 712045017
+	pos = -5.510911e-16,82.1,-4.5
+	attPos = 0,0,0
+	attPos0 = -5.510911e-16,0,-4.5
+	rot = 0,-1,0,6.123234e-17
+	attRot = 0,0,0,1
+	attRot0 = 0,-1,0,6.123234e-17
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,6.12323e-17|0|1,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipLeg_4294598200
+	partName = Part
+	persistentId = 712045018
+	pos = 3.203194,76.1,3.203194
+	attPos = 0,0,0
+	attPos0 = 3.203194,-6,3.203194
+	rot = 0,-0.3826834,0,0.9238795
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.3826834,0,0.9238795
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipLeg_4294598100
+	partName = Part
+	persistentId = 712045019
+	pos = -3.203194,76.1,3.203194
+	attPos = 0,0,0
+	attPos0 = -3.203194,-6,3.203194
+	rot = 0,-0.9238795,0,0.3826834
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.9238795,0,0.3826834
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipLeg_4294598000
+	partName = Part
+	persistentId = 712045020
+	pos = -3.203194,76.1,-3.203194
+	attPos = 0,0,0
+	attPos0 = -3.203194,-6,-3.203194
+	rot = 0,-0.9238795,0,-0.3826834
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.9238795,0,-0.3826834
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.shipLeg_4294597900
+	partName = Part
+	persistentId = 712045021
+	pos = 3.203194,76.1,-3.203194
+	attPos = 0,0,0
+	attPos0 = 3.203194,-6,-3.203194
+	rot = 0,-0.3826834,0,-0.9238795
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.3826834,0,-0.9238795
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.gridFin_4294597800
+	partName = Part
+	persistentId = 712045022
+	pos = 4.5,67.85,0
+	attPos = 0,0,0
+	attPos0 = 4.5,3.35,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.gridFin_4294597700
+	partName = Part
+	persistentId = 712045023
+	pos = 2.755455e-16,67.85,4.5
+	attPos = 0,0,0
+	attPos0 = 2.755455e-16,3.35,4.5
+	rot = 0,-0.7071068,0,0.7071068
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.7071068,0,0.7071068
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.gridFin_4294597600
+	partName = Part
+	persistentId = 712045024
+	pos = -8.266366e-16,67.85,-4.5
+	attPos = 0,0,0
+	attPos0 = -8.266366e-16,3.35,-4.5
+	rot = 0,-0.7071068,0,-0.7071068
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.7071068,0,-0.7071068
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostLeg_4294597500
+	partName = Part
+	persistentId = 712045025
+	pos = 4.66,7.8,0
+	attPos = 0,0,0
+	attPos0 = 4.66,-28.175,0
+	rot = 0,0,0,1
+	attRot = 0,0,0,1
+	attRot0 = 0,0,0,1
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostLeg_4294597400
+	partName = Part
+	persistentId = 712045026
+	pos = 2.853427e-16,7.8,4.66
+	attPos = 0,0,0
+	attPos0 = 2.853427e-16,-28.175,4.66
+	rot = 0,-0.7071068,0,0.7071068
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.7071068,0,0.7071068
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostLeg_4294597300
+	partName = Part
+	persistentId = 712045027
+	pos = -4.66,7.8,5.706854e-16
+	attPos = 0,0,0
+	attPos0 = -4.66,-28.175,5.706854e-16
+	rot = 0,-1,0,6.123234e-17
+	attRot = 0,0,0,1
+	attRot0 = 0,-1,0,6.123234e-17
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.boostLeg_4294597200
+	partName = Part
+	persistentId = 712045028
+	pos = -8.560281e-16,7.8,-4.66
+	attPos = 0,0,0
+	attPos0 = -8.560281e-16,-28.175,-4.66
+	rot = 0,-0.7071068,0,-0.7071068
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.7071068,0,-0.7071068
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294597100
+	partName = Part
+	persistentId = 712045029
+	pos = -1.830315,80.4,4.110955
+	attPos = 0,0,0
+	attPos0 = -1.830315,-1.7,4.110955
+	rot = 0,-0.8386706,0,0.544639
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.8386706,0,0.544639
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294597000
+	partName = Part
+	persistentId = 712045030
+	pos = -1.830315,80.4,-4.110955
+	attPos = 0,0,0
+	attPos0 = -1.830315,-1.7,-4.110955
+	rot = -0.544639,0,0.8386706,0
+	attRot = 0,0,0,1
+	attRot0 = -0.544639,0,0.8386706,0
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipEngine_4294599700,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596900
+	partName = Part
+	persistentId = 712045031
+	pos = -1.830315,111.8,4.110955
+	attPos = 0,0,0
+	attPos0 = -1.830315,4.1,4.110955
+	rot = 0,-0.8386706,0,0.544639
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.8386706,0,0.544639
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipPayload_4294599900,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596800
+	partName = Part
+	persistentId = 712045032
+	pos = -1.830315,111.8,-4.110955
+	attPos = 0,0,0
+	attPos0 = -1.830315,4.1,-4.110955
+	rot = -0.544639,0,0.8386706,0
+	attRot = 0,0,0,1
+	attRot0 = -0.544639,0,0.8386706,0
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = -1
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = -1
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.shipPayload_4294599900,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596700
+	partName = Part
+	persistentId = 712045033
+	pos = 3.4472,10.5,2.892544
+	attPos = 0,0,0
+	attPos0 = 3.4472,-25.475,2.892544
+	rot = 0,-0.3420201,0,0.9396926
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.3420201,0,0.9396926
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596600
+	partName = Part
+	persistentId = 712045034
+	pos = -3.4472,10.5,2.892544
+	attPos = 0,0,0
+	attPos0 = -3.4472,-25.475,2.892544
+	rot = 0.3420201,0,0.9396926,0
+	attRot = 0,0,0,1
+	attRot0 = 0.3420201,0,0.9396926,0
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596500
+	partName = Part
+	persistentId = 712045035
+	pos = -3.4472,10.5,-2.892544
+	attPos = 0,0,0
+	attPos0 = -3.4472,-25.475,-2.892544
+	rot = 0,-0.9396926,0,-0.3420201
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.9396926,0,-0.3420201
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596400
+	partName = Part
+	persistentId = 712045036
+	pos = 3.4472,10.5,-2.892544
+	attPos = 0,0,0
+	attPos0 = 3.4472,-25.475,-2.892544
+	rot = -0.9396926,0,0.3420201,0
+	attRot = 0,0,0,1
+	attRot0 = -0.9396926,0,0.3420201,0
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTank_4294599500,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596300
+	partName = Part
+	persistentId = 712045037
+	pos = 3.4472,70,2.892544
+	attPos = 0,0,0
+	attPos0 = 3.4472,5.5,2.892544
+	rot = 0,-0.3420201,0,0.9396926
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.3420201,0,0.9396926
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596200
+	partName = Part
+	persistentId = 712045038
+	pos = -3.4472,70,2.892544
+	attPos = 0,0,0
+	attPos0 = -3.4472,5.5,2.892544
+	rot = 0.3420201,0,0.9396926,0
+	attRot = 0,0,0,1
+	attRot0 = 0.3420201,0,0.9396926,0
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596100
+	partName = Part
+	persistentId = 712045039
+	pos = -3.4472,70,-2.892544
+	attPos = 0,0,0
+	attPos0 = -3.4472,5.5,-2.892544
+	rot = 0,-0.9396926,0,-0.3420201
+	attRot = 0,0,0,1
+	attRot0 = 0,-0.9396926,0,-0.3420201
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}
+PART
+{
+	part = StarshipV3.thruster_4294596000
+	partName = Part
+	persistentId = 712045040
+	pos = 3.4472,70,-2.892544
+	attPos = 0,0,0
+	attPos0 = 3.4472,5.5,-2.892544
+	rot = -0.9396926,0,0.3420201,0
+	attRot = 0,0,0,1
+	attRot0 = -0.9396926,0,0.3420201,0
+	mir = 1,1,1
+	symMethod = Radial
+	autostrutMode = Grandparent
+	rigidAttachment = True
+	istg = 0
+	resPri = 0
+	dstg = 0
+	sidx = -1
+	sqor = -1
+	sepI = 0
+	attm = 1
+	sameVesselCollision = False
+	modCost = 0
+	modMass = 0
+	modSize = 0,0,0
+	srfN = srfAttach,StarshipV3.boostTop_4294599600,col0,0|0|0,1|0|0,0|0|0
+	EVENTS
+	{
+	}
+	ACTIONS
+	{
+	}
+	PARTDATA
+	{
+	}
+}

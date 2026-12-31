@@ -1,0 +1,24 @@
+payload 0 t
+staging T+141: 5833 km/h, 57.1 km, booster fuel left 532 t
+engine cutoff T+479: 26521 km/h, 161.6 km, climb 146 m/s, ship fuel left 174 t
+orbit about 10 x 259 km
+T+30: ours    496 km/h    1.7 km | Flight 16    501 km/h    1.6 km  pitch 78 throttle 0.96
+T+60: ours   1399 km/h    8.2 km | Flight 16   1404 km/h    8.1 km  pitch 62 throttle 0.91
+T+90: ours   2752 km/h   20.0 km | Flight 16   2795 km/h   20.4 km  pitch 54 throttle 1.00
+T+120: ours   4728 km/h   39.4 km | Flight 16   4825 km/h   39.8 km  pitch 43 throttle 0.84
+T+200: ours   6524 km/h   92.8 km | Flight 16   6857 km/h  100.0 km  pitch 55 throttle 1.00
+T+300: ours  10266 km/h  138.5 km | Flight 16  10328 km/h  140.2 km  pitch 10 throttle 1.00
+T+400: ours  17364 km/h  148.4 km | Flight 16  16966 km/h  147.9 km  pitch 16 throttle 1.00
+T+480: ours  26516 km/h  161.6 km | Flight 16  25951 km/h  161.0 km  pitch -30 throttle 0.59
+payload 41 t
+staging T+141: 5832 km/h, 57.1 km, booster fuel left 509 t
+engine cutoff T+487: 26522 km/h, 161.6 km, climb 146 m/s, ship fuel left 137 t
+orbit about 10 x 259 km
+T+30: ours    496 km/h    1.7 km | Flight 16    501 km/h    1.6 km  pitch 78 throttle 0.97
+T+60: ours   1399 km/h    8.2 km | Flight 16   1404 km/h    8.1 km  pitch 62 throttle 0.91
+T+90: ours   2748 km/h   20.0 km | Flight 16   2795 km/h   20.4 km  pitch 54 throttle 1.00
+T+120: ours   4717 km/h   39.3 km | Flight 16   4825 km/h   39.8 km  pitch 44 throttle 0.85
+T+200: ours   6460 km/h   91.9 km | Flight 16   6857 km/h  100.0 km  pitch 58 throttle 1.00
+T+300: ours   9958 km/h  137.1 km | Flight 16  10328 km/h  140.2 km  pitch 11 throttle 1.00
+T+400: ours  16684 km/h  147.8 km | Flight 16  16966 km/h  147.9 km  pitch 23 throttle 1.00
+T+480: ours  25771 km/h  160.4 km | Flight 16  25951 km/h  161.0 km  pitch -10 throttle 0.64

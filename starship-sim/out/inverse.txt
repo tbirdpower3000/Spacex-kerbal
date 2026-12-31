@@ -1,0 +1,14 @@
+BOOST: push needed, as a share of our 33 engines' full thrust
+  flight 12 payload  44 t: T+8-30 0.94  30-55 0.88  55-75 0.79  75-100 0.99  100-125 0.93  130-138 0.6   fuel left at T+142: 575 t (we plan 350)
+  flight 13 payload  44 t: T+8-30 0.96  30-55 0.97  55-75 0.9  75-100 0.99  100-125 0.91  130-138 0.48   fuel left at T+138: 552 t (we plan 350)
+  flight 14 payload  44 t: T+8-30 0.95  30-55 0.96  55-75 0.92  75-100 0.96  100-125 0.91  130-138 0.56   fuel left at T+138: 553 t (we plan 350)
+  flight 15 payload  44 t: T+8-30 0.94  30-55 0.96  55-75 0.95  75-100 0.99  100-125 0.9  130-138 0.48   fuel left at T+139: 541 t (we plan 350)
+  flight 15 payload   0 t: T+8-30 0.93  30-55 0.95  55-75 0.94  75-100 0.98  100-125 0.9  130-138 0.47   fuel left at T+139: 565 t (we plan 350)
+  flight 16 payload  44 t: T+8-30 0.94  30-55 0.96  55-75 0.92  75-100 1.01  100-125 0.9  130-138 0.46   fuel left at T+139: 533 t (we plan 350)
+SHIP: same, six engines, vacuum
+  flight 12: every 50 s from T+150 [1.03, 0.76, 0.7, 0.75, 0.78, 0.89, 0.82, 0.76]  fuel left at shutdown  140 t of 1600 (landing fuel we plan: 40)  final speed 26248
+  flight 13: every 50 s from T+150 [1.04, 0.85, 0.94, 0.99, 1.0, 1.02, 0.86]  fuel left at shutdown  163 t of 1600 (landing fuel we plan: 40)  final speed 26233
+  flight 14: every 50 s from T+150 [0.96, 0.88, 0.95, 1.02, 0.91, 0.95, 0.75]  fuel left at shutdown  157 t of 1600 (landing fuel we plan: 40)  final speed 26492
+  flight 15: every 50 s from T+150 [0.98, 0.96, 0.97, 1.0, 0.98, 0.96, 0.8]  fuel left at shutdown  150 t of 1600 (landing fuel we plan: 40)  final speed 26484
+  flight 16: every 50 s from T+150 [0.96, 0.93, 0.96, 1.02, 1.06, 0.97, 0.67]  fuel left at shutdown  154 t of 1600 (landing fuel we plan: 40)  final speed 26518
+ship isp 365 thrust kN 15821

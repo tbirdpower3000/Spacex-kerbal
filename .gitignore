@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+# rebuilt by build.sh; the finished mod is in ready-to-install/
+starship-mod/out/*
+!starship-mod/out/plugin/
+starbase-jsc/out/*
+!starbase-jsc/out/GameData/
+starbase-jsc/out/GameData/StarbaseJSC/*
+!starbase-jsc/out/GameData/StarbaseJSC/Plugins/
+starship-refuel/out/*
+!starship-refuel/out/plugin/
+# never commit KSP's own files or saves
+Managed/
+Assembly-CSharp*.dll
+UnityEngine*.dll
+*.sfs
+PluginData/
+KSP.log

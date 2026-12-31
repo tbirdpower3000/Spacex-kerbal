@@ -1,0 +1,49 @@
+BOOSTER: speed (km/h) our Starship reaches minus the real one, same flight path. 44 t payload.
+flight 13 drag=none  t=30/60/90/120: [85, 187, 379, 394]  peak drag      0 kN  fuel left at T+126:  680 t
+flight 13 drag=real  t=30/60/90/120: [84, 166, 329, 341]  peak drag   1472 kN  fuel left at T+126:  679 t
+flight 13 drag=ksp   t=30/60/90/120: [81, 151, 302, 311]  peak drag   2122 kN  fuel left at T+126:  677 t
+flight 14 drag=none  t=30/60/90/120: [79, 200, 439, 504]  peak drag      0 kN  fuel left at T+126:  680 t
+flight 14 drag=real  t=30/60/90/120: [77, 177, 385, 448]  peak drag   1521 kN  fuel left at T+126:  679 t
+flight 14 drag=ksp   t=30/60/90/120: [75, 163, 358, 417]  peak drag   2181 kN  fuel left at T+126:  677 t
+flight 15 drag=none  t=30/60/90/120: [86, 199, 359, 391]  peak drag      0 kN  fuel left at T+126:  680 t
+flight 15 drag=real  t=30/60/90/120: [85, 176, 307, 336]  peak drag   1564 kN  fuel left at T+126:  679 t
+flight 15 drag=ksp   t=30/60/90/120: [83, 161, 279, 305]  peak drag   2262 kN  fuel left at T+126:  678 t
+flight 16 drag=none  t=30/60/90/120: [98, 214, 395, 428]  peak drag      0 kN  fuel left at T+126:  680 t
+flight 16 drag=real  t=30/60/90/120: [97, 191, 340, 371]  peak drag   1581 kN  fuel left at T+126:  679 t
+flight 16 drag=ksp   t=30/60/90/120: [95, 176, 312, 339]  peak drag   2268 kN  fuel left at T+126:  678 t
+
+DRAG AREA Cd x A (m2), nose first: mach, KSP stock, typical slender rocket
+   0.3    48.6    15.9
+   0.8    41.6    20.1
+   1.1    54.2    35.0
+   1.5    50.8    30.5
+   2.0    36.1    24.2
+   3.0    34.9    17.8
+   5.0    35.3    14.0
+
+BOOSTER FALLING, engines off, tail first: drag deceleration / dynamic pressure -> Cd x A per tonne
+  flight 13 T+356  27.5 km Mach  3.8  real CdA for a 335 t booster  167.8 m2   KSP   54.2 m2
+  flight 13 T+360  23.1 km Mach  3.8  real CdA for a 335 t booster  192.7 m2   KSP   54.2 m2
+  flight 13 T+364  18.7 km Mach  3.6  real CdA for a 335 t booster  191.1 m2   KSP   53.6 m2
+  flight 13 T+368  14.7 km Mach  3.2  real CdA for a 335 t booster  176.5 m2   KSP   44.9 m2
+  flight 13 T+372  11.1 km Mach  2.6  real CdA for a 335 t booster  159.2 m2   KSP   45.5 m2
+  flight 14 T+365  27.5 km Mach  3.9  real CdA for a 335 t booster  185.0 m2   KSP   54.2 m2
+  flight 14 T+369  23.0 km Mach  3.8  real CdA for a 335 t booster  207.4 m2   KSP   54.2 m2
+  flight 14 T+373  18.5 km Mach  3.6  real CdA for a 335 t booster  205.1 m2   KSP   53.3 m2
+  flight 14 T+377  14.5 km Mach  3.1  real CdA for a 335 t booster  190.3 m2   KSP   44.8 m2
+  flight 16 T+335  27.3 km Mach  3.8  real CdA for a 335 t booster  150.5 m2   KSP   54.2 m2
+  flight 16 T+339  23.0 km Mach  3.8  real CdA for a 335 t booster  187.5 m2   KSP   54.2 m2
+  flight 16 T+343  18.9 km Mach  3.6  real CdA for a 335 t booster  190.3 m2   KSP   53.7 m2
+
+SHIP BELLY FLOP
+  flight 12 12.0 km  635 km/h Mach 0.60 sin=0.95  mass per CdA real   471 kg/m2 -> CdA  297 m2 if 140 t   KSP CdA  297 m2 (falls at  620 km/h)
+  flight 12 10.1 km  589 km/h Mach 0.55 sin=0.98  mass per CdA real   513 kg/m2 -> CdA  273 m2 if 140 t   KSP CdA  298 m2 (falls at  539 km/h)
+  flight 12  8.1 km  539 km/h Mach 0.49 sin=0.99  mass per CdA real   548 kg/m2 -> CdA  256 m2 if 140 t   KSP CdA  298 m2 (falls at  478 km/h)
+  flight 12  5.9 km  491 km/h Mach 0.43 sin=0.99  mass per CdA real   594 kg/m2 -> CdA  236 m2 if 140 t   KSP CdA  298 m2 (falls at  424 km/h)
+  flight 12  4.5 km  465 km/h Mach 0.40 sin=0.98  mass per CdA real   631 kg/m2 -> CdA  222 m2 if 140 t   KSP CdA  298 m2 (falls at  392 km/h)
+  flight 12  3.1 km  434 km/h Mach 0.37 sin=0.96  mass per CdA real   640 kg/m2 -> CdA  219 m2 if 140 t   KSP CdA  297 m2 (falls at  364 km/h)
+  flight 16 12.0 km  574 km/h Mach 0.54 sin=0.99  mass per CdA real   381 kg/m2 -> CdA  368 m2 if 140 t   KSP CdA  298 m2 (falls at  619 km/h)
+  flight 16 10.0 km  540 km/h Mach 0.50 sin=1.00  mass per CdA real   441 kg/m2 -> CdA  317 m2 if 140 t   KSP CdA  298 m2 (falls at  538 km/h)
+  flight 16  8.0 km  501 km/h Mach 0.45 sin=1.00  mass per CdA real   481 kg/m2 -> CdA  291 m2 if 140 t   KSP CdA  298 m2 (falls at  476 km/h)
+  flight 16  6.0 km  450 km/h Mach 0.39 sin=1.00  mass per CdA real   483 kg/m2 -> CdA  290 m2 if 140 t   KSP CdA  298 m2 (falls at  425 km/h)
+  flight 16  4.5 km  426 km/h Mach 0.37 sin=0.98  mass per CdA real   540 kg/m2 -> CdA  259 m2 if 140 t   KSP CdA  298 m2 (falls at  393 km/h)

@@ -1,0 +1,109 @@
+== fluids at storage pressure ==
+LOX {'T': 91.84, 'rho': 1133.0, 'sig': 0.01273, 'hfg': 211400.0, 'mu': 0.00019, 'M': 0.032, 'gam': 1.4}
+CH4 {'T': 113.8, 'rho': 419.3, 'sig': 0.01251, 'hfg': 506900.0, 'mu': 0.000115, 'M': 0.01604, 'gam': 1.3}
+
+== 1 settling ==
+push needed to beat surface tension (Bond number 10), g: {'LOX': 5.660086828411842e-07, 'CH4': 1.5027169383011783e-06}
+{'g': 1e-05, 'wave_min': 16.7, 'settle_min': 50.0, 'cold_kg_h': 655.0, 'hot_kg_h': 120.0, 'bump_m': 7.95}
+{'g': 2e-05, 'wave_min': 11.8, 'settle_min': 35.3, 'cold_kg_h': 1310.0, 'hot_kg_h': 240.0, 'bump_m': 5.62}
+{'g': 0.0001, 'wave_min': 5.27, 'settle_min': 15.8, 'cold_kg_h': 6550.0, 'hot_kg_h': 1200.0, 'bump_m': 2.51}
+{'g': 0.001, 'wave_min': 1.67, 'settle_min': 5.0, 'cold_kg_h': 65500.0, 'hot_kg_h': 12000.0, 'bump_m': 0.795}
+{'g': 0.01, 'wave_min': 0.527, 'settle_min': 1.58, 'cold_kg_h': 655000.0, 'hot_kg_h': 120000.0, 'bump_m': 0.251}
+check: 100 t at 1e-4 g with 420 s thrusters = 86 kg/h; Kutter 2006 says 100 lb/h = 45 kg/h
+vented gas efficiency at 150 K, s: {'LOX': 48, 'CH4': 75}
+
+== 2 transfer ==
+line flow {'LOX': {'m3_s': 0.08341333085474677, 'm_s': 4.7202289512151685}, 'CH4': {'m3_s': 0.13712152438759181, 'm_s': 7.759490990428841}} total 152 kg/s
+pushing gas, t: {'LOX': 0.8021090074654005, 'CH4': 0.30963883337930104}
+pump power for the same flow: 37 kW
+inlet area that keeps the fountain under 1 m at 1e-4 g, m2: {'diffuser_m2': 1.883476162688877}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'cold gas', 'outlet': 'plain outlet', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 2.68, 'minutes': 88.4, 'settle_t': 2.24, 'left_t': 0.438, 'moved_t': 99.6, 'net_t': 97.3}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'cold gas', 'outlet': 'plain outlet', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 5.88, 'minutes': 40.0, 'settle_t': 5.06, 'left_t': 0.825, 'moved_t': 99.2, 'net_t': 94.1}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'cold gas', 'outlet': 'plain outlet', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 26.2, 'minutes': 19.2, 'settle_t': 24.3, 'left_t': 1.94, 'moved_t': 98.1, 'net_t': 73.8}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'cold gas', 'outlet': 'outlet vanes', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 1.59, 'minutes': 58.4, 'settle_t': 1.48, 'left_t': 0.108, 'moved_t': 99.9, 'net_t': 98.4}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'cold gas', 'outlet': 'outlet vanes', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 4.24, 'minutes': 32.0, 'settle_t': 4.05, 'left_t': 0.199, 'moved_t': 99.8, 'net_t': 95.8}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'cold gas', 'outlet': 'outlet vanes', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 24.3, 'minutes': 18.8, 'settle_t': 23.8, 'left_t': 0.456, 'moved_t': 99.5, 'net_t': 75.7}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'hot gas', 'outlet': 'plain outlet', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 0.654, 'minutes': 116.0, 'settle_t': 0.54, 'left_t': 0.114, 'moved_t': 99.9, 'net_t': 99.3}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'hot gas', 'outlet': 'plain outlet', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 1.38, 'minutes': 50.5, 'settle_t': 1.17, 'left_t': 0.214, 'moved_t': 99.8, 'net_t': 98.6}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'hot gas', 'outlet': 'plain outlet', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 5.52, 'minutes': 21.6, 'settle_t': 5.01, 'left_t': 0.517, 'moved_t': 99.5, 'net_t': 94.5}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'hot gas', 'outlet': 'outlet vanes', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 0.331, 'minutes': 65.2, 'settle_t': 0.303, 'left_t': 0.028, 'moved_t': 100.0, 'net_t': 99.7}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'hot gas', 'outlet': 'outlet vanes', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 0.851, 'minutes': 34.5, 'settle_t': 0.8, 'left_t': 0.0513, 'moved_t': 99.9, 'net_t': 99.1}
+{'case': 'tanker to depot, 100 t', 'thrusters': 'hot gas', 'outlet': 'outlet vanes', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 4.62, 'minutes': 19.4, 'settle_t': 4.5, 'left_t': 0.115, 'moved_t': 99.9, 'net_t': 95.4}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'cold gas', 'outlet': 'plain outlet', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 0.422, 'minutes': 146.0, 'settle_t': 6.13, 'left_t': 0.623, 'moved_t': 1600.0, 'net_t': 1590.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'cold gas', 'outlet': 'plain outlet', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 1.41, 'minutes': 102.0, 'settle_t': 21.4, 'left_t': 1.11, 'moved_t': 1600.0, 'net_t': 1580.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'cold gas', 'outlet': 'plain outlet', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 11.0, 'minutes': 83.0, 'settle_t': 174.0, 'left_t': 1.87, 'moved_t': 1600.0, 'net_t': 1420.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'cold gas', 'outlet': 'outlet vanes', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 0.324, 'minutes': 120.0, 'settle_t': 5.04, 'left_t': 0.137, 'moved_t': 1600.0, 'net_t': 1590.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'cold gas', 'outlet': 'outlet vanes', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 1.25, 'minutes': 94.3, 'settle_t': 19.8, 'left_t': 0.292, 'moved_t': 1600.0, 'net_t': 1580.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'cold gas', 'outlet': 'outlet vanes', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 10.8, 'minutes': 82.5, 'settle_t': 173.0, 'left_t': 5.68e-12, 'moved_t': 1600.0, 'net_t': 1430.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'hot gas', 'outlet': 'plain outlet', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 0.092, 'minutes': 170.0, 'settle_t': 1.31, 'left_t': 0.163, 'moved_t': 1600.0, 'net_t': 1600.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'hot gas', 'outlet': 'plain outlet', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 0.285, 'minutes': 111.0, 'settle_t': 4.25, 'left_t': 0.298, 'moved_t': 1600.0, 'net_t': 1600.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'hot gas', 'outlet': 'plain outlet', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 2.07, 'minutes': 84.5, 'settle_t': 32.4, 'left_t': 0.664, 'moved_t': 1600.0, 'net_t': 1570.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'hot gas', 'outlet': 'outlet vanes', 'plan': 'least loss', 'push_g': 2e-05, 'end_g': 2e-05, 'lost_pct': 0.0627, 'minutes': 126.0, 'settle_t': 0.966, 'left_t': 0.0374, 'moved_t': 1600.0, 'net_t': 1600.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'hot gas', 'outlet': 'outlet vanes', 'plan': 'chosen', 'push_g': 0.0001, 'end_g': 0.0001, 'lost_pct': 0.235, 'minutes': 96.3, 'settle_t': 3.7, 'left_t': 0.0677, 'moved_t': 1600.0, 'net_t': 1600.0}
+{'case': 'depot to ship, 1,600 t, 0.25 m lines', 'thrusters': 'hot gas', 'outlet': 'outlet vanes', 'plan': 'milli-g', 'push_g': 0.001, 'end_g': 0.001, 'lost_pct': 1.98, 'minutes': 82.5, 'settle_t': 31.7, 'left_t': 5.68e-12, 'moved_t': 1600.0, 'net_t': 1570.0}
+same push throughout, 100 t, outlet vanes:
+cold gas {'minutes': 58.4, 'settle_t': 1.48, 'left_t': 0.108, 'moved_t': 99.9, 'net_t': 98.4} 2e-05
+cold gas {'minutes': 40.6, 'settle_t': 2.57, 'left_t': 0.15, 'moved_t': 99.9, 'net_t': 97.3} 5e-05
+cold gas {'minutes': 32.0, 'settle_t': 4.05, 'left_t': 0.199, 'moved_t': 99.8, 'net_t': 95.8} 0.0001
+cold gas {'minutes': 26.2, 'settle_t': 6.62, 'left_t': 0.251, 'moved_t': 99.7, 'net_t': 93.1} 0.0002
+cold gas {'minutes': 21.2, 'settle_t': 13.4, 'left_t': 0.342, 'moved_t': 99.7, 'net_t': 86.2} 0.0005
+cold gas {'minutes': 18.8, 'settle_t': 23.8, 'left_t': 0.456, 'moved_t': 99.5, 'net_t': 75.7} 0.001
+hot gas {'minutes': 65.2, 'settle_t': 0.303, 'left_t': 0.028, 'moved_t': 100.0, 'net_t': 99.7} 2e-05
+hot gas {'minutes': 44.4, 'settle_t': 0.515, 'left_t': 0.0393, 'moved_t': 100.0, 'net_t': 99.4} 5e-05
+hot gas {'minutes': 34.5, 'settle_t': 0.8, 'left_t': 0.0513, 'moved_t': 99.9, 'net_t': 99.1} 0.0001
+hot gas {'minutes': 27.8, 'settle_t': 1.29, 'left_t': 0.0667, 'moved_t': 99.9, 'net_t': 98.6} 0.0002
+hot gas {'minutes': 22.1, 'settle_t': 2.57, 'left_t': 0.0878, 'moved_t': 99.9, 'net_t': 97.3} 0.0005
+hot gas {'minutes': 19.4, 'settle_t': 4.5, 'left_t': 0.115, 'moved_t': 99.9, 'net_t': 95.4} 0.001
+
+== 3 boil-off ==
+bare steel, side to the sun {'kW': 72.7, 't_day': 22.2, 'thrust_N': 138.0}
+bare steel, nose to the sun {'kW': 21.2, 't_day': 6.47, 'thrust_N': 40.0}
+bare steel that soaks up Earth heat, nose to the sun {'kW': 53.9, 't_day': 16.5, 'thrust_N': 102.0}
+white paint, nose to the sun {'kW': 54.0, 't_day': 16.5, 'thrust_N': 102.0}
+insulation blanket, nose to the sun {'kW': 2.03, 't_day': 0.62, 'thrust_N': 3.84}
+cooling a warm (250 K) empty tank boils up to 8.8 t of oxygen; tank steel 31 t
+
+== 4 tanker flights ==
+lost per tanker 1.96 t; lost in the final depot-to-ship transfer 21.6 t
+{'target': 1600, 'load': 41, 'days': 1, 'bare steel, side to the sun': 96, 'bare steel, nose to the sun': 50, 'bare steel that soaks up Earth heat, nose to the sun': 72, 'white paint, nose to the sun': 72, 'insulation blanket, nose to the sun': 43}
+{'target': 1600, 'load': 41, 'days': 6, 'bare steel, side to the sun': None, 'bare steel, nose to the sun': None, 'bare steel that soaks up Earth heat, nose to the sun': None, 'white paint, nose to the sun': None, 'insulation blanket, nose to the sun': 46}
+{'target': 1600, 'load': 100, 'days': 1, 'bare steel, side to the sun': 22, 'bare steel, nose to the sun': 18, 'bare steel that soaks up Earth heat, nose to the sun': 20, 'white paint, nose to the sun': 20, 'insulation blanket, nose to the sun': 17}
+{'target': 1600, 'load': 100, 'days': 6, 'bare steel, side to the sun': None, 'bare steel, nose to the sun': 27, 'bare steel that soaks up Earth heat, nose to the sun': None, 'white paint, nose to the sun': None, 'insulation blanket, nose to the sun': 18}
+{'target': 1600, 'load': 150, 'days': 1, 'bare steel, side to the sun': 13, 'bare steel, nose to the sun': 12, 'bare steel that soaks up Earth heat, nose to the sun': 13, 'white paint, nose to the sun': 13, 'insulation blanket, nose to the sun': 11}
+{'target': 1600, 'load': 150, 'days': 6, 'bare steel, side to the sun': 101, 'bare steel, nose to the sun': 15, 'bare steel that soaks up Earth heat, nose to the sun': 31, 'white paint, nose to the sun': 32, 'insulation blanket, nose to the sun': 12}
+{'target': 1600, 'load': 200, 'days': 1, 'bare steel, side to the sun': 10, 'bare steel, nose to the sun': 9, 'bare steel that soaks up Earth heat, nose to the sun': 9, 'white paint, nose to the sun': 9, 'insulation blanket, nose to the sun': 9}
+{'target': 1600, 'load': 200, 'days': 6, 'bare steel, side to the sun': 23, 'bare steel, nose to the sun': 10, 'bare steel that soaks up Earth heat, nose to the sun': 16, 'white paint, nose to the sun': 16, 'insulation blanket, nose to the sun': 9}
+{'target': 1200, 'load': 41, 'days': 1, 'bare steel, side to the sun': 71, 'bare steel, nose to the sun': 38, 'bare steel that soaks up Earth heat, nose to the sun': 54, 'white paint, nose to the sun': 54, 'insulation blanket, nose to the sun': 32}
+{'target': 1200, 'load': 41, 'days': 6, 'bare steel, side to the sun': None, 'bare steel, nose to the sun': None, 'bare steel that soaks up Earth heat, nose to the sun': None, 'white paint, nose to the sun': None, 'insulation blanket, nose to the sun': 35}
+{'target': 1200, 'load': 100, 'days': 1, 'bare steel, side to the sun': 16, 'bare steel, nose to the sun': 14, 'bare steel that soaks up Earth heat, nose to the sun': 15, 'white paint, nose to the sun': 15, 'insulation blanket, nose to the sun': 13}
+{'target': 1200, 'load': 100, 'days': 6, 'bare steel, side to the sun': None, 'bare steel, nose to the sun': 20, 'bare steel that soaks up Earth heat, nose to the sun': None, 'white paint, nose to the sun': None, 'insulation blanket, nose to the sun': 13}
+{'target': 1200, 'load': 150, 'days': 1, 'bare steel, side to the sun': 10, 'bare steel, nose to the sun': 9, 'bare steel that soaks up Earth heat, nose to the sun': 10, 'white paint, nose to the sun': 10, 'insulation blanket, nose to the sun': 9}
+{'target': 1200, 'load': 150, 'days': 6, 'bare steel, side to the sun': 74, 'bare steel, nose to the sun': 11, 'bare steel that soaks up Earth heat, nose to the sun': 23, 'white paint, nose to the sun': 23, 'insulation blanket, nose to the sun': 9}
+{'target': 1200, 'load': 200, 'days': 1, 'bare steel, side to the sun': 7, 'bare steel, nose to the sun': 7, 'bare steel that soaks up Earth heat, nose to the sun': 7, 'white paint, nose to the sun': 7, 'insulation blanket, nose to the sun': 7}
+{'target': 1200, 'load': 200, 'days': 6, 'bare steel, side to the sun': 17, 'bare steel, nose to the sun': 8, 'bare steel that soaks up Earth heat, nose to the sun': 12, 'white paint, nose to the sun': 12, 'insulation blanket, nose to the sun': 7}
+{'target': 800, 'load': 41, 'days': 1, 'bare steel, side to the sun': 47, 'bare steel, nose to the sun': 25, 'bare steel that soaks up Earth heat, nose to the sun': 36, 'white paint, nose to the sun': 36, 'insulation blanket, nose to the sun': 22}
+{'target': 800, 'load': 41, 'days': 6, 'bare steel, side to the sun': None, 'bare steel, nose to the sun': None, 'bare steel that soaks up Earth heat, nose to the sun': None, 'white paint, nose to the sun': None, 'insulation blanket, nose to the sun': 23}
+{'target': 800, 'load': 100, 'days': 1, 'bare steel, side to the sun': 11, 'bare steel, nose to the sun': 9, 'bare steel that soaks up Earth heat, nose to the sun': 10, 'white paint, nose to the sun': 10, 'insulation blanket, nose to the sun': 9}
+{'target': 800, 'load': 100, 'days': 6, 'bare steel, side to the sun': None, 'bare steel, nose to the sun': 14, 'bare steel that soaks up Earth heat, nose to the sun': None, 'white paint, nose to the sun': None, 'insulation blanket, nose to the sun': 9}
+{'target': 800, 'load': 150, 'days': 1, 'bare steel, side to the sun': 7, 'bare steel, nose to the sun': 6, 'bare steel that soaks up Earth heat, nose to the sun': 7, 'white paint, nose to the sun': 7, 'insulation blanket, nose to the sun': 6}
+{'target': 800, 'load': 150, 'days': 6, 'bare steel, side to the sun': 46, 'bare steel, nose to the sun': 8, 'bare steel that soaks up Earth heat, nose to the sun': 15, 'white paint, nose to the sun': 15, 'insulation blanket, nose to the sun': 6}
+{'target': 800, 'load': 200, 'days': 1, 'bare steel, side to the sun': 5, 'bare steel, nose to the sun': 5, 'bare steel that soaks up Earth heat, nose to the sun': 5, 'white paint, nose to the sun': 5, 'insulation blanket, nose to the sun': 5}
+{'target': 800, 'load': 200, 'days': 6, 'bare steel, side to the sun': 11, 'bare steel, nose to the sun': 5, 'bare steel that soaks up Earth heat, nose to the sun': 8, 'white paint, nose to the sun': 8, 'insulation blanket, nose to the sun': 5}
+
+== 5 what fuel buys (ship 100 t empty + cargo, 370 s average) ==
+moon transfer, 3.15 km/s cargo 100 t: 276 t of propellant
+Mars transfer, 3.8 km/s + 0.7 landing cargo 100 t: 491 t of propellant
+moon landing and back to lunar orbit, 9.1 km/s cargo 20 t: 1354 t of propellant
+
+== 6 side-by-side pair ==
+{'depot': 120.0, 'tanker': 240.0, 'tanker_share': 0.67, 'com_from_tanker_m': 3.33}
+{'depot': 220.0, 'tanker': 140.0, 'tanker_share': 0.39, 'com_from_tanker_m': 6.11}
+{'depot': 920.0, 'tanker': 240.0, 'tanker_share': 0.21, 'com_from_tanker_m': 7.93}
+{'depot': 1020.0, 'tanker': 140.0, 'tanker_share': 0.12, 'com_from_tanker_m': 8.79}
+{'depot': 1620.0, 'tanker': 240.0, 'tanker_share': 0.13, 'com_from_tanker_m': 8.71}
+{'depot': 1720.0, 'tanker': 140.0, 'tanker_share': 0.08, 'com_from_tanker_m': 9.25}
+end-over-end turning, 1e-4 g at 15 m: {'rpm': 0.07721222904046217, 'start_stop_t': 0.3971163087886502}
+zero-g screen can hold back, kPa: {'LOX': 3.6383831061882828, 'CH4': 3.57487687422229}
+
+== 7 vented boil-off as the settling push, g on the average pair == {'bare steel, side to the sun': 1.2e-05, 'bare steel, nose to the sun': 3.5e-06, 'bare steel that soaks up Earth heat, nose to the sun': 9e-06, 'white paint, nose to the sun': 9e-06, 'insulation blanket, nose to the sun': 3.4e-07}
+push needed at 1e-4 g, N: average pair 1138  full depot and ship 1883

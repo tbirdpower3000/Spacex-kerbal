@@ -1,0 +1,20 @@
+"""Gathers what the build scripts made into ready-to-install/. Called by build.sh. A texture whose picture didn't change keeps its old file, so git sees no change."""
+import os, shutil, struct, zlib
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); O = os.path.join(R, "ready-to-install"); N = O + ".new"
+def picture(p):
+    b = open(p, "rb").read(); i, head, data = 8, b"", b""
+    while i < len(b):
+        n, = struct.unpack(">I", b[i:i + 4]); t = b[i + 4:i + 8]
+        if t == b"IHDR": head = b[i + 8:i + 8 + n]
+        if t == b"IDAT": data += b[i + 8:i + 8 + n]
+        i += 12 + n
+    return head, zlib.decompress(data)      # our own files are always written unfiltered
+shutil.rmtree(N, ignore_errors=True); G = os.path.join(N, "GameData"); cp = lambda a, b: shutil.copytree(os.path.join(R, a), b, dirs_exist_ok=True)
+cp("starship-mod/out/KSP/GameData/StarshipV3", os.path.join(G, "StarshipV3")); cp("starbase-jsc/out/GameData/StarbaseJSC", os.path.join(G, "StarbaseJSC")); cp("starship-refuel/out/GameData/StarshipRefuel", os.path.join(G, "StarshipRefuel"))
+shutil.move(os.path.join(G, "StarshipV3", "Ships"), os.path.join(N, "Ships")); cp("starship-refuel/out/crafts", os.path.join(N, "Ships", "VAB")); cp("starship-refuel/out/crafts-real-earth", os.path.join(N, "Ships-real-Earth", "VAB"))
+kept = 0
+for d, _, fs in os.walk(N):
+    for f in fs:
+        p = os.path.join(d, f); old = os.path.join(O, os.path.relpath(p, N))
+        if f.endswith(".png") and os.path.exists(old) and picture(old) == picture(p): shutil.copyfile(old, p); kept += 1
+shutil.rmtree(O, ignore_errors=True); os.rename(N, O); print("ready-to-install/:", sum(len(f) for _, _, f in os.walk(O)), "files,", kept, "textures unchanged")

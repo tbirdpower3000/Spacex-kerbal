@@ -1,0 +1,129 @@
+// Rendezvous guidance: brings the ship next to another one in a different orbit, the way real missions do it. Plain maths, no KSP.
+// Burns are worked out from the real two-body orbits (Lambert's problem, solved with Izzo's 2015 method): match the planes, burn onto a path
+// that meets the other ship, correct on the way, brake beside it. Only engines and thrusters move the ship, and coasting is free.
+// Nothing here keeps a direction from one step to the next, because KSP turns its axes with the planet in low orbits.
+using System;
+namespace StarshipRefuel
+{
+    public static class Orbits
+    {
+        // Where a coasting ship will be after t seconds (universal variables)
+        public static void Coast(double mu, ref V3 r, ref V3 v, double t)
+        {
+            double r0 = r.Mag, vr = V3.Dot(r, v) / r0, al = 2 / r0 - V3.Dot(v, v) / mu, sq = Math.Sqrt(mu); if (al > 0) { double T = 2 * Math.PI / (sq * Math.Pow(al, 1.5)); t -= T * Math.Round(t / T); }
+            double x = al > 0 ? sq * t * al : sq * t / r0, C = .5, S = 1 / 6.0; for (int i = 0; i < 60; i++)
+            {
+                double z = al * x * x; Stumpff(z, out C, out S); double F = r0 * vr / sq * x * x * C + (1 - al * r0) * x * x * x * S + r0 * x - sq * t, D = r0 * vr / sq * x * (1 - al * x * x * S) + (1 - al * r0) * x * x * C + r0, d = F / D; x -= d; if (Math.Abs(d) < 1e-7) break;
+            }
+            double zz = al * x * x; Stumpff(zz, out C, out S); double f = 1 - x * x / r0 * C, g = t - x * x * x * S / sq; V3 q = r * f + v * g; double rm = q.Mag, fd = sq / (rm * r0) * (al * x * x * x * S - x), gd = 1 - x * x / rm * C; v = r * fd + v * gd; r = q;
+        }
+        static void Stumpff(double z, out double C, out double S)
+        {
+            if (z > 1e-6) { double q = Math.Sqrt(z); C = (1 - Math.Cos(q)) / z; S = (q - Math.Sin(q)) / (q * z); } else if (z < -1e-6) { double q = Math.Sqrt(-z); C = (Math.Cosh(q) - 1) / -z; S = (Math.Sinh(q) - q) / (q * -z); } else { C = .5 - z / 24; S = 1 / 6.0 - z / 120; }
+        }
+        // Speeds needed at both ends to go from r1 to r2 in t seconds, turning the same way as h, with n full turns. big picks the slower or faster of the two answers when n > 0
+        public static bool Lambert(double mu, V3 r1, V3 r2, double t, V3 h, int n, bool big, out V3 v1, out V3 v2)
+        {
+            v1 = v2 = new V3(0, 0, 0); double a1 = r1.Mag, a2 = r2.Mag, c = (r2 - r1).Mag, s = (a1 + a2 + c) / 2; if (t <= 0 || c < 1) return false; V3 i1 = r1.Unit, i2 = r2.Unit, ih = V3.Cross(i1, i2); if (ih.Mag < 1e-9) return false; ih = ih.Unit;
+            double l = Math.Sqrt(Math.Max(0, 1 - c / s)); if (V3.Dot(ih, h) < 0) { l = -l; ih = -ih; } V3 t1 = V3.Cross(ih, i1), t2 = V3.Cross(ih, i2); double T = Math.Sqrt(2 * mu / (s * s * s)) * t, x;
+            if (n == 0) { double T0 = Math.Acos(l) + l * Math.Sqrt(1 - l * l), T1 = 2 / 3.0 * (1 - l * l * l); x = T >= T0 ? Math.Pow(T0 / T, 2 / 3.0) - 1 : T < T1 ? 2.5 * T1 * (T1 - T) / (T * (1 - Math.Pow(l, 5))) + 1 : Math.Pow(T / T0, .6931471805599453 / Math.Log(T1 / T0)) - 1; }
+            else { double q = big ? Math.Pow(8 * T / (n * Math.PI), 2 / 3.0) : Math.Pow((n * Math.PI + Math.PI) / (8 * T), 2 / 3.0); x = (q - 1) / (q + 1); if (T < n * Math.PI) return false; }
+            double e = 1; for (int i = 0; i < 20 && Math.Abs(e) > 1e-11; i++)
+            {
+                if (Math.Abs(x - 1) < 1e-4) x = x < 1 ? 1 - 1e-4 : 1 + 1e-4; if (x <= -1) return false; double tt = Time(x, l, n), u = 1 - x * x, y = Math.Sqrt(1 - l * l * u), l3 = l * l * l, k = 1 - l * l, d1 = (3 * tt * x - 2 + 2 * l3 * x / y) / u, d2 = (3 * tt + 5 * x * d1 + 2 * k * l3 / (y * y * y)) / u, d3 = (7 * x * d2 + 8 * d1 - 6 * k * l3 * l * l * x / Math.Pow(y, 5)) / u;
+                double d = tt - T; e = d * (d1 * d1 - d * d2 / 2) / (d1 * (d1 * d1 - d * d2) + d3 * d * d / 6); x -= e; if (double.IsNaN(x)) return false;
+            }
+            if (x <= -1 || Math.Abs(Time(x, l, n) - T) > 1e-6 * T) return false; double Y = Math.Sqrt(1 - l * l * (1 - x * x)), g = Math.Sqrt(mu * s / 2), p = (a1 - a2) / c, sg = Math.Sqrt(Math.Max(0, 1 - p * p)), vt = g * sg * (Y + l * x);
+            v1 = i1 * (g * ((l * Y - x) - p * (l * Y + x)) / a1) + t1 * (vt / a1); v2 = i2 * (-g * ((l * Y - x) + p * (l * Y + x)) / a2) + t2 * (vt / a2); return true;
+        }
+        static double Time(double x, double l, int n)
+        {
+            double a = 1 / (1 - x * x); if (a > 0) { double al = 2 * Math.Acos(Math.Max(-1, Math.Min(1, x))), b = 2 * Math.Asin(Math.Min(1, Math.Sqrt(l * l / a))); if (l < 0) b = -b; return a * Math.Sqrt(a) * ((al - Math.Sin(al)) - (b - Math.Sin(b)) + 2 * Math.PI * n) / 2; }
+            double q = x + Math.Sqrt(x * x - 1); double A = 2 * Math.Log(q), w = Math.Sqrt(-l * l / a), B = 2 * Math.Log(w + Math.Sqrt(w * w + 1)); if (l < 0) B = -B; return -a * Math.Sqrt(-a) * ((B - Math.Sinh(B)) - (A - Math.Sinh(A))) / 2;
+        }
+        public static double Period(double mu, V3 r, V3 v) { double a = 1 / (2 / r.Mag - V3.Dot(v, v) / mu); return a > 0 ? 2 * Math.PI * Math.Sqrt(a * a * a / mu) : 1e99; }
+        public static double Low(double mu, V3 r, V3 v) { V3 h = V3.Cross(r, v), e = V3.Cross(v, h) * (1 / mu) - r.Unit; return V3.Dot(h, h) / mu / (1 + e.Mag); }
+    }
+    public enum Way { Start, Plane, Plan, Wait, Burn, Coast, Fix, Brake, There, Cannot }
+    public class Order { public V3 aim, slide; public bool point; public double push; public double warpTo = -1; }        // aim: which way to point the nose; push: main engines, m/s2; slide: thrusters, m/s2
+    public class Meet
+    {
+        public Way way = Way.Start; public double mu, floor, t1, t2, dv1, dv2, main = 10, small = .1; public int turns; public bool big; public string why = ""; public double next, spent, need, budget = 1e9, planeAngle; double planeAt; const double Trail = 500; bool fired;
+        public V3 left;
+        static V3 Spot(V3 R, V3 W) { return R - W.Unit * Trail; }                                                          // stop half a kilometre behind the other ship on its own orbit, never aim at the ship itself
+        // ---- the search: when to leave, how long to fly
+        double Cost(double now, V3 r, V3 v, V3 R, V3 W, double go, double fly, int n, bool b, out double a, out double c)
+        {
+            a = c = 0; V3 p = r, q = v, P = R, Q = W, x, y; Orbits.Coast(mu, ref p, ref q, go); Orbits.Coast(mu, ref P, ref Q, go + fly); if (!Orbits.Lambert(mu, p, Spot(P, Q), fly, V3.Cross(p, q), n, b, out x, out y)) return 1e99; 
+            double T = Orbits.Period(mu, p, x), ang = Math.Atan2(V3.Dot(V3.Cross(p, P), V3.Cross(p, q).Unit), V3.Dot(p, P)); bool passesLow = fly > .5 * T || V3.Dot(p, x) < 0 && V3.Dot(P, y) > 0; if (passesLow && Orbits.Low(mu, p, x) < floor) return 1e99; if (T > 1e90) return 1e99;
+            a = (x - q).Mag; c = (y - Q).Mag; return a + c + (go + fly) / 1500;                                             // 1 m/s of fuel is worth about 25 minutes of waiting
+        }
+        public bool Search(double now, V3 r, V3 v, V3 R, V3 W)
+        {
+            double T = Math.Min(Orbits.Period(mu, r, v), Orbits.Period(mu, R, W)), best = 1e99, bg = 0, bf = 0, a, c; int bn = 0; bool bb = false; double first = 150;
+            for (int i = 0; i < 40; i++) for (int j = 0; j < 130; j++)
+            {
+                double go = first + 1.6 * T * i / 40, fly = T * (.25 + j * .075); int most = (int)(fly / T * 1.3) + 1; for (int n = 0; n <= most; n++) for (int k = 0; k < (n == 0 ? 1 : 2); k++) { double q = Cost(now, r, v, R, W, go, fly, n, k == 1, out a, out c); if (q < best) { best = q; bg = go; bf = fly; bn = n; bb = k == 1; } }
+            }
+            if (best > 1e98) return false; double sg = T / 40, sf = T * .04; while (sg > .5) { bool ok = false; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { double go = Math.Max(first, bg + i * sg), fly = bf + j * sf, q = Cost(now, r, v, R, W, go, fly, bn, bb, out a, out c); if (q < best - 1e-9) { best = q; bg = go; bf = fly; ok = true; } } if (!ok) { sg /= 2; sf /= 2; } }
+            Cost(now, r, v, R, W, bg, bf, bn, bb, out dv1, out dv2); t1 = now + bg; t2 = t1 + bf; turns = bn; big = bb; need = dv1 + dv2; fired = false; return true;
+        }
+        // speed still to gain now to arrive at t2
+        bool ToGo(double now, V3 r, V3 v, V3 R, V3 W, bool any, out V3 d)
+        {
+            V3 P = R, Q = W, x, y; Orbits.Coast(mu, ref P, ref Q, t2 - now); V3 h = V3.Cross(r, v); d = new V3(0, 0, 0); double best = 1e99; int a = any ? 0 : Math.Max(0, turns - 1), b = turns + 1;
+            for (int n = a; n <= b; n++) for (int k = 0; k < (n == 0 ? 1 : 2); k++) { if (Orbits.Lambert(mu, r, Spot(P, Q), t2 - now, h, n, k == 1, out x, out y) && (x - v).Mag < best && (n == 0 && t2 - now < .5 * Orbits.Period(mu, r, x) || Orbits.Low(mu, r, x) > floor - 2000)) { best = (x - v).Mag; d = x - v; } }
+            return best < 1e98;
+        }
+        public Order Go(double now, V3 r, V3 v, V3 R, V3 W, double error, double dt)                                       // error: angle between the nose and the last aim, radians
+        {
+            var o = new Order(); V3 p = r - R, q = v - W, h = V3.Cross(r, v).Unit, H = V3.Cross(R, W).Unit; planeAngle = h.Angle(H); double dist = p.Mag;
+            switch (way)
+            {
+                case Way.Start: if (dist < 1800 && q.Mag < 12) { way = Way.There; return o; } if (dist < 6000 && q.Mag < 30) { way = Way.Brake; return o; } way = planeAngle > .004 ? Way.Plane : Way.Plan; planeAt = -1; return o;
+                case Way.Plane:
+                    {   // where the two orbits cross, turn the speed into the other ship's plane
+                        V3 cross = V3.Cross(H, h).Unit; if (planeAt < 0) { V3 a = r, b = v; double T = Orbits.Period(mu, r, v), st = T / 400, was = V3.Dot(r, H), rate = 0; double t = 130; Orbits.Coast(mu, ref a, ref b, t); was = V3.Dot(a, H); for (; t < T * 1.2; t += st) { Orbits.Coast(mu, ref a, ref b, st); double k = V3.Dot(a, H); if (k * was <= 0) { rate = k / (k - was); break; } was = k; } planeAt = now + t + st * (1 - rate); }
+                        V3 s = r, u = v; Orbits.Coast(mu, ref s, ref u, Math.Max(0, planeAt - now)); V3 flat = u.Off(H), d = (now < planeAt - 5 ? flat.Unit * Math.Sqrt(Math.Max(0, V3.Dot(u, u) - Sq(V3.Dot(u, s.Unit)))) + new V3(0, 0, 0) : v.Off(H).Unit * v.Off(r.Unit).Mag) - (now < planeAt - 5 ? u : v); d = Level(now < planeAt - 5 ? s : r, now < planeAt - 5 ? u : v, H);
+                        need = d.Mag; double lead = d.Mag / main / 2; if (Fire(o, now, planeAt - lead, d, error, 2)) return o; if (now > planeAt - lead && d.Mag < .1 || planeAngle < .0003) { way = Way.Plan; o = new Order(); } if (now > planeAt + 120) { planeAt = -1; if (planeAngle < .004) way = Way.Plan; } return o;
+                    }
+                case Way.Plan: if (!Search(now, r, v, R, W)) { way = Way.Cannot; why = "No safe way between these two orbits."; return o; } if (need * 1.1 + 10 > budget) { way = Way.Cannot; why = "Not enough fuel: it takes about " + need.ToString("F0") + " m/s."; return o; } way = Way.Wait; return o;
+                case Way.Wait:
+                case Way.Burn:
+                    {
+                        V3 d; if (now < t1 - dv1 / main / 2 - 5) { V3 s = r, u = v, P = R, Q = W; Orbits.Coast(mu, ref s, ref u, t1 - now); Orbits.Coast(mu, ref P, ref Q, t1 - now); double keep = t2; if (!ToGo(t1, s, u, P, Q, false, out d)) { way = Way.Plan; return o; } } else if (!ToGo(now, r, v, R, W, false, out d) || d.Mag > dv1 * 1.3 + 15) { way = Way.Plan; return o; }
+                        if (Fire(o, now, t1 - dv1 / main / 2, d, error, 1.5)) { if (o.push > 0 || o.slide.Mag > 0) { way = Way.Burn; fired = true; } return o; }
+                        if (fired || now > t1 && d.Mag < .1) { way = Way.Coast; next = now + .5 * (t2 - now); o = new Order(); } return o;
+                    }
+                case Way.Coast:
+                    {
+                        double brake = t2 - Lead(q.Mag); if (now > brake) { way = Way.Brake; return o; } if (next > brake - 60) next = 1e99; if (now > next) { way = Way.Fix; return o; }
+                        o.warpTo = Math.Min(next, brake - 5); return o;
+                    }
+                case Way.Fix:
+                    {
+                        V3 d; if (!ToGo(now, r, v, R, W, true, out d)) { next = now + 60; way = Way.Coast; return o; } if (d.Mag > 60) { way = Way.Plan; why = "Off course, planning again"; return o; }
+                        if (d.Mag < .04) { next = now + .5 * (t2 - now); if (t2 - now < 400) next = 1e99; way = Way.Coast; return o; } if (now > t2 - Lead(q.Mag)) { way = Way.Brake; return o; } if (d.Mag > 4) { Fire(o, now, now - 1, d, error, 1.5); if (o.push == 0 && o.slide.Mag == 0) o.aim = d.Unit; return o; } o.slide = (d * .5).Max(small); return o;
+                    }
+                case Way.Brake:
+                    {   // stop beside the other ship: always slow enough to stop in the distance left
+                        V3 s = r - Spot(R, W), g = -s.Unit; if (V3.Dot(-p, g) > 0 && V3.Dot(-p, g) < s.Mag && p.Off(g).Mag < 250) s = p.Unit * (dist - Trail);      // never fly past the other ship to reach the far side
+                        double d = s.Mag; if (dist < 1800 && q.Mag < 4 && dist > 150 + 12 * q.Mag) { way = Way.There; return o; } double most = Math.Sqrt(2 * .35 * main * Math.Max(0, d - 200)) + 4; V3 toward = -s.Unit; double close = V3.Dot(q, toward);
+                        V3 want = toward * Math.Min(most, Math.Max(close, Math.Min(12, 3 + d / 400))); V3 e = want - q; V3 slip = q.Off(toward); left = e; o.point = true; o.aim = q.Mag > 8 ? -q.Unit : e.Unit;
+                        if (close > most || slip.Mag > .25 * Math.Max(close, 4) || close < 0) { o.aim = e.Unit; if (e.Mag > 4) { if (error < .06) o.push = Math.Min(main, e.Mag / 1.2); } else o.slide = (e * .5).Max(small); } else if (slip.Mag > .2 && d < 20000) o.slide = (-slip * .3).Max(small); return o;
+                    }
+            }
+            return o;
+        }
+        static double Sq(double a) { return a * a; }
+        static V3 Level(V3 r, V3 v, V3 H) { V3 up = r.Unit; double rise = V3.Dot(v, up); V3 flat = v - up * rise, along = V3.Cross(H, up).Unit; return along * flat.Mag - flat; }
+        double Lead(double q) { return 100 + q / (.35 * main) ; }
+        // point, wait for the moment, burn; returns false when done
+        bool Fire(Order o, double now, double at, V3 d, double error, double soft)
+        {
+            left = d; if (d.Mag < .06) return false; o.point = d.Mag > 4 || now < at; o.aim = d.Unit; if (now < at - 110) { o.warpTo = at - 105; return true; } if (now < at) return true; if (now > at && d.Mag <= 4) { o.point = false; o.slide = (d * .5).Max(small); return true; }
+            if (error < .05) o.push = Math.Min(main, d.Mag / soft); return true;
+        }
+        public string Title { get { switch (way) { case Way.Plane: return "Matching the other ship's orbit plane"; case Way.Wait: return "Waiting for the right moment to burn"; case Way.Burn: return "Burning towards the other ship"; case Way.Coast: return "Coasting to the other ship"; case Way.Fix: return "Correcting the course"; case Way.Brake: return "Slowing down beside it"; case Way.There: return "Next to the other ship"; case Way.Cannot: return "Can't get there"; default: return "Planning"; } } }
+    }
+}
