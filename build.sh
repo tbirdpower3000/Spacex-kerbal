@@ -6,14 +6,14 @@
 set -e; cd "$(dirname "$0")"; PY=${PYTHON:-python3}
 if [ -n "$1" ]; then
   M=$(cd "$1" && pwd); [ -f "$M/Assembly-CSharp.dll" ] || { echo "No Assembly-CSharp.dll in $M"; exit 1; }
-  sh starship-mod/src/make_plugin.sh "$M"; sh starship-mod/src/autopilot/make.sh "$M"; sh starship-refuel/src/make_plugin.sh "$M"; sh starship-moon/src/make_plugin.sh "$M"; sh starbase-jsc/src/make_mod.sh "$M"
+  sh starship-mod/src/make_plugin.sh "$M"; sh starship-mod/src/autopilot/make.sh "$M"; sh starship-refuel/src/make_plugin.sh "$M"; sh starship-moon/src/make_plugin.sh "$M"; sh f104/src/make_plugin.sh "$M"; sh starbase-jsc/src/make_mod.sh "$M"
 fi
 run() { "$@" > "$T/$n.log" 2>&1 || { echo "FAILED: $*"; tail -20 "$T/$n.log"; return 1; }; echo "done: $*"; }
 T=$(mktemp -d); pids=""; n=0
-for s in starship-mod/src/build.py starship-mod/src/kspparts.py starbase-jsc/src/build.py starship-refuel/src/makeparts.py starship-moon/src/mission.py starship-moon/src/makelander.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
+for s in starship-mod/src/build.py starship-mod/src/kspparts.py starbase-jsc/src/build.py starship-refuel/src/makeparts.py starship-moon/src/mission.py starship-moon/src/makelander.py f104/src/makeparts.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
 for p in $pids; do wait $p; done
 cp starbase-jsc/src/sites.cfg starbase-jsc/out/GameData/StarbaseJSC/
-pids=""; for s in tools/assemble.py starship-mod/src/balance.py starship-mod/src/rcscheck.py starship-mod/src/gimbalcheck.py starship-mod/src/turncheck.py starship-moon/src/check.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
+pids=""; for s in tools/assemble.py starship-mod/src/balance.py starship-mod/src/rcscheck.py starship-mod/src/gimbalcheck.py starship-mod/src/turncheck.py starship-moon/src/check.py f104/src/check.py; do n=$((n+1)); run "$PY" $s & pids="$pids $!"; done
 if command -v mcs >/dev/null && command -v mono >/dev/null; then n=$((n+1)); run "$PY" starship-refuel/src/check.py & pids="$pids $!"; else echo "skipped: starship-refuel/src/check.py (needs Mono)"; fi
 for p in $pids; do wait $p; done
 rm -rf "$T"

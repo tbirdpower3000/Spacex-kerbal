@@ -1,23 +1,23 @@
 # SpaceX craft for Kerbal Space Program
 
-An unofficial, fan-made mod for KSP 1.12 that adds Starship and Super Heavy at real size (9 m wide, about 124 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, and a Moon lander. Not affiliated with or endorsed by SpaceX, NASA or the makers of KSP.
+An unofficial, fan-made mod for KSP 1.12 that adds Starship and Super Heavy at real size (9 m wide, about 124 m tall), a Starbase launch site, a tanker and depot for refueling in orbit, and a Moon lander. An F-104 Starfighter jet comes with it. Not affiliated with or endorsed by SpaceX, NASA, Lockheed Martin or the makers of KSP.
 
 All models, textures and plugins are our own, and all of it is built from the code in this repository.
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, automatic docking, and the Moon lander.
+**Status: work in progress.** Starship has flown to orbit and to the Mun in KSP, and launches from Starbase work. The newest parts have only been checked outside the game: the heat shield, the flight display, Starship's autopilot, a live tower catch, the tanker and depot, automatic docking, the Moon lander, and the F-104.
 
 ## Install
 
 1. Close KSP.
 2. Copy the folders inside `ready-to-install/GameData` into KSP's `GameData`.
-3. Copy the files in `ready-to-install/Ships/VAB` into your save's `Ships/VAB`.
-4. Start KSP and launch from the launch pad's own list. The full rocket is too tall for the Vehicle Assembly Building.
+3. Copy the files in `ready-to-install/Ships/VAB` into your save's `Ships/VAB`, and the one in `ready-to-install/Ships/SPH` into its `Ships/SPH`.
+4. Start KSP and launch from the launch pad's own list. The full rocket is too tall for the Vehicle Assembly Building. The F-104 opens in the Spaceplane Hangar as usual.
 
 No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (not tested in the game yet). For that, the tanker, depot, refuelable and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
-To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel` and `StarshipMoon` from `GameData`. Craft in flight that use the parts are lost.
+To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon` and `F104` from `GameData`. Craft in flight that use the parts are lost.
 
 ## What's here
 
@@ -28,6 +28,7 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel` and `Starship
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
+| `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 
@@ -55,6 +56,6 @@ The pictures need Blender's Python package, `bpy` 4.2. Each folder's notes give 
 ## Credits
 
 - Flight telemetry in `starship-sim/data`: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
-- Starship sizes: [spacecraft-models/starship](https://github.com/spacecraft-models/starship/blob/main/dimensions.md). Other sources are named in each folder's notes.
+- Starship sizes: [spacecraft-models/starship](https://github.com/spacecraft-models/starship/blob/main/dimensions.md). The F-104's shape comes from the GEO-VR project by the same owner, [Apache 2.0 licence](f104/src/LICENSE-geo-vr.txt). Other sources are named in each folder's notes.
 
 No licence has been chosen for the mod yet.
