@@ -66,7 +66,7 @@ namespace StarshipRefuel
         public override void OnStart(StartState state) { node = part.FindModuleImplementing<ModuleDockingNode>(); if (node == null) Debug.LogError("[StarshipRefuel] no docking node on " + part.name); else Mend(node); }
         // KSP reads which ports fit together only when a ship's file lists the port's settings. Ours don't, so a freshly launched ship's port
         // caught nothing until the game was saved and loaded once. Fill in what KSP would have read.
-        static void Mend(ModuleDockingNode n)
+        internal static void Mend(ModuleDockingNode n)
         {
             if (n.nodeTypes.Count > 0) return;
             foreach (string t in n.nodeType.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries)) n.nodeTypes.Add(t);

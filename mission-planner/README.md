@@ -10,7 +10,7 @@ Open `index.html` in a browser. It needs no server. Settings stay in your browse
 
 - KSP's Mun with the mod's Kerbin figures, and the real Moon with the real-Earth figures and real dates.
 - Three endings: crew back home, back up in orbit of the moon, or stay on the surface.
-- On Kerbin the lander comes back to orbit and the crew goes down in a crewed Starship. On the real Earth the lander can't come back, so the plan adds a second ship that can be refueled and carries the crew. That ship isn't built.
+- On Kerbin the lander comes back to orbit and the crew goes down in the crewed Starship, which docks with it. On the real Earth the lander can't come back, so the plan adds a second ship that can be refueled and carries the crew. That ship is in [starship-crew](../starship-crew/README.md), built but not flown yet.
 
 ## How it works (`plan.js`)
 

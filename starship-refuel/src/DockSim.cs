@@ -1,13 +1,15 @@
 // Test flights for the docking guidance, with KSP's own rule for which thruster nozzles fire. mcs DockSim.cs Dock.cs && mono DockSim.exe [flights] [seed]
+// With "crew" as a third word, the Moon lander's nose goes to the port on the side of the crewed Starship's nose cone, either one flying.
 using System; using System.Collections.Generic; using StarshipRefuel;
 static class DockSim
 {
     class Body
     {
-        public V3 r, v, X, Y, Z, w, I; public double m; public V3 port, face; public List<V3[]> noz = new List<V3[]>();      // X,Y,Z: the ship's axes (Y = nose, X = heat shield); w in ship axes; port and nozzles in ship axes from the centre
+        public V3 r, v, X, Y, Z, w, I; public double m; public bool nose; public V3 port, face; public List<V3[]> noz = new List<V3[]>();      // X,Y,Z: the ship's axes (Y = nose, X = heat shield); w in ship axes; port and nozzles in ship axes from the centre
         public V3 Out(V3 a) { return X * a.x + Y * a.y + Z * a.z; } public V3 In(V3 a) { return new V3(V3.Dot(a, X), V3.Dot(a, Y), V3.Dot(a, Z)); }
         public void Spin(double dt) { V3 k = Out(w); double a = k.Mag * dt; if (a < 1e-15) return; X = X.Turn(k, a); Y = Y.Turn(k, a).Off(X).Unit; Z = V3.Cross(X, Y); X = X.Unit; }
-        public Port P() { V3 p = Out(port); return new Port { pos = r + p, vel = v + V3.Cross(Out(w), p), face = Out(face), up = Y, centre = r, spin = Out(w), size = 31 }; }
+        V3 Up { get { return nose ? Z : Y; } }
+        public Port P() { V3 p = Out(port); return new Port { pos = r + p, vel = v + V3.Cross(Out(w), p), face = Out(face), up = Up, centre = r, spin = Out(w), size = 31 }; }
     }
     static readonly Random R = new Random(); static double U(Random q, double a, double b) { return a + (b - a) * q.NextDouble(); }
     static V3 Dir(Random q) { V3 a; do a = new V3(U(q, -1, 1), U(q, -1, 1), U(q, -1, 1)); while (a.Mag > 1 || a.Mag < .1); return a.Unit; }
@@ -18,13 +20,36 @@ static class DockSim
         foreach (double h in new[] { 5.6, 37.0 }) foreach (double az in new[] { 114.0, 246 }) { double a = az / 57.29578, L = 24 / 57.29578; V3 o = new V3(Math.Cos(a), 0, Math.Sin(a)), t = new V3(-Math.Sin(a), 0, Math.Cos(a)); double f = az > 180 ? -1 : 1; foreach (V3 d in new[] { t, -t, y, -y, o * Math.Cos(L) - t * (f * Math.Sin(L)) }) b.noz.Add(new[] { o * 4.8 + y * (h - low), d }); }
         return b;
     }
+    // crew docking: the lander's port looks out of its nose, the crewed Starship's looks sideways at 40.4 m (starship-crew, starship-moon)
+    static bool crew;
+    static void Noses(Body lander, Body ship)
+    {
+        if (!crew) return;
+        lander.port = new V3(0, 50.97 - 24, 0); lander.face = new V3(0, 1, 0); lander.nose = true;
+        ship.port = new V3(-4.97, 40.4 - 24, 0); ship.face = new V3(-1, 0, 0);
+    }
+    static double Gap(Body a, Body b) { return crew ? Slim(a, b) : Near(a, b); }
+    static Body Turn(int seed, Body a, Body b) { return seed % 2 == 0 ? a : b; }
+    // the hull's radius; the nose cone starts 14.4 m above the centre. The lander's flat tip counts as a point.
+    static double Wide(double y) { return y < 14.4 ? 4.5 : 4.5 - 4.2 * Math.Pow((y - 14.4) / 12.1, 2); }
+    static double Slim(Body a, Body b)
+    {
+        double best = 1e9;
+        for (int i = 0; i <= 62; i++)
+        {
+            double y = -20 + i * .75; V3 p = a.r + a.Y * y;
+            double t = Math.Max(-20, Math.Min(26.5, V3.Dot(p - b.r, b.Y)));
+            best = Math.Min(best, (p - b.r - b.Y * t).Mag - Wide(y) - Wide(t));
+        }
+        return best;
+    }
     static double Near(Body a, Body b)       // gap between the two hulls, as 9 m wide cylinders with rounded ends
     {
         double best = 1e9; for (int i = 0; i <= 26; i++) { V3 p = a.r + a.Y * (-20 + i * 44 / 26.0); V3 q = p - b.r; double t = Math.Max(-20, Math.Min(24, V3.Dot(q, b.Y))); best = Math.Min(best, (p - b.r - b.Y * t).Mag); } return best - 9;
     }
     public static bool Fly(int seed, bool print, List<double> times)
     {
-        var q = new Random(seed); var it = Ship(q, U(q, 180, 750), q.Next(2) == 0 ? -1 : 1); var me = Ship(q, U(q, 180, 750), -1); double mu = 3.5316e12, r0 = 7e5; it.r = new V3(r0, 0, 0); it.v = new V3(0, Math.Sqrt(mu / r0), 0) + Dir(q) * U(q, 0, 30);
+        var q = new Random(seed); var it = Ship(q, U(q, 180, 750), q.Next(2) == 0 ? -1 : 1); var me = Ship(q, U(q, 180, 750), -1); Noses(Turn(seed, me, it), Turn(seed, it, me)); double mu = 3.5316e12, r0 = 7e5; it.r = new V3(r0, 0, 0); it.v = new V3(0, Math.Sqrt(mu / r0), 0) + Dir(q) * U(q, 0, 30);
         me.r = it.r + Dir(q) * Math.Exp(U(q, Math.Log(80), Math.Log(1900))); me.v = it.v + Dir(q) * U(q, 0, Math.Min(5, ((me.r - it.r).Mag - 60) / 15)); it.w = Dir(q) * U(q, 0, .03); me.w = Dir(q) * U(q, 0, .05); double bias = U(q, .85, 1.15), torque = 2000;
         var g = new Dock(); double dt = .02, t = 0, lim = 1, near = 1e9, fuel = 0; V3 stick = new V3(0, 0, 0), wheel = stick, oldStick = stick; Leg last = g.leg; bool ok = false; string why = "time"; double hit = 0;
         if (print) Console.WriteLine("start " + (me.r - it.r).Mag.ToString("F0") + " m, " + (me.v - it.v).Mag.ToString("F1") + " m/s, masses " + me.m.ToString("F0") + " " + it.m.ToString("F0"));
@@ -42,7 +67,7 @@ static class DockSim
             V3 ga = me.r * (-mu / Math.Pow(me.r.Mag, 3)), gb = it.r * (-mu / Math.Pow(it.r.Mag, 3)); me.v = me.v + (ga + me.Out(F) * (1 / me.m)) * dt; me.r = me.r + me.v * dt; it.v = it.v + gb * dt; it.r = it.r + it.v * dt;
             V3 h = new V3(me.I.x * me.w.x, me.I.y * me.w.y, me.I.z * me.w.z), dw = T - V3.Cross(me.w, h); me.w = me.w + new V3(dw.x / me.I.x, dw.y / me.I.y, dw.z / me.I.z) * dt; me.Spin(dt);
             it.w = it.w * (1 - .1 * dt); it.Spin(dt);                                       // the other ship's own stability system stops it
-            if (((int)(t / dt)) % 10 == 0) { double c = Near(me, it); if (c < near) near = c; if (c < .5) { why = "hulls touched, " + g.leg; break; } }
+            if (((int)(t / dt)) % 10 == 0) { double c = Gap(me, it); if (c < near) near = c; if (c < .5) { why = "hulls touched, " + g.leg; break; } }
             if (print && (g.leg != last || ((int)(t / dt)) % 3000 == 0)) Console.WriteLine(t.ToString("F0") + " s " + g.leg + " gap " + g.gap.ToString("F2") + " aside " + g.aside.ToString("F2") + " tilt " + g.tilt.ToString("F2") + " roll " + g.roll.ToString("F2") + " v " + (a.vel - b.vel).Mag.ToString("F2")); last = g.leg;
         }
         if (print || !ok) Console.WriteLine((ok ? "docked" : "FAILED") + " seed " + seed + ": " + why + ", " + (t / 60).ToString("F1") + " min, touch " + hit.ToString("F2") + " m/s, aside " + g.aside.ToString("F2") + " tilt " + g.tilt.ToString("F2") + " leg " + g.leg + " gap " + g.gap.ToString("F1") + " tries " + g.tries + " nearest " + near.ToString("F1") + " fuel " + fuel.ToString("F2") + " t"); if (ok) { times.Add(t / 60); fuels.Add(fuel); hits.Add(hit); } return ok;
@@ -52,7 +77,7 @@ static class DockSim
     static double Need(Body b, double a, int ax) { V3 d = ax == 0 ? new V3(1, 0, 0) : ax == 1 ? new V3(0, 1, 0) : new V3(0, 0, 1); d = d * -Math.Sign(a); double p = 0; foreach (var n in b.noz) { double k = V3.Dot(n[1], d); if (k > 0) p += k * k * 12; } return a * b.m / Math.Max(p, .001); }
     static int Main(string[] a)
     {
-        int n = a.Length > 0 ? int.Parse(a[0]) : 40, s = a.Length > 1 ? int.Parse(a[1]) : 1, good = 0; var T = new List<double>(); if (n == 0) return Fly(s, true, T) ? 0 : 1;
+        int n = a.Length > 0 ? int.Parse(a[0]) : 40, s = a.Length > 1 ? int.Parse(a[1]) : 1, good = 0; var T = new List<double>(); crew = a.Length > 2 && a[2] == "crew"; if (n == 0) return Fly(s, true, T) ? 0 : 1;
         for (int i = 0; i < n; i++) if (Fly(s + i, false, T)) good++; T.Sort(); fuels.Sort(); hits.Sort(); Console.WriteLine(good + " of " + n + " docked. Minutes: middle " + (T.Count > 0 ? T[T.Count / 2].ToString("F1") + ", longest " + T[T.Count - 1].ToString("F1") + ". Fuel t: middle " + fuels[T.Count / 2].ToString("F2") + ", most " + fuels[T.Count - 1].ToString("F2") + ". Fastest touch " + hits[T.Count - 1].ToString("F2") + " m/s" : "")); return good == n ? 0 : 1;
     }
 }
