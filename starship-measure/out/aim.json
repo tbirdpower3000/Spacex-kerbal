@@ -1,0 +1,35 @@
+[
+ {
+  "craft": "Super Heavy",
+  "world": "Kerbin",
+  "autopilot": "hud-3",
+  "tries": 1,
+  "down": 1,
+  "placed": 0,
+  "miss_m": 0.44,
+  "past_m": null,
+  "right_m": null
+ },
+ {
+  "craft": "Super Heavy",
+  "world": "Kerbin",
+  "autopilot": "hud-9",
+  "tries": 1,
+  "down": 1,
+  "placed": 1,
+  "miss_m": 0.46,
+  "past_m": 0.35,
+  "right_m": 0.3
+ },
+ {
+  "craft": "Starship",
+  "world": "Kerbin",
+  "autopilot": "hud-9",
+  "tries": 1,
+  "down": 0,
+  "placed": 1,
+  "miss_m": 326.98,
+  "past_m": -310.78,
+  "right_m": 101.65
+ }
+]

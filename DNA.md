@@ -124,6 +124,9 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Six Raptors, 18 small landing engines high on the hull, four seats, a lift, and no heat shield.
 - Filled up in Kerbin orbit, it lands on the Mun and gets back to Kerbin orbit with about 35 t left. Without refueling it only gets back to Mun orbit.
 - On the real Earth it can't bring its crew home. That needs a second ship, which is also NASA's plan.
+- It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
+- Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
+- In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
 
 ### Fuel gauge and autosaves: `starship-gauge`
 
@@ -131,6 +134,20 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree.
 - A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
 - It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
+
+### Failure practice: `starship-failures`
+
+- In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
+- Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
+- Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
+- In our simulator the autopilot brings Starship home with one engine dead or most jammed flaps (80 of 88 return flights). It loses Super Heavy in 18 of 22, and usually misses the catch with one of its three center engines dead, because its guidance expects the full push and hovers until the fuel is gone. Build hud-17 corrects that in the simulator, 19 of 22. Results and suggested changes are in the folder's README. Not flown in KSP.
+
+### Moon trip planner: `mission-planner`
+
+- A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
+- Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; about 26 when a second ship, which isn't built, brings the crew home to Earth.
+- It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
 ### F-104 Starfighter: `f104`
 
@@ -141,6 +158,25 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Compares our numbers with webcast readings of Flights 11 to 16. Flight 16, where both ships were caught, is the one we follow. **[ours]**
 - KSP's own drag is about 2 to 3 times too high for the ship's re-entry and 3 to 4 times too low for the falling booster. This is calculated, not measured in the game.
 
+### Flight replay: `flight-replay`
+
+- A web page that plays our KSP flights next to the real Flight 16, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
+- It opens recordings from the game's flight recorder directly. Flight 16's side is webcast readings, not SpaceX data.
+- "Scaled to the planet" divides speed by low-orbit speed over the ground (7,363 m/s on Earth, 2,041 m/s on Kerbin) and height by 100 km or 70 km. **[ours]**
+
+### Accuracy and precision: `starship-measure`
+
+- Accuracy is how close a flight comes to its target or to a real flight. Precision is how alike repeats are, and needs at least three of them.
+- A recorder plugin saves every flight and landing, and only watches. **[ours]**
+- Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb (one flight, partly by hand), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
+- On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
+- Two Kerbin climbs, each started by hand, matched within 0.2 % in speed.
+- Every landing, catch, crash and big loose piece is kept with its coordinates and its miss (long or short, left or right), to correct the autopilot's aim. **[owner]**
+- The flight library (`library/`) keeps every flight with its score and only grows.
+- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** Works in the simulator. In build hud-10, not flown yet.
+- Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
+- Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
+
 ## 5. What has really been tried
 
 As of 2026-12-31. Update a row when the game's log shows it.
@@ -150,15 +186,16 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch, staging, orbit, trip to the Mun | Flown |
 | Launch from Starbase on Kerbin | Flown |
 | Crewed version | Flown |
-| Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, the second at 0.6 m/s with 42 t of fuel left |
+| Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, 0.44 and 0.46 m off centre, the second at 0.6 m/s with 42 t of fuel left |
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
 | Starship's flight home from orbit on autopilot | Flown once on Kerbin. It worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. The burn has been corrected since, not flown yet |
 | Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
+| Flight recorder | Saved one whole flight on Kerbin. Its fix for missed crashes, and the coordinates of landings and crashes, haven't been flown |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
-| Launch windows, automatic time warp, lights, F-104 | Checked outside the game only |
-| Fuel gauge, autosaves | Checked outside the game only |
+| Launch windows, automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
+| Fuel gauge, autosaves, failure practice, Moon trip plan | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading

@@ -29,6 +29,11 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-20 | After separation neither ship touches the other: Starship burns straight ahead until it is clear, and the booster waits for 60 m of room, or 15 s at most, before it turns. | a collision in flight, 2026-12-31 | flights | met in simulation on autopilot since build hud-14, not yet flown. Flown by hand, Starship must light its own engines, or the booster can still touch it |
 | FS-21 | With a ship in orbit as target, the climb ends within 0.3 degrees of that ship's plane. Without one it climbs due east. | ours | flights | met in simulation since build hud-15, not yet flown |
 | FS-22 | With broken engines, both ships plan their burns with the push that is left. | NASA i, j | flights with failures, kept in the `starship-failures` folder | partly met in simulation since build hud-17. Some failures still lose the ship: see the autopilot's README |
+| FS-30 | On its own, the Moon lander stands upright on flat ground: under 2.5 m/s down, 1 m/s aside and 4 degrees of lean, with the push up to 7 % weak, late engines, weak controls and the ground 8 m from where it was thought to be. | owner | flights | met in simulation, not yet flown |
+| FS-31 | It offers a Moon landing only after flying it ahead to the ground with 10 % of the fuel to spare, and says why when it refuses. | ours | flights | met in simulation, not yet flown |
+| FS-32 | In the Moon landing, a reading that cannot be true holds the last good order and stops time warp. Above the last kilometre the engines are cut after 0.5 s; below it they never are. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
+
+The numbers from FS-30 on are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`).
 
 ## The guard
 
