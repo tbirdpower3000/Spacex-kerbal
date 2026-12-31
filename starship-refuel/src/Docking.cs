@@ -28,7 +28,7 @@ namespace StarshipRefuel
         static void Log(string s) { Debug.Log("[StarshipRefuel] docking: " + s); }
         static V3 V(Vector3d a) { return new V3(a.x, a.y, a.z); } static Vector3 F(V3 a) { return new Vector3((float)a.x, (float)a.y, (float)a.z); }
         public void Awake() { Docking.me = this; }
-        public void OnDestroy() { if (on) Release(); if (Docking.me == this) Docking.me = null; }
+        public void OnDestroy() { Unhook(); if (on) Release(); if (Docking.me == this) Docking.me = null; }
 
         // ---- who can dock with whom
         // Fuel ports fit only the other sex. Crew ports (KSP's standard size: the Moon lander's nose, the crewed Starship's nose cone) all fit each other.
@@ -92,12 +92,12 @@ namespace StarshipRefuel
         }
         void Release()
         {
-            on = parkMode = false; park = null; Hold(false); if (v != null) { v.OnPreAutopilotUpdate -= Touch; v.OnFlyByWire -= Fly; } foreach (var k in kept) if (k.Key != null) { k.Key.thrustPercentage = k.Value.limit; k.Key.enablePitch = k.Value.p; k.Key.enableYaw = k.Value.y; k.Key.enableRoll = k.Value.r; }
+            on = parkMode = leaveMode = false; park = null; leave = null; Hold(false); if (v != null) { v.OnPreAutopilotUpdate -= Touch; v.OnFlyByWire -= Fly; } foreach (var k in kept) if (k.Key != null) { k.Key.thrustPercentage = k.Value.limit; k.Key.enablePitch = k.Value.p; k.Key.enableYaw = k.Value.y; k.Key.enableRoll = k.Value.r; }
             if (v != null) foreach (var q in v.FindPartModulesImplementing<ModuleRefuelPort>()) q.thrusters = -1;
             foreach (var k in pull) if (k.Key != null) { k.Key.acquireForce = k.Value.x; k.Key.acquireTorque = k.Value.y; } kept.Clear(); pull.Clear(); FlightInputHandler.state.mainThrottle = 0;
             var w = FlightGlobals.ActiveVessel; if (w != null) { w.ActionGroups.SetGroup(KSPActionGroup.SAS, true); w.ActionGroups.SetGroup(KSPActionGroup.RCS, rcsWas); }
         }
-        internal void End(string why) { if (parkMode) why = why.Replace("Docking", "Parking"); Release(); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); Log("end: " + why); ScreenMessages.PostScreenMessage(why, 6f); }
+        internal void End(string why) { why = why.Replace("Docking", Task); Release(); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); Log("end: " + why); ScreenMessages.PostScreenMessage(why, 6f); }
         double Far() { return (it.GetWorldPos3D() - v.GetWorldPos3D()).magnitude; }
         static double Size(Vessel w) { double m = 5; Vector3 c = w.CoM; foreach (Part p in w.parts) foreach (Collider k in p.GetComponentsInChildren<Collider>()) if (!k.isTrigger) m = Math.Max(m, (k.bounds.center - c).magnitude + k.bounds.extents.magnitude); return Math.Min(m, 300); }      // the wheel station reaches 223 m
         // How far both ships reach from their centres, added up; 0 until KSP has loaded the other ship
@@ -133,10 +133,10 @@ namespace StarshipRefuel
         // ---- thinking, every physics step
         public void FixedUpdate()
         {
-            if (!on) return; if (mine != null && theirs != null && mine.vessel != null && mine.vessel == theirs.vessel) { End("Docked."); return; }
+            if (!on) { Parted(); return; } if (mine != null && theirs != null && mine.vessel != null && mine.vessel == theirs.vessel) { End("Docked."); return; }
             if (v == null || it == null || v != FlightGlobals.ActiveVessel || !v.loaded) { End("Docking stopped."); return; } if (it.mainBody != v.mainBody) { End("Docking stopped: the ships are at different worlds."); return; }
             double now = Planetarium.GetUniversalTime(); V3 zero = new V3(0, 0, 0);
-            if (Parks()) { }
+            if (Beside()) { }
             else if (dock == null)
             {
                 if (meet == null) { meet = new Meet { mu = v.mainBody.gravParameter, floor = v.mainBody.Radius + (v.mainBody.atmosphere ? v.mainBody.atmosphereDepth + 5000 : 15000) }; Pick(); }
@@ -169,7 +169,7 @@ namespace StarshipRefuel
         void Announce()
         {
             string s = Title(); if (s == said) return; said = s;
-            ScreenMessages.PostScreenMessage((parkMode ? "Parking: " : "Docking: ") + s, 5f, ScreenMessageStyle.UPPER_LEFT);
+            ScreenMessages.PostScreenMessage((leaveMode ? "" : Task + ": ") + s, 5f, ScreenMessageStyle.UPPER_LEFT);
         }
         // Time warp jumps the ship along its orbit without thrust, so it stays locked while the ship is steering or burning.
         const string Lock = "StarshipRefuelDocking"; bool held; void Hold(bool to) { if (to == held) return; held = to; if (to) InputLockManager.SetControlLock(ControlTypes.TIMEWARP, Lock); else InputLockManager.RemoveControlLock(Lock); }
@@ -225,6 +225,7 @@ namespace StarshipRefuel
         {
             V3 err = new V3(0, 0, 0);
             if (park != null) return ParkError();
+            if (leave != null) return LeaveError();
             if (dock != null) return mine == null || dock.up.Mag < .5 ? err : Dock.Error(V((Vector3d)mine.nodeTransform.forward), V((Vector3d)mine.nodeTransform.up), dock.face, dock.up);
             if (order == null || !order.point || order.aim.Mag <= .5) return err;
             V3 n = V(Nose()), x = V3.Cross(n, order.aim); double s = x.Mag;
@@ -236,10 +237,10 @@ namespace StarshipRefuel
         // ---- words for the HUD
         static string Long(double s) { return s < 90 ? s.ToString("F0") + " s" : s < 5400 ? (s / 60).ToString("F0") + " min" : (s / 3600).ToString("F1") + " h"; }
         internal bool Waiting { get { return dock == null && order != null && order.push <= 0 && order.warpTo > Planetarium.GetUniversalTime() + 12 && TimeWarp.CurrentRateIndex == 0; } }
-        internal string Title() { return park != null ? park.Title : dock != null ? dock.Title : meet != null ? meet.Title : "Planning"; }
+        internal string Title() { return leave != null ? leave.Title : park != null ? park.Title : dock != null ? dock.Title : meet != null ? meet.Title : "Planning"; }
         internal string Detail()
         {
-            const string yours = " Press any flight key to take over."; if (it == null) return ""; if (park != null) return ParkDetail();
+            const string yours = " Press any flight key to take over."; if (it == null) return ""; if (leave != null) return Far().ToString("F0") + " m from " + it.GetDisplayName() + ", clear at " + leave.Safe.ToString("F0") + " m." + yours; if (park != null) return ParkDetail();
             if (dock != null) return dock.leg == Leg.Around || dock.leg == Leg.Clear ? Far().ToString("F0") + " m from " + it.GetDisplayName() + "." + yours : (dock.why != "" ? dock.why + ". " : "") + Math.Max(0, dock.gap).ToString("F1") + " m to go, " + dock.aside.ToString("F1") + " m off centre, " + dock.closing.ToString("F2") + " m/s." + yours;
             string s = (Far() / 1000).ToString("F1") + " km away"; if (meet != null && (meet.way == Way.Coast || meet.way == Way.Wait || meet.way == Way.Fix)) s += ", arriving in " + Long(meet.t2 - Planetarium.GetUniversalTime()); if (meet != null && meet.need > 0) s += ". Plan: " + meet.need.ToString("F0") + " m/s"; return s + "." + (Waiting ? " Warp time to skip the wait; it slows down before the burn." : held ? " Time warp is held until this is done." + yours : yours);
         }
