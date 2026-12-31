@@ -122,6 +122,9 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Six Raptors, 18 small landing engines high on the hull, four seats, a lift, and no heat shield.
 - Filled up in Kerbin orbit, it lands on the Mun and gets back to Kerbin orbit with about 35 t left. Without refueling it only gets back to Mun orbit.
 - On the real Earth it can't bring its crew home. That needs a second ship, which is also NASA's plan.
+- It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
+- Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
+- In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
 
 ### F-104 Starfighter: `f104`
 
@@ -148,7 +151,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
-| Launch windows, automatic time warp, lights, F-104 | Checked outside the game only |
+| Launch windows, automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
