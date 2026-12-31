@@ -1,0 +1,79 @@
+--- autopilot/Core.cs	2026-12-31 17:57:21.380035592 +0000
++++ autopilot-try/Core.cs	2026-12-31 17:58:02.711670121 +0000
+@@ -507,7 +507,7 @@
+                 case Phase.Landing13:
+                 case Phase.Landing3:
+                 case Phase.Hold:
+-                    bool slow = height < 50 || s.v.Mag < SlowSpeed + 4;
++                    bool slow = height < 50 || -m.vy < SlowSpeed + 4;
+                     return phase == Phase.Landing13 && !slow ? AimBurn(s, m) : SetDown(s, m, dt);
+                 default:
+                     return new Order { nose = s.nose };
+@@ -699,9 +699,13 @@
+                 most = Math.Min(.17, .5 * f13 * m.F13 / Math.Max(1, m.q * b.lift * Booster.LiftMach(m.mach)));
+             if (-m.vy < 0)
+                 Go(Phase.Landing3);
++            V3 nose = Tilt(back, e, Math.Min(sin, most)),
++                over12 = nose.Off(m.up);
++            if (-m.vy < SlowSpeed + 60 && over12.Mag > .208)
++                nose = Tilt(m.up, over12, .208); // near the end of the burn, never more than 12 degrees from upright
+             return new Order
+             {
+-                nose = Tilt(back, e, Math.Min(sin, most)),
++                nose = nose,
+                 engines = 13,
+                 throttle = f13,
+             };
+@@ -716,7 +720,8 @@
+                 off = (s.r - target).Off(up),
+                 po = off + s.nose.Off(up) * s.pivot,
+                 pv = s.v.Off(up) + turn.Off(up) * s.pivot;
+-            double want = LineUp(off, dt),
++            lastDt = dt;
++            double want = LineUp(off, s.v.Off(up), s.nose.Off(up), dt),
+                 ay = Upward(s, m, want);
+             V3 wantV = (po * -.13 - sum * .006).Cap(off.Mag > 40 ? 9 : 5),
+                 al = ((wantV - pv) * .45).Cap((off.Mag > 15 ? .2 : .12) * ay),
+@@ -740,20 +745,23 @@
+             };
+         }
+ 
++        double sink; // builds up while it sinks faster or slower than asked, because the push or the weight is a few % off
++
+         /// The falling speed to have now. It doesn't go in between the arms until it's lined up.
+-        double LineUp(V3 off, double dt)
++        double lastDt;
++
++        double LineUp(V3 off, V3 drift, V3 lean, double dt)
+         {
+             double h = height,
+                 want = Speed(h);
+-            if (off.Mag < 3)
++            if (off.Mag < 3 && (h < 66 || drift.Mag < 1.5 && lean.Mag < .06))
+                 lined = true;
+-            else if (off.Mag > 5 && h > 58)
++            else if (off.Mag > (h > 66 ? 3.5 : 5) && h > 58)
+                 lined = false;
++            if (lined || off.Mag < 15)
++                sum = (sum + off * dt).Cap(60); // also while waiting, against a steady wind
+             if (lined)
+-            {
+-                sum = (sum + off * dt).Cap(60);
+                 return want;
+-            }
+             return Math.Min(want, h > 74 ? Math.Sqrt(2 * slowRate * (h - 74)) : Math.Max(-4, (h - 74) * .3));
+         }
+ 
+@@ -766,8 +774,11 @@
+                 : h < slowFrom ? slowRate
+                 : 3;
+             double ay = m.g + slowing + 1.2 * (-m.vy - want) - (m.vy < 0 ? drag : 0);
++            if (h < slowFrom)
++                sink = Math.Max(-4, Math.Min(4, sink + (-m.vy - want) * lastDt));
++            ay += .25 * sink;
+             if (h <= 0)
+-                ay = m.g - .8 * m.vy - .5 * h;
++                ay = m.g - .8 * m.vy - .5 * h + .25 * sink;
+             return Math.Max(.3 * m.g, ay);
+         }
+ 

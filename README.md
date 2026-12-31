@@ -53,6 +53,7 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoo
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
+| `starship-catch` | [1,000 simulated booster catches with real weather: how often it works and why it misses](starship-catch/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 
 Some notes mention a `release/` folder. Those are older test builds and aren't kept here.

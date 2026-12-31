@@ -139,6 +139,11 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Compares our numbers with webcast readings of Flights 11 to 16. Flight 16, where both ships were caught, is the one we follow. **[ours]**
 - KSP's own drag is about 2 to 3 times too high for the ship's re-entry and 3 to 4 times too low for the falling booster. This is calculated, not measured in the game.
 
+### How often the catch works: `starship-catch`
+
+- Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
+- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. It isn't in the mod and hasn't been flown in the game.
+
 ## 5. What has really been tried
 
 As of 2026-12-31. Update a row when the game's log shows it.
