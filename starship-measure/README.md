@@ -2,7 +2,7 @@
 
 Measures how close our Starship flights come to the real ones (accuracy) and how alike repeated flights are (precision). It compares three things: real flights, flights in KSP, and our simulator.
 
-State on 2026-12-31: the recorder has run in the game once, on Kerbin, and saved the whole flight. It missed Starship's crash in `landings.csv`. The version after that flight closes that gap and keeps every place. It builds, its sums pass their tests outside the game, and it hasn't been flown.
+State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among them Starship's first catch by the tower, with its place. Its handling of crashes and loose pieces was changed after the first flight and hasn't met a crash in the game since.
 
 ## The recorder (`plugin`, installs as `GameData/StarshipMeasure`)
 
@@ -19,7 +19,7 @@ State on 2026-12-31: the recorder has run in the game once, on Kerbin, and saved
 
 ## Results so far
 
-Miss is the root mean square difference in speed. Every real-Earth KSP figure rests on one flight, so KSP has no precision score yet. Two Kerbin climbs, each started by hand, matched within 0.2 % in speed and 12 m in height. Against the second one the Kerbin simulator is 3.7 % off.
+Miss is the root mean square difference in speed. Every real-Earth KSP figure rests on one flight, so KSP has no precision score yet. The first precision score is for the climb from Kerbin: three launches of the standard and refuelable Starship scatter by 2 km/h and 9 m after one minute, and 3 km/h and 19 m after 80 s (one standard deviation). Against the second of them the Kerbin simulator is 3.7 % off.
 
 | What | Compared with | Speed miss | Altitude miss | Kind |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 - From Flight 16's real separation, the simulator's landing burn lasts 47 s. The real one lasted 16 s.
 - The tower has caught Super Heavy twice in KSP: 0.44 and 0.46 m off centre, both at 0.6 m/s. A third catch gives a precision score.
 - Starship's first full flight home (2026-12-31, hud-9) came down short of the second tower, hovered at about 135 m until its fuel ran out, and crashed 330 m short at about 30 m/s. Its line in `landings.csv` was added by hand from the recording.
+- Starship's next flight home, a tanker with build hud-15 on the same day, was caught by the second tower at 0.75 m/s, 2.0 m short and 1.3 m left, with 3.7 t of fuel left. The arms accept up to 2.2 m by the autopilot's own measure, which read 2.2 m.
 
 ## The flight library (`library`)
 

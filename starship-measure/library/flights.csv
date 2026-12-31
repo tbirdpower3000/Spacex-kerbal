@@ -14,3 +14,12 @@ ksp-fd5f7882,2026-12-31 11:49:59,KSP,Kerbin,climb,Starship,hand,,hud-9,a2285c9c6
 ksp-bc1b1b7c,2026-12-31 11:51:25,KSP,Kerbin,climb,Starship,autopilot/hand,,hud-9,a2285c9c6a37,tracks/ksp-bc1b1b7c.csv,"by hand, then autopilot, to separation"
 ksp-7756afa5,2026-12-31 11:52:58,KSP,Kerbin,booster flight,Super Heavy,,,hud-9,a2285c9c6a37,tracks/ksp-7756afa5.csv,"caught by the tower, 0.46 m off centre; seconds from liftoff"
 ksp-536c1a0f,2026-12-31 11:58:36,KSP,Kerbin,ship flight,Starship,autopilot/hand,,hud-9,a2285c9c6a37,tracks/ksp-536c1a0f.csv,orbit and return on autopilot; hovered out of fuel 330 m short of the tower and crashed at about 30 m/s
+ksp-e7f89726,2026-12-31 12:19:59,KSP,Kerbin,climb,other,autopilot/hand,,hud-10,lights-1,tracks/ksp-e7f89726.csv,"space station test launched with Starship, to orbit"
+ksp-98e5f9db,2026-12-31 12:28:47,KSP,Kerbin,jet flight,F-104,hand,,hud-10,lights-1,tracks/ksp-98e5f9db.csv,"first F-104 flight, 40 s"
+ksp-eac92350,2026-12-31 12:32:53,KSP,Kerbin,climb,Starship,autopilot/hand,,hud-10,lights-1,tracks/ksp-eac92350.csv,refuelable Starship to orbit
+ksp-6d59e597,2026-12-31 12:36:55,KSP,Kerbin,climb,Starship,autopilot/hand,,hud-10,lights-1,tracks/ksp-6d59e597.csv,"tanker to orbit, launched from the space center"
+ksp-546aa483,2026-12-31 12:41:34,KSP,Kerbin,ship flight,Starship,hand,,hud-10,lights-1,tracks/ksp-546aa483.csv,tanker chasing the refuelable Starship; ran out of fuel
+ksp-3d97faf2,2026-12-31 13:00:51,KSP,Kerbin,ship flight,other,hand,,hud-10,lights-1,tracks/ksp-3d97faf2.csv,space station test in orbit
+ksp-69478b66,2026-12-31 13:15:12,KSP,Kerbin,ship flight,other,hand,,hud-14,lights-1,tracks/ksp-69478b66.csv,space station test in orbit
+ksp-9e3d3fe3,2026-12-31 13:35:47,KSP,Kerbin,climb,Starship,autopilot/hand,,hud-15,lights-1,tracks/ksp-9e3d3fe3.csv,"tanker to orbit, then automatic docking"
+ksp-858d9101,2026-12-31 13:53:39,KSP,Kerbin,ship flight,Starship,autopilot/hand,,hud-15,lights-1,tracks/ksp-858d9101.csv,"tanker moved 208 t to the other Starship, flew home and was caught by the second tower, 2.4 m off centre with 3.7 t left"

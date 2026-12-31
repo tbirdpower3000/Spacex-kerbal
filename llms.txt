@@ -7,11 +7,11 @@ Key facts, as of 2026-12-31:
 - Status: work in progress, with no numbered release yet. The files to install are in the repository's `ready-to-install` folder.
 - Game: KSP 1.12, the first game, not KSP 2. No other mods are needed. Real-Earth figures switch on if Real Solar System and Module Manager are installed.
 - Made with: Python scripts that write every model, texture, part setting and rocket file, and small C# plugins.
-- Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, twice, on autopilot; re-entry with the tiled side as heat shield; one launch on the real Earth. The flight recorder has saved one flight.
-- Loads in the game but not used in flight: tanker, depot, refueling ports and the Moon lander.
-- Checked outside the game only: launch windows for meeting a ship in orbit, Starship's catch by the tower, the Moon lander's automatic landing, the lights and the F-104.
+- Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, twice, on autopilot; Starship caught by them once, on autopilot; fuel moved from a tanker to another Starship in orbit; re-entry with the tiled side as heat shield; one launch on the real Earth. The flight recorder has saved a day of flights.
+- Loads in the game but not used in flight: depot and the Moon lander.
+- Checked outside the game only: launch windows for meeting a ship in orbit, the Moon lander's automatic landing, the lights and the F-104.
 - Also checked outside the game only: a fuel gauge that says whether the ship can dock, land or come home, and automatic saves before risky steps; and failure practice, which switches off engines or jams a flap when the player asks.
-- Not finished: Starship's own flight back to Starbase was flown once. It ran out of fuel near the tower and hit the ground at 29.5 m/s. Automatic docking was tried once and ran out of fuel before reaching the other ship. The corrected versions have not been flown.
+- Not finished: Starship's own flight back to Starbase was flown twice. It crashed near the tower the first time and was caught the second time, with 3.7 t of fuel left. Automatic docking ran out of fuel the first time. The second time it reached the port, and the ports latched after the game was loaded again.
 - Accuracy: main sizes are published figures. Smaller shapes are estimates from photos. The crew cabin, landing legs and steering thrusters are the project's own design. Weights and thrust on Kerbin are tuned for play and are not SpaceX data.
 - Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` and `flight-replay/flights.js` is by another author under the MIT licence, and the F-104 is based on a model from the GEO-VR project under Apache 2.0.
 
