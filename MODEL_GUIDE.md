@@ -55,7 +55,7 @@ Work in real metres with z up. The heat shield side of Starship is +x.
 
 ### Route B: start from a Blender model
 
-Best for planes and other curved shapes, or when a model already exists. Used for the F-104, which came from the GEO-VR project. See `f104/src/shape.py` (in its own pull request until merged).
+Best for planes and other curved shapes, or when a model already exists. Used for the F-104, which came from the GEO-VR project. See `f104/src/shape.py`.
 
 1. Run the model's own script to get its geometry. Don't change that script.
 2. Give every face to a part: cockpit, body, wing, flap. Cut the body just behind a panel line, where a seam looks natural.
