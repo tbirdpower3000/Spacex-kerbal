@@ -21,7 +21,7 @@ def ship(legs=1, arrays=1, cap=0, lift=None, z=0, booster=False):
     """lift: None = folded, or metres below the door"""
     T = (0, 0, z)
     for p in ("lander_nose", "lander_cabin", "lander_ring", "lander_tank", "lander_engine"): obj(getattr(ms, p), p, p, t=T)
-    obj(nose_cap, "lander_nose", "cap", lambda P: spin(P, np.array((-R_CAP, 0, CAP_Z)), np.array((0, 1., 0)), -115 * cap), t=T)
+    obj(nose_cap, "lander_nose", "cap", lambda P: spin(P, np.array((-R_CAP, 0, CAP_Z)), np.array((0, 1., 0)), -175 * cap), t=T)
     for a in ARRAYS: ax = np.array((-sin(radians(a)), cos(radians(a)), 0)); piv = np.array(pol(ARR_X, a, ARR_Z)); obj(lambda: solar_array(a), "lander_leg", f"arr{a}", lambda P: spin(P, piv, ax, -90 * arrays), t=T)
     for p, a, q in [("raptor_sl", a, pol(SSL_R, a, SSL_Z)) for a in (0, 120, 240)] + [("raptor_vac", a, pol(RVAC_R, a, RVAC_Z)) for a in (60, 180, 300)]: r.put(p, a, np.array(q) + T)
     pose = leg_pose(legs)

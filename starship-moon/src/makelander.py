@@ -28,7 +28,7 @@ def extras():
     keep = {"ModuleReactionWheel", "ModuleSAS", "ModuleDataTransmitter"}; nose = [x for x in k.EXTRA["ship_nose"] if x[0] == "MODULE" and dict(e for e in x[1] if len(e) == 2)["name"] in keep]
     k.EXTRA["lander_nose"] = [("vesselType", "Lander"), mod(("name", "ModuleCommand"), ("minimumCrew", 0), k.EC(.08)), ("RESOURCE", [("name", "ElectricCharge"), ("amount", 4000), ("maxAmount", 4000)])] + nose + [
         mod(("name", "ModuleGenerator"), ("isAlwaysActive", True), ("OUTPUT_RESOURCE", [("name", "ElectricCharge"), ("rate", 1)])),                                      # a trickle, so a ship left with its arrays shut can still wake up
-        mod(("name", "ModuleDockingNode"), ("referenceAttachNode", "top"), ("nodeType", "size1"), ("nodeTransformName", "dockingNode"), ("stagingEnabled", False)), swing("Nose cap", ["cap"], fl(CAP_TURN), 5)]
+        mod(("name", "ModuleDockingNode"), ("referenceAttachNode", "top"), ("nodeType", "size1"), ("nodeTransformName", "dockingNode"), ("stagingEnabled", False), ("captureRange", .3), ("captureMinFwdDot", .996)), swing("Nose cap", ["cap"], fl(CAP_TURN), 5)]
     k.EXTRA["lander_cabin"] = [("CrewCapacity", CREW), ("vesselType", "Lander"), ("INTERNAL", [("name", "MK3_CrewCab_Int")]), mod(("name", "ModuleCommand"), ("minimumCrew", 1)), mod(("name", "ModuleScienceContainer"), ("reviewActionName", "Review data"), ("storeActionName", "Store experiments"), ("evaOnlyStorage", True), ("storageRange", 2.0)),
         mod(("name", "ModuleMoonLift"), ("openAngle", fl(L_FOLD)), ("maxDrop", 40), ("floor", fl(DOOR_Z - S_TANK_TOP)), ("x0", fl(L_X)), ("x1", fl(L_X + LIFT[0])), ("half", fl(LIFT[1] / 2)))]
     prop = lambda n, r, g: ("PROPELLANT", [("name", n), ("ratio", r)] + ([("DrawGauge", True)] if g else [])); n = len(PODS) * NOZ
@@ -38,7 +38,8 @@ def extras():
     k.EXTRA["lander_leg"] = [mod(("name", "ModuleMoonLeg"), ("open", fl(-OPEN)), ("level", fl(LEG_DOWN)), ("time", 6))]
 PLUME = "Squad/FX/Monoprop_big"
 # our angles turn the other way in KSP, whose axes are mirrored
-CAP_TURN, ARRAY_TURN = 115, 90
+# at 175 the open cap lies below the port's face, so it clears a flat hull such as the crewed Starship's
+CAP_TURN, ARRAY_TURN = 175, 90
 def hinges(pid):
     """(name, pivot, axis, arrays, colliders) as muwrite wants them"""
     if pid == "lander_nose": b = box_col((-.8, -.8, CAP_Z + .55), (.8, .8, SHIP_H - .35)); return [("cap", (-R_CAP, 0, CAP_Z), (0, 1, 0), nose_cap().arrays(), [b])]

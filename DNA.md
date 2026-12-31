@@ -126,10 +126,18 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - Six Raptors, 18 small landing engines high on the hull, four seats, a lift, and no heat shield.
 - Filled up in Kerbin orbit, it lands on the Mun and gets back to Kerbin orbit with about 35 t left. Without refueling it only gets back to Mun orbit.
-- On the real Earth it can't bring its crew home. That needs a second ship, which is also NASA's plan.
+- On the real Earth it can't bring its crew home. That needs a second ship: the refuelable crewed Starship below. NASA's plan uses Orion.
+- Its nose cap swings right back (175 degrees), so it can dock against a flat hull.
 - It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
 - In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
+
+### Crewed Starship for Moon trips: `starship-crew`
+
+- The crewed Starship with the refueling socket and a crew docking port on the bare steel side of its nose cone, 40.4 m up. **[owner]** The port's place and shape are our choice. **[ours]** SpaceX is to put a docking assembly on a Version 3's nose cone for Artemis III.
+- The lander docks to it nose first, and crews cross without a spacewalk. Automatic docking does it from either ship and opens the lander's nose cap. In our simulator 300 of 300 worked. Not flown in KSP.
+- Coming back from the real Moon it must brake into low orbit on its engines before Fly home. Our heat sums give about 7,350 K for a straight return, and the steel takes 3,000 K. **[ours]**
+- Elon Musk's "6 to 8" refueling flights for a landing is the target. **[owner]** Our sums reach it with V4 tankers: 6 to land and climb back to low Moon orbit, against 12 with V3. That counts on SpaceX's planned 200 t a flight. Bringing the crew home in this ship takes 7 more (14 with V3). Topping up in a higher orbit saves none. `starship-crew/src/tankers.js` does the sums.
 
 ### Fuel gauge and autosaves: `starship-gauge`
 
@@ -149,7 +157,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
 - Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
-- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; about 26 when a second ship, which isn't built, brings the crew home to Earth.
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 27 when the crewed Starship brings the crew home to Earth.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
 ### F-104 Starfighter: `f104`
@@ -202,6 +210,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end |
 | Depot, Moon lander | Load in the game, not used in flight |
+| Crewed Starship that refuels, its crew port, docking it with the lander | Checked outside the game only |
 | Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. Then it backed off, and the ports caught only after the game was loaded again. That is fixed since, not flown yet |
 | Launch windows | Used once on Kerbin, in that same flight |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
@@ -218,7 +227,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**
 
-Open questions for the owner: which licence the mod gets (needed before listing it on a mod site), and whether to build a crewed Starship that can refuel, for real Moon trips.
+Open question for the owner: which licence the mod gets (needed before listing it on a mod site).
 
 ## 7. How we work
 

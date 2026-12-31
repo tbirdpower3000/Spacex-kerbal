@@ -31,27 +31,52 @@ namespace StarshipRefuel
         public void OnDestroy() { if (on) Release(); if (Docking.me == this) Docking.me = null; }
 
         // ---- who can dock with whom
-        static bool Ready(ModuleDockingNode n) { return n.nodeType == Kind && n.state == "Ready"; }
-        static void Genders(Vessel w, out bool probe, out bool socket)
+        // Fuel ports fit only the other sex. Crew ports (KSP's standard size: the Moon lander's nose, the crewed Starship's nose cone) all fit each other.
+        // Only our own crew ports count, because this guidance hasn't been tried on other ships' shapes.
+        const string Crew = "size1"; const int Probe = 1, Socket = 2, Hatch = 4;
+        static int Sort(ModuleDockingNode n, string part)
         {
-            probe = socket = false;
-            if (w.loaded) { foreach (Part p in w.parts) { var n = p.FindModuleImplementing<ModuleDockingNode>(); if (n != null && Ready(n)) { if (n.genderFemale) socket = true; else probe = true; } } return; }
+            if (n.nodeType == Kind) return n.genderFemale ? Socket : Probe;
+            return n.nodeType == Crew && part.StartsWith("Starship", StringComparison.Ordinal) ? Hatch : 0;
+        }
+        static bool Fits(int a, int b) { return (a & Probe) != 0 && (b & Socket) != 0 || (a & Socket) != 0 && (b & Probe) != 0 || (a & b & Hatch) != 0; }
+        static int Free(ModuleDockingNode n) { return n.state == "Ready" ? Sort(n, n.part.partInfo.name) : 0; }
+        static int Ports(Vessel w)
+        {
+            int f = 0;
+            if (w.loaded)
+            {
+                foreach (Part p in w.parts) { var n = p.FindModuleImplementing<ModuleDockingNode>(); if (n != null) f |= Free(n); }
+                return f;
+            }
             if (w.protoVessel != null) foreach (var s in w.protoVessel.protoPartSnapshots)
             {
-                if (s.partInfo == null || s.partInfo.partPrefab == null) continue; var n = s.partInfo.partPrefab.FindModuleImplementing<ModuleDockingNode>(); if (n == null || n.nodeType != Kind) continue;
-                var m = s.modules.Find(q => q.moduleName == "ModuleDockingNode"); string st = m == null ? null : m.moduleValues.GetValue("state"); if (st != null && st.StartsWith("Docked")) continue; if (n.genderFemale) socket = true; else probe = true;
+                if (s.partInfo == null || s.partInfo.partPrefab == null) continue;
+                var n = s.partInfo.partPrefab.FindModuleImplementing<ModuleDockingNode>(); if (n == null) continue;
+                var m = s.modules.Find(q => q.moduleName == "ModuleDockingNode"); string st = m == null ? null : m.moduleValues.GetValue("state");
+                if (st == null || !st.StartsWith("Docked")) f |= Sort(n, s.partInfo.name);
+            }
+            return f;
+        }
+        // The lander's port sits under its nose cap. The cap belongs to StarshipMoon.dll, so it is looked up by name.
+        static void Uncap(ModuleDockingNode n)
+        {
+            foreach (PartModule m in n.part.Modules)
+            {
+                if (m.moduleName != "ModuleMoonSwing" || m.Fields["wide"] == null || (bool)m.Fields.GetValue("wide")) continue;
+                m.Events["Swing"].Invoke(); Log("opening the nose cap of " + n.vessel.GetDisplayName());
             }
         }
         static bool Clean(Vessel w) { return Ship.InSpace(w) && w.situation == Vessel.Situations.ORBITING && w.orbit.PeR > w.mainBody.Radius + (w.mainBody.atmosphere ? w.mainBody.atmosphereDepth : 5000); }
         // The chosen target if there is one, else the nearest ship round the same world with a free port that fits
         internal static Vessel Find(Vessel v, bool pad = false)
         {
-            if (v == null || !v.loaded || !pad && !Clean(v)) return null; if (!pad && v.parts.Exists(x => x.partInfo.name.Contains("boost"))) return null; bool p, s, P, S; Genders(v, out p, out s); if (!p && !s) return null;
-            var t = FlightGlobals.fetch.VesselTarget; Vessel w = t == null ? null : t.GetVessel(); if (w != null && w != v) { if (w.mainBody != v.mainBody || !Clean(w)) return null; Genders(w, out P, out S); return p && S || s && P ? w : null; }
+            if (v == null || !v.loaded || !pad && !Clean(v)) return null; if (!pad && v.parts.Exists(x => x.partInfo.name.Contains("boost"))) return null; int own = Ports(v); if (own == 0) return null;
+            var t = FlightGlobals.fetch.VesselTarget; Vessel w = t == null ? null : t.GetVessel(); if (w != null && w != v) { if (w.mainBody != v.mainBody || !Clean(w)) return null; return Fits(own, Ports(w)) ? w : null; }
             Vessel best = null; double d = 1e99; foreach (Vessel q in FlightGlobals.Vessels)
             {
                 if (q == v || q.mainBody != v.mainBody || q.vesselType == VesselType.Debris || q.vesselType == VesselType.SpaceObject || q.vesselType == VesselType.EVA || q.vesselType == VesselType.Flag || !Clean(q)) continue;
-                double e = (q.GetWorldPos3D() - v.GetWorldPos3D()).magnitude; if (e >= d) continue; Genders(q, out P, out S); if (p && S || s && P) { d = e; best = q; }
+                double e = (q.GetWorldPos3D() - v.GetWorldPos3D()).magnitude; if (e >= d) continue; if (Fits(own, Ports(q))) { d = e; best = q; }
             }
             return best;
         }
@@ -89,9 +114,19 @@ namespace StarshipRefuel
         }
 
         // a game saved while docking was on comes back with the thrusters turned down: put them right
+        // crew ports have no refueling module to make them ready after launch (see ModuleRefuelPort.Mend)
+        static void Prepare()
+        {
+            foreach (Vessel x in FlightGlobals.VesselsLoaded) foreach (Part p in x.parts)
+            {
+                var n = p.FindModuleImplementing<ModuleDockingNode>();
+                if (n != null && n.nodeTypes.Count == 0 && Sort(n, p.partInfo.name) == Hatch) ModuleRefuelPort.Mend(n);
+            }
+        }
         float mended; public void Update()
         {
-            if (on || Time.time - mended < 1 && Time.time >= mended) return; mended = Time.time; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } if (own < 0) return;
+            if (Time.time - mended < 1 && Time.time >= mended) return; mended = Time.time; Prepare();
+            if (on) return; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } if (own < 0) return;
             foreach (var r in w.FindPartModulesImplementing<ModuleRCS>()) { r.thrustPercentage = own; r.enablePitch = r.enableYaw = r.enableRoll = true; } Log("thrusters put back to " + own.ToString("F0") + " % after loading");
         }
 
@@ -141,8 +176,8 @@ namespace StarshipRefuel
         // the pair of free ports that needs the shortest trip
         bool Choose()
         {
-            mine = theirs = null; double best = 1e99; foreach (Part p in v.parts) { var a = p.FindModuleImplementing<ModuleDockingNode>(); if (a == null || !Ready(a) || a.nodeTransform == null) continue; foreach (Part q in it.parts) { var b = q.FindModuleImplementing<ModuleDockingNode>(); if (b == null || !Ready(b) || b.nodeTransform == null || a.genderFemale == b.genderFemale) continue; double d = (b.nodeTransform.position + b.nodeTransform.forward * 75 - v.CoM).magnitude; if (d < best) { best = d; mine = a; theirs = b; } } }
-            if (mine == null) return false; foreach (var n in new[] { mine, theirs }) if (!pull.ContainsKey(n)) { pull[n] = new Vector2(n.acquireForce, n.acquireTorque); n.acquireForce = 2; n.acquireTorque = 5; }      // so the thrusters, not the ports' magnets, bring the ships together
+            mine = theirs = null; double best = 1e99; foreach (Part p in v.parts) { var a = p.FindModuleImplementing<ModuleDockingNode>(); if (a == null || Free(a) == 0 || a.nodeTransform == null) continue; foreach (Part q in it.parts) { var b = q.FindModuleImplementing<ModuleDockingNode>(); if (b == null || b.nodeTransform == null || !Fits(Free(a), Free(b))) continue; double d = (b.nodeTransform.position + b.nodeTransform.forward * 75 - v.CoM).magnitude; if (d < best) { best = d; mine = a; theirs = b; } } }
+            if (mine == null) return false; Uncap(mine); Uncap(theirs); foreach (var n in new[] { mine, theirs }) if (!pull.ContainsKey(n)) { pull[n] = new Vector2(n.acquireForce, n.acquireTorque); n.acquireForce = 2; n.acquireTorque = 5; }      // so the thrusters, not the ports' magnets, bring the ships together
             Log("ports " + mine.part.partInfo.name + " and " + theirs.part.partInfo.name); return true;
         }
 

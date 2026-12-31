@@ -28,7 +28,7 @@ const LAND = [100 * 6 * 3, 325];                                             // 
 const PORT = .5, THRUSTERS = .2, CARGO = 100, GAS = 1.0111, FLOW = .15, SETTLE = 948;       // refueling port and four thrusters, t; tanker section, t; gas lost pushing the rest; t/s; s of settling
 
 function raptors(w) { const s = w.sl, v = w.vac, sv = s.sl * s.isp[0] / s.isp[1], F = 3 * (sv + v.vac); return { F, isp: F / (3 * sv / s.isp[0] + 3 * v.vac / v.isp[0]) }; }
-function dry(w, kind) { if (kind === "lander") { const m = w.lander; return m.nose + m.cabin + m.ring + m.tank + m.engine + 4 * m.leg + 3 * (w.sl.mass + w.vac.mass) + PORT + THRUSTERS; } return w.shipDry + THRUSTERS + (kind === "crew" ? 0 : PORT); }
+function dry(w, kind) { if (kind === "lander") { const m = w.lander; return m.nose + m.cabin + m.ring + m.tank + m.engine + 4 * m.leg + 3 * (w.sl.mass + w.vac.mass) + PORT + THRUSTERS; } return w.shipDry + THRUSTERS + PORT + (kind === "crew" ? PORT : 0); }      // crew: Starship V3 Crewed Refuelable, with a crew port as well (starship-crew)
 /** fuel left in the parking orbit after launch; up: everything the ship weighs at liftoff */
 function toOrbit(w, up) { const ib = w.sl.isp[1] * .3 + w.sl.isp[0] * .7, full = up + w.boostDry + w.boost, dv1 = G0 * ib * log(full / (full - w.boost + w.back)); return up / exp((w.need - dv1) / G0 / raptors(w).isp); }
 const burnt = (m, dv, isp) => m - m / exp(dv / G0 / isp);
@@ -166,7 +166,7 @@ function run(q, nLander, nCrew) {
   const lowP = 2 * PI * sqrt((w.mr + w.low) ** 3 / w.mm), name = "Moon Lander"; let ok = true, crewNeeds = 0;
   const L = make("lander", name, "lander", q.cargo); prep(L, nLander, "l-"); ok = toMoon(L, "l-"); let C = null;
   if (two && ok) {
-    C = make("crew", "crew Starship", "ship", 0); crewNeeds = w.keep; const wait0 = t; t += 3600; prep(C, nCrew, "c-"); ok = toMoon(C, "c-");
+    C = make("crew", "crew Starship", "crew", 0); crewNeeds = w.keep; const wait0 = t; t += 3600; prep(C, nCrew, "c-"); ok = toMoon(C, "c-");
     if (ok) { L.fuel -= boil(L, t - wait0); step(C, { id: "c-dock", act: "dock", title: "Dock with the Moon Lander, crew moves across", start: t + lowP, end: t + lowP + 7200, dv: 60, use: burn(C, 60), state: PAPER }); }
   }
   if (ok) {
@@ -179,7 +179,7 @@ function run(q, nLander, nCrew) {
         const go = t + lowP / 2, h = homeward(k, go); step(s, { id: tag + "home", act: "home", title: `Burn for ${w.planet}`, start: go, end: go + 60, dv: h.dv, use: burn(s, h.dv), state: PAPER });
         const arr = max(t, go + h.T); s.fuel -= boil(s, arr - t); step(s, { id: tag + "brake", act: "brake", title: `Brake into orbit of ${w.planet}, engines only`, start: arr, end: arr + 120, dv: h.brake, use: burn(s, h.brake), state: PAPER }); s.orbit = h.orbit(t);
         if (!two) {
-          C = make("ride", "Starship V3 Crewed", "crew", 0); C.fuel = toOrbit(w, C.dry + C.cap) - C.dry; const win = launchWindow(k, s.orbit, t + 600), use = burn(C, win.dv + 15), meet = win.t + w.climb + 2400 + win.hours * 3600;
+          C = make("ride", "Starship V3 Crewed Refuelable", "crew", 0); C.fuel = toOrbit(w, C.dry + C.cap) - C.dry; const win = launchWindow(k, s.orbit, t + 600), use = burn(C, win.dv + 15), meet = win.t + w.climb + 2400 + win.hours * 3600;
           step(C, { id: "r-meet", act: "ride", title: "Launch a crewed Starship and meet the lander", start: win.t, end: meet, dv: win.dv, use, state: PAPER, win }); C.low = 1e9;
         } else C.low = min(C.low, C.fuel);
         const T = 2 * PI * sqrt((w.r + w.park) ** 3 / w.mu); step(C, { id: "r-down", act: "down", title: `Fly home to Starbase`, start: t + 1800, end: t + 1800 + T * 1.2, dv: 0, use: 0, state: SIM, count: false });
