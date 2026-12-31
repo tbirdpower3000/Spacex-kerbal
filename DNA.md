@@ -171,7 +171,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - A recorder plugin saves every flight and landing, and only watches. **[ours]**
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb (one flight, partly by hand), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
-- Two Kerbin climbs, each started by hand, matched within 0.2 % in speed.
+- Three Kerbin climbs scatter by 2 km/h and 9 m after one minute (one standard deviation). That is our first precision score.
 - Every landing, catch, crash and big loose piece is kept with its coordinates and its miss (long or short, left or right), to correct the autopilot's aim. **[owner]**
 - The flight library (`library/`) keeps every flight with its score and only grows.
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** Works in the simulator. In build hud-10, not flown yet.
@@ -189,13 +189,13 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Crewed version | Flown |
 | Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, 0.44 and 0.46 m off centre, the second at 0.6 m/s with 42 t of fuel left |
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
-| Starship's flight home from orbit on autopilot | Flown once on Kerbin. It worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. The burn has been corrected since, not flown yet |
-| Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
-| Flight recorder | Saved one whole flight on Kerbin. Its fix for missed crashes, and the coordinates of landings and crashes, haven't been flown |
+| Starship's flight home from orbit on autopilot | Flown twice on Kerbin. The first (build hud-9) worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. With the corrected burn (hud-15) the second was caught by the second tower |
+| Starship's catch by the arms | Flown on Kerbin, one catch: 0.75 m/s, 2.4 m off centre, 3.7 t of fuel left, no parts lost. A soft landing on the ground is checked outside the game only |
+| Flight recorder | Saved a day of flights on Kerbin, with the place of Starship's catch. Its corrected handling of crashes and loose pieces hasn't met one yet |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end |
 | Depot, Moon lander | Load in the game, not used in flight |
-| Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. The ports caught only after the game was saved and loaded. That is fixed since, not flown yet |
+| Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. Then it backed off, and the ports caught only after the game was loaded again. That is fixed since, not flown yet |
 | Launch windows | Used once on Kerbin, in that same flight |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
@@ -206,7 +206,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
 2. Next version: Starship V4. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown once and ended in a crash. The catch by the tower's arms works in our simulator only. **[ours]**
+3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**

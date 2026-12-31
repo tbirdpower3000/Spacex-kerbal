@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches by the tower, one launch on the real Earth, and an automatic docking with 208 t of fuel moved to another Starship. Checked outside the game only: Starship's catch by the tower, the Moon lander's automatic landing, the lights and the F-104. Starship's own flight back from orbit has been flown once and crashed near the tower. After the docking, the ports caught only once the game was saved and loaded. The fixes for both haven't been flown. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches and one Starship catch by the tower, refueling between two Starships in orbit, and one launch on the real Earth. Checked outside the game only: the Moon lander's automatic landing, the lights and the F-104. Starship's own flight back from orbit crashed near the tower the first time and was caught the second time, with little fuel left. Automatic docking ran out of fuel the first time. The second time, after a launch at the right moment, it reached the port by itself, but the ports caught only after the game was loaded again. That is fixed since, not flown yet. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
@@ -54,7 +54,7 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoo
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
-| `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has saved one flight in the game so far |
+| `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has saved a day of flights in the game |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `flight-replay` | [Web page that plays KSP flights next to the real Flight 16](flight-replay/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
