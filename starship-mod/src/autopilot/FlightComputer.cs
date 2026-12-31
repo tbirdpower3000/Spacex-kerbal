@@ -153,7 +153,7 @@ namespace StarshipAutopilot
         {
             if (s.low3 < .95 * sound)
                 return "a landing engine is out";
-            if (nav.Blind)
+            if (nav.Astray)
                 return "its readings can't be trusted";
             return health.leak ? "it is losing fuel" : "";
         }
@@ -297,7 +297,7 @@ namespace StarshipAutopilot
 
         string Warn(Flight s)
         {
-            if (nav.Blind)
+            if (nav.Astray)
                 return "Flying on its own reckoning: " + nav.fault + ".";
             if (s.prop <= 0 && s.throttle > .1 && !s.ground && !s.booster)
                 return "No fuel reading.";

@@ -59,10 +59,10 @@ namespace StarshipAutopilot
         }
 
         /// The controls that turn the ship by "error". most: the turning force there is on each steering axis, kN m.
-        public static void Steer(Vessel v, FlightCtrlState c, V3 error, Vector3 most)
+        public static void Steer(Vessel v, FlightCtrlState c, Tensor inertia, V3 error, Vector3 most)
         {
             V3 e = In(v.ReferenceTransform, U.F(error)),
-                k = TensorSteering.Command(e, U.V((Vector3d)v.angularVelocity), Inertia(v), U.V((Vector3d)most));
+                k = TensorSteering.Command(e, U.V((Vector3d)v.angularVelocity), inertia, U.V((Vector3d)most));
             c.pitch = -(float)k.x;
             c.roll = -(float)k.y;
             c.yaw = -(float)k.z;

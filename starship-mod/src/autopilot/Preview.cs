@@ -91,11 +91,11 @@ static class P
                              outer = 1,
                              rim = 1,
                              status = "Will return to the Starbase tower",
-                             path = "Mass 2,102 t, climbing at 33°",
+                             path = "Mass 2,102 t, path +33.0°, hdg 92°",
                              air = "Drag 1.8 MN, expected 1.8 (+3 %)" };
         q.ship = new Side { name = "STARSHIP", there = true, here = true, speed = 1104,
                             height = 30100,    fuel = 450,   full = 450,  status = "You're flying" };
-        q.ship.path = "Mass 650 t, climbing at 33°";
+        q.ship.path = "Mass 650 t, path +33.0°, hdg 92°";
         put(q);
         return q;
     }
@@ -125,7 +125,7 @@ static class P
         foreach (var k in new[] { "33", "13", "3", "Off" })
             q.keys.Add(new Press(k, no, k == "13"));
         q.keys.Add(new Press("Back to ship", no));
-        q.boost.path = "Mass 290 t, falling at 86°";
+        q.boost.path = "Mass 290 t, path -86.0°";
         q.boost.air = "Drag 2.2 MN, expected 2.4 (-6 %)";
         q.plan = "";
         put(q);
@@ -156,7 +156,7 @@ static class P
         q.foot = "You have full control. Turn Starship's autopilot on at any time, and touch any flight key to take over again.";
         foreach (var k in new[] { "6", "3", "Off" })
             q.keys.Add(new Press(k, no, k == "Off"));
-        q.ship.path = "Mass 250 t, falling at 89°";
+        q.ship.path = "Mass 250 t, path -89.0°, hdg 91°";
         q.ship.air = "Drag 2.4 MN, expected 1.8 (+33 %)";
         q.ship.airOff = true;
         q.plan = "";
@@ -172,7 +172,7 @@ static class P
         q.ship.speed = 5210;
         q.ship.height = 148000;
         q.ship.fuel = 391;
-        q.ship.path = "Mass 511 t, climbing at 2°";
+        q.ship.path = "Mass 511 t, path +2.0°, hdg 94°";
         q.ship.air = "";
         q.ship.auto = true;
         q.ship.status = "Autopilot is flying";
@@ -196,7 +196,7 @@ static class P
     }
     static void Orbit(Panel q)
     {
-        q.ship.path = "Mass 338 t, level";
+        q.ship.path = "Mass 338 t, path 0.0°, hdg 95°";
         q.keys.Clear();
         q.alert = false;
         q.ship.speed = 2043;
@@ -230,8 +230,9 @@ static class P
     }
     static void Home(Panel q)
     {
-        q.ship.path = "Mass 330 t, falling at 3°";
+        q.ship.path = "Mass 330 t, path -3.0°, hdg 97°";
         q.ship.air = "Drag 0.9 MN, expected 0.9 (-2 %)";
+        q.plan = "620 km to go, 12.4 km to the right. Aiming beside the tower first.";
         q.ship.airOff = false;
         q.keys.Clear();
         q.aim = true;

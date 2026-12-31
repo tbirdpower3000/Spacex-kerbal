@@ -46,7 +46,9 @@ static partial class Tests
             for (int up = -90; up <= 90; up += 30)
             for (int h = 0; h < 360; h += 45)
             {
-                var s = new Spherical { radius = 7e6, latitude = la * Deg, longitude = lo * Deg, speed = 7800, climb = up * Deg, heading = h * Deg };
+                var s = new Spherical { radius = 7e6, latitude = la * Deg, longitude = lo * Deg, speed = 7800 };
+                s.climb = up * Deg;
+                s.heading = h * Deg;
                 V3 r,
                     v;
                 g.Back(s, out r, out v);
@@ -75,7 +77,8 @@ static partial class Tests
         Near("FS-50", "both are the same place, m", (r - new V3(-7e6, 0, 0)).Mag, 0, 1e-6);
         Spherical up = g.From(new V3(7e6, 0, 0), new V3(50, 0, 0)),
             down = g.From(new V3(7e6, 0, 0), new V3(-50, 0, 0));
-        Is("FS-50", "straight up is 90 degrees, straight down -90", Math.Abs(up.climb / Deg - 90) < 1e-9 && Math.Abs(down.climb / Deg + 90) < 1e-9, "");
+        Is("FS-50", "straight up is 90 degrees, straight down -90",
+            Math.Abs(up.climb / Deg - 90) < 1e-9 && Math.Abs(down.climb / Deg + 90) < 1e-9, "");
         Is("FS-50", "with no heading, and none made up", up.heading.Equals(0) && down.heading.Equals(0), "");
         Spherical still = g.From(new V3(7e6, 0, 0), new V3(0, 0, 0));
         Is("FS-50", "standing still gives no bad number", !double.IsNaN(still.climb) && !double.IsNaN(still.heading), "");
@@ -203,8 +206,10 @@ static partial class Tests
         double beside = V3.Dot(at - goal, g.ret.away),
             off = (goal.Unit * at.Mag - at).Off(goal.Unit).Mag;
         double end = (s.r - goal).Off(goal.Unit).Mag;
-        Is("FS-51", "while it steers with its lift, it would come down beside the tower on the open side", beside > 300 && off < 800, beside.ToString("F0") + " m, " + off.ToString("F0") + " m off");
+        Is("FS-51", "while it steers with its lift, it would come down beside the tower on the open side",
+            beside > 300 && off < 800, beside.ToString("F0") + " m, " + off.ToString("F0") + " m off");
         Is("FS-51", "it goes for the tower only when it falls flat, under 480 m/s", g.ret.narrow && !early && first < 490, first.ToString("F0") + " m/s");
-        Is("FS-51", "and is over the tower's arms for the last 150 m", end < 30 && s.prop > 5, end.ToString("F0") + " m off, " + s.prop.ToString("F0") + " t left");
+        string how = end.ToString("F0") + " m off, " + s.prop.ToString("F0") + " t left";
+        Is("FS-51", "and is over the tower's arms for the last 150 m", end < 30 && s.prop > 5, how);
     }
 }

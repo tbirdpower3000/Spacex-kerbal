@@ -11,6 +11,7 @@ namespace StarshipAutopilot
     {
         public const double Longest = 1.5; // s it may fly on its own reckoning. Our own choice
         const double Hardest = 150; // m/s2: no push, air or bump the ship survives is harder. Our own choice
+        const double Hiccup = .25; // s: when the game moves its axes a single step may not fit. Our own choice
         const double Slack = 2; // m of room for rounding
         const double Gap = .5; // s: after a longer pause, such as time warp, it starts afresh
         const int Agree = 5; // readings in a row that fit each other, though not the reckoning, that make it start afresh
@@ -35,10 +36,10 @@ namespace StarshipAutopilot
             this.w = w;
         }
 
-        /// True while it flies on its own reckoning.
-        public bool Blind
+        /// Its readings have been bad for longer than a hiccup of the game: worth a warning.
+        public bool Astray
         {
-            get { return blind > 0; }
+            get { return blind > Hiccup; }
         }
 
         /// Checks one reading and puts the reckoning in its place if it can't be true. dt: s since the last one.

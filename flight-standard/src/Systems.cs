@@ -389,9 +389,14 @@ static partial class Tests
         f = s.Told(s.Height, .02);
         Is("FS-49", "one with a dead landing engine may not", c.NoCatch(f) != "", c.NoCatch(f));
         s.fault = new Fault();
-        f = s.Told(s.Height, .02);
-        f.r = new V3(double.NaN, 0, 0);
-        c.Step(g, ref f);
+        for (int i = 1; i < 20; i++)
+        {
+            f = s.Told(s.Height, i * .02);
+            f.r = new V3(double.NaN, 0, 0);
+            c.Step(g, ref f);
+            if (i == 2)
+                Is("FS-49", "a single bad step is no reason to turn away", c.NoCatch(f) == "", c.NoCatch(f));
+        }
         Is("FS-49", "nor one whose readings are bad", c.NoCatch(f) != "", c.NoCatch(f));
     }
 
