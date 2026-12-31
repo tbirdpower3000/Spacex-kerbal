@@ -125,7 +125,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb (one flight, partly by hand), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
 - The flight library (`library/`) keeps every flight with its score and only grows.
-- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. **Not applied:** it waits for the owner.
+- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** Works in the simulator, not in the game yet.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
 
