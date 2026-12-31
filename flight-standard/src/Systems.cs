@@ -17,6 +17,8 @@ static partial class Tests
         NormalClimbs();
         LowerOrbit();
         NoOrbit();
+        GoForCatch();
+        OtherCores();
     }
 
     // ---- tensors against exact answers
@@ -251,13 +253,13 @@ static partial class Tests
         public double left; // t
         public double speed; // m/s at the ground
         public double low; // lowest point of the orbit, m
-        public Forecast first; // the first look ahead
+        public Forecast first = new Forecast(); // the first look ahead
         public string warned = ""; // the first warning
         public FlightComputer computer;
     }
 
     /// From separation to orbit or the ground. sl, vac: dead engines, one bit each. fuel: share of a full load.
-    static Climbed AfterSeparation(bool earth, double cargo, int sl, int vac, double fuel, bool helped)
+    static Climbed AfterSeparation(bool earth, double cargo, int sl, int vac, double fuel, bool helped, bool cores = false)
     {
         const double dt = .02;
         World w = Worlds.Get(earth);
@@ -273,6 +275,7 @@ static partial class Tests
         s.nose = s.v.Unit;
         var g = new ShipGuide(w, up * w.radius);
         var c = new Climbed { computer = new FlightComputer(w) };
+        c.computer.work.atOnce = !cores; // the flight here runs far faster than the clock
         Flight f = s.Told(s.Height, 0);
         f.booster = true;
         c.computer.Step(g, ref f);
@@ -283,6 +286,8 @@ static partial class Tests
             f = s.Told(s.Height, t);
             if (helped)
                 c.computer.Step(g, ref f);
+            while (c.computer.work.Busy && !c.computer.work.Finished)
+                System.Threading.Thread.Sleep(0); // as long as the real flight would leave it
             o = g.Go(f);
             Look(c, t);
             Finish(c, g, s, o);
@@ -368,6 +373,61 @@ static partial class Tests
         );
         for (int i = 0; i < what.Length; i++)
             Down(what[i], flown[2 * i], flown[2 * i + 1]);
+    }
+
+    static void GoForCatch()
+    {
+        World w = Worlds.Get(false);
+        var s = new ShipBody(false, 20, 100) { r = new V3(w.radius + 90e3, 0, 0), v = new V3(0, 2000, 0), nose = new V3(0, 1, 0), belly = new V3(0, 0, 1) };
+        var c = new FlightComputer(w);
+        var g = new ShipGuide(w, s.r);
+        Flight f = s.Told(s.Height, 0);
+        c.Step(g, ref f);
+        Is("FS-49", "a healthy ship may come to the tower", c.NoCatch(f) == "", c.NoCatch(f));
+        s.fault = new Fault { sl = 1, on = true };
+        f = s.Told(s.Height, .02);
+        Is("FS-49", "one with a dead landing engine may not", c.NoCatch(f) != "", c.NoCatch(f));
+        s.fault = new Fault();
+        f = s.Told(s.Height, .02);
+        f.r = new V3(double.NaN, 0, 0);
+        c.Step(g, ref f);
+        Is("FS-49", "nor one whose readings are bad", c.NoCatch(f) != "", c.NoCatch(f));
+    }
+
+    // ---- other cores
+
+    static string[] Late(Background<string> work, params Func<string>[] parts)
+    {
+        work.Ask(10, parts);
+        for (int i = 0; i < 2000 && !work.Finished; i++)
+            System.Threading.Thread.Sleep(1);
+        return work.Take(10.6);
+    }
+
+    static void OtherCores()
+    {
+        foreach (int dead in new[] { 0, 7 })
+        {
+            Climbed here = AfterSeparation(true, 20, dead, 0, .5, true),
+                cores = AfterSeparation(true, 20, dead, 0, .5, true, true);
+            string what = "on other cores the flight is the same to the last bit, dead engines " + dead;
+            bool same = here.left.Equals(cores.left) && here.speed.Equals(cores.speed) && here.computer.plan == cores.computer.plan;
+            Is("FS-48", what, same, Tell(cores));
+        }
+        var work = new Background<string>();
+        int main = System.Threading.Thread.CurrentThread.ManagedThreadId,
+            worker = main;
+        string[] got = Late(work, () => "a", () => "b", () => (worker = System.Threading.Thread.CurrentThread.ManagedThreadId) + "");
+        Is("FS-48", "answers come in the order of the parts", got != null && got[0] == "a" && got[1] == "b", "");
+        Is("FS-48", "the work is not done on the game's own thread", worker != main, "");
+        got = Late(work, () => "a", () => { throw new InvalidOperationException("broken on purpose"); });
+        Is("FS-48", "a calculation that breaks gives no answer, and says so", got == null && work.fault.Contains("on purpose"), work.fault);
+        work.Ask(20, new Func<string>[] { () => { System.Threading.Thread.Sleep(50); return "slow"; } });
+        Is("FS-48", "one that isn't ready holds nothing up", work.Take(20.6) == null && work.Busy, "");
+        Is("FS-48", "one that comes too late is dropped", work.Take(24) == null && !work.Busy && work.fault != "", work.fault);
+        work.Ask(30, new Func<string>[] { () => "early" });
+        Is("FS-48", "an answer is not used before its time", work.Take(30.2) == null && work.Busy, "");
+        Is("FS-48", "nor after a saved game went back in time", work.Take(12) == null && !work.Busy, "");
     }
 
     static void Down(string what, Climbed plain, Climbed c)

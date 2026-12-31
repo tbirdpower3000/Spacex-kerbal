@@ -99,8 +99,11 @@ namespace StarshipAutopilot
         public string Say()
         {
             var c = System.Globalization.CultureInfo.InvariantCulture;
+            bool big = Math.Max(actual, expected) >= 1000;
+            double unit = big ? 1000 : 1;
+            string form = big ? "Drag {0:F1} MN, expected {1:F1} ({2:+0;-0;0} %)" : "Drag {0:F0} kN, expected {1:F0} ({2:+0;-0;0} %)";
             return live
-                ? string.Format(c, "Drag {0:F0} kN, expected {1:F0} kN ({2:+0;-0;0} %)", actual, expected, Error)
+                ? string.Format(c, form, actual / unit, expected / unit, Error)
                 : "";
         }
     }

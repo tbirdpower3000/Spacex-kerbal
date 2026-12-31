@@ -1,4 +1,4 @@
-// Starship's flight computer: it sits above the guidance and asks, once a second, whether the plan still works with the
+// Starship's flight computer: it sits above the guidance and asks about once a second whether the plan still works with the
 // mass, speed, flight path and push the ship really has. It flies the rest of the climb ahead with the same guidance
 // and compares the fuel left at the end with what the landing needs.
 // The choices are the Space Shuttle's, in the same order of liking: the planned orbit, a lower orbit ("abort to
@@ -18,8 +18,9 @@ namespace StarshipAutopilot
     }
 
     /// How a flight ahead ended.
-    public struct Forecast
+    public class Forecast
     {
+        public double height; // of the orbit it aimed for, m
         public bool orbit; // it got there
         public double left; // fuel left then, t
         public double time; // s from now
@@ -30,6 +31,15 @@ namespace StarshipAutopilot
         const double Longest = 3000; // s it looks ahead
         const double TurnRate = .07; // rad/s the ship turns at, as in our test flights
         const double Side = 40; // m2 of drag, nose first
+
+        /// A copy of the climb that nothing else changes, for flying ahead on another core.
+        public static Climb Apart(Climb now)
+        {
+            Climb c = now.Copy();
+            World w = now.w;
+            c.w = new World { mu = w.mu, radius = w.radius, top = w.top, spin = w.spin, air = w.air };
+            return c;
+        }
 
         /// Flies the climb to its end from this moment. power: share of the push that is really there. loss: fuel that
         /// leaks away, t/s.
@@ -53,7 +63,7 @@ namespace StarshipAutopilot
                     dt = c.leg == Leg.Insert && c.togo < 12 ? .25 : 1;
                 Order o = c.Step(r, v, m, F, s.ve, false);
                 if (c.leg == Leg.Orbit)
-                    return new Forecast { orbit = true, left = prop, time = t };
+                    return new Forecast { height = orbit, orbit = true, left = prop, time = t };
                 if (r.Mag - w.radius < .3 * w.top && V3.Dot(v, r) < 0)
                     break;
                 nose = Toward(nose, o.nose, TurnRate * dt);
@@ -66,7 +76,7 @@ namespace StarshipAutopilot
                 c.Drift(dt);
                 t += dt;
             }
-            return new Forecast { left = Math.Max(0, prop), time = t };
+            return new Forecast { height = orbit, left = Math.Max(0, prop), time = t };
         }
 
         static V3 Toward(V3 nose, V3 want, double most)
@@ -83,7 +93,9 @@ namespace StarshipAutopilot
         const double Settle = 5; // s after separation before it judges
         const double Every = 1; // s between two looks ahead
         const int Sure = 3; // looks in a row that have to agree before the plan changes
-        const double Low = 1.15; // the lower orbit, times the height of the air
+        const double Low = 1.15; // the lowest orbit, times the height of the air
+        const int Orbits = 5; // orbits it tries at once: the planned one down to the lowest, evenly spread
+        const double Spare = 3; // t of fuel to spare before it calls a lower orbit good
         const double Upright = 1.5; // push over weight on the ground that it gets rid of fuel for
 
         /// Fuel thrown out through the engines when the ship is too heavy to land, t/s: about what all six burn. The
@@ -94,11 +106,14 @@ namespace StarshipAutopilot
         public readonly Health health;
         public readonly DragWatch air;
         public Plan plan = Plan.Orbit;
-        public Forecast ahead; // the last look ahead, on the plan that's flown now
+        public Forecast ahead = new Forecast(); // the last look ahead, on the plan that's flown now
         public double keep; // fuel the landing needs, t
         public bool dump; // throw fuel out now
         public string say = ""; // the plan in words, for the panel and the log
         public string warning = ""; // what is wrong; empty while all is well
+        public readonly Background<Forecast> work = new Background<Forecast>();
+        Flight asked; // the ship when the last look ahead started
+        double sound; // push of the three landing engines at the ground when they all worked, kN
         readonly World w;
         double clock = -1; // time of the last step, s
         double alone; // s since separation
@@ -122,6 +137,7 @@ namespace StarshipAutopilot
             nav.Check(ref s.r, ref s.v, ref s.nose, dt);
             if (Check.Reading(s, w) != null)
                 return; // Guard.cs deals with it
+            sound = Math.Max(sound, s.low3);
             double area = DragWatch.ShipArea(s.nose, s.v, air.Mach(s.r, s.v), air.Pressure(s.r, s.v), s.Size);
             air.Watch(s.r, s.v, s.mass, s.nose * (s.thrust * s.throttle), area, dt);
             if (s.booster || s.ground)
@@ -131,6 +147,17 @@ namespace StarshipAutopilot
             warning = Warn(s);
         }
 
+        /// Go or no-go for the tower: why the ship shouldn't come to the arms, or empty. SpaceX's booster goes to the
+        /// water unless ship and tower are healthy; ours goes to the bare ground beside the towers.
+        public string NoCatch(Flight s)
+        {
+            if (s.low3 < .95 * sound)
+                return "a landing engine is out";
+            if (nav.Blind)
+                return "its readings can't be trusted";
+            return health.leak ? "it is losing fuel" : "";
+        }
+
         void Reset(Flight s)
         {
             health.Restart(s);
@@ -138,6 +165,7 @@ namespace StarshipAutopilot
             plan = wish = Plan.Orbit;
             alone = next = 0;
             dump = false;
+            work.Drop();
             votes = 0;
             say = "";
         }
@@ -154,8 +182,11 @@ namespace StarshipAutopilot
             }
             if (!Climbing(g) || s.prop <= 0)
                 return;
+            Forecast[] looks = work.Take(s.time);
+            if (looks != null)
+                Judge(g, looks);
             next -= dt;
-            if (alone < Settle || next > 0)
+            if (alone < Settle || next > 0 || work.Busy)
                 return;
             next = Every;
             Look(g, s);
@@ -166,50 +197,68 @@ namespace StarshipAutopilot
             return g.climb != null && !g.home && !g.landing && g.ret == null && g.climb.leg < Leg.Orbit;
         }
 
-        /// Looks ahead and votes. A plan only ever gets more careful, and only after three looks that agree.
+        /// Starts a look ahead for every orbit it could still choose, each on its own core.
         void Look(ShipGuide g, Flight s)
         {
-            double orbit;
-            Plan best = Choose(g, s, out orbit);
+            asked = s;
+            double now = g.climb.orbit,
+                least = Math.Min(now, Low * w.top),
+                power = health.power,
+                loss = health.loss;
+            var parts = new Func<Forecast>[Orbits];
+            for (int i = 0; i < Orbits; i++)
+            {
+                double orbit = now + (least - now) * i / (Orbits - 1);
+                Climb c = Ahead.Apart(g.climb);
+                parts[i] = () => Ahead.Climb(c, s, power, loss, orbit);
+            }
+            work.Ask(s.time, parts);
+        }
+
+        /// Votes on the answers. A plan only ever gets more careful, and only after three looks that agree.
+        void Judge(ShipGuide g, Forecast[] looks)
+        {
+            ahead = looks[0];
+            keep = Keep(g, ahead);
+            Forecast pick;
+            Plan best = Choose(g, looks, out pick);
             votes = best == wish ? votes + 1 : 1;
             wish = best;
-            if (best > plan && votes >= Sure)
+            bool lower = best == Plan.LowOrbit && pick.height < g.climb.orbit - 500;
+            if ((best > plan || best == plan && lower) && votes >= Sure)
             {
                 plan = best;
-                g.climb.orbit = orbit;
+                g.climb.orbit = pick.height;
+                ahead = pick;
+                keep = Keep(g, pick);
             }
             say = Tell(g);
         }
 
-        double Lower(ShipGuide g)
+        /// The best plan that still works: the highest orbit that leaves the fuel to land.
+        Plan Choose(ShipGuide g, Forecast[] looks, out Forecast pick)
         {
-            return Math.Min(g.orbit, Low * w.top);
-        }
-
-        /// The best plan that still works, and the orbit's height for it.
-        Plan Choose(ShipGuide g, Flight s, out double orbit)
-        {
-            orbit = g.climb.orbit;
-            Forecast now = ahead = Ahead.Climb(g.climb, s, health.power, health.loss, g.climb.orbit);
-            keep = Keep(g, s, now.left, g.climb.orbit);
-            if (now.orbit && now.left >= keep)
+            pick = looks[0];
+            if (pick.orbit && pick.left >= keep)
                 return plan;
-            Forecast low = Ahead.Climb(g.climb, s, health.power, health.loss, Lower(g));
-            bool lands = low.orbit && low.left >= Keep(g, s, low.left, Lower(g));
-            if (now.orbit && !lands)
+            for (int i = 1; i < looks.Length; i++)
+                if (looks[i].orbit && looks[i].left >= Keep(g, looks[i]) + Spare)
+                {
+                    pick = looks[i];
+                    return Plan.LowOrbit;
+                }
+            if (pick.orbit)
                 return Plan.Stay; // going lower wouldn't help
-            orbit = Lower(g);
-            if (!low.orbit)
-                return Plan.Land;
-            return lands ? Plan.LowOrbit : Plan.Stay;
+            pick = looks[looks.Length - 1];
+            return pick.orbit ? Plan.Stay : Plan.Land;
         }
 
-        double Keep(ShipGuide g, Flight s, double left, double orbit)
+        double Keep(ShipGuide g, Forecast f)
         {
-            Flight then = s;
-            then.mass = s.mass - s.prop + left;
-            then.prop = left;
-            return g.Reserve(then, orbit, orbit);
+            Flight then = asked;
+            then.mass = asked.mass - asked.prop + f.left;
+            then.prop = f.left;
+            return g.Reserve(then, f.height, f.height);
         }
 
         /// Orbit is out of reach. It climbs straight up, burning and dumping fuel, until it is light enough to land. Then
@@ -238,7 +287,7 @@ namespace StarshipAutopilot
                 case Plan.LowOrbit:
                     return "Lower orbit, to keep the landing fuel: " + T(ahead.left) + " t left" + at + ".";
                 case Plan.Stay:
-                    return "Reaches orbit, but not with the " + T(keep) + " t it needs to land. It will need a tanker.";
+                    return "Reaches orbit, but not with the " + T(keep) + " t it needs to land at this weight.";
                 case Plan.Land:
                     return "Orbit is out of reach. Burning down to landing weight.";
                 default:
@@ -256,6 +305,8 @@ namespace StarshipAutopilot
                 return "Fuel is disappearing: " + health.loss.ToString("F1") + " t a second more than the engines use.";
             if (health.power < .9)
                 return "The engines give " + T(health.power * 100) + " % of their push.";
+            if (work.fault != "")
+                return "Planning ahead failed: " + work.fault + ". Keeping the last plan.";
             return "";
         }
 

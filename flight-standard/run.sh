@@ -12,7 +12,7 @@ python3 flight-standard/codecheck.py
 python3 flight-standard/trace.py
 
 # Every compiler warning counts as an error for the guidance and its tests.
-SYSTEMS="$A/Frame.cs $A/Inertia.cs $A/Navigator.cs $A/Health.cs $A/DragWatch.cs $A/FlightComputer.cs"
+SYSTEMS="$A/Frame.cs $A/Inertia.cs $A/Navigator.cs $A/Health.cs $A/DragWatch.cs $A/Background.cs $A/FlightComputer.cs"
 F=starship-failures/src
 mcs -warn:4 -warnaserror -optimize+ -out:"$T/tests.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Guard.cs $SYSTEMS $F/Worlds.cs $F/Fault.cs $F/ShipBody.cs flight-standard/src/*.cs
 mono "$T/tests.exe" > "$T/tests.txt" || { grep -v ^PASS "$T/tests.txt"; exit 1; }

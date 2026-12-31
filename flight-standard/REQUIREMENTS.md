@@ -40,8 +40,10 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-45 | The ship's place, speed and pointing error at the tower are worked out in the tower's own axes, with a rotation tensor. | owner | test | met |
 | FS-46 | How hard the ship is to turn comes from its whole inertia tensor, added up from every part and its fuel. | owner | test | met |
 | FS-47 | Expected and actual drag are compared all the way through the air, within 2 %. | owner | test | met in simulation, not yet flown |
+| FS-48 | Looking ahead runs on other processor cores and never holds the game up. The answers are used 0.5 s of flight after the question, so the flight is the same on any computer. A late or broken calculation leaves the last good plan flying. | owner | test | met in simulation, not yet flown |
+| FS-49 | Starship only comes to a tower with all landing engines working, trusted readings and no leak. Otherwise it lands on the bare ground beside the towers. | after SpaceX's rule for catching the booster | test | the decision is tested. Not yet flown |
 
-The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-47 are the onboard systems': `FlightComputer.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`.
+The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`.
 
 ## The guard
 
