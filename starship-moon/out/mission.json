@@ -1,0 +1,394 @@
+[
+ {
+  "world": "kerbin",
+  "cargo_t": 0,
+  "empty_t": 176.2,
+  "tank_t": 450,
+  "liftoff_t": 2426,
+  "liftoff_twr": 1.8,
+  "fuel_in_orbit_unrefueled": 214.8,
+  "coast_hours": 7.4,
+  "trips": {
+   "no refueling": [
+    {
+     "step": "leave Kerbin's orbit",
+     "dv": 842,
+     "fuel": 86.7,
+     "left": 128.1
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 274,
+     "fuel": 23.9,
+     "left": 104.3
+    },
+    {
+     "step": "land",
+     "dv": 783,
+     "fuel": 58.5,
+     "left": 45.8,
+     "brake_s": 44,
+     "height_after_braking": 7333,
+     "hover_s": 20,
+     "landing_twr": 4.93,
+     "landed_t": 222.0
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 639,
+     "fuel": 38.6,
+     "left": 7.2
+    },
+    {
+     "step": "head home",
+     "dv": 274,
+     "fuel": 14.4,
+     "left": -7.2
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 842,
+     "fuel": 37.5,
+     "left": -44.7
+    }
+   ],
+   "full tanks in orbit": [
+    {
+     "step": "leave Kerbin's orbit",
+     "dv": 842,
+     "fuel": 138.8,
+     "left": 311.2
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 274,
+     "fuel": 38.2,
+     "left": 272.9
+    },
+    {
+     "step": "land",
+     "dv": 783,
+     "fuel": 93.6,
+     "left": 179.3,
+     "brake_s": 44,
+     "height_after_braking": 7333,
+     "hover_s": 20,
+     "landing_twr": 3.08,
+     "landed_t": 355.5
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 635,
+     "fuel": 61.4,
+     "left": 117.9
+    },
+    {
+     "step": "head home",
+     "dv": 274,
+     "fuel": 23.1,
+     "left": 94.8
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 842,
+     "fuel": 60.1,
+     "left": 34.7
+    }
+   ]
+  }
+ },
+ {
+  "world": "kerbin",
+  "cargo_t": 50,
+  "empty_t": 226.2,
+  "tank_t": 450,
+  "liftoff_t": 2476,
+  "liftoff_twr": 1.77,
+  "fuel_in_orbit_unrefueled": 189.9,
+  "coast_hours": 7.4,
+  "trips": {
+   "no refueling": [
+    {
+     "step": "leave Kerbin's orbit",
+     "dv": 842,
+     "fuel": 92.3,
+     "left": 97.6
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 274,
+     "fuel": 25.4,
+     "left": 72.2
+    },
+    {
+     "step": "land",
+     "dv": 783,
+     "fuel": 62.2,
+     "left": 10.0,
+     "brake_s": 44,
+     "height_after_braking": 7333,
+     "hover_s": 20,
+     "landing_twr": 4.63,
+     "landed_t": 236.2
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 639,
+     "fuel": 41.1,
+     "left": -31.0
+    },
+    {
+     "step": "head home",
+     "dv": 274,
+     "fuel": 15.3,
+     "left": -46.4
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 842,
+     "fuel": 39.9,
+     "left": -86.2
+    }
+   ],
+   "full tanks in orbit": [
+    {
+     "step": "leave Kerbin's orbit",
+     "dv": 842,
+     "fuel": 149.9,
+     "left": 300.1
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 274,
+     "fuel": 41.3,
+     "left": 258.8
+    },
+    {
+     "step": "land",
+     "dv": 783,
+     "fuel": 101.1,
+     "left": 157.7,
+     "brake_s": 44,
+     "height_after_braking": 7333,
+     "hover_s": 20,
+     "landing_twr": 2.85,
+     "landed_t": 383.9
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 634,
+     "fuel": 66.3,
+     "left": 91.4
+    },
+    {
+     "step": "head home",
+     "dv": 274,
+     "fuel": 24.9,
+     "left": 66.5
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 842,
+     "fuel": 64.9,
+     "left": 1.6
+    }
+   ]
+  }
+ },
+ {
+  "world": "earth",
+  "cargo_t": 0,
+  "empty_t": 107.4,
+  "tank_t": 1600,
+  "liftoff_t": 5633,
+  "liftoff_twr": 1.46,
+  "fuel_in_orbit_unrefueled": 157.2,
+  "coast_hours": 119.5,
+  "trips": {
+   "no refueling": [
+    {
+     "step": "leave Earth's orbit",
+     "dv": 3121,
+     "fuel": 154.0,
+     "left": 3.2
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 791,
+     "fuel": 21.9,
+     "left": -18.7
+    },
+    {
+     "step": "land",
+     "dv": 1984,
+     "fuel": 37.8,
+     "left": -56.5,
+     "brake_s": 112,
+     "height_after_braking": 10544,
+     "hover_s": 20,
+     "landing_twr": 21.57,
+     "landed_t": 50.8
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 0,
+     "fuel": 0,
+     "left": -56.5
+    },
+    {
+     "step": "head home",
+     "dv": 791,
+     "fuel": 10.1,
+     "left": -66.6
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 3121,
+     "fuel": 23.7,
+     "left": -90.3
+    }
+   ],
+   "full tanks in orbit": [
+    {
+     "step": "leave Earth's orbit",
+     "dv": 3121,
+     "fuel": 993.8,
+     "left": 606.2
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 791,
+     "fuel": 141.6,
+     "left": 464.6
+    },
+    {
+     "step": "land",
+     "dv": 1984,
+     "fuel": 243.9,
+     "left": 220.7,
+     "brake_s": 112,
+     "height_after_braking": 10544,
+     "hover_s": 20,
+     "landing_twr": 3.34,
+     "landed_t": 328.1
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 1769,
+     "fuel": 128.3,
+     "left": 92.4
+    },
+    {
+     "step": "head home",
+     "dv": 791,
+     "fuel": 39.6,
+     "left": 52.8
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 3121,
+     "fuel": 93.2,
+     "left": -40.4
+    }
+   ]
+  }
+ },
+ {
+  "world": "earth",
+  "cargo_t": 100,
+  "empty_t": 207.4,
+  "tank_t": 1600,
+  "liftoff_t": 5733,
+  "liftoff_twr": 1.44,
+  "fuel_in_orbit_unrefueled": 67.1,
+  "coast_hours": 119.5,
+  "trips": {
+   "no refueling": [
+    {
+     "step": "leave Earth's orbit",
+     "dv": 3121,
+     "fuel": 159.7,
+     "left": -92.7
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 791,
+     "fuel": 22.8,
+     "left": -115.4
+    },
+    {
+     "step": "land",
+     "dv": 1984,
+     "fuel": 39.2,
+     "left": -154.6,
+     "brake_s": 112,
+     "height_after_braking": 10544,
+     "hover_s": 20,
+     "landing_twr": 20.8,
+     "landed_t": 52.7
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 0,
+     "fuel": 0,
+     "left": -154.6
+    },
+    {
+     "step": "head home",
+     "dv": 791,
+     "fuel": 10.5,
+     "left": -165.1
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 3121,
+     "fuel": 24.6,
+     "left": -189.7
+    }
+   ],
+   "full tanks in orbit": [
+    {
+     "step": "leave Earth's orbit",
+     "dv": 3121,
+     "fuel": 1052.0,
+     "left": 548.0
+    },
+    {
+     "step": "brake into low orbit",
+     "dv": 791,
+     "fuel": 149.9,
+     "left": 398.1
+    },
+    {
+     "step": "land",
+     "dv": 1984,
+     "fuel": 258.1,
+     "left": 139.9,
+     "brake_s": 112,
+     "height_after_braking": 10544,
+     "hover_s": 20,
+     "landing_twr": 3.16,
+     "landed_t": 347.3
+    },
+    {
+     "step": "climb back to low orbit",
+     "dv": 1769,
+     "fuel": 135.8,
+     "left": 4.1
+    },
+    {
+     "step": "head home",
+     "dv": 791,
+     "fuel": 42.0,
+     "left": -37.8
+    },
+    {
+     "step": "brake into orbit at home, engines only",
+     "dv": 3121,
+     "fuel": 98.7,
+     "left": -136.5
+    }
+   ]
+  }
+ }
+]

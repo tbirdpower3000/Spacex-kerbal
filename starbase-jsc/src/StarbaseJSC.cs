@@ -32,7 +32,7 @@ public class Visibility : MonoBehaviour {
     void Update() {
         if (Time.realtimeSinceStartup < next) return; next = Time.realtimeSinceStartup + 1;
         foreach (var s in sites) { if (s == null) continue; bool on = HighLogic.LoadedScene == GameScenes.SPACECENTER;
-            if (HighLogic.LoadedSceneIsFlight) { var v = FlightGlobals.ActiveVessel; on = v == null || (v.mainBody == FlightGlobals.GetHomeBody() && (v.GetWorldPos3D() - (Vector3d)s.transform.position).magnitude < 120000); }
+            if (HighLogic.LoadedSceneIsFlight) { var v = FlightGlobals.ActiveVessel; on = v == null || (v.mainBody == FlightGlobals.GetHomeBody() && (v.GetWorldPos3D() - (Vector3d)s.transform.position).magnitude < (v.mainBody.Radius > 6e6 ? 250000 : 120000)); }
             if (s.activeSelf != on) s.SetActive(on); }
     }
 }
@@ -72,7 +72,8 @@ public class Builder : MonoBehaviour {
         var vis = gameObject.AddComponent<Visibility>();
         if (!ok) Info.Log("no suitable coast found, Starbase was not built. Set KERBIN latitude and longitude in sites.cfg");
         else try {
-            double cl = lat, co = lon; Shift(ref cl, ref co, -200, 50); var g = new GameObject("StarbaseGround"); g.transform.SetParent(pqs.transform, false); var m = g.AddComponent<LevelGround>(); m.sphere = pqs; m.modEnabled = true; m.order = 999990; m.dir = Dir(cl, co); m.inner = 420; m.outer = 900; m.altitude = alt;
+            double cl = lat, co = lon; Shift(ref cl, ref co, -200, 50); var g = new GameObject("StarbaseGround"); g.transform.SetParent(pqs.transform, false); var m = g.AddComponent<LevelGround>(); m.sphere = pqs; m.modEnabled = true; m.order = 999990; m.dir = Dir(cl, co); var z = cfg.GetNode(earth ? "EARTH" : "KERBIN"); m.inner = Info.D(z, "flatRadius", earth ? 1500 : 420); m.outer = Info.D(z, "blendRadius", earth ? 4000 : 900);   // the real Earth's ground has a point only every 330 m, so the flat patch must be wider there
+             m.altitude = alt;
             Call(pqs, "SetupMods"); Call(pqs, "SetupBuildDelegates", false); if (pqs.isStarted) pqs.RebuildSphere();
             Info.Log("Starbase at " + lat.ToString("F5") + ", " + lon.ToString("F5") + ", ground wanted " + alt.ToString("F2") + " m, terrain now gives " + Ground(lat, lon).ToString("F2") + " m");
             var s = Holder(Info.Site, lat, lon, alt + 6); foreach (var p in new[] { "pad", "tower", "arms", "farm" }) Add(s, "starbase_" + p, Vector3.zero); Add(s, "starbase_bay", new Vector3(-420, -4, 120));

@@ -6,6 +6,7 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 - `Core.cs`: the guidance. Plain maths, no KSP, shared by the game and the test simulator.
 - `Autopilot.cs`: the KSP side of Super Heavy: engines, grid fins, catch arms, saving.
 - `Climb.cs`, `Ship.cs`: Starship's guidance: climb, orbit, heat shield first, belly flop, flip, landing burn. The HUD shows it, or the autopilot follows it.
+- `Home.cs`: Starship's flight back to Starbase from orbit: when to brake, how hard, and steering all the way down.
 - `Panel.cs`: how the HUD looks. `Hud.cs`: the HUD in KSP and Starship's autopilot. `Preview.cs`: draws the HUD to a web page without KSP.
 - `Sim.cs`: test flights. `sh make.sh <copy of KSP_x64_Data/Managed>` flies them all, then builds the plugin. Then run `python ../kspparts.py`.
 - Flight log in the game: `GameData/StarshipV3/PluginData/booster-flight.csv` (twice a second). KSP.log lines start with `[StarshipAutopilot]`.
@@ -13,7 +14,8 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 
 ## Two switches
 - Each ship has Autopilot or Manual on the HUD, changeable in flight. Starship starts on Manual, Super Heavy on Autopilot.
-- Starship: pressing any turning or throttle key hands it back. The autopilot flies the climb (and separates), and on the way down holds heat shield first, flips and lands where it falls. It does nothing in orbit and doesn't aim at the tower yet.
+- Starship: pressing any turning or throttle key hands it back. The autopilot flies the climb (and separates), and on the way down holds heat shield first, flips and lands where it falls.
+- Fly home, a button in orbit on both: it checks fuel and weight, waits for Starbase to pass close enough (up to about a day), brakes, steers belly first by leaning around the direction of travel, and lands on its engines beside the tower. Skip ahead warps time to the braking burn. It learns the ship's real drag and lift on the way down. The tower catch for Starship isn't built yet.
 - Super Heavy by hand: at separation press Fly Super Heavy. The game is saved there first, and Back to ship returns to that moment with the booster's result kept. The arms still close and catch. Left alone, the autopilot flies it even on Manual, because KSP flies one craft at a time.
 - On the dial, pull the nose towards the dot. The mark beside it is the throttle to aim for.
 - Separation is by hand unless Starship is on autopilot, or "Separate when it's time" is on in the booster's menu.
@@ -35,5 +37,6 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 
 ## Limits
 - KSP simulates only craft near the one being watched. Past 55 km the same guidance finishes the flight as a calculation, and the booster appears on the tower at its arrival time.
-- Game flights 2026-12-31: everything from separation to hovering between the arms worked in KSP; the catch itself has not yet. On the third flight the calculated return put the booster on the tower with 88 t left.
-- The HUD and Starship's autopilot have only flown in our simulator so far: climbs to orbit, and landings by autopilot and by a late, coarse "hand". Our simulator says nothing about how the flaps balance the ship in KSP.
+- Game flight 4, 2026-12-31 (HUD build 3): Starship's autopilot flew the climb and separated, the booster flew all the way back and was CAUGHT live by the arms at 0.6 m/s with 40 t of fuel left, and Starship's autopilot finished the climb to orbit. After separation Starship tumbled: it turned level while there was still thin air, with only its wheels to steer. The next build waits until the air is gone.
+- Fly home in our simulator lands 0-1 m from its spot on Kerbin and the real Earth, with drag 20-25 % off and lift 25 % under to 50 % over. Keep 1.2 times the fuel the HUD asks for.
+- Still only flown in our simulator: Fly home, Starship's landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.

@@ -9,6 +9,9 @@ starbase-jsc/out/GameData/StarbaseJSC/*
 !starbase-jsc/out/GameData/StarbaseJSC/Plugins/
 starship-refuel/out/*
 !starship-refuel/out/plugin/
+starship-moon/out/*
+!starship-moon/out/plugin/
+!starship-moon/out/mission.json
 # never commit KSP's own files or saves
 Managed/
 Assembly-CSharp*.dll

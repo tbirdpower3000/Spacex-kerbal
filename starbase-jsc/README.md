@@ -31,3 +31,7 @@ The plugin writes lines starting with `[StarbaseJSC]` to `KSP.log`.
 ## Map marker
 
 Starbase has a marker in map view and the tracking station, the same kind KSP gives its own space center (`Marker` in `src/StarbaseJSC.cs`). Clicking it in flight offers navigation, which puts Starbase on the navball.
+
+## Real Earth (Real Solar System)
+
+Starbase stands at 25.996613, -97.154206, on ground levelled to 4 m above sea level. Real Solar System 20.2's height map gives 1.5 m there and sea from about 3 km east. Its ground has a point only every 330 m, so the level patch is wider there (`flatRadius` 1500, `blendRadius` 4000 in the EARTH part of sites.cfg; Kerbin 420 and 900). Checked against the height map and Kopernicus's code, not yet run in the game. KSP's own space center stays at Cape Canaveral, where Real Solar System puts it.
