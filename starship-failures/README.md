@@ -15,11 +15,11 @@ A toolbar button in flight (a flame with a red bar) opens a small window. Nothin
 - What is broken stays broken in saves made while it is. Loading an older save brings the ship back as it was then.
 - When the flight ends, a message says whether the ship was caught, came down in one piece, broke up or was destroyed.
 
-Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep the push they had, and a stuck flap stops steering. Starship's autopilot sees a dead engine, because it reads each one's thrust. Super Heavy's isn't told, because its 33 engines are one part.
+Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep the push they had, and a stuck flap stops steering. Starship's autopilot sees a dead engine, because it reads each one's thrust. Super Heavy's 33 engines are one part, so its autopilot has to count the working ones. It does so from build hud-17, which isn't in this repository yet. Older builds, like the one here, don't notice.
 
 ## What the autopilot survives, in our simulator
 
-Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Suggested" is the autopilot with `src/suggested.patch` and steering that cancels a crooked push. Those changes are not in the mod.
+Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Suggested" is the autopilot with `src/suggested.patch` and steering that cancels a crooked push. The changes in the patch went into build hud-17, not flown yet; the steering did not. Its author flew the same failures: Super Heavy's return 19 of 22, Starship's 82 of 88, climb 12 of 14. "Now" is the build in this repository, hud-14.
 
 | Failures tried | Autopilot now | Suggested |
 |---|---|---|

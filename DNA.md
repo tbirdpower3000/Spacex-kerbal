@@ -134,8 +134,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
-- Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's is not told, because all 33 are one part. **[ours]**
-- In our simulator the autopilot brings Starship home with one engine dead or most jammed flaps (80 of 88 return flights). It loses Super Heavy in 18 of 22, and usually misses the catch with one of its three center engines dead, because its guidance expects the full push and hovers until the fuel is gone. Results and suggested changes are in the folder's README. Not flown in KSP.
+- Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
+- In our simulator the autopilot brings Starship home with one engine dead or most jammed flaps (80 of 88 return flights). It loses Super Heavy in 18 of 22, and usually misses the catch with one of its three center engines dead, because its guidance expects the full push and hovers until the fuel is gone. Build hud-17 corrects that in the simulator, 19 of 22. Results and suggested changes are in the folder's README. Not flown in KSP.
 
 ### F-104 Starfighter: `f104`
 
