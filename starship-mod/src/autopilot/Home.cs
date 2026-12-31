@@ -26,6 +26,8 @@ namespace StarshipAutopilot
         public V3 away; // level, away from that tower
 
         public bool arms; // a tower catches it there
+        public bool narrow; // the last stage: from here on it goes for the tower itself
+        const double Beside = 500; // until then it aims this far beside the tower, on the open side, m
         public double burnAt = -1; // moment to brake, s of game time; -1: not planned
         public double sideMiss; // how far to the side that pass is, m
         public double miss = -1; // how far off the way down ends now, m
@@ -225,8 +227,8 @@ namespace StarshipAutopilot
         }
 
         /// Looks ahead through up to a day and a bit of orbits for the first pass that comes near enough to the spot,
-        /// and sets the moment to brake.
-        public bool Plan(V3 r, V3 v, double m, double now)
+        /// and sets the moment to brake. soonest: s from now that the burn can start.
+        public bool Plan(V3 r, V3 v, double m, double now, double soonest = 90)
         {
             why = "";
             burnAt = -1;
@@ -248,7 +250,7 @@ namespace StarshipAutopilot
                 return false;
             }
             cap = SideReach(r, vi, m);
-            double best = FindPass(r, vi, n, theta, fly, year, now);
+            double best = FindPass(r, vi, n, theta, fly, year, now, soonest);
             if (burnAt < 0)
             {
                 string km = Math.Abs(best / 1000).ToString("F0");
@@ -263,6 +265,8 @@ namespace StarshipAutopilot
             return true;
         }
 
+        const double Share = .4; // four fifths of what it can steer to one side, the rest is for errors
+
         /// How far lift can push the landing point sideways, from a sharp roll all the way down. Metres.
         double SideReach(V3 r, V3 vi, double m)
         {
@@ -272,12 +276,12 @@ namespace StarshipAutopilot
             double time;
             Fall(r, vb, m, 0, .9, stopAt, out left, out time);
             Fall(r, vb, m, 0, -.9, stopAt, out right, out time);
-            return .34 * (left - right).Mag; // two thirds of it, the rest is for steering
+            return Share * (left - right).Mag;
         }
 
         /// Follows the orbit until the spot passes under the place the ship would land, near enough to the side. Sets
         /// burnAt and sideMiss. Returns the nearest pass, metres.
-        double FindPass(V3 r, V3 vi, V3 n, double theta, double fly, double year, double now)
+        double FindPass(V3 r, V3 vi, V3 n, double theta, double fly, double year, double now, double first)
         {
             V3 k = w.spin.Unit,
                 p = r,
@@ -288,8 +292,7 @@ namespace StarshipAutopilot
                 dt = year / 720,
                 best = 1e99,
                 last = 9,
-                t = 0,
-                first = 90;
+                t = 0;
             while (t < Math.Max(day * 1.15, 3 * year))
             {
                 Fly(ref p, ref u, ref a, dt);
@@ -378,16 +381,19 @@ namespace StarshipAutopilot
             return true;
         }
 
-        // lift is planned a little low until it's measured: too much is easy to lose on the way, too little can't be
-        // made up
+        // until they are measured, drag is planned a little high and lift a little low: coming down long is easy to lose on
+        // the way, coming down short can't be made up. In the simulator it reaches the tower with both 20 % off
+        const double Heavy = 1.08,
+            Weak = .85;
+
         public void Start()
         {
             way = Way.Wait;
-            lost = false;
+            lost = narrow = false;
             burnAt = -1;
             alpha = bank = 0;
-            kD = size;
-            kL = .88 * size;
+            kD = Heavy * size;
+            kL = Weak * size;
             nextLook = 0;
             hasOld = flat = false;
             lastMiss = 1e99;
@@ -403,7 +409,19 @@ namespace StarshipAutopilot
         }
 
         /// One step. True while this part of the flight is its business; the flip and landing burn use Aim().
+        /// In stages, as real vehicles do it: until it falls flat, slowly and under control, it aims beside the tower.
+        /// If the steering fails before that, it comes down there and not on the tower.
         public bool Go(Flight s, ShipOrder o)
+        {
+            V3 place = goal;
+            if (arms && !narrow)
+                goal = (goal + away * Beside).Unit * goal.Mag;
+            bool mine = Stage(s, o);
+            goal = place;
+            return mine;
+        }
+
+        bool Stage(Flight s, ShipOrder o)
         {
             o.aim = true;
             o.throttle = 0;
@@ -446,7 +464,7 @@ namespace StarshipAutopilot
             if (wait > 25 && lastMiss > 1e98 && wait < 95)
             {
                 lastMiss = 1e90;
-                Plan(s.r, s.v, s.mass, now);
+                Plan(s.r, s.v, s.mass, now, 40); // sooner than the first time, or it would skip the pass it is waiting for
                 if (burnAt < 0)
                 {
                     way = Way.None;
@@ -518,7 +536,7 @@ namespace StarshipAutopilot
             {
                 V3 hit;
                 double t;
-                nextLook = s.time + (sp < 700 ? .5 : 1);
+                nextLook = s.time + (h > w.top ? 5 : sp < 700 ? .5 : 1); // above the air there is nothing to steer with
                 if (Fall(s.r, s.v, s.mass, alpha, bank, stopAt, out hit, out t))
                 {
                     fallFor = t;
@@ -564,7 +582,7 @@ namespace StarshipAutopilot
                 sp = s.v.Mag;
             o.step = Step.Flop;
             way = Way.Fall;
-            flat = true;
+            flat = narrow = true;
             heading = s.nose;
             Fall(s.r, s.v, s.mass, 0, 0, stopAt, out hit, out time);
             V3 aim = goal.Unit * hit.Mag,

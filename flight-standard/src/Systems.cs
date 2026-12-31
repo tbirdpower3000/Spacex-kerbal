@@ -19,6 +19,7 @@ static partial class Tests
         NoOrbit();
         GoForCatch();
         OtherCores();
+        WayHome();
     }
 
     // ---- tensors against exact answers
