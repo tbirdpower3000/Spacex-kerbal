@@ -134,7 +134,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 ### Fuel gauge and autosaves: `starship-gauge`
 
 - A card in flight answers "Can I make it?" for docking, landing and coming home, in tonnes, before the pilot commits. **[owner]**
-- The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree.
+- The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree. Built with the autopilot's build hud-18, which counts the vacuum engines' waste near the ground: landing 230 t (50 t of cargo) in the arms on Kerbin is green from about 108 t, and ran dry in our simulator below 95 t.
 - A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
 - It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
 
@@ -206,7 +206,9 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch windows | Used once on Kerbin, in that same flight |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
-| Fuel gauge, autosaves, failure practice, Moon trip plan | Checked outside the game only |
+| Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. No such save has been loaded back yet |
+| Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
+| Failure practice, Moon trip plan | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
