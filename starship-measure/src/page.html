@@ -1,0 +1,153 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.sc{max-width:960px;margin:0 auto;display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.sc h1{font:400 var(--cds-font-size-title)/1.2 var(--font-anthropic-serif);margin:0 0 8px}
+.sc h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.sc p{margin:0;max-width:68ch;line-height:1.5}.sc .mut{color:var(--color-fg-muted)}
+.sc-lead{font-size:var(--cds-font-size-heading)}
+.sc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md)}
+.sc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.sc-num{font:400 2rem/1.2 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.sc-cap{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.4}
+.sc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.sc-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sc-key i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.sc-key i.band{height:10px;opacity:.35}
+.sc-plot{position:relative;min-height:300px}.sc-plot svg{display:block}
+.sc-plot text{font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);fill:var(--cds-text-secondary)}
+.sc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc-wrap{overflow-x:auto;margin-top:10px}.sc table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.sc th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:left;vertical-align:bottom}
+.sc th,.sc td{padding:8px 14px 8px 0;border-bottom:1px solid var(--color-border-line)}.sc .r{text-align:right}
+.sc ul{margin:8px 0 0;padding-left:20px;line-height:1.6;max-width:68ch}.sc summary{cursor:pointer}
+</style>
+<div class="sc">
+<header>
+<h1 id="top">How close are our Starship flights to the real ones?</h1>
+<p class="sc-lead">Climbing from the real Earth, the simulator stays within <b data-draw="lead1" data-source="scores" data-field="speed_pct" data-where="id=simksp">—</b> of KSP's speed, but the KSP flight was <b data-draw="lead2" data-source="scores" data-field="speed_pct" data-where="id=ksp">—</b> away from the real Flight 16 in speed and <b data-draw="lead3" data-source="whole" data-field="total_pct" data-where="id=ksp-h">—</b> in altitude.</p>
+<p class="mut" style="margin-top:8px">Accuracy is how close a flight comes to the real one. Precision is how alike repeated flights are. Percentages are the typical (root mean square) miss in speed.</p>
+</header>
+<section class="sc-tiles">
+<div class="sc-card" id="tile-ksp" data-embeddable><div class="sc-cap">KSP launch against real Flight 16</div><div class="sc-num" data-draw="n-ksp" data-source="scores" data-field="speed_pct" data-where="id=ksp">—</div><div class="sc-cap">One flight, partly flown by hand</div></div>
+<div class="sc-card" id="tile-sim" data-embeddable><div class="sc-cap">Simulator launch against real Flight 16</div><div class="sc-num" data-draw="n-sim" data-source="scores" data-field="speed_pct" data-where="id=sim">—</div><div class="sc-cap">Fully automatic, on its own path</div></div>
+<div class="sc-card" id="tile-entry" data-embeddable><div class="sc-cap">Re-entry model against real Flight 12</div><div class="sc-num" data-draw="n-entry" data-source="scores" data-field="speed_pct" data-where="id=entry12">—</div><div class="sc-cap">A flight it had never seen; a 0.1° change in start angle moves this between about 1% and 6%</div></div>
+<div class="sc-card" id="tile-real" data-embeddable><div class="sc-cap">Spread of real Flights 13 to 16 at two minutes</div><div class="sc-num" data-draw="n-real" data-source="repeat" data-field="real_kmh" data-where="t=120">—</div><div class="sc-cap">Four flights; smaller than the webcast reading error</div></div>
+</section>
+<section class="sc-card" id="climb" data-embeddable data-source="climb">
+<h2>Our Starship climbs faster and steeper than the real one</h2>
+<p class="mut">Difference from real Flight 16 during the first two minutes. Zero means the same as Flight 16.</p>
+<div class="sc-key"><span><i class="band" style="background:var(--color-fg-muted)"></i>Range of real Flights 12 to 16</span><span><i data-draw="k1"></i>KSP, one flight</span><span><i data-draw="k2"></i>Simulator, automatic</span></div>
+<div class="sc-two"><div><p class="sc-cap">Speed difference, km/h</p><div class="sc-plot" data-draw="speed"></div></div><div><p class="sc-cap">Altitude difference, km</p><div class="sc-plot" data-draw="alt"></div></div></div>
+</section>
+<section class="sc-card" id="improve">
+<h2>What to change: 5% less engine push fits the real flights</h2>
+<p class="mut">We fitted the push and the g limit to Flights 13 and 14 only, then tried them on flights the fit never saw. The table shows the typical speed miss before and after, with every flight on its own real path. The real engines may be as strong as ours and just throttled lower.</p>
+<div class="sc-wrap"><table data-source="improve" data-row-key="id"><thead><tr><th data-field="flight">Flight</th><th data-field="use">Used for</th><th class="r" data-field="before">Miss now, km/h</th><th class="r" data-field="after">Miss with 5% less push, km/h</th></tr></thead><tbody data-draw="improve"></tbody></table></div>
+<p class="mut" style="margin-top:14px">In the full automatic simulator, with an estimated 44 t of cargo like Flight 16, the same change does this:</p>
+<div class="sc-wrap"><table data-source="after" data-row-key="id"><thead><tr><th data-field="t">Seconds after liftoff</th><th class="r" data-field="speed_before">Speed error now, km/h</th><th class="r" data-field="speed_after">After, km/h</th><th class="r" data-field="alt_before">Altitude error now, km</th><th class="r" data-field="alt_after">After, km</th></tr></thead><tbody data-draw="after"></tbody></table></div>
+</section>
+<section class="sc-card" id="uncertain">
+<h2>How sure we can be of the simulator</h2>
+<p class="mut">Uncertainty of the inputs, carried through to the result (error propagation). The simulator is loaded like Flight 16, with an estimated 44 t of cargo. An error of less than about 2 times its uncertainty could come from the inputs alone.</p>
+<div class="sc-wrap"><table data-source="uncertain" data-row-key="id"><thead><tr><th data-field="what">Measure</th><th class="r" data-field="t">Seconds</th><th class="r" data-field="real">Flight 16</th><th class="r" data-field="real_pm">±</th><th class="r" data-field="ours">Simulator</th><th class="r" data-field="ours_pm">±</th><th class="r" data-field="error">Error</th><th class="r" data-field="error_pm">±</th><th data-field="unit">Unit</th><th class="r" data-field="times">Times its uncertainty</th></tr></thead><tbody data-draw="uncertain"></tbody></table></div>
+<p class="mut" style="margin-top:14px">Where that uncertainty comes from, two minutes after liftoff. The input uncertainties are our own judgement, because SpaceX publishes none.</p>
+<div class="sc-wrap"><table data-source="shares" data-row-key="id"><thead><tr><th data-field="what">Input</th><th data-field="pm">Uncertain by</th><th class="r" data-field="speed">Moves the speed by, km/h</th><th class="r" data-field="alt">Moves the altitude by, km</th><th class="r" data-field="part_pct">Share of the speed uncertainty</th></tr></thead><tbody data-draw="shares"></tbody></table></div>
+<p class="mut" style="margin-top:14px">For the re-entry of Flight 12, 15 minutes in, the model gives a speed good to <b data-draw="e1" data-source="entry" data-field="ours_pm" data-where="id=v-900">—</b> km/h either way, and it was off by <b data-draw="e2" data-source="entry" data-field="error" data-where="id=v-900">—</b> km/h.</p>
+</section>
+<section class="sc-card" id="missions">
+<h2>Fuel to keep back when planning a mission</h2>
+<p class="mut">Starship's fuel left in a 200 km orbit of the real Earth, from the simulator. Planning on the last column leaves about a 5% chance of having less than planned, if our input uncertainties are right. It covers what we don't know about the real rocket, not piloting mistakes.</p>
+<div class="sc-wrap"><table data-source="missions" data-row-key="id"><thead><tr><th data-field="cargo">Cargo, t</th><th class="r" data-field="left">Fuel left, t</th><th class="r" data-field="pm">±</th><th class="r" data-field="plan">Plan on, t</th></tr></thead><tbody data-draw="missions"></tbody></table></div>
+</section>
+<section class="sc-card" id="whole">
+<h2>Error over the whole climb</h2>
+<p class="mut">Error is our number minus Flight 16's. The steady part is the same all the way up, the changing part comes and goes, and the total combines them. The last column says how many times bigger the total is than the uncertainty of the real number: near 1, we could not tell the two apart.</p>
+<div class="sc-wrap"><table data-source="whole" data-row-key="id"><thead><tr><th data-field="who">What</th><th data-field="what">Measure</th><th class="r" data-field="bias">Steady</th><th class="r" data-field="scatter">Changing</th><th class="r" data-field="total">Total</th><th data-field="unit">Unit</th><th class="r" data-field="total_pct">Total, %</th><th class="r" data-field="unsure_pct">Real number uncertain by, %</th><th class="r" data-field="times">Times the uncertainty</th></tr></thead><tbody data-draw="whole"></tbody></table></div>
+</section>
+<details class="sc-card" id="error">
+<summary>Error at each moment</summary>
+<p class="mut">The uncertainty is how well the webcast can be read. An error smaller than twice that is marked as too small to be sure of.</p>
+<div class="sc-wrap"><table data-source="error" data-row-key="id"><thead><tr><th data-field="who">What</th><th data-field="what">Measure</th><th class="r" data-field="t">Seconds</th><th class="r" data-field="real">Flight 16</th><th class="r" data-field="unsure">Uncertainty, ±</th><th class="r" data-field="ours">Ours</th><th class="r" data-field="error">Error</th><th data-field="unit">Unit</th><th class="r" data-field="error_pct">Error, %</th><th data-field="sure">Bigger than uncertainty?</th></tr></thead><tbody data-draw="error"></tbody></table></div>
+</details>
+<section class="sc-card" id="scores">
+<h2>Accuracy scoreboard</h2>
+<p class="mut">A prediction was made without seeing the flight it is compared with. A fitted result was tuned to it, so it proves less.</p>
+<div class="sc-wrap"><table data-source="scores" data-row-key="id"><thead><tr><th data-field="what">What</th><th data-field="against">Compared with</th><th class="r" data-field="speed_pct">Speed miss</th><th class="r" data-field="speed_kmh">km/h</th><th class="r" data-field="alt_km">Altitude miss, km</th><th class="r" data-field="flights">Flights</th><th data-field="kind">Kind</th></tr></thead><tbody data-draw="scores"></tbody></table></div>
+</section>
+<section class="sc-card" id="precision">
+<h2>Precision: the real rocket repeats its speed better than we can read it</h2>
+<p class="mut">Spread is one standard deviation. Flight 12, the first of this version, flew a slower climb, so it is shown apart. KSP has no precision score yet: it needs at least three flights of the same kind, and we have one.</p>
+<div class="sc-wrap"><table data-source="repeat" data-row-key="t"><thead><tr><th data-field="t">Seconds after liftoff</th><th class="r" data-field="real_kmh">Flights 13 to 16, km/h</th><th class="r" data-field="read_kmh">Reading error, km/h</th><th class="r" data-field="with12_kmh">With Flight 12, km/h</th><th class="r" data-field="real_km">Flights 13 to 16, km</th><th class="r" data-field="read_km">Reading error, km</th></tr></thead><tbody data-draw="repeat"></tbody></table></div>
+</section>
+<section class="sc-two">
+<div class="sc-card" id="push"><h2>Our engines push too hard</h2><p class="mut">Given each real flight's own path (Flights 13 to 16) and full power, our Starship ends up faster than the real one. The real one probably throttles back more.</p>
+<div class="sc-wrap"><table data-source="push" data-row-key="t"><thead><tr><th data-field="t">Seconds</th><th class="r" data-field="extra_kmh">Too fast by, km/h</th><th class="r" data-field="extra_pct">Percent</th><th class="r" data-field="sd_kmh">Spread, km/h</th></tr></thead><tbody data-draw="push"></tbody></table></div></div>
+<div class="sc-card" id="booster"><h2>Our booster lands slower</h2><p class="mut">Started from Flight 16's real separation, the simulator's landing burn lasts <b data-draw="b1" data-source="landing" data-field="sim_burn_s" data-row="0">—</b> seconds. The real one lasted <b data-draw="b2" data-source="landing" data-field="real_burn_s" data-row="0">—</b>. The one catch in KSP was <b data-draw="b3" data-source="landing" data-field="off_m" data-row="0">—</b> m off centre.</p>
+<div class="sc-wrap"><table data-source="booster" data-row-key="flight"><thead><tr><th data-field="flight">Highest point, km</th><th class="r" data-field="top_real">Real</th><th class="r" data-field="top_sim">Simulator</th><th class="r" data-field="diff">Difference</th></tr></thead><tbody data-draw="booster"></tbody></table></div></div>
+</section>
+<section class="sc-card" id="library">
+<h2>Flight library</h2>
+<p class="mut">Every flight we have kept so far. Misses are against real Flight 16, and only for climbs from the real Earth. This page shows the library as it was when the page was last updated.</p>
+<div class="sc-wrap"><table data-source="library" data-row-key="id"><thead><tr><th data-field="kind">Kind</th><th data-field="world">Planet</th><th data-field="part">Part of the flight</th><th data-field="note">What it was</th><th class="r" data-field="speed_pct">Speed miss</th><th class="r" data-field="alt_pct">Altitude miss</th></tr></thead><tbody data-draw="library"></tbody></table></div>
+</section>
+<details class="sc-card" id="notes"><summary>Where the numbers come from and what they can't say</summary><ul>
+<li>Real flights are speeds and altitudes read off SpaceX's webcasts by the Flight Replay project (MIT licence, Erik Hill). They are not SpaceX's own data.</li>
+<li>The KSP launch was flown straight up by hand for about 30 seconds and carried no cargo. We estimate Flight 16 carried about 44 tonnes. Both make our climb steeper and faster.</li>
+<li>The simulator repeats that hand-flown start only in the row that compares it with KSP. The chart shows its own automatic flight.</li>
+<li>The simulator chooses its own path, so its miss against Flight 16 is partly a different plan and partly different physics.</li>
+<li>The KSP booster return is compared over the 189 seconds that the game recorded. Time warp left a gap in the rest.</li>
+<li>Flight 12's booster is left out of the highest points because the webcast did not show its peak.</li>
+</ul></details>
+</div>
+<script>
+const ok = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : null; };
+const word = (name, id, pick, f) => dash.draw(name, (el) => { const d = ok(id), r = d && d.find(pick); el.textContent = r ? f(r) : '—'; });
+const pct = (r) => (+r.speed_pct).toFixed(1) + '%';
+for (const [n, id] of [['lead1', 'simksp'], ['lead2', 'ksp'], ['n-ksp', 'ksp'], ['n-sim', 'sim'], ['n-entry', 'entry12']]) word(n, 'scores', (r) => r.id === id, pct);
+word('lead3', 'whole', (r) => r.id === 'ksp-h', (r) => (+r.total_pct).toFixed(1) + '%');
+word('n-real', 'repeat', (r) => +r.t === 120, (r) => '±' + (+r.real_kmh).toFixed(1) + ' km/h');
+word('b1', 'landing', () => true, (r) => r.sim_burn_s); word('b2', 'landing', () => true, (r) => r.real_burn_s); word('b3', 'landing', () => true, (r) => r.off_m);
+const C = [dash.colors[0], dash.colors[1]];
+dash.draw('k1', (el) => { el.style.background = C[0]; }); dash.draw('k2', (el) => { el.style.background = C[1]; });
+const table = (name, key, cols) => dash.draw(name, (el) => { const d = ok(name); el.replaceChildren(...(d || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r[key]); for (const [c, f] of cols) { const td = document.createElement('td'); td.textContent = f ? f(r[c]) : r[c] === true ? 'Yes' : r[c] === false ? 'Too small to be sure' : r[c]; if (f) td.className = 'r'; tr.append(td); } return tr; })); });
+const n = (v) => d3.format(',')(+v), p1 = (v) => (+v).toFixed(1), sg = (v) => (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(1);
+const sg0 = (v) => (+v > 0 ? '+' : +v < 0 ? '−' : '') + n(Math.round(Math.abs(+v)));
+const g3 = (v) => { const a = Math.abs(+v); return a >= 100 ? n(Math.round(a)) : a >= 10 ? a.toFixed(1) : a.toFixed(2); }, sg3 = (v) => (+v > 0 ? '+' : +v < 0 ? '−' : '') + g3(v);
+table('whole', 'id', [['who'], ['what'], ['bias', sg3], ['scatter', g3], ['total', g3], ['unit'], ['total_pct', (v) => p1(v) + '%'], ['unsure_pct', (v) => p1(v) + '%'], ['times', p1]]);
+table('error', 'id', [['who'], ['what'], ['t', n], ['real', n], ['unsure', g3], ['ours', n], ['error', sg3], ['unit'], ['error_pct', (v) => sg(v) + '%'], ['sure']]);
+const pc = (v) => v === null || v === '' ? '—' : p1(v) + '%';
+table('improve', 'id', [['flight'], ['use'], ['before', n], ['after', n]]);
+table('after', 'id', [['t'], ['speed_before', sg0], ['speed_after', sg0], ['alt_before', sg], ['alt_after', sg]]);
+table('uncertain', 'id', [['what'], ['t', n], ['real', g3], ['real_pm', g3], ['ours', g3], ['ours_pm', g3], ['error', sg3], ['error_pm', g3], ['unit'], ['times', p1]]);
+table('shares', 'id', [['what'], ['pm'], ['speed', (v) => n(Math.round(Math.abs(v)))], ['alt', (v) => Math.abs(+v).toFixed(1)], ['part_pct', (v) => v + '%']]);
+table('missions', 'id', [['cargo'], ['left', n], ['pm', n], ['plan', n]]);
+table('library', 'id', [['kind'], ['world'], ['part'], ['note'], ['speed_pct', pc], ['alt_pct', pc]]);
+word('e1', 'entry', (r) => r.id === 'v-900', (r) => n(Math.round(+r.ours_pm))); word('e2', 'entry', (r) => r.id === 'v-900', (r) => sg0(r.error));
+table('scores', 'id', [['what'], ['against'], ['speed_pct', (v) => p1(v) + '%'], ['speed_kmh', n], ['alt_km', p1], ['flights', n], ['kind']]);
+table('repeat', 't', [['t'], ['real_kmh', p1], ['read_kmh', p1], ['with12_kmh', p1], ['real_km', (v) => (+v).toFixed(2)], ['read_km', (v) => (+v).toFixed(2)]]);
+table('push', 't', [['t'], ['extra_kmh', n], ['extra_pct', (v) => p1(v) + '%'], ['sd_kmh', n]]);
+table('booster', 'flight', [['flight'], ['top_real', p1], ['top_sim', p1], ['diff', sg]]);
+function plot(name, k, unit, dig) {
+  dash.draw(name, (el) => {
+    const d = ok('climb'); if (!d) { el.textContent = '—'; return; }
+    const W = el.clientWidth || 320, H = 300, m = {t: 12, r: 12, b: 34, l: 48}; el.replaceChildren();
+    const x = d3.scaleLinear(d3.extent(d, (r) => +r.t), [m.l, W - m.r]), all = d.flatMap((r) => ['low', 'high', 'ksp', 'sim'].map((c) => +r[k + '_' + c]));
+    const y = d3.scaleLinear([Math.min(0, d3.min(all)), d3.max(all)], [H - m.b, m.t]).nice(6);
+    const s = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `${name === 'alt' ? 'Altitude' : 'Speed'} difference from Flight 16 against time, for KSP, the simulator and the range of real flights`);
+    for (const v of y.ticks(6)) { s.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', v === 0 ? 'var(--cds-chart-reference)' : 'var(--cds-chart-grid)'); s.append('text').attr('x', m.l - 8).attr('y', y(v)).attr('dy', '.32em').attr('text-anchor', 'end').text((v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(v))); }
+    for (const v of [30, 60, 90, 120]) s.append('text').attr('x', x(v)).attr('y', H - m.b + 16).attr('text-anchor', 'middle').text(v);
+    s.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('Seconds after liftoff');
+    s.append('path').attr('d', d3.area((r) => x(+r.t), (r) => y(+r[k + '_low']), (r) => y(+r[k + '_high']))(d)).style('fill', 'var(--color-fg-muted)').style('opacity', .25);
+    ['ksp', 'sim'].forEach((c, i) => s.append('path').attr('d', d3.line((r) => x(+r.t), (r) => y(+r[k + '_' + c]))(d)).style('fill', 'none').style('stroke', C[i]).style('stroke-width', 2));
+    const rule = s.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+    const tip = d3.select(el).append('div').attr('class', 'sc-tip').style('display', 'none'), f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dig) + ' ' + unit;
+    s.on('pointermove pointerdown', (e) => {
+      const r = d[d3.leastIndex(d, (q) => Math.abs(x(+q.t) - d3.pointer(e)[0]))]; rule.style('display', null).attr('x1', x(+r.t)).attr('x2', x(+r.t));
+      tip.style('display', null).selectAll('div').data([`T+${r.t} s`, `KSP ${f(+r[k + '_ksp'])}`, `Simulator ${f(+r[k + '_sim'])}`, `Real range ${f(+r[k + '_low'])} to ${f(+r[k + '_high'])}`]).join('div').text((q) => q);
+      const w = tip.node().offsetWidth, l = x(+r.t) + 12; tip.style('left', Math.max(0, l + w > W ? l - w - 24 : l) + 'px').style('top', '16px');
+    }).on('pointerleave', () => { rule.style('display', 'none'); tip.style('display', 'none'); });
+  });
+}
+plot('speed', 'speed', 'km/h', 0); plot('alt', 'alt', 'km', 1);
+</script>

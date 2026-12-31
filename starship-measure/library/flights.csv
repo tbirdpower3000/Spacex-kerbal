@@ -1,0 +1,12 @@
+id,when,kind,world,part,craft,pilot,cargo_t,autopilot,ship_build,track,note
+real-12,,real,Earth,climb,Starship,,,,,tracks/real-12.csv,"Flight 12, booster's climb and return, webcast readings by Flight Replay (MIT, Erik Hill)"
+real-13,,real,Earth,climb,Starship,,,,,tracks/real-13.csv,"Flight 13, booster's climb and return, webcast readings by Flight Replay (MIT, Erik Hill)"
+real-14,,real,Earth,climb,Starship,,,,,tracks/real-14.csv,"Flight 14, booster's climb and return, webcast readings by Flight Replay (MIT, Erik Hill)"
+real-15,,real,Earth,climb,Starship,,,,,tracks/real-15.csv,"Flight 15, booster's climb and return, webcast readings by Flight Replay (MIT, Erik Hill)"
+real-16,,real,Earth,climb,Starship,,,,,tracks/real-16.csv,"Flight 16, booster's climb and return, webcast readings by Flight Replay (MIT, Erik Hill)"
+ksp-earth-1,2026-12-31,KSP,Earth,climb,Starship,autopilot/hand,0,,,tracks/ksp-earth-1.csv,"first real-Earth launch, about 30 s straight up by hand first; from the game's log"
+ksp-kerbin-1,2026-12-31,KSP,Kerbin,climb,Starship,autopilot,0,,,tracks/ksp-kerbin-1.csv,from the game's log
+ksp-kerbin-booster-1,2026-12-31,KSP,Kerbin,booster flight,Super Heavy,,,hud-3,,tracks/ksp-kerbin-booster-1.csv,"caught by the tower, 0.44 m off centre; seconds from separation, time warp left a gap"
+sim-66fcd967,,simulator,Earth,climb,Starship,autopilot,0,,,tracks/sim-66fcd967.csv,automatic
+sim-0f99c1f6,,simulator,Earth,climb,Starship,autopilot,0,,,tracks/sim-0f99c1f6.csv,"first 30.5 s straight up, as the KSP flight"
+sim-6ea42174,,simulator,Kerbin,climb,Starship,autopilot,0,,,tracks/sim-6ea42174.csv,automatic

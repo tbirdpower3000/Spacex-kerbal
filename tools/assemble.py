@@ -1,6 +1,6 @@
 """Gathers what the build scripts made into ready-to-install/. Called by build.sh. A texture whose picture didn't change keeps its old file, so git sees no change."""
-import os, shutil, struct, zlib
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); O = os.path.join(R, "ready-to-install"); N = O + ".new"
+import os, shutil, struct, sys, zlib
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); sys.path.insert(0, os.path.join(R, "starship-measure/src")); import flight16; O = os.path.join(R, "ready-to-install"); N = O + ".new"
 def picture(p):
     b = open(p, "rb").read(); i, head, data = 8, b"", b""
     while i < len(b):
@@ -14,6 +14,7 @@ cp("starship-mod/out/KSP/GameData/StarshipV3", os.path.join(G, "StarshipV3")); c
 shutil.move(os.path.join(G, "StarshipV3", "Ships"), os.path.join(N, "Ships")); cp("starship-refuel/out/crafts", os.path.join(N, "Ships", "VAB")); cp("starship-refuel/out/crafts-real-earth", os.path.join(N, "Ships-real-Earth", "VAB"))
 cp("starship-moon/out/crafts", os.path.join(N, "Ships", "VAB")); cp("starship-moon/out/crafts-real-earth", os.path.join(N, "Ships-real-Earth", "VAB"))
 cp("f104/out/GameData/F104", os.path.join(G, "F104")); cp("f104/out/crafts", os.path.join(N, "Ships", "SPH"))
+cp("starship-measure/out/plugin", os.path.join(G, "StarshipMeasure", "Plugins")); flight16.write(os.path.join(G, "StarshipMeasure", "PluginData"))
 kept = 0
 for d, _, fs in os.walk(N):
     for f in fs:

@@ -14,6 +14,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `ready-to-install/` | The finished mod. Made by `build.sh`, so never edit it by hand |
 | `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
+| `starship-measure/` | Accuracy and precision: the flight recorder plugin and the comparison with real flights |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
 
 ## Build and check

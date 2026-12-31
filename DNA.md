@@ -118,6 +118,17 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Compares our numbers with webcast readings of Flights 11 to 16. Flight 16, where both ships were caught, is the one we follow. **[ours]**
 - KSP's own drag is about 2 to 3 times too high for the ship's re-entry and 3 to 4 times too low for the falling booster. This is calculated, not measured in the game.
 
+### Accuracy and precision: `starship-measure`
+
+- Accuracy is how close a flight comes to its target or to a real flight. Precision is how alike repeats are, and needs at least three of them.
+- A recorder plugin saves every flight and landing, and only watches. **[ours]**
+- Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb (one flight, partly by hand), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
+- On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
+- The flight library (`library/`) keeps every flight with its score and only grows.
+- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. **Not applied:** it waits for the owner.
+- Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
+- Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
+
 ## 5. What has really been tried
 
 As of 2026-12-31. Update a row when the game's log shows it.
@@ -132,7 +143,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Starship's automatic flip and landing burn | Flown down to 160 m, never to touchdown |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports | Load in the game, not used in flight |
-| Automatic docking, Moon lander, F-104 | Checked outside the game only |
+| Automatic docking, Moon lander, F-104, flight recorder | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
