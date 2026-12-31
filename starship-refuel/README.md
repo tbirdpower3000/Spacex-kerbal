@@ -14,16 +14,17 @@ Unofficial, fan-made, our own models. Needs the StarshipV3 parts, including the 
 1. Launch the Depot, then the Tanker, round the same world, both in a stable orbit clear of the air.
 2. Fly the ship that should move. Press "Dock with ..." on the HUD, or "Dock automatically" in a refueling port's right-click menu. It takes the ship you set as target, or else the nearest one with a free port that fits. See "Automatic docking" below.
    By hand: set the other ship's port as target, "Control from here" on yours, RCS and SAS on. The port's menu shows the gap, sideways miss, tilt and whether the noses point the same way (needed: within 8 degrees). Touch at under 0.3 m/s.
-3. On the tanker's port: "Send fuel through this port". It settles the liquid, pumps, and stops by itself. "Keep for own use" is the landing fuel left in the main tank.
+3. In the "Refueling" window that opens when two ships are docked, press "Send ... t to ..." (`FuelPanel.cs`). The same button is on the tanker's port: "Send fuel through this port". It settles the liquid, pumps, and stops by itself. "Keep for own use" is the landing fuel left in the main tank. The window also has "Undock"; KSP itself shows that on only one of the two ports.
 4. Depot to ship works the same, from the depot's probe port on its other side.
-Physical time warp (Alt + .) works. In fast warp the transfer pauses, because KSP can't push the ships there and the liquid would float off.
+Fast time warp works while the fuel settles and flows, up to 100x (`RailsPush.cs`). KSP switches thrusters off in fast warp, so the plugin works out the same push there: it burns the thrusters' fuel and changes the orbit by the speed they would have given (about 2.4 m/s for a full transfer). Physical time warp (Alt + .) works too.
 "Settling rules: Off" skips settling and moves fuel 20 times faster, for quick tests.
 
 ## Launch windows
 - On the pad of a world with air, with a ship in orbit set as target (or else the nearest one whose port fits), a refueling port's right-click menu and the HUD show when to launch, e.g. "Launch in 12 min for Starship V3 Refuelable", the heading, and "Skip to the launch window", which warps to 30 s before.
 - `Launch.cs` weighs three things: the pad passing under the other ship's orbit, the other ship being the right distance ahead when the climb ends, and the wait (25 minutes count as 1 m/s of fuel). It aims to arrive about 15 km behind.
 - How far the ship falls behind during the climb: 27.5 degrees on Kerbin, measured in two recorded autopilot flights (27.2 and 28.0); 19 degrees on the real Earth, from the autopilot's simulator only. The plugin measures each later climb and adjusts (`PluginData/climbs.txt`).
-- Check (`LaunchSim.cs`): 90 of 90 met the other ship. Kerbin: about 125 m/s after a window, about 500 m/s after launching due east at a random time. Not yet used in KSP.
+- Check (`LaunchSim.cs`): 90 of 90 met the other ship. Kerbin: about 125 m/s after a window, about 500 m/s after launching due east at a random time.
+- In KSP (2026-12-31, Kerbin): lifted off 2 s before the window and reached orbit 241 km from the target, on a plan of 10 m/s to meet it. Lag measured: 27.2 degrees.
 
 ## Automatic docking
 - From another orbit (`Meet.cs`): matches the orbit's tilt, waits for the right moment, burns onto a transfer orbit (Lambert's problem, the same sum real missions solve), makes a small correction, brakes 500 m behind the other ship. With the HUD's "Auto time warp" switch on (or without the HUD) it skips the wait with KSP's own time warp. With it off, warp by hand or press "Skip the wait" in the port's menu; it slows the warp down before each burn. The other ship is never moved.
@@ -31,8 +32,14 @@ Physical time warp (Alt + .) works. In fast warp the transfer pauses, because KS
 - Everything is done with the main engines and the steering thrusters, which burn fuel, and the reaction wheels, which turn the ship. No orbit or position is ever set. The ports' own magnets are turned nearly off meanwhile.
 - Any flight key (turning, sliding, throttle) hands the ship back at once with SAS on. "Stop docking" does the same.
 - Time warp is held while it burns, corrects or docks, because fast warp carries the ship along its orbit without thrust. If it still ends up far off it plans again, and it stops by itself if it uses clearly more fuel than planned.
+- A freshly launched ship's port used to catch nothing until the game was saved and loaded once, because our craft files don't list the ports' settings. The plugin now fills those in when the ship loads.
 - It refuses when the fuel above "Keep for own use" isn't enough, and drops nothing: separate the booster first.
-- In simulation (`DockSim.cs`, `MeetSim.cs`): 300 of 300 random dockings worked. With the current `Meet.cs`, 150 of 150 random meetings worked, and 100 of 100 with five or eight careless time jumps each; none used more than 60 m/s over its plan. The simulation has KSP's thruster rules and gravity but not its joints, collisions or time steps. First KSP flight (2026-12-31): plane, transfer burn and first correction worked; time warp during the next correction carried it past the braking point and it burned its fuel chasing. Fixed since, not yet flown again.
+- In simulation (`DockSim.cs`, `MeetSim.cs`): 300 of 300 random dockings worked. With the current `Meet.cs`, 150 of 150 random meetings worked, and 100 of 100 with five or eight careless time jumps each; none used more than 60 m/s over its plan. The simulation has KSP's thruster rules and gravity but not its joints, collisions or time steps. First KSP flight (2026-12-31): plane, transfer burn and first correction worked; time warp during the next correction carried it past the braking point and it burned its fuel chasing. Fixed since.
+- Second KSP flight (2026-12-31, version refuel-11): meeting, lining up, approach and touch all worked by themselves, 13 minutes from orbit to contact with time warp. The ports did not catch until the flight was left and reopened. The cause is fixed (see above), but the fix hasn't been flown yet.
+
+## Tried in KSP so far
+- 2026-12-31: 208 t went from the Tanker to the Refuelable ship with "Settling rules: Off", and the ships undocked. With the real rules the push held and settling began, but it was not run to the end.
+- Not yet tried in KSP: the "Refueling" window, fast time warp during a transfer, the Depot.
 
 ## What is real and what isn't
 Real or from the study (orbital-refueling/): docking back to back, 0.0001 g push, about 16 minutes of settling, 150 and 425 kg/s, 1.1 % lost as pushing gas, flow slowed near empty, boil-off 0.62 t/day insulated and 6.5 t/day bare.
