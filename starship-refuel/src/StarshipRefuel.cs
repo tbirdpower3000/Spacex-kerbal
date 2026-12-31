@@ -53,16 +53,26 @@ namespace StarshipRefuel
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Settling rules"), UI_Toggle(enabledText = "Real", disabledText = "Off (quick test)")]
         public bool real = true;
         [KSPField(isPersistant = true)] public bool sending;
-        [KSPField(isPersistant = true)] public double settled, moved, spent;
+        [KSPField(isPersistant = true)] public double settled, moved, spent, warped;
         [KSPField(guiActive = true, guiName = "Refueling")] public string status = "Not docked";
         [KSPField(guiActive = false, guiName = "Gap")] public string gap = "";
         [KSPField(guiActive = false, guiName = "Line-up")] public string angles = "";
 
         ModuleDockingNode node; Vessel flown; bool saved, rcsWas, sasWas; double shown, clock, now; bool flowing;
+        readonly List<Jet> jets = new List<Jet>();
         readonly Dictionary<ModuleRCS, float> limits = new Dictionary<ModuleRCS, float>();
         static void Log(string s) { Debug.Log("[StarshipRefuel] " + s); }
 
-        public override void OnStart(StartState state) { node = part.FindModuleImplementing<ModuleDockingNode>(); if (node == null) Debug.LogError("[StarshipRefuel] no docking node on " + part.name); }
+        public override void OnStart(StartState state) { node = part.FindModuleImplementing<ModuleDockingNode>(); if (node == null) Debug.LogError("[StarshipRefuel] no docking node on " + part.name); else Mend(node); }
+        // KSP reads which ports fit together only when a ship's file lists the port's settings. Ours don't, so a freshly launched ship's port
+        // caught nothing until the game was saved and loaded once. Fill in what KSP would have read.
+        static void Mend(ModuleDockingNode n)
+        {
+            if (n.nodeTypes.Count > 0) return;
+            foreach (string t in n.nodeType.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries)) n.nodeTypes.Add(t);
+            if (n.referenceNode == null && n.referenceAttachNode != "") n.referenceNode = n.part.FindAttachNode(n.referenceAttachNode);
+            Log("port made ready: " + n.part.name);
+        }
 
         // The port we are docked to, or null
         public ModuleRefuelPort Partner()
@@ -70,13 +80,26 @@ namespace StarshipRefuel
             if (node == null || node.otherNode == null) return null; Part q = node.otherNode.part;
             return q != null && q.vessel == vessel && (part.parent == q || q.parent == part) ? q.FindModuleImplementing<ModuleRefuelPort>() : null;
         }
+        // The name this side had before docking, and the tonnes that would move if it sent now
+        public string ShipName { get { return node != null && node.vesselInfo != null ? node.vesselInfo.name : part.partInfo.title; } }
+        // KSP offers "Undock" on only one of the two docked ports
+        public ModuleDockingNode Undockable()
+        {
+            ModuleRefuelPort o = Partner(); if (o == null) return null;
+            return node.Events["Undock"].active ? node : o.node.Events["Undock"].active ? o.node : null;
+        }
+        public double CanSend()
+        {
+            ModuleRefuelPort o = Partner(); if (o == null) return 0;
+            return Math.Max(0, Math.Min(Ship.Tonnes(Ship.Tanks(Ship.Side(part), false), false) - keep, Ship.Tonnes(Ship.Tanks(Ship.Side(o.part), true), true)));
+        }
         [KSPEvent(guiActive = false, guiName = "Send fuel through this port")]
         public void Send()
         {
             ModuleRefuelPort o = Partner(); if (o == null) return; if (o.sending) o.Finish("the other ship started sending");
             // one transfer at a time in a docked group, because they would share the same thrusters
             foreach (Part p in vessel.parts) { ModuleRefuelPort m = p.FindModuleImplementing<ModuleRefuelPort>(); if (m != null && m != this && m.sending) m.Finish("another transfer started"); }
-            sending = true; settled = moved = spent = 0; clock = 0; flowing = false; shown = -1;
+            sending = true; settled = moved = spent = warped = 0; clock = 0; flowing = false; shown = -1;
             Log("start: " + Ship.Tonnes(Ship.Tanks(Ship.Side(part), false), false).ToString("0.0") + " t on the sending side, keep " + keep + " t, push " + push + " milli-g, " + (real ? "real rules" : "quick test"));
         }
         [KSPEvent(guiActive = false, guiName = "Stop sending")] public void Stop() { Finish("stopped by hand"); }
@@ -90,8 +113,10 @@ namespace StarshipRefuel
 
         void Finish(string why)
         {
-            sending = false; flowing = false; Release(); status = "Done: " + moved.ToString("0.0") + " t moved, " + why;
-            Log("end: " + why + "; moved " + moved.ToString("0.00") + " t, turned to gas " + spent.ToString("0.00") + " t, " + (clock / 60).ToString("0.0") + " min");
+            sending = false; flowing = false; Release();
+            if (vessel.packed && TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false);
+            status = "Done: " + moved.ToString("0.0") + " t moved, " + why;
+            Log("end: " + why + "; moved " + moved.ToString("0.00") + " t, turned to gas " + spent.ToString("0.00") + " t, " + (clock / 60).ToString("0.0") + " min, of that " + (warped / 60).ToString("0.0") + " in fast warp");
             ScreenMessages.PostScreenMessage("Refueling: " + why + ". " + moved.ToString("0.0") + " t moved.", 6f);
         }
 
@@ -119,18 +144,26 @@ namespace StarshipRefuel
         {
             Vector3 up = part.partTransform.up, ex = part.partTransform.right, ey = part.partTransform.forward, com = vessel.CurrentCoM; double force = 0;
             var rs = new List<ModuleRCS>(); var cap = new List<double>(); var x = new List<double>(); var y = new List<double>();
+            var all = new List<double>();
             foreach (Part p in vessel.parts) foreach (ModuleRCS r in p.FindModulesImplementing<ModuleRCS>())
             {
-                double c = 0;
+                double c = 0, flat = 0;
                 for (int i = 0; i < r.thrusterTransforms.Count; i++)
                 {
-                    if (!r.thrusterTransforms[i].gameObject.activeInHierarchy) continue; float d = -Vector3.Dot(Blow(r, i), up); if (d > 0) c += d * d * r.thrusterPower;
+                    if (!r.thrusterTransforms[i].gameObject.activeInHierarchy) continue; float d = -Vector3.Dot(Blow(r, i), up); if (d > 0) { c += d * d * r.thrusterPower; flat += d * r.thrusterPower; }
                     if (r.thrustForces != null && i < r.thrustForces.Length) force += r.thrustForces[i] * d;
                 }
-                if (!r.rcsEnabled || c < 0.01) continue; Vector3 at = p.partTransform.position - com; rs.Add(r); cap.Add(c); x.Add(Vector3.Dot(at, ex)); y.Add(Vector3.Dot(at, ey));
+                if (!r.rcsEnabled || c < 0.01) continue; Vector3 at = p.partTransform.position - com; rs.Add(r); cap.Add(c); all.Add(flat); x.Add(Vector3.Dot(at, ex)); y.Add(Vector3.Dot(at, ey));
             }
             double[] f = Physics.Share(x.ToArray(), y.ToArray(), push * 1e-3 * Physics.G0 * vessel.totalMass);
-            for (int i = 0; i < rs.Count; i++) { if (!limits.ContainsKey(rs[i])) limits[rs[i]] = rs[i].thrustPercentage; rs[i].thrustPercentage = Mathf.Clamp((float)(100 * f[i] / cap[i]), 0f, 100f); }
+            jets.Clear();
+            for (int i = 0; i < rs.Count; i++)
+            {
+                if (!limits.ContainsKey(rs[i])) limits[rs[i]] = rs[i].thrustPercentage;
+                rs[i].thrustPercentage = Mathf.Clamp((float)(100 * f[i] / cap[i]), 0f, 100f);
+                double open = rs[i].thrustPercentage / 100;
+                jets.Add(new Jet { rcs = rs[i], along = open * cap[i], total = open * all[i] });
+            }
             return Math.Max(0, force / vessel.totalMass / Physics.G0);
         }
 
@@ -149,11 +182,11 @@ namespace StarshipRefuel
             double g = 0, flow = Math.Min(maxFlow, o.maxFlow) * Physics.UnitsToTonnes;                         // t/s
             if (real)
             {
-                if (vessel.packed)
-                {   // KSP can't push in fast time warp, and without the push the liquid floats off
-                    if (saved) Release(); settled = 0; flowing = false; Say("Paused in fast warp. Physics warp (Alt + .) works", o); return;
-                }
-                Hold(); now = now * 0.9 + Push() * 0.1; g = now;
+                Hold(); double measured = Push();
+                // fast warp: the same push, worked out instead of measured
+                if (vessel.packed) { RailsPush.Limit(); now = RailsPush.Step(vessel, jets, part.partTransform.up, dt); warped += dt; }
+                else now = now * 0.9 + measured * 0.1;
+                g = now;
                 bool ok = g >= Physics.Floor * 0.95; settled = ok ? Math.Min(1, settled + dt / Physics.SettleTime(g)) : Math.Max(0, settled - dt / 60);
                 if (settled >= 1 && !flowing) { flowing = true; Log("settled after " + (clock / 60).ToString("0.0") + " min at " + (g * 1000).ToString("0.000") + " milli-g; flow starts"); }
                 if (flowing && settled < 0.5) { flowing = false; Log("push lost, flow paused"); }

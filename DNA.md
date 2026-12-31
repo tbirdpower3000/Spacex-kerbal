@@ -29,7 +29,7 @@ It is unofficial and fan-made.
 2. **Real sizes. [owner]** 9 m wide, 124.4 m tall stacked. Parts don't have to line up with KSP's own.
 3. **Our own models, from code. [owner]** Every model, texture, setting and rocket file is made by a script that gives the same result every time. Never edit a finished file by hand: change the script and rebuild.
 4. **Real science and engineering. [owner]** Figures come from published sources. Say which are published, which are estimates and which are our own design.
-5. **Keep to orbital mechanics. [owner]** Ships move by burning fuel. No teleporting, no edited orbits, no free fuel. A trip has to add up on paper.
+5. **Keep to orbital mechanics. [owner]** Ships move by burning fuel. No teleporting, no edited orbits, no free fuel. One exception is described under the tanker: the gentle push during a fuel transfer in fast time warp. A trip has to add up on paper.
 6. **Works on both worlds. [owner]** Kerbin figures are the default. Real-Earth figures switch on when Real Solar System and Module Manager are installed.
 7. **By hand or on autopilot. [owner]** Starship and Super Heavy each have their own switch, and the pilot can always take over. Touching a flight key hands Starship back.
 8. **KSP's Vehicle Assembly Building stays as it is. [owner]** The full rocket doesn't fit in it, so it comes as a ready-made rocket launched from the launch pad's own list.
@@ -114,8 +114,9 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - The method comes from our study: dock back to back, push the pair gently at 0.0001 g so the fuel settles, and move it by tank pressure. **[ours]**
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
+- Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin burns their fuel and changes the orbit by the speed they would have given, about 2.4 m/s for a full transfer. It is the only place where the mod sets an orbit. **[ours]**
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. **[ours]**
-- On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on two flights) and 19 degrees on the real Earth (simulated only).
+- On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 19 degrees on the real Earth (simulated only).
 
 ### Moon lander: `starship-moon`
 
@@ -190,9 +191,12 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
 | Flight recorder | Saved one whole flight on Kerbin. Its fix for missed crashes, and the coordinates of landings and crashes, haven't been flown |
 | Real-Earth launch | Flown once, orbit slightly too low |
-| Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
-| Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
-| Launch windows, automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
+| Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end |
+| Depot, Moon lander | Load in the game, not used in flight |
+| Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. The ports caught only after the game was saved and loaded. That is fixed since, not flown yet |
+| Launch windows | Used once on Kerbin, in that same flight |
+| Fast time warp during a transfer, the refueling window | Checked outside the game only |
+| Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Fuel gauge, autosaves, failure practice, Moon trip plan | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
