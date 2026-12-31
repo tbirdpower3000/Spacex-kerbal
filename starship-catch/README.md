@@ -12,6 +12,7 @@ State on 2026-12-31, autopilot build hud-13:
 
 - 95 of the 110 misses ran out of fuel close to the tower: waiting beside it to line up (75), hovering just above the shut arms (18), or earlier (2). 9 touched an arm or the tower, 2 came down below the arms, 4 never let go of Starship.
 - Alone, only wind (3.8 % missed) and engine errors (2.9 %) cause misses. All together: 7.9 % of the same 240 flights.
+- One line of the changes, `if (lined || off.Mag < 15)` in `LineUp`, costs 10 to 13 t of fuel in still air in the autopilot's own tests. With `if (lined || off.Mag < 15 && drift.Mag < .5)` the same 1,000 Earth flights give 981 caught, still breaking none, and with `drift.Mag < 1` 983. Fuel left is then about 3 t higher than with the first version. Use one of these instead.
 - The changes are a trial. They haven't been flown in KSP. They fixed 93 flights and broke none, but don't help the 4 that never let go, or the 3 Kerbin misses, where the landing burn started too late.
 
 ## Run it
