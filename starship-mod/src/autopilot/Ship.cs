@@ -7,7 +7,7 @@ public enum Step { Pad, Up, Lean, Raise, Coast, Orbit, InOrbit, Ready, Brake, En
 public struct Flight { public V3 r, v, nose, belly; public double mass, prop, thrust, ve, f3, f6, ve3, height, spinUp, throttle, cda, low3, low6; public bool booster, ground; public double time; }   // low3/low6: the same at the ground. thrust/ve: what's lit now, flat out. f3/f6: three or six ship engines here, kN. height: feet above ground. cda: drag area lying flat, m2. spinUp: turning speed gained each second, rad/s2
 public class ShipOrder { public V3 nose, belly; public bool aim, tooHeavy, now; public double throttle, wait = -1, flipAt, low, high; public int engines = -1; public Step step; }
 public class ShipGuide {
-    public World w; public Climb climb; public double orbit; public bool home, landing, burning, arms; int set;       // arms: count the slow last stretch into a tower's arms in the fuel to keep
+    public World w; public Climb climb; public double orbit; public double push = 1; public bool home, landing, burning, arms; int set;       // arms: count the slow last stretch into a tower's arms in the fuel to keep
     public Home ret;       // ret: the flight back to Starbase, when it's asked for
     public ShipGuide(World w, V3 r) { this.w = w; if (w.top > 0) { climb = new Climb(w, r); orbit = climb.orbit; } }
     public ShipOrder Go(Flight s) {
@@ -21,7 +21,7 @@ public class ShipGuide {
         if (ret != null && ret.way != Way.None && !s.booster) { if (ret.way < Way.Coast) { if (ret.Go(s, o)) return o; } else { landing = true; round = false; } }
         if (round && !s.booster) { o.step = Step.InOrbit; return o; }
         if (!landing) {
-            Order c = climb.Step(s.r, s.v, s.mass, s.thrust, s.ve, s.booster); o.nose = c.nose; o.throttle = c.throttle; o.aim = true; if (!s.booster) o.engines = 6; Leg l = climb.leg;
+            climb.push = push; Order c = climb.Step(s.r, s.v, s.mass, s.thrust, s.ve, s.booster); o.nose = c.nose; o.throttle = c.throttle; o.aim = true; if (!s.booster) o.engines = 6; Leg l = climb.leg;
             o.step = l == Leg.Rise || l == Leg.Pad ? Step.Up : l == Leg.Turn ? Step.Lean : l == Leg.Raise ? Step.Raise : l == Leg.Coast ? Step.Coast : Step.Orbit; if (l == Leg.Coast) { o.wait = climb.wait; o.engines = -1; } if (l == Leg.Orbit) { o.throttle = 0; } return o;
         }
         Land(s, o, up, vy, g, false); return o;

@@ -1677,8 +1677,8 @@ PART
 	attRot0 = 0,-1,0,6.123234e-17
 	mir = 1,1,1
 	symMethod = Radial
-	autostrutMode = Off
-	rigidAttachment = False
+	autostrutMode = Grandparent
+	rigidAttachment = True
 	istg = -1
 	resPri = 0
 	dstg = 0

@@ -1,7 +1,7 @@
 """Writes the flyable set: every part as a KSP part, the real-Earth patch and a ready-made craft file.
 python kspparts.py  ->  out/KSP/GameData/StarshipV3
 Every part is plain and fixed for now: flaps, grid fins and legs don't move yet."""
-import shield
+import shield, lights
 import os, sys, json, shutil, numpy as np
 from math import pi, cos, sin, radians
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import spec, parts, textures, muwrite, stats, dragcube; from spec import *; from build import png
@@ -134,7 +134,7 @@ def config(pid, title, veh, T, com, dc):
     b += [("TechRequired", "start"), ("entryCost", 0), ("cost", round(sum(stats.units(t["prop"])) * .9) if "prop" in t else round(t["mass"] * 400)), ("category", cat), ("subcategory", 0), ("title", f"{veh.replace('Both', 'Starship')} V3 {title}"), ("manufacturer", "Unofficial Starship V3 Parts"), ("description", desc + " Unofficial and fan-made."), ("mass", round(t["mass"] - shield.less(pid), 3)),
         ("dragModelType", "default"), ("maximum_drag", .2), ("minimum_drag", .2), ("angularDrag", 2), ("crashTolerance", 20), ("breakingForce", 200000), ("breakingTorque", 200000), ("maxTemp", 2400), ("bulkheadProfiles", f"size{SIZE}, srf")] + [(n, "%.3f, %.3f, %.3f" % tuple(com)) for n in ("CoMOffset", "CoPOffset", "CoLOffset")] + ([("DRAG_CUBE", [("cube", c) for c in dc])] if dc else [])
     if "prop" in t: b += [("RESOURCE", [("name", n), ("amount", a), ("maxAmount", a)]) for n, a in zip(("LiquidFuel", "Oxidizer"), stats.units(t["prop"]))]
-    return "// Unofficial fan-made part. Written by kspparts.py; edit the script, not this file.\n" + block("PART", b + EXTRA.get(pid, []) + shield.modules(pid) + LAST.get(pid, []), 0) + "\n"
+    return "// Unofficial fan-made part. Written by kspparts.py; edit the script, not this file.\n" + block("PART", b + EXTRA.get(pid, []) + shield.modules(pid) + LAST.get(pid, []) + lights.module(pid), 0) + "\n"
 def earth_engines():
     o = []
     for pid, eid, n, kind in (("raptor_sl", "SL", 1, "sl"), ("raptor_vac", "Vac", 1, "vac"), ("boost_cluster", "All33", 33, "sl"), ("boost_cluster", "Mid13", 13, "sl"), ("boost_cluster", "Center3", 3, "sl")):

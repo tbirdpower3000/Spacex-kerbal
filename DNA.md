@@ -81,19 +81,28 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - A thin backup layer burns above 2,400 K. Its weight comes out of the part's own.
 - On paper, returns from low Kerbin orbit, the Mun and low Earth orbit work. A return from the Moon to the real Earth does not.
 
+### Lights: `starship-mod/src/lights.py`, `StarshipLights.cs`
+
+- Every Starship version has red, green and flashing white position lamps, landing and docking lights, and lit windows where it has windows. KSP's lights button (U) switches them.
+- The lamp colours follow SpaceX's Dragon. We found nothing published about lamps on Starship, so where they sit is our own design. **[ours]**
+
 ### Autopilot and flight display: `starship-mod/src/autopilot`
 
 - Starship starts on manual and Super Heavy on autopilot. **[ours]**
 - The grid fins stay open for the whole flight, like the real ones. **[owner]**
 - The catch arms are damped, so the booster doesn't bounce off. **[owner]** They accept up to 4 m/s, 9 degrees of lean and 2.2 m off centre. **[ours]**
 - Fuel kept for the booster's return: about 380 to 435 t on Kerbin and 475 to 530 t on the real Earth.
-- The tower catches only after a launch from Starbase. From anywhere else the booster lands on its engines where it took off.
+- The tower catches the booster only after a launch from Starbase. From anywhere else the booster lands on its engines where it took off.
+- "Fly home" brings Starship back from orbit by real burns, into the arms of the first free tower: Starbase, then the second pad. If neither is free, it lands on the ground nearby. **[ours]**
+- An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
+- On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]**
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
 - SpaceX hasn't published its guidance. Ours follows the real order of events with our own steering rules.
 
 ### Starbase and Johnson Space Center: `starbase-jsc`
 
 - Starbase is a second launch site, with a 146 m tower, arms, mount, tank farm and Mega Bay. KSP's space center acts as Johnson Space Center. **[owner]**
+- A second pad with its own tower and arms stands 357 m west and 63 m north, for when a booster is still on the first tower. **[owner]** It is for catching only, not launching. **[ours]**
 - On Kerbin the plugin finds a flat coast by itself. On the real Earth, Starbase is at 25.9966 N, 97.1542 W.
 - Not done: moving the space center to Houston on the real Earth.
 
@@ -131,15 +140,15 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
 | Starship's automatic flip and landing burn | Flown down to 160 m, never to touchdown |
 | Real-Earth launch | Flown once, orbit slightly too low |
-| Tanker, depot, refueling ports | Load in the game, not used in flight |
-| Automatic docking, Starship's flight home to Starbase, Moon lander, F-104 | Checked outside the game only |
+| Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
+| Automatic docking, Starship's flight home and tower catch, automatic time warp, second pad, lights, F-104 | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
 2. Next version: Starship V4. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** Landing beside the tower is built and works in our simulator. The arms come later. **[ours]**
+3. Starship returning to Starbase by itself. **[owner]** The catch by the tower's arms is built and works in our simulator. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**
