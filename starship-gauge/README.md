@@ -2,7 +2,7 @@
 
 Two small helpers in one plugin, for Starship, the tanker, the depot and the Moon lander in KSP 1.12. Unofficial, fan-made, needs no other mods. It never touches the ship: it only reads, draws and saves.
 
-**State, 2026-12-31:** checked outside the game only. Not flown yet.
+**State, 2026-12-31:** one flight on Kerbin. It made all four kinds of save, in about 0.02 s each by KSP's log, and ran without errors. Not tried yet: loading such a save back. The gauge's figures are checked outside the game only.
 
 ## Can I make it?
 

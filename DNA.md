@@ -195,7 +195,9 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |
 | Launch windows, automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
-| Fuel gauge, autosaves, failure practice, Moon trip plan | Checked outside the game only |
+| Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. No such save has been loaded back yet |
+| Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
+| Failure practice, Moon trip plan | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
