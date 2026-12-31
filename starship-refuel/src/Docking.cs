@@ -62,11 +62,13 @@ namespace StarshipRefuel
             v = a; it = b; on = true; since = Time.time; meet = null; dock = null; mine = theirs = null; order = null; slide = new V3(0, 0, 0); said = ""; warped = -1; skip = false; spent = allow = 0; plans = 0; set = 0; FlightInputHandler.state.mainThrottle = 0; rcsWas = v.ActionGroups[KSPActionGroup.RCS];
             FlightGlobals.fetch.SetVesselTarget(it); v.ActionGroups.SetGroup(KSPActionGroup.RCS, true); v.ActionGroups.SetGroup(KSPActionGroup.SAS, false); sizeMe = Size(v); sizeIt = 0;
             foreach (var r in v.FindPartModulesImplementing<ModuleRCS>()) { kept[r] = new Kept { limit = r.thrustPercentage, p = r.enablePitch, y = r.enableYaw, r = r.enableRoll }; r.enablePitch = r.enableYaw = r.enableRoll = false; }      // thrusters slide, wheels turn
+            float own = 100; foreach (var k in kept) own = k.Value.limit; foreach (var q in v.FindPartModulesImplementing<ModuleRefuelPort>()) q.thrusters = own;
             v.OnPreAutopilotUpdate += Touch; v.OnFlyByWire += Fly; Log("start with " + it.GetDisplayName() + ", " + Far().ToString("F0") + " m away, mass " + v.totalMass.ToString("F0") + " t");
         }
         void Release()
         {
             on = false; Hold(false); if (v != null) { v.OnPreAutopilotUpdate -= Touch; v.OnFlyByWire -= Fly; } foreach (var k in kept) if (k.Key != null) { k.Key.thrustPercentage = k.Value.limit; k.Key.enablePitch = k.Value.p; k.Key.enableYaw = k.Value.y; k.Key.enableRoll = k.Value.r; }
+            if (v != null) foreach (var q in v.FindPartModulesImplementing<ModuleRefuelPort>()) q.thrusters = -1;
             foreach (var k in pull) if (k.Key != null) { k.Key.acquireForce = k.Value.x; k.Key.acquireTorque = k.Value.y; } kept.Clear(); pull.Clear(); FlightInputHandler.state.mainThrottle = 0;
             var w = FlightGlobals.ActiveVessel; if (w != null) { w.ActionGroups.SetGroup(KSPActionGroup.SAS, true); w.ActionGroups.SetGroup(KSPActionGroup.RCS, rcsWas); }
         }
@@ -78,6 +80,13 @@ namespace StarshipRefuel
         {
             if (!on || Time.time - since < .7f || v != FlightGlobals.ActiveVessel) return;
             if (Math.Abs(c.pitch - c.pitchTrim) > .15f || Math.Abs(c.yaw - c.yawTrim) > .15f || Math.Abs(c.roll - c.rollTrim) > .15f || Math.Abs(c.X) > .15f || Math.Abs(c.Y) > .15f || Math.Abs(c.Z) > .15f || Math.Abs(c.mainThrottle - set) > .03f) End("You took over. The ship is yours.");
+        }
+
+        // a game saved while docking was on comes back with the thrusters turned down: put them right
+        float mended; public void Update()
+        {
+            if (on || Time.time - mended < 1 && Time.time >= mended) return; mended = Time.time; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } if (own < 0) return;
+            foreach (var r in w.FindPartModulesImplementing<ModuleRCS>()) { r.thrustPercentage = own; r.enablePitch = r.enableYaw = r.enableRoll = true; } Log("thrusters put back to " + own.ToString("F0") + " % after loading");
         }
 
         // ---- thinking, every physics step

@@ -81,6 +81,7 @@ namespace StarshipRefuel
         }
         [KSPEvent(guiActive = false, guiName = "Stop sending")] public void Stop() { Finish("stopped by hand"); }
         [KSPEvent(guiActive = false, guiName = "Dock automatically")] public void AutoDock() { Docking.Begin(); }
+        [KSPField(isPersistant = true)] public float thrusters = -1;      // the thrusters' own limiter while docking has them turned down; a game saved in mid-docking is put right from this
         [KSPField(guiActive = false, guiName = "Launch window")] public string window = "";
         [KSPEvent(guiActive = false, guiName = "Skip to the launch window")] public void ToWindow() { LaunchWindow.Skip(); }
         [KSPEvent(guiActive = false, guiName = "Skip the wait")] public void AutoSkip() { Docking.Skip(); }
