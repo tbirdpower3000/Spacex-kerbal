@@ -188,7 +188,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
 | Starship's flight home from orbit on autopilot | Flown once on Kerbin. It worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. The burn has been corrected since, not flown yet |
 | Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
-| Flight recorder | Saved one whole flight on Kerbin. Its fix for missed crashes hasn't been flown |
+| Flight recorder | Saved one whole flight on Kerbin. Its fix for missed crashes, and the coordinates of landings and crashes, haven't been flown |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
 | Automatic docking | Tried once on Kerbin. Matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. Fixed since, not flown yet |

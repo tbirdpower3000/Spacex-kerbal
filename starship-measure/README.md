@@ -59,7 +59,7 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 
 - **5 % less engine push during the climb, with a limit of 2.68 g.** Fitted on Flights 13 and 14 only. On Flights 15 and 16, which the fit never saw, the typical speed miss falls from 238 and 263 to 49 and 37 km/h. On Flight 12 it falls from 500 to 231. The real engines may be as strong as ours and throttled lower.
 - In the automatic simulator the same push brings the error at two minutes from +517 to -58 km/h and from +10.1 to +1.3 km.
-- The owner chose to have the autopilot throttle to 95 % on the real-Earth climb. In the simulator it still reaches orbit, with about 4 t less ship fuel. It is in autopilot build hud-10, not flown yet.
+- The owner chose to have the autopilot throttle to 95 % on the real-Earth climb. In the simulator it still reaches orbit, with about 4 t less ship fuel. It is in the autopilot since build hud-10, not flown on the real Earth yet. With it, the simulator's own launch is 1.6 % off Flight 16 in speed instead of 15.6 %. The tables here still describe the simulator from before that change, because the KSP flight they are compared with flew at full power.
 - **Fuel margin for a real-Earth mission:** in a 200 km orbit the simulator has 190, 146 and 99 t left with 0, 50 and 100 t of cargo, each ± 16 t. Plan on 164, 120 and 73 t.
 
 ### Other findings

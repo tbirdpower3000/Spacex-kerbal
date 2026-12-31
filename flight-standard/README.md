@@ -46,7 +46,6 @@ NASA sorts software into classes A (carries people in space) to F (office use). 
 | Moon landing, `starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`, `Landing.cs` | new | 14 | meets them. Not flown in KSP |
 | Test flights, `Sim.cs` | 71 | same | does not meet them. The accuracy tools read this file, so both change together |
 | Docking and launch windows, `starship-refuel/src` | 75 | same | do not meet them. Written before this standard, so their state on the day it started is the baseline |
-| Flight recorder and accuracy tools, `starship-measure` | 41 | same | do not meet them. Written before this standard, so their state when they joined the repository is the baseline. Tidying them is still to do |
 
 The complexity counts agree with Microsoft's own C# analyzer (rule CA1502) on all seven functions it reported.
 
