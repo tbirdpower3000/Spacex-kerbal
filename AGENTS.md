@@ -15,6 +15,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
+| `flight-standard/` | The rules for the flight code, taken from NASA's published ones, with the requirements, tests and checker. Read it before changing guidance |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
 
 ## The models and SpaceX, in brief
@@ -31,6 +32,8 @@ Python 3.11, on Linux, macOS or WSL:
 pip install -r requirements.txt
 sh build.sh        # remakes the mod and runs the checks, about a minute
 ```
+
+Changed the autopilot or the simulator? Also run `sh flight-standard/run.sh full`. GitHub runs it on every pull request.
 
 Without Mono it skips the docking check and says so. Compiling the plugins also needs Mono and your own copy of KSP: see [README.md](README.md).
 

@@ -1,0 +1,32 @@
+# What the autopilot must do
+
+Each requirement has a number, where it comes from, how it is checked, and what is known today. `trace.py` fails if a requirement marked "test" has no test, or a test names no requirement.
+
+- **test**: `src/Tests.cs`. **flights**: the simulated flights in `starship-mod/src/autopilot/Sim.cs`. **reading**: someone read the code. **flown**: seen in KSP's own log.
+- NASA letters are the items of [SWE-134](https://swehb.nasa.gov/display/SWEHBVC/SWE-134+-+Safety+Critical+Software+Design+Requirements), NASA's list for safety-critical software.
+
+| Number | Requirement | From | Checked by | State |
+|---|---|---|---|---|
+| FS-01 | It starts in a known safe state: no engine lights before the first good reading. | NASA a | test | met |
+| FS-02 | Flight phases only follow the planned order. | NASA b, e | test | met |
+| FS-03 | When it gives up, it says why and shuts the engines down. | NASA c, k | test | met |
+| FS-04 | Without good readings it holds the last good order for up to 0.5 s, then cuts the engines until readings return. In the last 100 m it holds and never cuts. | NASA j, l | test | met in `Guard.cs`, see "Not in the game yet" |
+| FS-05 | It refuses readings that cannot be true, and a quarter second of them never loses the booster. Real jumps at engine start and separation are not refused. | NASA g | test | met in `Guard.cs`, see "Not in the game yet" |
+| FS-06 | Every order is in range: throttle 0 to 1, a real direction, an engine set that exists. | NASA g | test | met |
+| FS-07 | After a separation with enough fuel, the booster is caught by the tower. | owner | test, flights, flown | met in simulation, flown twice on Kerbin |
+| FS-08 | The arms take a ship at up to 4 m/s and stop it without a jolt: under 14 m/s2. | owner | test | met |
+| FS-09 | The fuel worked out at separation is enough to get home. | ours | test, flights | met |
+| FS-10 | The maths gives the known answer where one exists: orbits, falls, the rocket equation, the damper, turning. | NASA-STD-7009 | test | met |
+| FS-11 | The same start gives exactly the same flight. | ours | test | met |
+| FS-12 | The automatic climb reaches orbit with 0, 20 and 100 t of cargo on both worlds. | owner | flights, flown | met in simulation, flown on Kerbin |
+| FS-13 | Starship lands upright at under 5 m/s, or warns beforehand that it is too heavy. | owner | flights | met in simulation, not yet flown to touchdown |
+| FS-14 | Starship flies home from orbit into the arms with drag 20 to 25 % off and lift 25 % under to 50 % over. | owner | flights | met in simulation, not yet flown |
+| FS-15 | Ships move only by burning fuel. | owner | flights, reading | met. The one exception is written down: past 55 km KSP stops simulating the booster, so its flight is calculated and it is placed on the tower |
+| FS-16 | The pilot can take over at any moment, and nothing takes over Starship unasked. | owner | reading, flown | met |
+| FS-17 | It does not separate until height, climb, fuel and staging are all right. | NASA h | reading, flown | met |
+| FS-18 | Every calculation ends: each look-ahead loop has a limit on time or steps. | Power of Ten 2 | reading | met for a world that turns. On one that does not, the search for a pass over the tower would take far too long |
+| FS-19 | Every flight leaves a record good enough to explain what happened. | owner | reading, flown | met |
+
+## Not in the game yet
+
+`Guard.cs` is written and tested outside the game. It protects a flight once `Autopilot.cs` and `Hud.cs` call it and the plugin is rebuilt.

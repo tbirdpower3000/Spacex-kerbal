@@ -1,0 +1,22 @@
+#!/bin/sh
+# Checks the flight code against the rules in README.md. Needs Python 3 and Mono (apt install mono-mcs mono-runtime), not KSP.
+#   sh flight-standard/run.sh        code rules, requirements, known-answer and fault tests (about 20 seconds)
+#   sh flight-standard/run.sh full   also flies every simulated flight (about 3 minutes on four processors)
+set -e
+cd "$(dirname "$0")/.."
+A=starship-mod/src/autopilot
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+
+python3 flight-standard/codecheck.py
+python3 flight-standard/trace.py
+
+# Every compiler warning counts as an error for the guidance and its tests.
+mcs -warn:4 -warnaserror -out:"$T/tests.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Guard.cs flight-standard/src/Plant.cs flight-standard/src/Tests.cs
+mono "$T/tests.exe" > "$T/tests.txt" || { grep -v ^PASS "$T/tests.txt"; exit 1; }
+echo "tests: $(grep -c ^PASS "$T/tests.txt") passed"
+[ "$1" = full ] || exit 0
+
+mcs -out:"$T/sim.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Sim.cs
+printf '%s\n' '0 4' '4 8' '8 12' '12 16' '16 20' launch down hand earth 'home k' 'home e' 'home karms' 'home earms' |
+  xargs -P "$(nproc)" -I{} sh -c 'mono "$0/sim.exe" $1 > "$0/$(echo "$1" | tr " " _).log" && echo "flights $1: as expected" || { cat "$0/$(echo "$1" | tr " " _).log"; exit 1; }' "$T" {}

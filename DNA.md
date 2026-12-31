@@ -98,6 +98,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
+- A guard (`Guard.cs`) refuses readings and orders that can't be true. Without good readings it holds the last good order for 0.5 s and then cuts the engines, except in the last 100 m, where it keeps holding. Tested outside the game. The plugin doesn't call it yet. **[ours]**
+- The guidance, tests and simulator follow [our flight code standard](flight-standard/README.md), taken from NASA's published rules and what SpaceX people have said in public. It is not a certification. **[ours]**
 - SpaceX hasn't published its guidance. Ours follows the real order of events with our own steering rules.
 
 ### Starbase and Johnson Space Center: `starbase-jsc`
@@ -161,6 +163,7 @@ Open questions for the owner: which licence the mod gets (needed before listing 
 
 - Changes go in as pull requests to `main`. The owner merges them.
 - `sh build.sh` remakes everything into `ready-to-install/` and runs the checks. Run it before a pull request that changes parts.
+- Flight code meets [flight-standard](flight-standard/README.md): requirements with tests, short functions, no compiler warnings. The owner asked for NASA and SpaceX standards **[owner]**; which rules fit a game mod is our choice **[ours]**. `sh flight-standard/run.sh full` checks it, and GitHub runs it on every pull request.
 - Each system has its own folder, `GameData` folder, plugin and log tag, such as `[StarshipV3]`. New systems import the shared scripts and don't change them.
 - After a test flight, read `KSP.log` for our tags before asking the player what happened.
 - Copy files into a game only while KSP is closed. Ask before changing anything outside our own mod folders, above all saved games.
