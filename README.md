@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, one booster catch by the tower, and one launch on the real Earth. Checked outside the game only: automatic docking, Starship's own flight back to Starbase, the Moon lander, the flight recorder and the F-104. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches by the tower, and one launch on the real Earth. Starship's own flight back to Starbase was tried once and crashed 330 m short of the tower, out of fuel. Checked outside the game only: automatic docking, the Moon lander and the F-104. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
@@ -50,7 +50,7 @@ To uninstall, delete `StarshipV3`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoo
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
-| `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has not been tried in the game yet |
+| `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has saved one flight in the game so far |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 

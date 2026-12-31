@@ -124,8 +124,9 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - A recorder plugin saves every flight and landing, and only watches. **[ours]**
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb (one flight, partly by hand), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
+- Two Kerbin climbs, each started by hand, matched within 0.2 % in speed.
 - The flight library (`library/`) keeps every flight with its score and only grows.
-- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** Works in the simulator, not in the game yet.
+- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** Works in the simulator. In build hud-10, not flown yet.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
 
@@ -138,12 +139,13 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch, staging, orbit, trip to the Mun | Flown |
 | Launch from Starbase on Kerbin | Flown |
 | Crewed version | Flown |
-| Automatic climb and separation, booster caught live by the arms | Flown on Kerbin |
+| Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, 0.44 and 0.46 m off centre |
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
-| Starship's automatic flip and landing burn | Flown down to 160 m, never to touchdown |
+| Starship's automatic flight home to Starbase, with flip and landing burn | Flown once with build hud-9: came down short, hovered until the fuel ran out, crashed 330 m from the second tower |
+| Flight recorder | Saved one whole flight on Kerbin. Its fix for missed crashes hasn't been flown |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports | Load in the game, not used in flight |
-| Automatic docking, Starship's flight home to Starbase, Moon lander, F-104, flight recorder | Checked outside the game only |
+| Automatic docking, Moon lander, F-104 | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading

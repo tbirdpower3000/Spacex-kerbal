@@ -12,7 +12,7 @@ MARK = (30, 60, 90, 120); OURS = ("Starship", "Super Heavy", "F-104")
 def table(p): return list(csv.DictReader(open(p))) if p.exists() else []
 def save(p, cols, rows):
     with open(p, "w", newline="") as f: w = csv.DictWriter(f, cols, extrasaction="ignore", lineterminator="\n"); w.writeheader(); w.writerows(rows)
-def craft(n): return next((k for k in OURS if n.startswith(k)), "other")
+def craft(n, role=""): return "Super Heavy" if role == "booster" else next((k for k in OURS if n.startswith(k)), "other")
 def put(row, t, v, h):
     F = table(L/"flights.csv")
     if any(r["id"] == row["id"] for r in F): return False
@@ -26,9 +26,9 @@ def add(folder, note=""):
         R = [r for r in csv.DictReader(open(p)) if None not in r.values()]
         if len(R) < 20: continue
         d, c, name = p.stem.split("_", 2); when = f"{d} {c.replace('-', ':')}"; i = bisect.bisect_right(W, when)-1; b = B[i] if i >= 0 else {}; q = lambda k: known.get(b.get(k, ""), b.get(k, "")); role = R[0]["role"]; up = float(R[0]["t_s"]) < 15 and role in ("stack", "ship")
-        n += put(dict(id="ksp-"+hashlib.sha256(p.name.encode()).hexdigest()[:8], when=when, kind="KSP", world=R[0]["world"], part="climb" if up else f"{role} flight", craft=craft(name), pilot="/".join(sorted({r["pilot"] for r in R if r["pilot"]})), autopilot=q("autopilot"), ship_build=q("ship"), note=note), *np.array([[float(r[k]) for k in ("t_s", "speed_ms", "altitude_m")] for r in R]).T)
+        n += put(dict(id="ksp-"+hashlib.sha256(p.name.encode()).hexdigest()[:8], when=when, kind="KSP", world=R[0]["world"], part="climb" if up else f"{role} flight", craft=craft(name, role), pilot="/".join(sorted({r["pilot"] for r in R if r["pilot"]})), autopilot=q("autopilot"), ship_build=q("ship"), note=note), *np.array([[float(r[k]) for k in ("t_s", "speed_ms", "altitude_m")] for r in R]).T)
     old = table(L/"landings.csv"); new = table(folder/"landings.csv"); seen = {(r["when"], r["role"]) for r in old}
-    for r in new: r["craft"] = craft(r["craft"])
+    for r in new: r["craft"] = craft(r["craft"], r["role"])
     new = [r for r in new if (r["when"], r["role"]) not in seen]
     if new: save(L/"landings.csv", list(new[0]), old+new)
     return n, len(new)

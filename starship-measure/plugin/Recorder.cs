@@ -5,10 +5,10 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 namespace StarshipMeasure {
 [KSPAddon(KSPAddon.Startup.MainMenu, true)]
 public class Recorder : MonoBehaviour {
-    class Eye { public Vessel v; public string role; public int parts = -1; public double high, ground, vy, side, lean, lat, lon, fuel, t; public bool air, done; public int had; public Landing wait; public double until; }
+    class Eye { public Vessel v; public string role; public int parts = -1; public double high, ground, vy, side, lean, lat, lon, fuel, t; public bool air, done, whole = true; public int had; public Landing wait; public double until; }
     readonly Dictionary<Guid, Eye> eyes = new Dictionary<Guid, Eye>(); readonly List<Landing> landings = new List<Landing>(); Dictionary<string, Track> real = new Dictionary<string, Track>(); List<Group> groups = new List<Group>();
     string root; StreamWriter file; Guid fileFor; double lastRow; float lastReal; bool leaving, hidden, open, auto, broken; ApplicationLauncherButton button; Texture2D icon; Rect box = new Rect(60, 220, 380, 10); GUIStyle big, text, head;
-    double homeLat = double.NaN, homeLon, spotLat = double.NaN, spotLon; bool tower, goingHome;
+    double homeLat = double.NaN, homeLon, spotLat = double.NaN, spotLon; string spotName = ""; bool tower, goingHome;
     static void Log(string s) { Debug.Log("[StarshipMeasure] " + s); }
     void Start() {
         DontDestroyOnLoad(gameObject); root = KSPUtil.ApplicationRootPath + "GameData/StarshipMeasure/"; try { Directory.CreateDirectory(root + "PluginData/flights"); if (File.Exists(root + "PluginData/landings.csv")) foreach (var l in File.ReadAllLines(root + "PluginData/landings.csv")) { var x = Landing.Read(l); if (x != null) landings.Add(x); } if (File.Exists(root + "PluginData/flight16.csv")) real = Track.Load(File.ReadAllLines(root + "PluginData/flight16.csv")); } catch (Exception e) { Log("can't use its folder: " + e.Message); }
@@ -36,10 +36,10 @@ public class Recorder : MonoBehaviour {
         try {
             string l = s.Substring(20); double a, b;
             if (l.StartsWith("will come back to ") && Say.Place(l, ';', out a, out b)) { homeLat = a; homeLon = b; tower = l.Contains("Starbase tower"); }
-            else if (l.StartsWith("Starship's landing spot: ") && Say.Place(l, ',', out a, out b)) { spotLat = a; spotLon = b; }
+            else if (Say.Spot(l, out a, out b)) { spotLat = a; spotLon = b; spotName = Say.SpotName(l); }
             else if (l.StartsWith("flying home with ")) goingHome = true; else if (l.StartsWith("not flying home")) goingHome = false;
             else if (l.StartsWith("Starship on autopilot")) auto = true; else if (l.StartsWith("Starship back to manual")) { if (l.Contains("Landed.")) return; auto = false; }
-            else if (l.StartsWith("CAUGHT")) { var e = eyes.Values.Where(x => x.role == "booster" && !x.done && x.v != null).OrderBy(x => x.high < 1 ? 1 : 0).ThenBy(x => x.v == FlightGlobals.ActiveVessel ? 0 : 1).FirstOrDefault(); if (e != null) { Touch(e, "caught"); Keep(e); } }
+            else if (l.StartsWith("CAUGHT")) { string who = l.StartsWith("CAUGHT Starship") ? "ship" : "booster"; var e = eyes.Values.Where(x => x.role == who && (!x.done || x.wait != null) && x.v != null).OrderBy(x => x.high < 1 ? 1 : 0).ThenBy(x => x.v == FlightGlobals.ActiveVessel ? 0 : 1).FirstOrDefault(); if (e != null) { Touch(e, "caught"); Keep(e); } }
         } catch (Exception e) { Debug.LogWarning("[StarshipMeasure] " + e.Message); }
     }
     // ---- watching
@@ -54,8 +54,8 @@ public class Recorder : MonoBehaviour {
     void Watch() {
         if (leaving || !HighLogic.LoadedSceneIsFlight || !FlightGlobals.ready) return; double now = Planetarium.GetUniversalTime();
         foreach (var v in FlightGlobals.VesselsLoaded) {
-            Eye e; if (!eyes.TryGetValue(v.id, out e)) eyes[v.id] = e = new Eye { v = v }; if (e.parts != v.parts.Count) { e.parts = v.parts.Count; e.role = Role(v); } if (e.role == null) continue;
-            if (e.wait != null && now >= e.until) Keep(e); if (v.packed || v.situation == Vessel.Situations.PRELAUNCH) continue;
+            Eye e; if (!eyes.TryGetValue(v.id, out e)) eyes[v.id] = e = new Eye { v = v }; if (e.parts != v.parts.Count) { string was = e.role, r = Role(v); bool broke = r == null && was != null && (e.air || e.wait != null); e.whole = !broke; if (!broke) e.role = r; if (e.parts > v.parts.Count && e.air && !e.done && e.wait == null && was == e.role && was != "stack" && e.high > 300 && e.ground < 100) { Touch(e, "landed"); e.until = now + 8; } e.parts = v.parts.Count; }      // a hard touchdown breaks parts off before the game calls it landed if (e.role == null) continue;
+            if (e.wait != null && now >= e.until) { if (e.air && e.whole && !v.LandedOrSplashed) { e.wait = null; e.done = false; } else Keep(e); } if (v.packed || v.situation == Vessel.Situations.PRELAUNCH) continue;
             if (!v.LandedOrSplashed) { if (!e.air) { e.air = true; e.done = false; e.high = 0; e.had = v.parts.Count; } e.high = Math.Max(e.high, v.radarAltitude); if (v.radarAltitude > 200) e.had = v.parts.Count; if (e.wait == null) Note(e); }
             else if (e.air) { e.air = false; if (!e.done && e.wait == null && e.high > 300) { Touch(e, v.Splashed ? "splashed" : "landed"); e.until = now + 8; } }      // 8 s to see if it stays in one piece
         }
@@ -64,10 +64,10 @@ public class Recorder : MonoBehaviour {
     void Touch(Eye e, string end) {
         var v = e.v; e.done = true; bool home = v.mainBody == FlightGlobals.GetHomeBody(); var l = e.wait = new Landing { when = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), craft = v.vesselName, role = e.role, world = v.mainBody.bodyName, end = end, t = e.t, down = e.vy, side = e.side, lean = e.lean, fuel = e.fuel };
         if (e.role == "booster" && home && !double.IsNaN(homeLat)) { l.target = tower ? "tower" : "launch spot"; Say.Off(e.lat, e.lon, homeLat, homeLon, v.mainBody.Radius, out l.east, out l.north); }
-        else if (e.role == "ship") { l.pilot = auto ? "autopilot" : "hand"; if (goingHome && home && !double.IsNaN(spotLat)) { l.target = "landing spot"; Say.Off(e.lat, e.lon, spotLat, spotLon, v.mainBody.Radius, out l.east, out l.north); } }
+        else if (e.role == "ship") { l.pilot = auto ? "autopilot" : "hand"; if (goingHome && home && !double.IsNaN(spotLat)) { l.target = spotName; Say.Off(e.lat, e.lon, spotLat, spotLon, v.mainBody.Radius, out l.east, out l.north); } }
     }
     void Keep(Eye e) {
-        var l = e.wait; e.wait = null; if (l == null) return; try { l.partsLost = e.v == null || e.v.state == Vessel.State.DEAD ? e.had : Math.Max(0, e.had - e.v.parts.Count); if (e.v == null || e.v.state == Vessel.State.DEAD || l.partsLost > e.had / 2) l.end = "lost"; } catch (Exception) { }
+        var l = e.wait; e.wait = null; if (l == null) return; try { l.partsLost = e.v == null || e.v.state == Vessel.State.DEAD ? e.had : Math.Max(0, e.had - e.v.parts.Count); if (e.v == null || e.v.state == Vessel.State.DEAD || !e.whole || l.partsLost > e.had / 2) l.end = "lost"; } catch (Exception) { }
         landings.Add(l); groups = Group.All(landings); try { string p = root + "PluginData/landings.csv"; if (!File.Exists(p)) File.WriteAllText(p, Landing.Head + "\n"); File.AppendAllText(p, l + "\n"); } catch (Exception x) { Log("can't save the landing: " + x.Message); }
         Log("landing: " + l);
     }

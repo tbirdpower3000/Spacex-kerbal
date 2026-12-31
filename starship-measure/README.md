@@ -2,7 +2,7 @@
 
 Measures how close our Starship flights come to the real ones (accuracy) and how alike repeated flights are (precision). It compares three things: real flights, flights in KSP, and our simulator.
 
-State on 2026-12-31: the plugin is built and its sums are tested outside the game. It has not run in the game yet.
+State on 2026-12-31: the recorder has run in the game once, on Kerbin, and saved the whole flight. It missed Starship's crash in `landings.csv`. The version after that flight closes that gap. It passes its tests outside the game and hasn't been flown.
 
 ## The recorder (`plugin`, installs as `GameData/StarshipMeasure`)
 
@@ -18,7 +18,7 @@ State on 2026-12-31: the plugin is built and its sums are tested outside the gam
 
 ## Results so far
 
-Miss is the root mean square difference in speed. Every KSP figure rests on one flight, so KSP has no precision score yet.
+Miss is the root mean square difference in speed. Every real-Earth KSP figure rests on one flight, so KSP has no precision score yet. Two Kerbin climbs, each started by hand, matched within 0.2 % in speed and 12 m in height. Against the second one the Kerbin simulator is 3.7 % off.
 
 | What | Compared with | Speed miss | Altitude miss | Kind |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 
 - **5 % less engine push during the climb, with a limit of 2.68 g.** Fitted on Flights 13 and 14 only. On Flights 15 and 16, which the fit never saw, the typical speed miss falls from 238 and 263 to 49 and 37 km/h. On Flight 12 it falls from 500 to 231. The real engines may be as strong as ours and throttled lower.
 - In the automatic simulator the same push brings the error at two minutes from +517 to -58 km/h and from +10.1 to +1.3 km.
-- The owner chose to have the autopilot throttle to 95 % on the real-Earth climb. In the simulator it still reaches orbit, with about 4 t less ship fuel. It is not in the autopilot yet.
+- The owner chose to have the autopilot throttle to 95 % on the real-Earth climb. In the simulator it still reaches orbit, with about 4 t less ship fuel. It is in autopilot build hud-10, not flown yet.
 - **Fuel margin for a real-Earth mission:** in a 200 km orbit the simulator has 190, 146 and 99 t left with 0, 50 and 100 t of cargo, each ± 16 t. Plan on 164, 120 and 73 t.
 
 ### Other findings
@@ -66,11 +66,12 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 - Real Flights 13 to 16 are within about 8 to 23 km/h of each other (one standard deviation, first two minutes). That is less than the webcast can be read to, 12 to 35 km/h. Flight 12 flew a slower climb.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast. The real one probably throttles back more.
 - From Flight 16's real separation, the simulator's landing burn lasts 47 s. The real one lasted 16 s.
-- The one catch in KSP was 0.44 m off centre at 0.6 m/s.
+- The tower has caught Super Heavy twice in KSP: 0.44 and 0.46 m off centre, both at 0.6 m/s. A third catch gives a precision score.
+- Starship's first full flight home (2026-12-31, hud-9) came down short of the second tower, hovered at about 135 m until its fuel ran out, and crashed 330 m short at about 30 m/s. Its line in `landings.csv` was added by hand from the recording.
 
 ## The flight library (`library`)
 
-Keeps every flight, real, in KSP or simulated: `flights.csv` (one line each, with the plugin build), `tracks` (speed and height), `scores.csv` (error against Flight 16) and `landings.csv` once there are landings. It only grows, and adding a flight twice changes nothing. The recorder notes which plugin builds flew in `PluginData/builds.csv`.
+Keeps every flight, real, in KSP or simulated: `flights.csv` (one line each, with the plugin build), `tracks` (speed and height), `scores.csv` (error against Flight 16) and `landings.csv`. It only grows, and adding a flight twice changes nothing. The recorder notes which plugin builds flew in `PluginData/builds.csv`.
 
 After flying, `python src/library.py add <GameData/StarshipMeasure/PluginData>` takes the new flights in. Vessel names are replaced, since the repository is public. `python src/library.py test` tests it. Real tracks are Flight Replay's readings under its [MIT licence](library/LICENSE-flight-replay.txt).
 

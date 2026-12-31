@@ -10,3 +10,7 @@ ksp-kerbin-booster-1,2026-12-31,KSP,Kerbin,booster flight,Super Heavy,,,hud-3,,t
 sim-66fcd967,,simulator,Earth,climb,Starship,autopilot,0,,,tracks/sim-66fcd967.csv,automatic
 sim-0f99c1f6,,simulator,Earth,climb,Starship,autopilot,0,,,tracks/sim-0f99c1f6.csv,"first 30.5 s straight up, as the KSP flight"
 sim-6ea42174,,simulator,Kerbin,climb,Starship,autopilot,0,,,tracks/sim-6ea42174.csv,automatic
+ksp-fd5f7882,2026-12-31 11:49:59,KSP,Kerbin,climb,Starship,hand,,hud-9,a2285c9c6a37,tracks/ksp-fd5f7882.csv,27 s by hand
+ksp-bc1b1b7c,2026-12-31 11:51:25,KSP,Kerbin,climb,Starship,autopilot/hand,,hud-9,a2285c9c6a37,tracks/ksp-bc1b1b7c.csv,"by hand, then autopilot, to separation"
+ksp-7756afa5,2026-12-31 11:52:58,KSP,Kerbin,booster flight,Super Heavy,,,hud-9,a2285c9c6a37,tracks/ksp-7756afa5.csv,"caught by the tower, 0.46 m off centre; seconds from liftoff"
+ksp-536c1a0f,2026-12-31 11:58:36,KSP,Kerbin,ship flight,Starship,autopilot/hand,,hud-9,a2285c9c6a37,tracks/ksp-536c1a0f.csv,orbit and return on autopilot; hovered out of fuel 330 m short of the tower and crashed at about 30 m/s

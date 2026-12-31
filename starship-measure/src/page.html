@@ -77,13 +77,13 @@
 </section>
 <section class="sc-card" id="precision">
 <h2>Precision: the real rocket repeats its speed better than we can read it</h2>
-<p class="mut">Spread is one standard deviation. Flight 12, the first of this version, flew a slower climb, so it is shown apart. KSP has no precision score yet: it needs at least three flights of the same kind, and we have one.</p>
+<p class="mut">Spread is one standard deviation. Flight 12, the first of this version, flew a slower climb, so it is shown apart. KSP has no precision score yet: it needs at least three flights of the same kind. We have one launch from the real Earth, and two from Kerbin that matched within 0.2% in speed.</p>
 <div class="sc-wrap"><table data-source="repeat" data-row-key="t"><thead><tr><th data-field="t">Seconds after liftoff</th><th class="r" data-field="real_kmh">Flights 13 to 16, km/h</th><th class="r" data-field="read_kmh">Reading error, km/h</th><th class="r" data-field="with12_kmh">With Flight 12, km/h</th><th class="r" data-field="real_km">Flights 13 to 16, km</th><th class="r" data-field="read_km">Reading error, km</th></tr></thead><tbody data-draw="repeat"></tbody></table></div>
 </section>
 <section class="sc-two">
 <div class="sc-card" id="push"><h2>Our engines push too hard</h2><p class="mut">Given each real flight's own path (Flights 13 to 16) and full power, our Starship ends up faster than the real one. The real one probably throttles back more.</p>
 <div class="sc-wrap"><table data-source="push" data-row-key="t"><thead><tr><th data-field="t">Seconds</th><th class="r" data-field="extra_kmh">Too fast by, km/h</th><th class="r" data-field="extra_pct">Percent</th><th class="r" data-field="sd_kmh">Spread, km/h</th></tr></thead><tbody data-draw="push"></tbody></table></div></div>
-<div class="sc-card" id="booster"><h2>Our booster lands slower</h2><p class="mut">Started from Flight 16's real separation, the simulator's landing burn lasts <b data-draw="b1" data-source="landing" data-field="sim_burn_s" data-row="0">—</b> seconds. The real one lasted <b data-draw="b2" data-source="landing" data-field="real_burn_s" data-row="0">—</b>. The one catch in KSP was <b data-draw="b3" data-source="landing" data-field="off_m" data-row="0">—</b> m off centre.</p>
+<div class="sc-card" id="booster"><h2>Our booster lands slower</h2><p class="mut">Started from Flight 16's real separation, the simulator's landing burn lasts <b data-draw="b1" data-source="landing" data-field="sim_burn_s" data-row="0">—</b> seconds. The real one lasted <b data-draw="b2" data-source="landing" data-field="real_burn_s" data-row="0">—</b>. In KSP the tower has caught it twice, <b data-draw="b3" data-source="landing" data-field="off_m" data-row="0">—</b> and <b data-draw="b4" data-source="landing" data-field="off2_m" data-row="0">—</b> m off centre.</p>
 <div class="sc-wrap"><table data-source="booster" data-row-key="flight"><thead><tr><th data-field="flight">Highest point, km</th><th class="r" data-field="top_real">Real</th><th class="r" data-field="top_sim">Simulator</th><th class="r" data-field="diff">Difference</th></tr></thead><tbody data-draw="booster"></tbody></table></div></div>
 </section>
 <section class="sc-card" id="library">
@@ -107,7 +107,7 @@ const pct = (r) => (+r.speed_pct).toFixed(1) + '%';
 for (const [n, id] of [['lead1', 'simksp'], ['lead2', 'ksp'], ['n-ksp', 'ksp'], ['n-sim', 'sim'], ['n-entry', 'entry12']]) word(n, 'scores', (r) => r.id === id, pct);
 word('lead3', 'whole', (r) => r.id === 'ksp-h', (r) => (+r.total_pct).toFixed(1) + '%');
 word('n-real', 'repeat', (r) => +r.t === 120, (r) => '±' + (+r.real_kmh).toFixed(1) + ' km/h');
-word('b1', 'landing', () => true, (r) => r.sim_burn_s); word('b2', 'landing', () => true, (r) => r.real_burn_s); word('b3', 'landing', () => true, (r) => r.off_m);
+word('b1', 'landing', () => true, (r) => r.sim_burn_s); word('b2', 'landing', () => true, (r) => r.real_burn_s); word('b3', 'landing', () => true, (r) => r.off_m); word('b4', 'landing', () => true, (r) => r.off2_m);
 const C = [dash.colors[0], dash.colors[1]];
 dash.draw('k1', (el) => { el.style.background = C[0]; }); dash.draw('k2', (el) => { el.style.background = C[1]; });
 const table = (name, key, cols) => dash.draw(name, (el) => { const d = ok(name); el.replaceChildren(...(d || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r[key]); for (const [c, f] of cols) { const td = document.createElement('td'); td.textContent = f ? f(r[c]) : r[c] === true ? 'Yes' : r[c] === false ? 'Too small to be sure' : r[c]; if (f) td.className = 'r'; tr.append(td); } return tr; })); });

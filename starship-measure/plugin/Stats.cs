@@ -43,6 +43,9 @@ public static class Say {
     public static string M(double m) { return double.IsNaN(m) ? "?" : m < 10 ? m.ToString("F1", CultureInfo.InvariantCulture) + " m" : m < 9950 ? m.ToString("F0", CultureInfo.InvariantCulture) + " m" : (m / 1000).ToString("F1", CultureInfo.InvariantCulture) + " km"; }
     public static string Way(double e, double n) { double a = (Math.Atan2(e, n) * 180 / Math.PI + 360) % 360; return new[] { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" }[(int)Math.Round(a / 45) % 8]; }
     public static string Name(string role) { return role == "booster" ? "Super Heavy" : role == "ship" ? "Starship" : role == "lander" ? "Moon lander" : role == "jet" ? "F-104" : "Starship and Super Heavy"; }
+    /// Where the autopilot says Starship is going: a tower to be caught by, or a spot on the ground
+    public static bool Spot(string l, out double lat, out double lon) { lat = lon = double.NaN; return (l.StartsWith("Starship's way home ends at ", StringComparison.Ordinal) || l.StartsWith("Starship's landing spot: ", StringComparison.Ordinal)) && Place(l, ',', out lat, out lon); }
+    public static string SpotName(string l) { return l.StartsWith("Starship's way home ends at ", StringComparison.Ordinal) && !l.Contains("ends at the ground") ? "tower" : "landing spot"; }
     /// The numbers in a line of the autopilot's own log, such as "...: -5.23;-79.54;148.2;..." or "...: 25.99, -97.15, 4.0 m"
     public static bool Place(string line, char split, out double lat, out double lon) { lat = lon = double.NaN; int i = line.LastIndexOf(": ", StringComparison.Ordinal); if (i < 0) return false; var c = line.Substring(i + 2).Split(split); if (c.Length < 3) return false; lat = Landing.D(c[0]); lon = Landing.D(c[1]); return !double.IsNaN(lat) && !double.IsNaN(lon) && Math.Abs(lat) <= 90; }
 }

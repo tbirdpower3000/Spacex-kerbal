@@ -17,7 +17,7 @@ put("scores", [
 put("repeat", [dict(t=int(t), real_kmh=R["spread"][t]["speed_kmh"], read_kmh=R["reading_error"][t]["speed_kmh"], with12_kmh=R["spread_with_12"][t]["speed_kmh"], real_km=R["spread"][t]["alt_km"], read_km=R["reading_error"][t]["alt_km"]) for t in R["spread"]])
 p = r["push"]; put("push", [dict(t=t, extra_kmh=p["mean"][i], extra_pct=p["percent"][i], sd_kmh=p["sd"][i]) for i, t in enumerate(p["marks"])])
 put("booster", [dict(flight=f"Flight {f}", top_real=b["real_top_km"], top_sim=b["top_km"], diff=round(b["top_km"]-b["real_top_km"], 1)) for f, b in B.items() if b["real_top_seen"]])
-b = B["16"]; put("landing", [dict(real_burn_s=b["real_end_t"]-b["real_burn_t"], sim_burn_s=b["end_t"]-b["burn_t"], real_catch=b["real_end_t"], sim_catch=b["end_t"], off_m=G["off_centre_m"], touch_ms=G["touch_ms"])])
+b = B["16"]; put("landing", [dict(real_burn_s=b["real_end_t"]-b["real_burn_t"], sim_burn_s=b["end_t"]-b["burn_t"], real_catch=b["real_end_t"], sim_catch=b["end_t"], off_m=G["off_centre_m"], off2_m=0.46, touch_ms=G["touch_ms"])])
 e = error.work(); put("error", e["points"]); put("whole", e["whole"])
 u = json.loads((H/"out/uncertainty.json").read_text()); i = json.loads((H/"out/improve.json").read_text()); import csv
 put("uncertain", u["climb"]); put("shares", u["climb_shares"]); put("entry", u["entry"]); put("improve", i["push"]["rows"]); put("after", i["climb"]); put("missions", i["missions"])
