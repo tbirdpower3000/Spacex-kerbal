@@ -85,6 +85,12 @@ static class Check
     static void Answers()
     {
         Is("fuel to come home from low orbit", Keep(180, 1e5, 1e5) > 25 && Keep(180, 1e5, 1e5) < 80, Keep(180, 1e5, 1e5).ToString("F0") + " t (the autopilot's figure)");
+        // dry weight, caught by the arms or not, and the fuel below which the autopilot's own simulated landings ran dry (build hud-18)
+        foreach (double[] x in new[] { new double[] { 230, 0, 65 }, new double[] { 280, 0, 95 }, new double[] { 180, 1, 55 }, new double[] { 200, 1, 72 }, new double[] { 230, 1, 95 }, new double[] { 280, 1, 160 } })
+        {
+            double yes = 1.2 * new AP.ShipGuide(Air(), new AP.V3(7e5, 0, 0)) { arms = x[1] > 0 }.Reserve(new AP.Flight { mass = x[0] + 60, prop = 60, low3 = 3900, low6 = 5169, ve3 = 2942, cda = 235, spinUp = .35 }, 1e5, 1e5);
+            Is("a plain yes is enough to land " + x[0] + " t" + (x[1] > 0 ? " in the arms" : " on the ground"), yes > x[2], "yes from " + yes.ToString("F0") + " t, ran dry below " + x[2] + " t");
+        }
         var s = Ship(180, 150, Kerbin);
         List<Row> r = Trip.Ask(s);
         Is("plenty in low orbit", r.Count == 1 && r[0].verdict == Verdict.Yes, Words(s));

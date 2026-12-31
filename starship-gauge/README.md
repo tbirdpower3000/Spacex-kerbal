@@ -22,7 +22,7 @@ A card on the right of the screen, once Super Heavy is gone. Drag it anywhere, o
 
 | Figure | From |
 |---|---|
-| Brake, flip and land at home | The autopilot's `ShipGuide.Reserve`, compiled in unchanged. Fly home wants 1.2 times this, and so does green |
+| Brake, flip and land at home | The autopilot's `ShipGuide.Reserve`, compiled in unchanged. Fly home wants 1.2 times this, and so does green. The checks hold green against the least fuel that the autopilot's simulated heavy landings on Kerbin needed (build hud-18 or later) |
 | The way to another ship | The docking plugin's `Meet.Search`, compiled in unchanged, from the moment the orbit planes are matched. Red below 1.1 times the plan and 10 m/s, green from 1.5 times and 60 m/s |
 | Landing on and leaving a moon | Our own sums in `Trip.cs`: flown step by step, with the real push and weight. Within 6 % of `starship-moon/src/mission.py`. Green from 1.2 times |
 

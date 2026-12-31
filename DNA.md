@@ -131,7 +131,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 ### Fuel gauge and autosaves: `starship-gauge`
 
 - A card in flight answers "Can I make it?" for docking, landing and coming home, in tonnes, before the pilot commits. **[owner]**
-- The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree.
+- The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree. Built with the autopilot's build hud-18, which counts the vacuum engines' waste near the ground: landing 230 t (50 t of cargo) in the arms on Kerbin is green from about 108 t, and ran dry in our simulator below 95 t.
 - A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
 - It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
 
