@@ -95,7 +95,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The tower catches the booster only after a launch from Starbase. From anywhere else the booster lands on its engines where it took off.
 - "Fly home" brings Starship back from orbit by real burns, into the arms of the first free tower: Starbase, then the second pad. If neither is free, it lands on the ground nearby. **[ours]**
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
-- On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]**
+- On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
+- Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
 - SpaceX hasn't published its guidance. Ours follows the real order of events with our own steering rules.
 
@@ -136,19 +137,20 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch, staging, orbit, trip to the Mun | Flown |
 | Launch from Starbase on Kerbin | Flown |
 | Crewed version | Flown |
-| Automatic climb and separation, booster caught live by the arms | Flown on Kerbin |
+| Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, the second at 0.6 m/s with 42 t of fuel left |
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
-| Starship's automatic flip and landing burn | Flown down to 160 m, never to touchdown |
+| Starship's flight home from orbit on autopilot | Flown once on Kerbin. It worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. The burn has been corrected since, not flown yet |
+| Starship's catch by the arms, a soft landing on autopilot | Checked outside the game only |
 | Real-Earth launch | Flown once, orbit slightly too low |
 | Tanker, depot, refueling ports, Moon lander | Load in the game, not used in flight |
-| Automatic docking, Starship's flight home and tower catch, automatic time warp, second pad, lights, F-104 | Checked outside the game only |
+| Automatic docking, automatic time warp, lights, F-104 | Checked outside the game only |
 | Real-Earth Starbase, booster catch and re-entry | Not tried |
 
 ## 6. Where it is heading
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
 2. Next version: Starship V4. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** The catch by the tower's arms is built and works in our simulator. **[ours]**
+3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown once and ended in a crash. The catch by the tower's arms works in our simulator only. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**
