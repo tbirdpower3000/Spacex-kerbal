@@ -50,7 +50,7 @@ The complexity counts agree with Microsoft's own C# analyzer (rule CA1502) on al
 
 The split changed no flight. All 14 groups of simulated flights, booster and Starship on both worlds, gave the same ship state and the same orders at every step, to the last bit.
 
-**What it found:** one unusable reading during the fall, such as a speed that is not a number, could lose the booster. 4 of 16 such cases did in our simulator. It has never been seen in KSP. `Guard.cs` catches all 30 cases we tried, each a quarter of a second long, and leaves a normal flight alone. The plugin does not call it yet.
+**What it found:** one unusable reading during the fall, such as a speed that is not a number, could lose the booster. 4 of 16 such cases did in our simulator. It has never been seen in KSP. `Guard.cs` catches all 30 cases we tried, each a quarter of a second long, and leaves a normal flight alone. It is in the plugin since build hud-13, which has not been flown in KSP.
 
 ### NASA's list for safety-critical software (SWE-134)
 
@@ -62,10 +62,10 @@ The split changed no flight. All 14 groups of simulated flights, booster and Sta
 | d. Overriding needs two separate actions | **left out on purpose.** One key hands Starship back to the pilot, because this is a game. Super Heavy's switch must be clicked |
 | e. Refuses commands out of order | met, FS-02 and FS-17 |
 | f. Notices changed memory | left out: a home computer has no space radiation to flip bits |
-| g. Checks inputs and outputs | met once the guard is wired in, FS-05 and FS-06 |
+| g. Checks inputs and outputs | met, FS-05 and FS-06 |
 | h. Checks conditions before acting | met, FS-17 |
 | i. No single event may start a hazard | partly: one bad reading no longer can. One broken engine has not been tested |
-| j. Reacts in time | met once the guard is wired in, FS-04 |
+| j. Reacts in time | met, FS-04 |
 | k. Handles errors | met, two silent catches in the display's saved settings remain |
 | l. Can reach a safe state | met, FS-04 |
 
@@ -103,12 +103,12 @@ So trust the simulator for comparing two designs or finding faults. Do not trust
 ## What we don't do
 
 - Independent review by people. The owner merges, and an AI writes the code.
-- Full test coverage of every decision (MC/DC), which NASA asks of safety-critical code.
+- Full test coverage of every decision (MC/DC), which NASA asks of safety-critical code. The tests and six of the flight groups reach 91 % of the guidance's lines and 81 % of its branches, measured on 2026-12-31 with coverlet.
 - Tests on real flight hardware. KSP itself is our nearest thing to it.
 
 ## Next, in order
 
-1. Wire `Guard.cs` into `Autopilot.cs` and `Hud.cs`, rebuild, and fly it.
+1. Fly build hud-13, the first with the guard, and look for "refused a bad" in `KSP.log`.
 2. Split the KSP side, one part at a time, with a flight after each.
 3. Test engine failures: one engine out in the landing burn, for the booster and for Starship.
 4. Score the way home again after three recorded landings.

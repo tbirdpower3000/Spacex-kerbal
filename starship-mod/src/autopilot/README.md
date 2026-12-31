@@ -5,9 +5,9 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 ## Files
 - `Core.cs`: the guidance. Plain maths, no KSP, shared by the game and the test simulator.
 - `Autopilot.cs`: the KSP side of Super Heavy: engines, grid fins, catch arms, saving.
+- `Guard.cs`: checks every reading before the guidance uses it and every order before the engines get it. A bad one is refused and logged, the last good order is held for up to 0.5 s, then the engines are cut until readings are good; below 100 m it only holds. Not yet seen at work in KSP. The rules for this code are in `flight-standard/README.md`.
 - `Climb.cs`, `Ship.cs`: Starship's guidance: climb, orbit, heat shield first, belly flop, flip, landing burn. The HUD shows it, or the autopilot follows it.
 - `Home.cs`: Starship's flight back to Starbase from orbit: when to brake, how hard, and steering all the way down.
-- `Guard.cs`: checks every reading and every order, holds the last good order for half a second, then cuts the engines. Tested outside the game; the plugin doesn't call it yet. The rules for this code are in `flight-standard/README.md`.
 - `Panel.cs`: how the HUD looks. `Hud.cs`: the HUD in KSP and Starship's autopilot. `Preview.cs`: draws the HUD to a web page without KSP.
 - `Sim.cs`: test flights. `sh make.sh <copy of KSP_x64_Data/Managed>` flies them all, then builds the plugin. Then run `python ../kspparts.py`.
 - Flight log in the game: `GameData/StarshipV3/PluginData/booster-flight.csv` (twice a second). KSP.log lines start with `[StarshipAutopilot]`.

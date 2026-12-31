@@ -102,6 +102,19 @@ public class ModuleTowerHeld : PartModule {
 }
 /// The booster's flight computer.
 public class ModuleBoosterReturn : ModuleTowerHeld {
+    Guard guard; Guide guarded; string faulty = "";
+    // every reading and order goes through the guard; a refused one is written to the log once
+    Order Guarded(Craft s)
+    {
+        if (guard == null || guarded != g) { guard = new Guard(); guarded = g; }
+        Order o = guard.Step(g, s, TimeWarp.fixedDeltaTime);
+        if (guard.fault != faulty)
+        {
+            faulty = guard.fault;
+            U.Log(faulty == "" ? "booster readings are good again" : "booster: refused a bad " + faulty);
+        }
+        return o;
+    }
     [KSPField] public float engineArm = 60f;          // how far the engines' pivots sit below this part's origin, metres
     [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Super Heavy flown by"), UI_Toggle(enabledText = "Autopilot", disabledText = "You")] public bool armed = true;      // the HUD's switch. By hand only counts while you are at its controls: left alone, the autopilot flies it
     [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Separate when it's time"), UI_Toggle(enabledText = "By itself", disabledText = "By hand")] public bool letGo = false;
@@ -170,7 +183,7 @@ public class ModuleBoosterReturn : ModuleTowerHeld {
     Craft Now() { double m; Weigh(out m, out fuel); return new Craft { r = U.V(vessel.CoMD - vessel.mainBody.position), v = U.V(vessel.srf_velocity), nose = U.V((Vector3d)part.partTransform.up), mass = m, prop = fuel, pivot = Math.Min(40, vessel.MOI.x / m / Math.Max(5, engineArm + Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up))) }; }
     void Fly(FlightCtrlState c) {
         if (g == null || vessel == null || vessel.packed || caught || lost) return; var s = Now(); Transform t = part.partTransform; Aim(g, Vector3.Dot(vessel.CoM - t.position, t.up)); var was = g.phase; bool mine = Hands; double air = vessel.dynamicPressurekPa; if (mine != handsWas) { handsWas = mine; g.Again(s, air); U.Log(mine ? "you have the booster" : "the autopilot has the booster"); vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, mine); if (mine) FlightInputHandler.state.mainThrottle = c.mainThrottle = (float)(lit > 0 ? last.throttle : 0); }
-        if (mine) { if (c.mainThrottle < .01f || lit <= 0) g.EnginesCut(); if (Time.time > nextAgain) { nextAgain = Time.time + 2; if (g.phase == Phase.Coast || g.phase >= Phase.Landing13 || air > 1.5) g.Again(s, air); } } last = g.Step(s, TimeWarp.fixedDeltaTime); state = mine ? "You're flying" : Words(g);
+        if (mine) { if (c.mainThrottle < .01f || lit <= 0) g.EnginesCut(); if (Time.time > nextAgain) { nextAgain = Time.time + 2; if (g.phase == Phase.Coast || g.phase >= Phase.Landing13 || air > 1.5) g.Again(s, air); } } last = Guarded(s); state = mine ? "You're flying" : Words(g);
         if (OnTower && tower != null && g.height < 3000 && Time.time > nextIgnore) { nextIgnore = Time.time + 1; tower.Ignore(vessel); }       // again and again: KSP forgets it when Starbase is switched off for being far away
         if (g.phase != was) U.Log(g.phase + " at " + vessel.altitude.ToString("F0") + " m, " + vessel.srfSpeed.ToString("F0") + " m/s, miss " + g.miss.ToString("F0") + " m, fuel " + fuel.ToString("F0") + " t, drag area " + g.b.cda.ToString("F0") + " m2 " + g.why);
         if (!finsOut && g.phase >= Phase.Coast && g.phase < Phase.Caught) { finsOut = true; ModuleGridFin.All(vessel, true); U.Log("opening the grid fins at " + vessel.altitude.ToString("F0") + " m"); }       // once, so folding them by hand afterwards still works

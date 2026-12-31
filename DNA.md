@@ -98,7 +98,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
-- A guard (`Guard.cs`) refuses readings and orders that can't be true. Without good readings it holds the last good order for 0.5 s and then cuts the engines, except in the last 100 m, where it keeps holding. Tested outside the game. The plugin doesn't call it yet. **[ours]**
+- A guard (`Guard.cs`) refuses readings and orders that can't be true. Without good readings it holds the last good order for 0.5 s and then cuts the engines, except in the last 100 m, where it keeps holding. In the plugin since build hud-13. Tested in the simulator, not yet flown in KSP. **[ours]**
 - The guidance, tests and simulator follow [our flight code standard](flight-standard/README.md), taken from NASA's published rules and what SpaceX people have said in public. It is not a certification. **[ours]**
 - SpaceX hasn't published its guidance. Ours follows the real order of events with our own steering rules.
 
