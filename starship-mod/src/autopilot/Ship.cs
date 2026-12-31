@@ -14,7 +14,7 @@ public class ShipGuide {
         if (climb == null) { if (s.ground) o.step = Step.Down; else if (vy < -5) Land(s, o, up, vy, g, true); return o; }
         climb.Ends(s.r, s.v, out o.low, out o.high); bool round = o.low > w.top * .97;
         if (s.ground) { if (s.booster || !landing) { o.step = Step.Pad; o.nose = up; o.aim = true; o.throttle = 1; home = false; if (!s.booster) { climb = new Climb(w, s.r); } } else o.step = Step.Down; return o; }
-        if (landing && vy > 15 && s.throttle > .5) { landing = burning = home = false; climb = new Climb(w, s.r); }      // taking off again
+        if (landing && vy > 15 && s.throttle > .5 && s.ve * Math.Log(s.mass / Math.Max(1, s.mass - s.prop)) > Math.Sqrt(w.mu / s.r.Mag) - s.v.Mag) { landing = burning = home = false; climb = new Climb(w, s.r); }      // taking off again, if there's fuel for orbit; if not it stays on the way down
         if (landing && !home && !burning && s.throttle > .3 && h > .6 * w.top) landing = false;      // lit late, still going for orbit
         if (!s.booster) { if (round) { home = true; landing = burning = false; } else if (home || vy < -30 && s.throttle < .02) landing = true; }
         if (round && !s.booster) { o.step = Step.InOrbit; return o; }
