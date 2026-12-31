@@ -9,8 +9,9 @@ Key facts, as of 2026-12-31:
 - Made with: Python scripts that write every model, texture, part setting and rocket file, and small C# plugins.
 - Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, twice, on autopilot; re-entry with the tiled side as heat shield; one launch on the real Earth.
 - Loads in the game but not used in flight: tanker, depot, refueling ports and the Moon lander.
-- Checked outside the game only: automatic docking, Starship's catch by the tower, the lights and the F-104.
-- Not finished: Starship's own flight back to Starbase was flown once. It ran out of fuel near the tower and hit the ground at 29.5 m/s. The corrected version has not been flown.
+- Checked outside the game only: launch windows for meeting a ship in orbit, Starship's catch by the tower, the lights and the F-104.
+- Also checked outside the game only: a fuel gauge that says whether the ship can dock, land or come home, and automatic saves before risky steps.
+- Not finished: Starship's own flight back to Starbase was flown once. It ran out of fuel near the tower and hit the ground at 29.5 m/s. Automatic docking was tried once and ran out of fuel before reaching the other ship. The corrected versions have not been flown.
 - Accuracy: main sizes are published figures. Smaller shapes are estimates from photos. The crew cabin, landing legs and steering thrusters are the project's own design. Weights and thrust on Kerbin are tuned for play and are not SpaceX data.
 - Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` is by another author under the MIT licence, and the F-104 is based on a model from the GEO-VR project under Apache 2.0.
 
@@ -49,10 +50,12 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Tanker and depot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-refuel/README.md): refueling ports and automatic docking
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
 - [Moon trip planner](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/mission-planner/README.md): a web page that lays out burns, tanker flights and launch windows, for KSP's Mun and the real Moon; worked out on paper, not flown
+- [Fuel gauge and autosaves](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-gauge/README.md): what it shows, what the figures rest on, and when it saves
 - [F-104 Starfighter](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/f104/README.md): the jet, how close it is to the real one, and its sources
 
 ## Optional
 
 - [Checks against real flights](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-sim/README.md): comparison with webcast telemetry of Starship Flights 11 to 16
+- [Flight code standard](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-standard/README.md): which NASA software rules the autopilot follows, which it does not, and how far the simulator can be trusted
 - [Refueling study](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/orbital-refueling/README.md): the numbers behind moving fuel between ships
 - [Source code on GitHub](https://github.com/tbirdpower3000/spacex-kerbal)
