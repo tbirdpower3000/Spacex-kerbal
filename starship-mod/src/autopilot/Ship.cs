@@ -12,7 +12,7 @@ public class ShipGuide {
     public ShipOrder Go(Flight s) {
         var o = new ShipOrder { nose = s.nose, step = Step.NoAir }; V3 up = s.r.Unit; double h = s.r.Mag - w.radius, vy = V3.Dot(s.v, up), g = w.mu / s.r.Mag / s.r.Mag;
         if (climb == null) { if (s.ground) o.step = Step.Down; else if (vy < -5) Land(s, o, up, vy, g, true); return o; }
-        climb.Ends(s.r, s.v, out o.low, out o.high); bool round = o.low > w.top * .97;
+        climb.Ends(s.r, s.v, out o.low, out o.high); bool round = o.low > w.top * 1.02 && !(climb.leg == Leg.Insert && s.throttle > .03 && !home);      // clear of the air, and the last burn finished: at 97 % KSP still called it sub-orbital
         if (s.ground) { if (s.booster || !landing) { o.step = Step.Pad; o.nose = up; o.aim = true; o.throttle = 1; home = false; if (!s.booster) { climb = new Climb(w, s.r); } } else o.step = Step.Down; return o; }
         if (landing && vy > 15 && s.throttle > .5 && s.ve * Math.Log(s.mass / Math.Max(1, s.mass - s.prop)) > Math.Sqrt(w.mu / s.r.Mag) - s.v.Mag) { landing = burning = home = false; climb = new Climb(w, s.r); }      // taking off again, if there's fuel for orbit; if not it stays on the way down
         if (landing && !home && !burning && s.throttle > .3 && h > .6 * w.top) landing = false;      // lit late, still going for orbit
