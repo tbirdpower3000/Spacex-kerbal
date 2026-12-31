@@ -2,7 +2,7 @@
 
 Unofficial, fan-made, our own models. Based on what is published about SpaceX's lunar lander for NASA. Needs the StarshipV3 parts and the StarshipRefuel refueling port.
 
-**State:** built, compiled against KSP 1.12.4 and checked outside the game. Not yet run in KSP.
+**State:** loads in KSP 1.12.4 without errors and has stood on the launch pad. Launch, landing, lift and lights not yet proven in the game.
 
 ## Install (KSP closed)
 - `out/GameData/StarshipMoon` goes into `GameData`.

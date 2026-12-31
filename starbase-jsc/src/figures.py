@@ -26,6 +26,9 @@ APRON = (-75, 75, -45, 60)      # D
 PLINTH = 6.0            # D the apron stands this far above the levelled ground, so the trench fits
 # --- tank farm --- all E
 FARM = (-150.0, 14.0)
+# --- second pad: same layout as the first ---
+PAD2 = (-357.0, 63.0)   # P-derived: Launch Library's published positions, 25.9962 -97.154423 and 25.99677 -97.15799
+PAD2_TURN = -10.0       # E degrees, clockwise positive: ring-to-tower line measured from NOAA aerial photos of January 2026 (points 350 deg, give or take 5)
 # --- Johnson Space Center ---
 FLOOR = 5.2             # E storey height of the operations wing
 MOW = (52.0, 52.0, 3)   # E, E, P three storeys
@@ -34,5 +37,5 @@ SOUTH = (48.0, 40.0, 5) # E, E, P five storeys (30 South)
 SATURN_L, S1_D, S4_D, CSM_D = 110.6, 10.06, 6.6, 3.9   # P Saturn V
 # --- Mega Bay (scenery only, KSP's own assembly building stays the working one) --- all E
 BAY = (45.0, 60.0, 97.0)
-BAY_AT = (-420.0, 120.0, -4.0)     # D offset from the launch ring (the real one is a few km inland)
+BAY_AT = (-180.0, 300.0, -4.0)     # D offset from the launch ring, clear of both pads (the real one is a few km inland)
 SATURN_AT = (0.0, -140.0, 0.0)     # D offset from Mission Control

@@ -32,12 +32,17 @@ def starship():
 ARMS = f.ARM_OPEN
 def starbase(ship=True):
     reset(-f.PLINTH, (.34, .31, .22)); [put("starbase_" + n) for n in ("pad", "tower", "arms", "farm")]; put("starbase_bay", f.BAY_AT); [put("starbase_arm_" + n, (q * f.HINGE[0], f.HINGE[1], f.ARM_Z), q * ARMS) for n, q in (("e", 1), ("w", -1))]
+    q = radians(-f.PAD2_TURN); at = lambda x, y, z=0: (f.PAD2[0] + x * np.cos(q) - y * np.sin(q), f.PAD2[1] + x * np.sin(q) + y * np.cos(q), z)
+    for n in ("pad", "tower", "arms"): put("starbase_" + n, at(0, 0), -f.PAD2_TURN)
+    for n, k in (("e", 1), ("w", -1)): put("starbase_arm_" + n, at(k * f.HINGE[0], f.HINGE[1], f.ARM_Z), k * ARMS - f.PAD2_TURN)
     if ship: starship()
 def jsc(): reset(-1, (.12, .19, .07)); put("jsc_mission"); put("jsc_saturn", f.SATURN_AT)
 for v in VIEWS:
     if v == "starbase": starbase(); shoot(v, (190, -290, 62), (-22, 0, 66), 36, (1500, 1300))
     if v == "mount": starbase(); shoot(v, (52, -48, 30), (0, 2, 14), 48, (1500, 1050))
-    if v == "overview": starbase(); shoot(v, (260, -420, 210), (-150, 40, 20), 48, (1700, 950))
+    if v == "overview": starbase(); shoot(v, (230, -560, 260), (-180, 60, 20), 50, (1700, 950))
+    if v == "top": starbase(); shoot(v, (-180, 60, 1100), (-180, 60.01, 0), 46, (1500, 1300))
+    if v == "pad2": starbase(); shoot(v, (-230, -190, 70), (-345, 60, 60), 44, (1500, 1100))
     if v == "jsc": jsc(); shoot(v, (130, -400, 130), (0, -62, 0), 34, (1700, 950))
     if v == "arms": starbase(); shoot(v, (34, -46, 122), (0, 8, 94), 44, (1000, 750))
     if v == "arms_closed": ARMS = 0; starbase(); shoot(v, (34, -46, 122), (0, 8, 94), 44, (1000, 750))

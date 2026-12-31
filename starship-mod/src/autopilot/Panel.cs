@@ -7,7 +7,7 @@ public class Side { public string name, status = ""; public bool there, here, au
 public class Press { public string label; public bool on, main; public Action act; public double w; public Press(string l, Action a, bool on = false, bool main = false) { label = l; act = a; this.on = on; this.main = main; w = Math.Max(28, l.Length * 7 + 16); } }
 public class Panel {
     public const double W = 900, H = 172, TabW = 380, TabH = 26;
-    public Side boost = new Side { name = "SUPER HEAVY", big = true }, ship = new Side { name = "STARSHIP" }; public string clock = "", phase = "", big = "", small = "", foot = ""; public bool alert, aim, level, mini; public double dx, dy, off, want = -1, have; public List<Press> keys = new List<Press>(); public Action fold;
+    public Side boost = new Side { name = "SUPER HEAVY", big = true }, ship = new Side { name = "STARSHIP" }; public string clock = "", phase = "", big = "", small = "", foot = ""; public bool alert, aim, level, mini; public double dx, dy, off, want = -1, have; public List<Press> keys = new List<Press>(); public Action fold; public bool warp; public Action<bool> setWarp;       // warp: the autopilot may speed up time in long waits
     static readonly Ink Back = new Ink(0x0B1118, .86f), Line = new Ink(0x2C3A48), Soft = new Ink(0x9FB0C0), White = new Ink(0xF2F6FA), Go = new Ink(0x5BD6C0), Hot = new Ink(0xFFB454), Dark = new Ink(0x0B1118), Key = new Ink(0x22303D);
     static string N(double v) { return v.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture); }
     public static string High(double m) { return Math.Abs(m) < 9950 ? N(m) + " m" : (m / 1000).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " km"; }
@@ -22,7 +22,7 @@ public class Panel {
         double x = 392, w = W - 236 - 12 - x; p.Text(x, 10, 120, 18, clock, 14, true, -1, White); p.Text(x + 90, 10, w - 116, 18, phase, 13, false, 1, Soft); p.Text(x + w - 18, 8, 20, 18, "–", 16, true, 0, Soft); if (p.Click(x + w - 22, 6, 28, 22)) fold();
         p.Text(x, 31, w, 48, big, big.Length > 52 ? 15 : 18, true, -1, alert ? Hot : White); p.Text(x, 80, w, 34, small, 12, false, -1, Soft);
         double kx = x; foreach (var k in keys.ToArray()) { if (kx + k.w > x + w + 6) break; p.Box(kx, 117, k.w, 23, 5, k.main ? Go : k.on ? White : Key); p.Text(kx, 117, k.w, 23, k.label, 12, true, 0, k.main || k.on ? Dark : White); if (p.Click(kx, 117, k.w, 23)) k.act(); kx += k.w + 5; }
-        p.Box(14, H - 25, W - 28, 1, 0, Line); p.Text(14, H - 23, W - 28, 19, foot, 12, false, 0, Soft);
+        p.Box(14, H - 25, W - 28, 1, 0, Line); p.Box(14, H - 21, 124, 17, 5, warp ? Go : Key); p.Text(14, H - 21, 124, 17, "Auto time warp: " + (warp ? "on" : "off"), 11, true, 0, warp ? Dark : White); if (setWarp != null && p.Click(14, H - 21, 124, 17)) setWarp(!warp); p.Text(146, H - 23, W - 160, 19, foot, 12, false, 0, Soft);
     }
     void One(IPen p, Side s, double x) {
         const double w = 207; p.Text(x, 9, 96, 20, s.name, 12, true, -1, s.there ? White : Soft);
