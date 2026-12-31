@@ -8,15 +8,15 @@ namespace StarshipRefuel
 {
     public static class Ship
     {
-        // Every part on this side of a docking, stopping wherever two refueling ports meet.
+        // Every part on this side of a docking, stopping wherever two docking ports meet. Crew ports carry no fuel, so a ship on one is another side.
         public static List<Part> Side(Part start)
         {
             var seen = new HashSet<Part> { start }; var todo = new Queue<Part>(); todo.Enqueue(start); var o = new List<Part>();
             while (todo.Count > 0)
             {
-                Part p = todo.Dequeue(); o.Add(p); bool port = p.FindModuleImplementing<ModuleRefuelPort>() != null;
+                Part p = todo.Dequeue(); o.Add(p); bool port = p.FindModuleImplementing<ModuleDockingNode>() != null;
                 var near = new List<Part>(p.children); if (p.parent != null) near.Add(p.parent);
-                foreach (Part q in near) if (!(port && q.FindModuleImplementing<ModuleRefuelPort>() != null) && seen.Add(q)) todo.Enqueue(q);
+                foreach (Part q in near) if (!(port && q.FindModuleImplementing<ModuleDockingNode>() != null) && seen.Add(q)) todo.Enqueue(q);
             }
             return o;
         }
@@ -241,10 +241,17 @@ namespace StarshipRefuel
     }
 
     // Probe rods that slide out when a matching port is near or docked. For looks: the fuel plate does the docking.
+    // Starship's crew cabin has windows where cargo and tanker sections have the upper sockets, so the upper rods stay in beside it.
     public class ModuleRefuelProbe : PartModule
     {
         [KSPField] public string slideName = "probes"; [KSPField] public float travel = 1.4f; [KSPField] public float azimuth = 180f;
-        [KSPField(isPersistant = true)] public float reach; Transform rod; Vector3 rest, dir; float check; bool wanted;
+        [KSPField(isPersistant = true)] public float reach; Transform rod;
+        Vector3 rest, dir; float check; bool wanted;
+        bool Meets(Part other)
+        {
+            if (part.FindModuleImplementing<ModuleRefuelPort>() != null) return true;
+            return !Ship.Side(other).Exists(p => p.partInfo.name.EndsWith("shipCabin", StringComparison.Ordinal));
+        }
         public override void OnStart(StartState s) { rod = part.FindModelTransform(slideName); if (rod == null) { Debug.LogError("[StarshipRefuel] no " + slideName + " on " + part.name); return; } rest = rod.localPosition; dir = rod.localRotation * Vector3.up; rod.localPosition = rest + dir * travel * reach; }
         public void Update()
         {
@@ -255,7 +262,9 @@ namespace StarshipRefuel
                 if (Ship.InSpace(vessel)) foreach (Part p in Ship.Side(part))
                 {
                     var m = p.FindModuleImplementing<ModuleRefuelPort>(); var n = p.FindModuleImplementing<ModuleDockingNode>(); if (m == null || n == null || n.genderFemale || n.nodeTransform == null || Vector3.Dot(n.nodeTransform.forward, side) < 0.9f) continue;
-                    if (m.Partner() != null) wanted = true; else { var q = m.Nearest(); if (q != null && Vector3.Distance(q.nodeTransform.position, n.nodeTransform.position) < 60f) wanted = true; }
+                    ModuleRefuelPort o = m.Partner(); Part mate = o != null ? o.part : null;
+                    if (mate == null) { var q = m.Nearest(); if (q != null && Vector3.Distance(q.nodeTransform.position, n.nodeTransform.position) < 60f) mate = q.part; }
+                    if (mate != null && Meets(mate)) wanted = true;
                 }
             }
             float to = wanted ? 1f : 0f; if (reach == to) return; reach = Mathf.MoveTowards(reach, to, Time.deltaTime / 6f); rod.localPosition = rest + dir * travel * reach;

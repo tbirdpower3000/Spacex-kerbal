@@ -26,7 +26,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 | Starbase | The launch site in Texas | Tower height is [published](https://www.guinnessworldrecords.com/world-records/694843-tallest-launch-tower). The tank farm and Mega Bay are estimates |
 | Tanker and depot | SpaceX's plan to refuel in orbit | A [study](orbital-refueling/README.md) of our own. The ports are our design |
 | Moon lander | [Starship HLS](https://en.wikipedia.org/wiki/Starship_HLS), the lander for NASA | Main facts are published, some details come from unconfirmed renders, the legs and lift are our design |
-| Crewed Starship for Moon trips | SpaceX's plan to put a docking assembly on a Version 3's nose cone for [Artemis III](https://ntrs.nasa.gov/api/citations/20260008717/downloads/HLS%20IAC%202026%20FINAL.pdf) | The port's place and shape, the cabin, and carrying Moon crews in it are our design |
+| Crewed Starship for Moon trips | SpaceX's plan to put a docking assembly on a Version 3's nose cone for [Artemis III](https://ntrs.nasa.gov/api/citations/20260008717/downloads/HLS%20IAC%202026%20FINAL.pdf) | The port's place and shape, how it slides out, the cabin, and carrying Moon crews in it are our design |
 
 The real-Earth figures are compared with [webcast readings](starship-sim/README.md) of Flights 11 to 16. The crew cabin, landing legs and steering thrusters don't exist on the real Version 3. On Kerbin, weights and thrust are tuned for play.
 

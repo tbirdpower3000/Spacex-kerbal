@@ -41,7 +41,6 @@ PART
 	link = StarshipV3.shipCabin_4294599900
 	link = StarshipV3.shipFlapFl_4294598600
 	link = StarshipV3.shipFlapFr_4294598500
-	link = StarshipCrew.portCrew_4294400000
 	attN = bottom,StarshipV3.shipCabin_4294599900_0|0|0_0|-1|0_0|0|0_0|-1|0
 	EVENTS
 	{
@@ -120,6 +119,7 @@ PART
 	link = StarshipV3.shipTank_4294599800
 	link = StarshipV3.thruster_4294596900
 	link = StarshipV3.thruster_4294596800
+	link = StarshipCrew.portCrew_4294400000
 	attN = top,StarshipV3.shipNose_4294600000_0|5.5|0_0|1|0_0|5.5|0_0|1|0
 	attN = bottom,StarshipV3.shipTank_4294599800_0|0|0_0|-1|0_0|0|0_0|-1|0
 	EVENTS
@@ -1742,12 +1742,12 @@ PART
 	part = StarshipCrew.portCrew_4294400000
 	partName = Part
 	persistentId = 712048000
-	pos = -4.419344,115.2,0
+	pos = -2.645034,109.4,3.640576
 	attPos = 0,0,0
-	attPos0 = -4.419344,2,0
-	rot = 0,-1,0,0
+	attPos0 = -2.645034,1.7,3.640576
+	rot = 0,-0.8910065,0,0.4539905
 	attRot = 0,0,0,1
-	attRot0 = 0,-1,0,0
+	attRot0 = 0,-0.8910065,0,0.4539905
 	mir = 1,1,1
 	symMethod = Radial
 	autostrutMode = Grandparent
@@ -1763,8 +1763,8 @@ PART
 	modCost = 0
 	modMass = 0
 	modSize = 0,0,0
-	attN = top,Null_0_0.55|0|0_1|0|0_0.55|0|0_1|0|0
-	srfN = srfAttach,StarshipV3.shipNose_4294600000,col0,0|0|0,1|0|0,0|0|0
+	attN = top,Null_0_1.3|0|0_1|0|0_1.3|0|0_1|0|0
+	srfN = srfAttach,StarshipV3.shipCabin_4294599900,col0,0|0|0,1|0|0,0|0|0
 	EVENTS
 	{
 	}

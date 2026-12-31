@@ -14,7 +14,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `ready-to-install/` | The finished mod. Made by `build.sh`, so never edit it by hand |
 | `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
-| `starship-crew/` | Crewed Starship that refuels, with a crew port for the Moon lander's nose, and the tanker flight sums (`src/tankers.js`). Its docking code is in `starship-refuel/src/Docking.cs` |
+| `starship-crew/` | Crewed Starship that refuels, with a crew port that slides out for the Moon lander's nose (`src/StarshipCrew.cs`), and the tanker flight sums (`src/tankers.js`). Its docking code is in `starship-refuel/src/Docking.cs` |
 | `starship-gauge/` | The "Can I make it?" fuel gauge and the autosaves. It compiles the autopilot's and docking's sums in unchanged: rebuild its plugin when those change |
 | `starship-failures/` | Failure practice: engines out and jammed flaps, in the game and in our simulator. `src/suggested.patch` holds the changes it suggests for the autopilot |
 | `mission-planner/` | Web page that plans Moon trips step by step. Copies its weights from `stats.py` and `figures.py`; `node check.js` fails when they differ |

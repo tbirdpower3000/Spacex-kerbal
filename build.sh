@@ -6,7 +6,7 @@
 set -e; cd "$(dirname "$0")"; PY=${PYTHON:-python3}
 if [ -n "$1" ]; then
   M=$(cd "$1" && pwd); [ -f "$M/Assembly-CSharp.dll" ] || { echo "No Assembly-CSharp.dll in $M"; exit 1; }
-  sh starship-mod/src/make_plugin.sh "$M"; sh starship-mod/src/autopilot/make.sh "$M"; sh starship-refuel/src/make_plugin.sh "$M"; sh starship-moon/src/make_plugin.sh "$M"; sh starship-gauge/src/make_plugin.sh "$M"; sh starship-failures/src/make_plugin.sh "$M"; sh starship-measure/plugin/make.sh "$M"; sh f104/src/make_plugin.sh "$M"; sh starbase-jsc/src/make_mod.sh "$M"
+  sh starship-mod/src/make_plugin.sh "$M"; sh starship-mod/src/autopilot/make.sh "$M"; sh starship-refuel/src/make_plugin.sh "$M"; sh starship-moon/src/make_plugin.sh "$M"; sh starship-crew/src/make_plugin.sh "$M"; sh starship-gauge/src/make_plugin.sh "$M"; sh starship-failures/src/make_plugin.sh "$M"; sh starship-measure/plugin/make.sh "$M"; sh f104/src/make_plugin.sh "$M"; sh starbase-jsc/src/make_mod.sh "$M"
 fi
 run() { "$@" > "$T/$n.log" 2>&1 || { echo "FAILED: $*"; tail -20 "$T/$n.log"; return 1; }; echo "done: $*"; }
 T=$(mktemp -d); pids=""; n=0

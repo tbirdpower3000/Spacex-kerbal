@@ -13,6 +13,7 @@ starship-moon/out/*
 !starship-moon/out/plugin/
 !starship-moon/out/mission.json
 starship-crew/out/*
+!starship-crew/out/plugin/
 starship-gauge/out/*
 !starship-gauge/out/plugin/
 starship-failures/out/*

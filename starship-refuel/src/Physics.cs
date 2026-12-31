@@ -31,16 +31,27 @@ namespace StarshipRefuel
         // x, y: each thruster's place across the ship measured from the centre of mass. Returns the push for each, adding up to total.
         public static double[] Share(double[] x, double[] y, double total)
         {
-            int n = x.Length; double sx = 0, sy = 0, xx = 0, yy = 0, xy = 0; for (int i = 0; i < n; i++) { sx += x[i]; sy += y[i]; xx += x[i] * x[i]; yy += y[i] * y[i]; xy += x[i] * y[i]; }
-            double e = 1e-6 * (xx + yy + 1); xx += e; yy += e;
-            double d = n * (xx * yy - xy * xy) - sx * (sx * yy - xy * sy) + sy * (sx * xy - xx * sy);
-            var f = new double[n]; double sum = 0;
-            if (n == 0) return f;
-            double p = xx * yy - xy * xy, q = -(sx * yy - xy * sy), r = sx * xy - xx * sy;
-            for (int i = 0; i < n; i++) { f[i] = Math.Abs(d) < 1e-12 ? 1 : Math.Max(0, (p + q * x[i] + r * y[i]) / d); sum += f[i]; }
+            int n = x.Length; var f = new double[n]; var use = new bool[n]; for (int i = 0; i < n; i++) use[i] = true;
+            // a thruster that would have to pull is left out, and the others are worked out again
+            for (int round = 0; round < n && Fit(x, y, use, f); round++) { }
+            double sum = 0; for (int i = 0; i < n; i++) sum += f[i];
             if (sum <= 0) { for (int i = 0; i < n; i++) f[i] = 1; sum = n; }
             for (int i = 0; i < n; i++) f[i] *= total / sum;
             return f;
+        }
+        // The most even push of the thrusters in use that doesn't turn the ships. True if some came out negative and were dropped.
+        static bool Fit(double[] x, double[] y, bool[] use, double[] f)
+        {
+            double n = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0;
+            for (int i = 0; i < x.Length; i++) if (use[i]) { n++; sx += x[i]; sy += y[i]; xx += x[i] * x[i]; yy += y[i] * y[i]; xy += x[i] * y[i]; }
+            double e = 1e-6 * (xx + yy + 1); xx += e; yy += e;
+            double p = xx * yy - xy * xy, q = -(sx * yy - xy * sy), r = sx * xy - xx * sy, d = n * p + sx * q + sy * r; bool again = false;
+            for (int i = 0; i < x.Length; i++)
+            {
+                f[i] = !use[i] ? 0 : Math.Abs(d) < 1e-12 ? 1 : (p + q * x[i] + r * y[i]) / d;
+                if (f[i] < 0) { f[i] = 0; use[i] = false; again = true; }
+            }
+            return again;
         }
     }
 }
