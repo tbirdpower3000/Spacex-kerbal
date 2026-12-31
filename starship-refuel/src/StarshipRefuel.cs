@@ -63,7 +63,7 @@ namespace StarshipRefuel
         readonly Dictionary<ModuleRCS, float> limits = new Dictionary<ModuleRCS, float>();
         static void Log(string s) { Debug.Log("[StarshipRefuel] " + s); }
 
-        public override void OnStart(StartState state) { node = part.FindModuleImplementing<ModuleDockingNode>(); if (node == null) Debug.LogError("[StarshipRefuel] no docking node on " + part.name); else Mend(node); }
+        public override void OnStart(StartState state) { node = part.FindModuleImplementing<ModuleDockingNode>(); if (node == null) Debug.LogError("[StarshipRefuel] no docking node on " + part.name); else { Mend(node); node.undockEjectionForce = 0; } }      // the ports' own push is far from the ship's middle and tips the noses together; Leaving.cs backs away instead
         // KSP reads which ports fit together only when a ship's file lists the port's settings. Ours don't, so a freshly launched ship's port
         // caught nothing until the game was saved and loaded once. Fill in what KSP would have read.
         internal static void Mend(ModuleDockingNode n)
