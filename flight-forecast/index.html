@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starship flight forecasts</title>
+<meta name="claude:search" content="Dated forecasts of SpaceX Starship flights, made before they fly: Flight 17 and the first Starship V4. A blue sky chart shows predicted height or speed with its likely range, next to Flight 16. Type the real numbers from the webcast, or open a readings file, and each one is marked as predicted, in the wide range or outside. A scorecard shows how past forecasts did and how Kerbal Space Program launches differ from the real ones. Also a launch prediction or telemetry comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a2c);--ink:light-dark(#10243c,#eaf3fc);--soft:light-dark(#4c6078,#a9bed4);--line:light-dark(#d5dee8,#29405a);--sky:light-dark(#1766b8,#0f4a88);
+--wide:light-dark(#d3e5f7,#1d3b5c);--near:light-dark(#7db4ea,#3a76b3);--mid:light-dark(#0c4a8c,#d6eaff);--real:light-dark(#d9480f,#ff8a4c);--field:light-dark(#fff,#13263d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.sky{background:var(--sky);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:700}h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 10px;font-weight:600}h3{font-size:19px;margin:30px 0 4px;font-weight:600}
+p{max-width:68ch;margin:0 0 14px}.sky p{color:#e6f1fc}.small{font-size:14px;color:var(--soft)}.sky .small{color:#d5e7f8}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+button,.file{font:500 16px Saira,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.card{display:grid;gap:14px;margin:18px 0 22px}.card>div{display:grid;grid-template-columns:6em minmax(0,1fr);gap:4px 14px;align-items:center}.card b{font-weight:600}.card .k{display:grid;gap:3px}.card .k span{display:flex;align-items:center;gap:8px;font-size:14px}.card i{height:12px;border-radius:0 3px 3px 0}td.num{white-space:nowrap}.sky button{background:transparent;color:#fff;border-color:#9cc5ec}.sky button[aria-pressed=true]{background:#fff;color:#10406f}
+.file input{position:absolute;opacity:0;width:1px;height:1px}:focus-visible,.file:focus-within{outline:3px solid var(--real);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:6px 0}.key span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--c);margin-right:7px;vertical-align:middle}.key .fill::before{height:12px;border:0;background:var(--c)}.key .dash::before{border-top-style:dashed}
+#plot{width:100%;height:clamp(300px,44vw,480px);display:block;touch-action:pan-y}#plot text{fill:#e6f1fc;font-size:13px}
+#tip{min-height:24px;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8.5em 9.5em;gap:4px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row label b{display:block;font-weight:500}.row label span{font-size:14px;color:var(--soft)}
+.t{position:relative;height:28px}.t i{position:absolute;top:8px;height:12px;border-radius:3px}.w{background:var(--wide)}.n{background:var(--near)}
+.t .m{top:3px;width:3px;height:22px;margin-left:-1px;background:var(--mid)}.t .o{top:10px;width:8px;height:8px;margin-left:-4px;border-radius:50%;border:2px solid var(--ink);background:var(--bg)}
+.t .r{top:0;width:14px;height:14px;margin:7px 0 0 -7px;transform:rotate(45deg);border-radius:2px;background:var(--real);border:2px solid var(--bg)}
+input[type=text]{font:16px Saira,system-ui,sans-serif;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--field);color:var(--ink)}
+.v{font-size:15px;font-weight:500}.v.off{color:var(--real)}
+.score{font-size:20px;font-weight:600;margin:14px 0 0}
+.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:22px}.tests b{display:block;font-size:40px;line-height:1.1;font-weight:700}.tests .bar2{height:12px;background:var(--wide);border-radius:3px;margin:10px 0}.tests .bar2 i{display:block;height:100%;background:var(--mid);border-radius:3px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600;border:0}
+a{color:inherit}ul{padding-left:20px;max-width:70ch}li{margin:6px 0}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row label,.row .t{grid-column:1/-1}.tests{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
+</style></head><body>
+<section class="band sky"><div class="in">
+<div class="bar" style="margin:0 0 22px" role="group" aria-label="Which flight"><button id="f17">Flight 17, next</button><button id="v4">First V4</button></div>
+<h1 id="h"></h1>
+<p id="lead"></p>
+<div class="bar" role="group" aria-label="Chart shows"><button id="bh" aria-pressed="true">Height</button><button id="bv" aria-pressed="false">Speed</button></div>
+<div class="key"><span class="fill" style="--c:#6fb0ea">Likely, 8 times out of 10</span><span style="--c:#fff">Forecast</span><span class="dash" style="--c:#ffd9a8">Flight 16 as flown</span><span id="kreal" hidden style="--c:#ff9a62"></span></div>
+<svg id="plot" role="img" aria-label="Predicted height or speed of Starship from liftoff to engine cutoff. The same figures are listed below."></svg>
+<div id="tip">Touch or point at the chart to read a moment.</div>
+</div></section>
+<section class="band"><div class="in">
+<h2>Put the real flight next to it</h2>
+<p>After the flight, type what the webcast shows. Each number is marked straight away. The numbers stay in this browser, so copy them if you want to keep them.</p>
+<div class="bar"><label class="file">Open a readings file<input id="csv" type="file" accept=".csv"></label><button id="try">Try it with Flight 16</button><button id="copy">Copy my numbers</button><button id="clear">Clear</button></div>
+<p class="small">A readings file is a CSV like those of <a href="https://github.com/egnaro9/flight-replay">Flight Replay</a>. It draws the real line on the chart and fills in the speeds and heights.</p>
+<div class="key"><span class="fill" style="--c:var(--near)">Likely: 8 times out of 10</span><span class="fill" style="--c:var(--wide)" id="wide"></span><span style="--c:var(--mid)">Middle</span><span>&#9675; Real V3 flights</span><span>&#9670; What you typed</span></div>
+<p class="score" id="score" aria-live="polite"></p>
+<div id="rows"></div>
+</div></section>
+<section class="band sky"><div class="in">
+<h2>How far to trust it</h2>
+<p id="trust"></p>
+<div class="tests" id="tests"></div>
+<p style="margin-top:22px" id="but"></p>
+</div></section>
+<section class="band"><div class="in">
+<h2>The testing ground: what past flights teach</h2>
+<p>We predicted every V3 flight from only the flights before it. The bars show the typical miss, so shorter is better. 1 is how much a number normally changes between two flights.</p>
+<div class="key"><span class="fill" style="--c:var(--mid)">Last real flight, plus the change our simulation expects</span><span class="fill" style="--c:var(--near)">Simulation alone</span><span class="fill" style="--c:var(--soft)">No simulation: “like the last flight”</span></div>
+<div class="card" id="card"></div>
+<p>Our simulation alone is worse than simply saying “like the last flight”. Started from the last real flight, it does about as well, so that is how Flight 17 is forecast. On V3’s first flight, the one big change so far, all three missed by a lot. That is a warning for V4’s first flight too.</p>
+<div id="only17"><h3>Flight 17: accuracy, precision and propagated error</h3>
+<p>± is one standard deviation, worked out from what we don’t know: cargo, push, fuel, how it is steered, and the webcast readings we start from. The 95 % range is twice that. Precision is how much Flights 13 to 16 differed from each other. Accuracy fills in when you type the real number above.</p>
+<div class="scroll"><table><thead><tr><th class="name">Figure</th><th>Forecast</th><th>95 % range</th><th>Precision</th><th>Accuracy</th></tr></thead><tbody id="three"></tbody></table></div></div>
+<h3>Your KSP launches against SpaceX’s</h3>
+<p>Two real-Earth launches of 31 December 2026 in Kerbal Space Program, both V3 on autopilot and without cargo, next to Flights 13 to 16, which carried 34 to 44 t. The last column is a forecast for the next such launch in the game.</p>
+<div class="scroll"><table><thead><tr><th class="name">Figure</th><th>SpaceX, V3</th><th>KSP</th><th>Gap</th><th>Next KSP launch</th></tr></thead><tbody id="ksp"></tbody></table></div>
+<h3>What to change in the simulator first</h3>
+<ul><li>The ship goes to 203 km and stops its engines there. The real ones stop at 148 to 164 km. Aiming lower would be the biggest step towards the real flight.</li>
+<li>The air pushes about a fifth less at its hardest point, because the game’s rocket climbs more steeply and is slower at each moment. Following the real climb angle would close that.</li>
+<li>The ships’ engines stop 7 to 47 seconds sooner than the real ones. Part of that is flying empty, so the fair test carries 40 t.</li></ul>
+</div></section>
+<section class="band" id="only4"><div class="in">
+<h2>Push and payload</h2>
+<div class="scroll"><table><thead><tr><th>Figure</th><th>Prediction</th><th>What it rests on</th></tr></thead><tbody id="also"></tbody></table></div>
+<h3>What went in</h3>
+<ul><li>Planned by SpaceX, and may change: 70 m ship and 81 m booster, 33 booster engines of 300 t of push, nine ship engines, 4,050 t of booster fuel.</li>
+<li>Our estimates: empty weights of 131 t (ship) and 290 t (booster), 2,560 t of ship fuel, and 0 to 100 t of cargo.</li>
+<li>Copied from Flights 12 to 16: how steeply V3 climbs, how hard it throttles down, how much fuel the booster keeps and how it flies home. V4 may be flown differently.</li>
+<li>Assumed: a flight like V3's, to about 150 km, with the booster returning to the tower. A booster that lands at sea makes the numbers for its way home useless.</li>
+<li>The ship's fall is not simulated. V4 weighs about as much for its size as V3, so it should slow down at the same heights as Flights 12 and 16 did.</li>
+<li>No launch date or flight plan has been published. Reports in late 2026 point to 2027.</li></ul>
+<h2 style="margin-top:44px">Our V4 in Kerbal Space Program</h2>
+<p>This is a separate prediction: what the mod's V4 does on the real Earth with our autopilot, 50 t of cargo, flown in the autopilot's own simulator, not in the game. A crewed V4 has flown once in the game, on the real Earth, and crashed on its way home. Numbers you type above appear beside it.</p>
+<div class="scroll"><table><thead><tr><th>Figure</th><th>Our V4</th><th>Real V4</th><th>Difference</th></tr></thead><tbody id="game"></tbody></table></div>
+<p class="small" style="margin-top:14px">The ship's flight home is left out here, because the game's drag at orbital speed was much higher than our simulator's when we flew it on 31 December 2026.</p>
+</div></section>
+<section class="band sky"><div class="in">
+<p class="small" style="max-width:90ch;margin:0">Fan-made, not connected to SpaceX. Flights 11 to 16: webcast readings by <a href="https://github.com/egnaro9/flight-replay">Flight Replay</a> (Erik Hill, MIT licence), not SpaceX data. Flight 17: <a href="https://en.wikipedia.org/wiki/Starship_flight_17">Wikipedia</a> and <a href="https://www.flightatlas.org/launches/25392-starlink-group-30-1-starship-flight-17">Flight Atlas</a>, read 1 January 2027. V4 plans: <a href="https://en.wikipedia.org/wiki/SpaceX_Starship">Wikipedia</a> and <a href="https://universemagazine.com/en/higher-and-more-powerful-elon-musk-announced-a-new-version-of-starship/">Universe Magazine</a>, read 31 December 2026. Code: <a href="https://github.com/tbirdpower3000/spacex-kerbal">flight-forecast</a>.</p>
+</div></section>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEYS={v4:'v4-real-numbers',f17:'flight17-real-numbers'};
+const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'});
+const T={f17:{who:'Flight 17',title:'Flight 17 should fly almost exactly like Flight 16',lead:`The sixth V3, and the first Starship from Florida. Made on ${day(DATA.f17.made)}, before it flies. It starts from Flight 16’s real numbers, and our simulation adds the change that the cargo makes.`,
+wide:'Wide: if it changes as much as Flight 13 did',trust:'The likely range comes from how far this method missed earlier flights. We checked it on the last two, using only what was known before each. About 8 of 10 should be inside.',
+tests:[[DATA.f17.test[15],'Flight 15, predicted from the flights before it'],[DATA.f17.test[16],'Flight 16, predicted from the flights before it'],[[DATA.f17.test[15][0]+DATA.f17.test[16][0],DATA.f17.test[15][1]+DATA.f17.test[16][1]],'Both together']],
+but:'SpaceX hasn’t published the flight path, the cargo, or whether it will catch the booster or the ship. We assume a flight like Flight 16. If the booster lands at sea, its numbers on the way home don’t count. The date isn’t fixed either: reports say late January or February 2027.'},
+v4:{who:'V4',title:'Starship V4 should separate sooner, lower and slower than V3',lead:`We flew SpaceX’s plans for V4 4,000 times on ${day(DATA.v4.made)}, before the real one has flown. The booster lets go about 10 seconds earlier than on Flight 16, because it has a much heavier ship to push.`,
+wide:'Wide: if V4 surprises as much as V3 did',trust:'This is how the same method did on flights that have already happened. About 8 of 10 should be inside. These numbers also helped us choose the method, so they are a check, not proof.',
+tests:[[[65,71],'V3’s later flights, each predicted from the other V3 flights'],[[3,14],'V3’s first flight, predicted from the later ones'],[[25,85],'All V3 flights, predicted from the last V2 flight. This is the same kind of step as V3 to V4']],
+but:'First flights are hard to predict. V3’s first flight lost engines and climbed more slowly than the later ones, and V3 as a whole beat what V2 suggested. So V4’s first flight counts that debut double, and the wide range adds the same size of surprise again.'}};
+let which=location.hash==='#first-v4'?'v4':'f17',P=DATA[which].prediction;
+const fmt=(x,u)=>u==='km/h'?Math.round(x).toLocaleString('en-US'):String(Math.round(x*10)/10);
+const clock=s=>`T+${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const say=(x,p)=>p.unit==='s'?clock(x):`${fmt(x,p.unit)} ${p.unit}`;
+const GROUPS=[['Climb',['v30','v60','v90','v120','h60','h120','maxq_t','maxq']],['Separation',['meco_t','meco_v','meco_h']],['Booster flies home',['back_t','apo_t','apo_h','fast_v','light_t','catch_t']],['Ship reaches space',['seco_t','seco_v','seco_h']],['Ship comes back',['down20000','down10000','down5000','down2000']]];
+let real={},line=null,mode=2;
+const load=()=>{real={};line=null;try{real=JSON.parse(localStorage.getItem(KEYS[which]))||{}}catch{}};load();
+let mine=null; // the typed numbers, put aside while Flight 16 stands in
+const save=()=>{if(!mine)try{localStorage.setItem(KEYS[which],JSON.stringify(real))}catch{}};
+// times may be typed as 131, 2:11 or T+2:11
+const read=s=>{s=s.replace(/^T\+/i,'').replace(/,/g,'').trim();const m=s.match(/^(\d+):(\d\d(?:\.\d+)?)$/);if(m)return m[1]*60+ +m[2];return s===''||isNaN(s)?null:+s};
+const verdict=(x,p)=>x>=p.low&&x<=p.high?0:x>=p.wide_low&&x<=p.wide_high?1:2;
+const WORDS=['As predicted','In the wide range','Outside'];
+const build=()=>$('rows').innerHTML=GROUPS.map(([g,ks])=>`<h3>${g}</h3>`+ks.map(k=>{const p=P[k];return `<div class="row"><label for="i-${k}"><b>${p.name.replace(', time','')}</b><span>${say(p.middle,p)}, likely ${say(p.low,p)} to ${say(p.high,p)}</span></label><div class="t" id="t-${k}"></div><input id="i-${k}" type="text" inputmode="${p.unit==='s'?'text':'decimal'}" placeholder="${p.unit==='s'?'m:ss':p.unit}" aria-label="Real value: ${p.name}, ${p.unit==='s'?'minutes and seconds':p.unit}"><div class="v" id="v-${k}"></div></div>`}).join('')).join('');
+build();
+const marks=k=>{const p=P[k],v3=DATA.v3[k]||[],x=real[k],all=[p.wide_low,p.wide_high,...v3,...(x==null?[]:[x])],a=Math.min(...all),b=Math.max(...all),s=y=>2+96*(y-a)/(b-a||1),span=(c,l,r)=>`<i class="${c}" style="left:${s(l)}%;width:${s(r)-s(l)}%"></i>`,at=(c,y)=>`<i class="${c}" style="left:${s(y)}%"></i>`;
+$('t-'+k).innerHTML=span('w',p.wide_low,p.wide_high)+span('n',p.low,p.high)+at('m',p.middle)+v3.map(y=>at('o',y)).join('')+(x==null?'':at('r',x));
+const v=$('v-'+k);v.className='v';v.textContent='';if(x!=null){const n=verdict(x,p),d=x-p.middle;v.textContent=`${WORDS[n]}, ${d<0?'−':'+'}${fmt(Math.abs(d),p.unit)} ${p.unit}`;if(n===2)v.className='v off'}};
+const table=()=>{$('game').innerHTML=which!=='v4'?'':Object.keys(P).filter(k=>DATA.game.cargo_t['50'][k]!=null).map(k=>{const y=DATA.game.cargo_t['50'][k],p=P[k],x=real[k],d=x-y;return `<tr><td>${p.name.replace(', time','')}</td><td>${say(y,p)}</td><td>${x==null?'':say(x,p)}</td><td>${x==null?'':(d<0?'−':'+')+fmt(Math.abs(d),p.unit)+' '+p.unit}</td></tr>`}).join('')};
+const three=()=>{$('three').innerHTML=which!=='f17'?'':Object.keys(P).map(k=>{const p=P[k],q=DATA.measures[k],u=p.unit,x=real[k],e=q.value-x,ue=Math.hypot(q.u,q.reading);return `<tr><td class="name">${p.name.replace(', time','')}</td><td class="num">${say(q.value,p)} ± ${fmt(q.u,u)}${q.least?' at least':''}</td><td class="num">${to(q.value-2*q.u,q.value+2*q.u,u)}</td><td>${q.precision==null?`not enough flights (${q.n} of 3)`:`${fmt(q.precision,u)} ${u} (${q.n} flights)`}</td><td>${x==null?'after it flies':`${e<0?'−':'+'}${fmt(Math.abs(e),u)} ${u}, ${Math.abs(e)<=2*ue?'within the uncertainty':'a real difference'}`}</td></tr>`}).join('')};
+const to=(a,b,u)=>a===b?say(a,{unit:u}):u==='s'?`${clock(a)} to ${clock(b).slice(2)}`:`${fmt(a,u)} to ${fmt(b,u)} ${u}`;
+const total=()=>{const c=[0,0,0];for(const k in P)if(real[k]!=null)c[verdict(real[k],P[k])]++;const n=c[0]+c[1]+c[2];$('score').textContent=n?`${mine?`Flight 16 standing in for ${T[which].who}: `:''}${c[0]} of ${n} as predicted, ${c[1]} in the wide range, ${c[2]} outside`:'No real numbers yet.'};
+const all=fill=>{for(const k in P){marks(k);if(fill)$('i-'+k).value=real[k]==null?'':P[k].unit==='s'?clock(real[k]).slice(2):fmt(real[k],P[k].unit).replace(',','')}table();three();total()};
+$('rows').addEventListener('input',e=>{if(mine){const k=e.target.id,x=e.target.value;back();all(1);draw();$(k).value=x}const k=e.target.id.slice(2),x=read(e.target.value);if(x==null)delete real[k];else real[k]=x;save();marks(k);table();three();total()});
+const near=(L,s,i)=>{let b=null;for(const r of L)if(!b||Math.abs(r[0]-s)<Math.abs(b[0]-s))b=r;return b&&Math.abs(b[0]-s)<=4?b[i]:null};
+const fromLine=L=>{for(const [k,s,i] of [['v30',30,1],['v60',60,1],['v90',90,1],['v120',120,1],['h60',60,2],['h120',120,2]]){const y=near(L,s,i);if(y!=null)real[k]=y}};
+$('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;back();const R=(await f.text()).split(/\r?\n/).map(r=>r.split(',')),c=n=>R[0].indexOf(n),[t,st,v,a]=['t_s','stage','speed_kmh','alt_km'].map(c);
+if([t,st,v,a].includes(-1)){$('score').textContent='That file has no t_s, stage, speed_kmh and alt_km columns.';return}
+const part=n=>R.slice(1).filter(r=>r[st]===n&&r[v]&&r[a]).map(r=>[+r[t],+r[v],+r[a]]),B=part('booster'),S=part('ship'),cut=S.length?Math.max(S[0][0],real.meco_t||P.meco_t.middle):1e9;
+line=[...B.filter(r=>r[0]<cut),...S.filter(r=>r[0]>=cut&&r[0]<=560)].sort((x,y)=>x[0]-y[0]);fromLine(line);save();all(1);draw();e.target.value=''});
+const back=()=>{if(mine){[real,line]=mine;mine=null}$('try').textContent='Try it with Flight 16';$('kreal').textContent='Real '+T[which].who};
+$('try').onclick=()=>{if(mine){back();all(1);draw();return}mine=[real,line];$('try').textContent='Back to my numbers';$('kreal').textContent='Flight 16, standing in for '+T[which].who;line=DATA.flight16;real={};for(const k in P){const y=DATA.v3[k];if(y?.length)real[k]=y[y.length-1]}all(1);draw()};
+$('clear').onclick=()=>{back();real={};line=null;save();all(1);draw()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(JSON.stringify(real));b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent='Copy my numbers',1500)};
+// chart
+let W=0,H=0,X,Y;const svg=$('plot');let B=DATA[which].bands;
+function draw(){W=svg.clientWidth;H=svg.clientHeight;const L=mode===1?B.speed_kmh:B.height_km,top=mode===1?28000:210,end=Math.max(560,B.t[B.t.length-1]),l=mode===1?62:44,b=30,small=W<560;
+X=s=>l+(W-l-8)*s/end;Y=y=>H-b-(H-b-14)*y/top;const d=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+const lo=B.t.map((t,i)=>[t,L[0][i]]),mid=B.t.map((t,i)=>[t,L[1][i]]),hi=B.t.map((t,i)=>[t,L[2][i]]),old=DATA.flight16.map(r=>[r[0],r[mode]]);
+const ys=mode===1?[0,7000,14000,21000,28000]:[0,50,100,150,200],ev=[['meco_t','Separation'],['seco_t','Ship’s engines cut']];
+svg.innerHTML=ys.map(y=>`<path d="M${l} ${Y(y)}H${W-8}" stroke="#fff" stroke-opacity=".22"/><text x="${l-8}" y="${Y(y)+4}" text-anchor="end">${y.toLocaleString('en-US')}</text>`).join('')+[0,120,240,360,480].map(t=>`<text x="${X(t)}" y="${H-8}" text-anchor="${t?'middle':'start'}">${t/60} min</text>`).join('')+`<text x="${l+4}" y="12">${mode===1?'km/h':'km'}</text>`
++ev.map(([k,n],i)=>`<path d="M${X(P[k].middle)} 26V${H-b}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 5"/><text x="${X(P[k].middle)+(i?-6:6)}" y="${small&&!i?48:34}" text-anchor="${i?'end':'start'}">${n}</text>`).join('')
++`<path d="${d(hi)}${d(lo.reverse()).replace('M','L')}Z" fill="#8cc4f5" fill-opacity=".5"/><path d="${d(mid)}" fill="none" stroke="#fff" stroke-width="3"/><path d="${d(old)}" fill="none" stroke="#ffd9a8" stroke-width="2" stroke-dasharray="7 5"/>`
++(line?`<path d="${d(line.map(r=>[r[0],r[mode]]))}" fill="none" stroke="#ff9a62" stroke-width="3"/>`:'')+'<path id="cross" stroke="#fff"/>';$('kreal').hidden=!line}
+svg.addEventListener('pointermove',e=>{const s=Math.max(0,Math.min(B.t[B.t.length-1],((e.clientX-svg.getBoundingClientRect().left)-X(0))/(X(1)-X(0)))),i=Math.round(s/5),L=mode===1?B.speed_kmh:B.height_km,u=mode===1?'km/h':'km',f=x=>fmt(x,u),o=near(DATA.flight16,B.t[i],mode),r=line&&near(line,B.t[i],mode);
+$('cross').setAttribute('d',`M${X(B.t[i])} 14V${H-30}`);$('tip').textContent=`${clock(B.t[i])}: forecast ${f(L[1][i])} ${u} (${f(L[0][i])} to ${f(L[2][i])})${o==null?'':`, Flight 16 ${f(o)}`}${r==null?'':`, real ${T[which].who} ${f(r)}`}`});
+const pick=n=>{mode=n;$('bv').setAttribute('aria-pressed',n===1);$('bh').setAttribute('aria-pressed',n===2);draw()};$('bv').onclick=()=>pick(1);$('bh').onclick=()=>pick(2);
+const show=()=>{const t=T[which];back();P=DATA[which].prediction;B=DATA[which].bands;load();build();$('h').textContent=t.title;$('lead').textContent=t.lead;$('wide').textContent=t.wide;$('trust').textContent=t.trust;$('but').textContent=t.but;$('kreal').textContent='Real '+t.who;$('only4').hidden=which!=='v4';$('only17').hidden=which!=='f17';
+for(const k of ['f17','v4'])$(k).setAttribute('aria-pressed',k===which);
+$('tests').innerHTML=t.tests.map(([a,x])=>`<div><b>${a[0]} of ${a[1]}</b><div class="bar2"><i style="width:${100*a[0]/a[1]}%"></i></div>${x}</div>`).join('');$('tip').textContent='Touch or point at the chart to read a moment.';all(1);draw()};
+const go=k=>{which=k;history.replaceState(null,'',k==='v4'?'#first-v4':'#flight-17');show()};$('f17').onclick=()=>go('f17');$('v4').onclick=()=>go('v4');
+addEventListener('hashchange',()=>{which=location.hash==='#first-v4'?'v4':'f17';show()});
+// scorecard
+const C=DATA.card,most=Math.max(...Object.values(C.flights).flatMap(x=>[x.sim,x.anchored,x.last]));
+$('card').innerHTML=Object.entries(C.flights).map(([k,x])=>`<div><b>Flight ${k}</b><div class="k">${[['anchored','--mid'],['sim','--near'],['last','--soft']].map(([w,c])=>`<span><i style="width:${88*x[w]/most}%;background:var(${c})"></i>${x[w].toFixed(1)}</span>`).join('')}</div></div>`).join('');
+$('ksp').innerHTML=C.game.map(g=>`<tr><td class="name">${g.name.replace(', time','')}</td><td class="num">${to(g.real_low,g.real_high,g.unit)}</td><td class="num">${to(Math.min(...g.ksp),Math.max(...g.ksp),g.unit)}</td><td class="num">${g.gap<0?'−':'+'}${fmt(Math.abs(g.gap),g.unit)} ${g.unit}</td><td class="num">${to(g.next[0],g.next[2],g.unit)}</td></tr>`).join('');
+const n=x=>x.toLocaleString('en-US'),pt=DATA.v4.payload_t,g=DATA.v4.payload_v3_same_method_t-100;
+$('also').innerHTML=[['Push at liftoff',`${n(DATA.v4.lift_push_tf[1])} t (${n(DATA.v4.lift_push_tf[0])} to ${n(DATA.v4.lift_push_tf[2])})`,'SpaceX’s plan of 300 t an engine, and how close V3 came to its own'],['Push against weight',`${DATA.v4.lift_ratio[1]} (${DATA.v4.lift_ratio[0]} to ${DATA.v4.lift_ratio[2]})`,'The same, over our estimate of the full weight'],['Most it could carry to a low orbit',`about ${pt[1]-g} t (${pt[0]-g} to ${pt[2]-g})`,`Our method gives ${pt[1]} t, but it also gives V3 ${g+100} t where SpaceX states 100 t, so we took ${g} t off. SpaceX aims for more than 200 t. The first flight will likely carry much less`]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const ro=new ResizeObserver(draw);ro.observe(svg);show();
+}
+</script></body></html>

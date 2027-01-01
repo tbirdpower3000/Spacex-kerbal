@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches and one Starship catch by the tower, refueling between two Starships in orbit, and launches, docking and refueling on the real Earth. Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels, Starship V4's tanker and cargo ship, the lights and the F-104. Starship's own flight back from orbit crashed near the tower the first time and was caught the second time, with little fuel left. On the real Earth three flights home came down about 1,000 km short and crashed; the fix is tested in the simulator only. Automatic docking ran out of fuel the first time. The second time, after a launch at the right moment, it reached the port by itself, but the ports caught only after the game was loaded again. That is fixed since, and it docked on the real Earth. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches and one Starship catch by the tower, refueling between two Starships in orbit, and launches, docking and refueling on the real Earth. Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels, Starship V4's tanker and cargo ship, the lights and the F-104. Starship's own flight back from orbit crashed near the tower the first time and was caught the second time, with little fuel left. On the real Earth three flights home came down about 1,000 km short and crashed. Don't use Fly home there with autopilot builds before hud-22; the fix is tested in the simulator only. Automatic docking ran out of fuel the first time. The second time, after a launch at the right moment, it reached the port by itself, but the ports caught only after the game was loaded again. That is fixed since, and it docked on the real Earth. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
@@ -38,7 +38,7 @@ The real-Earth figures are compared with [webcast readings](starship-sim/README.
 3. Copy the files in `ready-to-install/Ships/VAB` into your save's `Ships/VAB`, and the one in `ready-to-install/Ships/SPH` into its `Ships/SPH`.
 4. Start KSP and launch from the launch pad's own list. The full rocket is too tall for the Vehicle Assembly Building. The F-104 opens in the Spaceplane Hangar as usual.
 
-No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (launches, docking and refueling flown so far). For that, the tanker, depot, refuelable, crewed refuelable, V4 and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
+No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (launches, docking and refueling flown so far; don't use Fly home there with builds before hud-22). For that, the tanker, depot, refuelable, crewed refuelable, V4 and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
 To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon`, `StarshipCrew`, `StarshipGauge`, `StarshipFailures`, `StarshipMeasure` and `F104` from `GameData`. Craft in flight that use the parts are lost.
 
@@ -51,6 +51,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
 | `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships beside V3](starship-v4/README.md), not tried in the game yet |
+| `flight-forecast` | [Forecasts of SpaceX's Flight 17 and first V4 flight](flight-forecast/README.md), a page to put the real numbers next to them, and how our simulators do against real flights |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `starship-crew` | [Crewed Starship that can be refueled and docks with the Moon lander](starship-crew/README.md), not tried in the game yet |
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
@@ -69,7 +70,7 @@ Some notes mention a `release/` folder. Those are older test builds and aren't k
 
 ## Rebuild it
 
-New here? [DNA.md](DNA.md) says what the mod is, its rules and its numbers. [MODEL_GUIDE.md](MODEL_GUIDE.md) shows how to make a model and get it working in KSP. AI agents start with [AGENTS.md](AGENTS.md), and [llms.txt](llms.txt) is a short summary for AI tools and web crawlers.
+New here? [DNA.md](DNA.md) says what the mod is, its rules and its numbers. [MODEL_GUIDE.md](MODEL_GUIDE.md) shows how to make a model and get it working in KSP. [REAL_FLIGHTS.md](REAL_FLIGHTS.md) says how we test our simulations against SpaceX's real flights. AI agents start with [AGENTS.md](AGENTS.md), and [llms.txt](llms.txt) is a short summary for AI tools and web crawlers.
 
 You need Python 3.11 on Linux, macOS or WSL.
 

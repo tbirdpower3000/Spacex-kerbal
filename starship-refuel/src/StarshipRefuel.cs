@@ -53,7 +53,7 @@ namespace StarshipRefuel
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Settling rules"), UI_Toggle(enabledText = "Real", disabledText = "Off (quick test)")]
         public bool real = true;
         [KSPField(isPersistant = true)] public bool sending;
-        [KSPField(isPersistant = true)] public double settled, moved, spent, warped;
+        [KSPField(isPersistant = true)] public double settled, moved, spent, warped, leftOut;
         [KSPField(guiActive = true, guiName = "Refueling")] public string status = "Not docked";
         [KSPField(guiActive = false, guiName = "Gap")] public string gap = "";
         [KSPField(guiActive = false, guiName = "Line-up")] public string angles = "";
@@ -99,7 +99,7 @@ namespace StarshipRefuel
             ModuleRefuelPort o = Partner(); if (o == null) return; if (o.sending) o.Finish("the other ship started sending");
             // one transfer at a time in a docked group, because they would share the same thrusters
             foreach (Part p in vessel.parts) { ModuleRefuelPort m = p.FindModuleImplementing<ModuleRefuelPort>(); if (m != null && m != this && m.sending) m.Finish("another transfer started"); }
-            sending = true; settled = moved = spent = warped = 0; clock = 0; flowing = false; shown = -1;
+            sending = true; settled = moved = spent = warped = leftOut = 0; clock = 0; flowing = false; shown = -1;
             Log("start: " + Ship.Tonnes(Ship.Tanks(Ship.Side(part), false), false).ToString("0.0") + " t on the sending side, keep " + keep + " t, push " + push + " milli-g, " + (real ? "real rules" : "quick test"));
         }
         [KSPEvent(guiActive = false, guiName = "Stop sending")] public void Stop() { Finish("stopped by hand"); }
@@ -116,7 +116,8 @@ namespace StarshipRefuel
             sending = false; flowing = false; Release();
             if (vessel.packed && TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false);
             status = "Done: " + moved.ToString("0.0") + " t moved, " + why;
-            Log("end: " + why + "; moved " + moved.ToString("0.00") + " t, turned to gas " + spent.ToString("0.00") + " t, " + (clock / 60).ToString("0.0") + " min, of that " + (warped / 60).ToString("0.0") + " in fast warp");
+            Log("end: " + why + "; moved " + moved.ToString("0.00") + " t, turned to gas " + spent.ToString("0.00") + " t, " + (clock / 60).ToString("0.0") + " min, of that " + (warped / 60).ToString("0.0") + " in fast warp"
+                + (leftOut > 0 ? "; push there left out of the orbit: " + leftOut.ToString("0.00") + " m/s" : ""));
             ScreenMessages.PostScreenMessage("Refueling: " + why + ". " + moved.ToString("0.0") + " t moved.", 6f);
         }
 
@@ -184,7 +185,7 @@ namespace StarshipRefuel
             {
                 Hold(); double measured = Push();
                 // fast warp: the same push, worked out instead of measured
-                if (vessel.packed) { RailsPush.Limit(); now = RailsPush.Step(vessel, jets, part.partTransform.up, dt); warped += dt; }
+                if (vessel.packed) { RailsPush.Limit(); now = RailsPush.Step(vessel, jets, dt); warped += dt; leftOut += now * Physics.G0 * dt; }
                 else now = now * 0.9 + measured * 0.1;
                 g = now;
                 bool ok = g >= Physics.Floor * 0.95; settled = ok ? Math.Min(1, settled + dt / Physics.SettleTime(g)) : Math.Max(0, settled - dt / 60);

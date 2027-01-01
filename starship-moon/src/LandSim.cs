@@ -22,6 +22,7 @@ namespace StarshipMoon
         class Wrong
         {
             public bool blind; // now and then a reading is nonsense
+            public double low = -1; // s into coming down upright, for one second: the ground is reported 3 m under the soles
             public double push = 1, lag = .3, controls = 1, ground; // ground: m between the measured and the real height
         }
 
@@ -109,6 +110,7 @@ namespace StarshipMoon
                 controls = Between(r, .6, 1.1),
                 ground = Between(r, -8, 8),
                 blind = r.Next(4) == 0,
+                low = r.Next(4) == 0 ? r.NextDouble() * 25 : -1,
             };
         }
 
@@ -138,8 +140,8 @@ namespace StarshipMoon
             double angle = c.s.nose.Angle(o.nose);
             V3 to = cross.Mag > 1e-9 ? cross.Unit : V3.Cross(c.s.nose, new V3(.3, .5, .8)).Unit;
             V3 other = V3.Cross(c.s.nose, to);
-            double a = Steer.Axis(angle, V3.Dot(c.turning, to), inertia, torque) * torque / inertia * e.controls;
-            double b = Steer.Axis(0, V3.Dot(c.turning, other), inertia, torque) * torque / inertia * e.controls;
+            double a = Steer.Axis(angle, V3.Dot(c.turning, to), inertia, torque, 2000) * torque / inertia * e.controls;
+            double b = Steer.Axis(0, V3.Dot(c.turning, other), inertia, torque, 2000) * torque / inertia * e.controls;
             c.turning = c.turning.Off(c.s.nose) + (to * a + other * b) * Dt;
             c.s.nose = c.s.nose.Turned(c.turning * Dt).Unit;
         }
@@ -166,8 +168,11 @@ namespace StarshipMoon
             c.s.time += Dt;
         }
 
-        static Ship Seen(Ship s, Wrong e, int i)
+        /// upright: s since it began to come down upright.
+        static Ship Seen(Ship s, Wrong e, int i, double upright)
         {
+            if (e.low >= 0 && upright > e.low && upright < e.low + 1)
+                s.above = 3;
             if (e.blind && i % 2500 < 6)
                 s.v = new V3(double.NaN, 0, 0);
             return s;
@@ -195,7 +200,7 @@ namespace StarshipMoon
             Guide g = new Guide(w.moon, p.burnAt, p.low);
             Craft c = new Craft { s = start };
             Result o = new Result { planned = p.fuel, slope = p.slope };
-            double legs = 0;
+            double legs = 0, upright = 0;
             for (int i = 0; i < 2000000; i++)
             {
                 c.s.site = p.site.Turned(w.moon.spin * c.s.time) * (w.moon.radius + p.siteHeight + e.ground);
@@ -206,7 +211,8 @@ namespace StarshipMoon
                 c.s.quick = 2000 / (c.s.mass * 52 * 52 / 12);
                 if (over <= 0)
                     return Touched(w, c, g, o, start, legs);
-                Order order = g.Step(Seen(c.s, e, i), Dt);
+                Order order = g.Step(Seen(c.s, e, i, upright), Dt);
+                upright += g.Low ? Dt : 0;
                 if (g.stage == Stage.Failed || c.s.fuel <= 0)
                 {
                     o.why = g.stage == Stage.Failed ? g.why : "out of fuel";

@@ -7,11 +7,11 @@ Key facts, as of 2026-12-31:
 - Status: work in progress, with no numbered release yet. The files to install are in the repository's `ready-to-install` folder.
 - Game: KSP 1.12, the first game, not KSP 2. No other mods are needed. Real-Earth figures switch on if Real Solar System and Module Manager are installed.
 - Made with: Python scripts that write every model, texture, part setting and rocket file, and small C# plugins.
-- Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, twice, on autopilot; Starship caught by them once, on autopilot; a launch at the right moment to meet another Starship in orbit, and 208 t of fuel moved between them; re-entry with the tiled side as heat shield; on the real Earth, launches, automatic docking and 112 t of fuel moved. The flight recorder has saved a day of flights.
+- Flown in the game: launch, staging, orbit and a trip to the Mun; launch from Starbase; the booster caught by the tower's arms, twice, on autopilot; Starship caught by them once, on autopilot; a launch at the right moment to meet another Starship in orbit, and 208 t of fuel moved between them; re-entry with the tiled side as heat shield; four launches on the real Earth, with automatic docking and 112 t of fuel moved there. The flight recorder has saved a day of flights.
 - Loads in the game but not used in flight: depot and the Moon lander.
 - Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels and docks with the lander, Starship V4's tanker and cargo ship, the lights and the F-104.
 - Automatic saves before risky steps worked on one flight on Kerbin, but none has been loaded back yet. Checked outside the game only: the figures of a fuel gauge that says whether the ship can dock, land or come home; and failure practice, which switches off engines or jams a flap when the player asks.
-- Not finished: Starship's own flight back to Starbase was flown twice. It crashed near the tower the first time and was caught the second time, with 3.7 t of fuel left. On the real Earth three flights home, one of them a crewed V4, came down about 1,000 km short and crashed; the fix is tested in the simulator only. Automatic docking ran out of fuel the first time. The second time it reached the port, but the ports caught only after the game was loaded again. That is fixed since, and it docked on the real Earth.
+- Not finished: Starship's own flight back to Starbase was flown twice. It crashed near the tower the first time and was caught the second time, with 3.7 t of fuel left. On the real Earth three flights home, one of them a crewed V4, came down about 1,000 km short and crashed, because the air slowed them almost twice as hard as the autopilot expected: don't use Fly home there with builds before hud-22. The fix is tested in the simulator only. Automatic docking ran out of fuel the first time. The second time it reached the port, but the ports caught only after the game was loaded again. That is fixed since, and it docked on the real Earth.
 - Accuracy: main sizes are published figures. Smaller shapes are estimates from photos. The crew cabin, landing legs and steering thrusters are the project's own design. Weights and thrust on Kerbin are tuned for play and are not SpaceX data.
 - Licence: none has been chosen, so no permission to reuse the mod's files has been given yet. The flight telemetry in `starship-sim/data` and `flight-replay/flights.js` is by another author under the MIT licence, and the F-104 is based on a model from the GEO-VR project under Apache 2.0.
 
@@ -41,6 +41,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [README](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/README.md): what is in the mod, how to install it and how to rebuild it
 - [Project DNA](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/DNA.md): the rules, the real numbers behind each system, and what has been flown
 - [Model guide](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/MODEL_GUIDE.md): how to make a model in code and get it working in KSP
+- [Real flights](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/REAL_FLIGHTS.md): predicting SpaceX's flights before they launch, and the scorecard
 - [Instructions for AI agents](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/AGENTS.md): where the code is, how to build it, and the rules for changing it
 
 ## Parts of the mod
@@ -50,11 +51,12 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Starbase](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starbase-jsc/README.md): the launch site, and the space center as Johnson Space Center
 - [Tanker and depot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-refuel/README.md): refueling ports and automatic docking
 - [Starship V4](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-v4/README.md): the bigger tanker, cargo and crewed ships, every figure with its source, and how it compares with what SpaceX says
+- [Forecasts of SpaceX's flights](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-forecast/README.md): Flight 17 and the first V4, predicted before they flew, and a scorecard of our simulators against Flights 12 to 16
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
 - [Fuel gauge and autosaves](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-gauge/README.md): what it shows, what the figures rest on, and when it saves
 - [Failure practice](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-failures/README.md): what can be broken, and which failures the autopilot survives in the simulator
 - [Mission bot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-missions/README.md): flies tanker after tanker by itself as a time lapse, what it can't do, not tried in the game yet
-- [Moon trip planner](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/mission-planner/README.md): a web page that lays out burns, tanker flights and launch windows, for KSP's Mun and the real Moon; worked out on paper, not flown
+- [Moon trip planner](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/mission-planner/README.md): a web page that lays out burns, tanker flights and launch windows, for KSP's Mun and the real Moon, with Starship V3 or V4 tankers; worked out on paper, not flown
 - [F-104 Starfighter](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/f104/README.md): the jet, how close it is to the real one, and its sources
 
 ## Optional

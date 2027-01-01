@@ -1,0 +1,2224 @@
+{
+ "made": "2026-12-31",
+ "runs": 4000,
+ "range": "10 to 90 %: 8 of 10 simulated flights fall inside",
+ "figures": {
+  "boost_prop": 4050,
+  "boost_dry": 290,
+  "boost_push": 9900,
+  "ship_prop": 2560,
+  "ship_dry": 131,
+  "ship_push": 2700,
+  "longer": 1.2138263665594855
+ },
+ "wide_range": "as wrong as a prediction of V3 made from V2 would have been",
+ "prediction": {
+  "v30": {
+   "name": "Speed at T+30 s",
+   "unit": "km/h",
+   "low": 288.0,
+   "middle": 419.0,
+   "high": 534.0,
+   "wide_low": 235.0,
+   "wide_high": 592.0
+  },
+  "v60": {
+   "name": "Speed at T+60 s",
+   "unit": "km/h",
+   "low": 926.0,
+   "middle": 1161.0,
+   "high": 1439.0,
+   "wide_low": 686.0,
+   "wide_high": 1659.0
+  },
+  "v90": {
+   "name": "Speed at T+90 s",
+   "unit": "km/h",
+   "low": 1675.0,
+   "middle": 2305.0,
+   "high": 2916.0,
+   "wide_low": 1095.0,
+   "wide_high": 3505.0
+  },
+  "v120": {
+   "name": "Speed at T+120 s",
+   "unit": "km/h",
+   "low": 3239.0,
+   "middle": 4123.0,
+   "high": 4783.0,
+   "wide_low": 1996.0,
+   "wide_high": 6167.0
+  },
+  "h60": {
+   "name": "Height at T+60 s",
+   "unit": "km",
+   "low": 5.3,
+   "middle": 7.0,
+   "high": 8.6,
+   "wide_low": 4.6,
+   "wide_high": 9.3
+  },
+  "h120": {
+   "name": "Height at T+120 s",
+   "unit": "km",
+   "low": 27.7,
+   "middle": 34.2,
+   "high": 39.9,
+   "wide_low": 25.3,
+   "wide_high": 42.5
+  },
+  "maxq_t": {
+   "name": "Hardest air (max Q), time",
+   "unit": "s",
+   "low": 63.0,
+   "middle": 70.0,
+   "high": 76.0,
+   "wide_low": 62.0,
+   "wide_high": 77.0
+  },
+  "maxq": {
+   "name": "Hardest air (max Q)",
+   "unit": "kPa",
+   "low": 27.0,
+   "middle": 34.0,
+   "high": 41.0,
+   "wide_low": 17.0,
+   "wide_high": 51.0
+  },
+  "meco_t": {
+   "name": "Booster engines cut for separation, time",
+   "unit": "s",
+   "low": 120.0,
+   "middle": 129.0,
+   "high": 140.0,
+   "wide_low": 107.0,
+   "wide_high": 152.0
+  },
+  "meco_v": {
+   "name": "Speed when they cut",
+   "unit": "km/h",
+   "low": 4079.0,
+   "middle": 4555.0,
+   "high": 5024.0,
+   "wide_low": 3225.0,
+   "wide_high": 5883.0
+  },
+  "meco_h": {
+   "name": "Height when they cut",
+   "unit": "km",
+   "low": 36.0,
+   "middle": 40.0,
+   "high": 45.0,
+   "wide_low": 33.0,
+   "wide_high": 48.0
+  },
+  "back_t": {
+   "name": "Booster's burn back ends, time",
+   "unit": "s",
+   "low": 150.0,
+   "middle": 159.0,
+   "high": 170.0,
+   "wide_low": 148.0,
+   "wide_high": 172.0
+  },
+  "apo_h": {
+   "name": "Booster's highest point",
+   "unit": "km",
+   "low": 57.0,
+   "middle": 68.0,
+   "high": 83.0,
+   "wide_low": 56.0,
+   "wide_high": 84.0
+  },
+  "apo_t": {
+   "name": "Booster's highest point, time",
+   "unit": "s",
+   "low": 186.0,
+   "middle": 206.0,
+   "high": 225.0,
+   "wide_low": 182.0,
+   "wide_high": 229.0
+  },
+  "fast_v": {
+   "name": "Booster's top speed coming down",
+   "unit": "km/h",
+   "low": 3068.0,
+   "middle": 3392.0,
+   "high": 3789.0,
+   "wide_low": 3044.0,
+   "wide_high": 3809.0
+  },
+  "light_t": {
+   "name": "Booster's landing burn starts, time",
+   "unit": "s",
+   "low": 312.0,
+   "middle": 342.0,
+   "high": 375.0,
+   "wide_low": 311.0,
+   "wide_high": 376.0
+  },
+  "catch_t": {
+   "name": "Booster caught or down, time",
+   "unit": "s",
+   "low": 329.0,
+   "middle": 360.0,
+   "high": 392.0,
+   "wide_low": 328.0,
+   "wide_high": 393.0
+  },
+  "seco_t": {
+   "name": "Ship's engines cut, time",
+   "unit": "s",
+   "low": 452.0,
+   "middle": 492.0,
+   "high": 554.0,
+   "wide_low": 418.0,
+   "wide_high": 580.0
+  },
+  "seco_h": {
+   "name": "Ship's height when they cut",
+   "unit": "km",
+   "low": 144.0,
+   "middle": 154.0,
+   "high": 166.0,
+   "wide_low": 138.0,
+   "wide_high": 172.0
+  },
+  "seco_v": {
+   "name": "Ship's speed when they cut",
+   "unit": "km/h",
+   "low": 26506.0,
+   "middle": 26510.0,
+   "high": 26520.0,
+   "wide_low": 26494.0,
+   "wide_high": 26529.0
+  },
+  "down20000": {
+   "name": "Ship's height when it has slowed to 20,000 km/h",
+   "unit": "km",
+   "low": 58,
+   "middle": 60,
+   "high": 62,
+   "wide_low": 56,
+   "wide_high": 64
+  },
+  "down10000": {
+   "name": "Ship's height when it has slowed to 10,000 km/h",
+   "unit": "km",
+   "low": 42,
+   "middle": 43,
+   "high": 45,
+   "wide_low": 41,
+   "wide_high": 46
+  },
+  "down5000": {
+   "name": "Ship's height when it has slowed to 5,000 km/h",
+   "unit": "km",
+   "low": 34,
+   "middle": 35,
+   "high": 36,
+   "wide_low": 33,
+   "wide_high": 37
+  },
+  "down2000": {
+   "name": "Ship's height when it has slowed to 2,000 km/h",
+   "unit": "km",
+   "low": 23,
+   "middle": 25,
+   "high": 26,
+   "wide_low": 22,
+   "wide_high": 27
+  }
+ },
+ "bands": {
+  "t": [
+   0.0,
+   5.0,
+   10.0,
+   15.0,
+   20.0,
+   25.0,
+   30.0,
+   35.0,
+   40.0,
+   45.0,
+   50.0,
+   55.0,
+   60.0,
+   65.0,
+   70.0,
+   75.0,
+   80.0,
+   85.0,
+   90.0,
+   95.0,
+   100.0,
+   105.0,
+   110.0,
+   115.0,
+   120.0,
+   125.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0,
+   155.0,
+   160.0,
+   165.0,
+   170.0,
+   175.0,
+   180.0,
+   185.0,
+   190.0,
+   195.0,
+   200.0,
+   205.0,
+   210.0,
+   215.0,
+   220.0,
+   225.0,
+   230.0,
+   235.0,
+   240.0,
+   245.0,
+   250.0,
+   255.0,
+   260.0,
+   265.0,
+   270.0,
+   275.0,
+   280.0,
+   285.0,
+   290.0,
+   295.0,
+   300.0,
+   305.0,
+   310.0,
+   315.0,
+   320.0,
+   325.0,
+   330.0,
+   335.0,
+   340.0,
+   345.0,
+   350.0,
+   355.0,
+   360.0,
+   365.0,
+   370.0,
+   375.0,
+   380.0,
+   385.0,
+   390.0,
+   395.0,
+   400.0,
+   405.0,
+   410.0,
+   415.0,
+   420.0,
+   425.0,
+   430.0,
+   435.0,
+   440.0,
+   445.0,
+   450.0,
+   455.0,
+   460.0,
+   465.0,
+   470.0,
+   475.0,
+   480.0,
+   485.0,
+   490.0,
+   495.0,
+   500.0,
+   505.0,
+   510.0,
+   515.0,
+   520.0,
+   525.0,
+   530.0,
+   535.0,
+   540.0,
+   545.0,
+   550.0
+  ],
+  "speed_kmh": [
+   [
+    1.8,
+    21.42,
+    60.14,
+    102.97,
+    151.11,
+    206.15,
+    287.52,
+    382.0,
+    475.48,
+    575.14,
+    682.08,
+    801.46,
+    925.68,
+    1039.96,
+    1135.3,
+    1238.54,
+    1352.39,
+    1500.19,
+    1674.67,
+    1884.59,
+    2117.89,
+    2368.37,
+    2642.03,
+    2929.8,
+    3238.55,
+    3551.14,
+    3818.29,
+    3943.26,
+    3990.33,
+    4025.8,
+    4070.45,
+    4125.07,
+    4191.4,
+    4257.87,
+    4327.48,
+    4401.73,
+    4480.4,
+    4557.52,
+    4642.32,
+    4728.35,
+    4815.3,
+    4906.79,
+    5002.89,
+    5100.12,
+    5199.54,
+    5306.79,
+    5412.69,
+    5517.47,
+    5627.63,
+    5741.01,
+    5855.6,
+    5982.46,
+    6107.06,
+    6221.13,
+    6346.29,
+    6475.57,
+    6612.65,
+    6742.48,
+    6874.77,
+    7014.48,
+    7161.23,
+    7310.02,
+    7465.02,
+    7620.16,
+    7789.54,
+    7961.59,
+    8143.25,
+    8336.28,
+    8529.89,
+    8732.02,
+    8941.9,
+    9150.34,
+    9365.47,
+    9584.63,
+    9815.05,
+    10062.7,
+    10310.07,
+    10566.79,
+    10830.95,
+    11105.81,
+    11395.39,
+    11692.76,
+    11992.27,
+    12310.32,
+    12623.09,
+    12939.61,
+    13275.41,
+    13593.69,
+    13963.23,
+    14324.39,
+    14707.39,
+    15107.87,
+    15506.58,
+    15923.43,
+    16349.92,
+    16814.31,
+    17293.02,
+    17793.68,
+    18289.25,
+    18847.73,
+    19402.72,
+    20007.48,
+    20632.08,
+    21279.14,
+    21944.42,
+    22628.93,
+    23313.8,
+    23998.95,
+    24684.33,
+    25369.86,
+    26036.85
+   ],
+   [
+    1.8,
+    31.0,
+    87.68,
+    149.42,
+    217.64,
+    314.22,
+    419.41,
+    525.86,
+    640.3,
+    766.71,
+    902.75,
+    1035.17,
+    1160.85,
+    1293.79,
+    1446.38,
+    1619.54,
+    1821.87,
+    2054.51,
+    2304.76,
+    2570.12,
+    2859.6,
+    3166.0,
+    3485.56,
+    3813.14,
+    4121.71,
+    4336.49,
+    4437.36,
+    4482.36,
+    4514.17,
+    4567.88,
+    4639.34,
+    4714.58,
+    4793.55,
+    4882.38,
+    4974.91,
+    5072.55,
+    5172.15,
+    5278.49,
+    5388.04,
+    5501.73,
+    5622.91,
+    5743.78,
+    5868.87,
+    6005.2,
+    6146.69,
+    6287.69,
+    6436.12,
+    6586.43,
+    6744.59,
+    6912.2,
+    7081.04,
+    7258.59,
+    7441.83,
+    7627.91,
+    7819.48,
+    8020.43,
+    8224.52,
+    8433.59,
+    8654.76,
+    8880.22,
+    9109.56,
+    9342.22,
+    9587.27,
+    9840.36,
+    10097.27,
+    10362.07,
+    10648.23,
+    10931.4,
+    11226.11,
+    11531.57,
+    11839.18,
+    12161.94,
+    12501.19,
+    12847.32,
+    13203.52,
+    13582.17,
+    13962.47,
+    14355.65,
+    14765.24,
+    15194.6,
+    15634.5,
+    16099.76,
+    16576.13,
+    17077.4,
+    17599.4,
+    18138.93,
+    18708.95,
+    19304.28,
+    19919.18,
+    20543.85,
+    21170.87,
+    21818.14,
+    22483.5,
+    23114.4,
+    23772.35,
+    24417.93,
+    25075.24,
+    25718.71,
+    26330.53,
+    26401.71,
+    26407.91,
+    26414.77,
+    26420.18,
+    26424.45,
+    26429.28,
+    26433.28,
+    26436.46,
+    26438.58,
+    26440.74,
+    26442.37,
+    26443.81
+   ],
+   [
+    1.8,
+    40.81,
+    115.92,
+    196.57,
+    296.95,
+    415.46,
+    533.53,
+    663.5,
+    805.19,
+    956.41,
+    1102.8,
+    1269.04,
+    1438.75,
+    1624.97,
+    1836.42,
+    2078.97,
+    2338.08,
+    2615.57,
+    2916.11,
+    3238.01,
+    3572.26,
+    3910.48,
+    4255.49,
+    4561.04,
+    4775.56,
+    4883.39,
+    4934.71,
+    4964.7,
+    5023.65,
+    5095.55,
+    5189.96,
+    5286.6,
+    5393.7,
+    5501.45,
+    5617.2,
+    5740.06,
+    5868.06,
+    6002.76,
+    6140.69,
+    6286.35,
+    6437.99,
+    6603.33,
+    6762.04,
+    6922.75,
+    7099.18,
+    7277.96,
+    7467.25,
+    7663.74,
+    7870.74,
+    8081.6,
+    8297.12,
+    8516.27,
+    8745.0,
+    8982.12,
+    9226.87,
+    9483.36,
+    9731.68,
+    9997.49,
+    10268.54,
+    10563.6,
+    10855.08,
+    11149.55,
+    11467.06,
+    11800.26,
+    12138.49,
+    12481.25,
+    12837.3,
+    13214.33,
+    13605.31,
+    14013.48,
+    14436.42,
+    14878.71,
+    15324.97,
+    15797.47,
+    16281.05,
+    16776.74,
+    17305.84,
+    17851.84,
+    18435.91,
+    19033.83,
+    19661.54,
+    20318.41,
+    20989.41,
+    21653.13,
+    22327.77,
+    23001.92,
+    23659.61,
+    24326.42,
+    24996.04,
+    25675.48,
+    26312.0,
+    26422.4,
+    26443.65,
+    26463.4,
+    26472.73,
+    26480.73,
+    26485.71,
+    26489.83,
+    26493.25,
+    26494.48,
+    26495.33,
+    26496.54,
+    26497.51,
+    26498.12,
+    26498.38,
+    26498.89,
+    26499.02,
+    26499.11,
+    26499.41,
+    26499.56,
+    26499.67
+   ]
+  ],
+  "height_km": [
+   [
+    0.0,
+    0.01,
+    0.07,
+    0.18,
+    0.36,
+    0.61,
+    0.91,
+    1.32,
+    1.86,
+    2.53,
+    3.33,
+    4.25,
+    5.33,
+    6.52,
+    7.85,
+    9.27,
+    10.78,
+    12.4,
+    14.18,
+    16.09,
+    18.12,
+    20.28,
+    22.6,
+    25.1,
+    27.72,
+    30.54,
+    33.53,
+    36.69,
+    39.9,
+    43.02,
+    45.94,
+    48.68,
+    51.38,
+    54.06,
+    56.56,
+    58.99,
+    61.41,
+    63.67,
+    65.88,
+    67.97,
+    70.01,
+    72.0,
+    73.99,
+    75.9,
+    77.81,
+    79.58,
+    81.26,
+    82.92,
+    84.55,
+    86.1,
+    87.69,
+    89.18,
+    90.5,
+    91.98,
+    93.29,
+    94.69,
+    95.99,
+    97.37,
+    98.74,
+    100.03,
+    101.41,
+    102.62,
+    103.98,
+    105.1,
+    106.27,
+    107.56,
+    108.83,
+    110.14,
+    111.32,
+    112.42,
+    113.56,
+    114.79,
+    116.03,
+    117.16,
+    118.17,
+    119.13,
+    120.11,
+    121.06,
+    122.03,
+    123.13,
+    124.11,
+    125.0,
+    125.89,
+    126.75,
+    127.71,
+    128.6,
+    129.35,
+    130.09,
+    130.94,
+    131.67,
+    132.39,
+    133.2,
+    133.93,
+    134.64,
+    135.26,
+    135.87,
+    136.48,
+    137.07,
+    137.75,
+    138.41,
+    139.08,
+    139.65,
+    140.23,
+    140.74,
+    141.25,
+    141.69,
+    142.14,
+    142.55,
+    142.95,
+    143.29,
+    143.57
+   ],
+   [
+    0.0,
+    0.01,
+    0.1,
+    0.26,
+    0.52,
+    0.85,
+    1.3,
+    1.9,
+    2.64,
+    3.52,
+    4.55,
+    5.72,
+    7.05,
+    8.51,
+    10.06,
+    11.76,
+    13.65,
+    15.66,
+    17.77,
+    20.06,
+    22.55,
+    25.2,
+    28.01,
+    31.04,
+    34.22,
+    37.56,
+    40.94,
+    44.25,
+    47.43,
+    50.49,
+    53.43,
+    56.3,
+    59.11,
+    61.88,
+    64.56,
+    67.21,
+    69.77,
+    72.27,
+    74.74,
+    77.13,
+    79.53,
+    81.9,
+    84.16,
+    86.37,
+    88.54,
+    90.69,
+    92.78,
+    94.8,
+    96.8,
+    98.77,
+    100.65,
+    102.54,
+    104.37,
+    106.13,
+    107.87,
+    109.56,
+    111.19,
+    112.83,
+    114.47,
+    116.0,
+    117.46,
+    118.92,
+    120.3,
+    121.72,
+    123.08,
+    124.43,
+    125.73,
+    126.97,
+    128.21,
+    129.41,
+    130.52,
+    131.61,
+    132.71,
+    133.77,
+    134.83,
+    135.88,
+    136.89,
+    137.9,
+    138.87,
+    139.79,
+    140.71,
+    141.59,
+    142.41,
+    143.27,
+    144.13,
+    144.89,
+    145.66,
+    146.42,
+    147.19,
+    147.99,
+    148.74,
+    149.35,
+    150.02,
+    150.58,
+    151.13,
+    151.68,
+    152.18,
+    152.71,
+    153.28,
+    153.73,
+    154.25,
+    154.6,
+    155.14,
+    155.46,
+    155.75,
+    156.09,
+    156.66,
+    157.18,
+    157.65,
+    157.89,
+    158.43
+   ],
+   [
+    0.0,
+    0.02,
+    0.13,
+    0.35,
+    0.67,
+    1.1,
+    1.71,
+    2.46,
+    3.37,
+    4.44,
+    5.68,
+    7.09,
+    8.64,
+    10.33,
+    12.23,
+    14.24,
+    16.39,
+    18.74,
+    21.31,
+    24.05,
+    26.95,
+    30.04,
+    33.34,
+    36.83,
+    40.37,
+    44.03,
+    47.54,
+    51.04,
+    54.31,
+    57.58,
+    60.75,
+    63.93,
+    66.99,
+    70.04,
+    73.0,
+    75.84,
+    78.59,
+    81.3,
+    83.89,
+    86.47,
+    89.0,
+    91.49,
+    93.93,
+    96.31,
+    98.62,
+    100.87,
+    103.05,
+    105.15,
+    107.23,
+    109.24,
+    111.16,
+    112.99,
+    114.84,
+    116.67,
+    118.48,
+    120.18,
+    121.83,
+    123.49,
+    125.11,
+    126.64,
+    128.13,
+    129.62,
+    131.09,
+    132.46,
+    133.79,
+    135.13,
+    136.42,
+    137.6,
+    138.85,
+    140.05,
+    141.26,
+    142.46,
+    143.63,
+    144.8,
+    145.9,
+    147.01,
+    148.09,
+    149.19,
+    150.27,
+    151.31,
+    152.37,
+    153.39,
+    154.39,
+    155.44,
+    156.41,
+    157.37,
+    158.44,
+    159.44,
+    160.27,
+    161.16,
+    162.04,
+    162.94,
+    163.72,
+    164.47,
+    165.11,
+    165.73,
+    166.32,
+    166.94,
+    167.48,
+    168.03,
+    168.6,
+    169.18,
+    169.73,
+    170.3,
+    170.87,
+    171.43,
+    171.99,
+    172.55,
+    173.1,
+    173.66,
+    174.2
+   ]
+  ]
+ },
+ "lift_push_tf": [
+  9262,
+  9908,
+  10538
+ ],
+ "lift_ratio": [
+  1.31,
+  1.4,
+  1.49
+ ],
+ "ship_reaches_orbit": 1.0,
+ "payload_t": [
+  172,
+  214,
+  247
+ ],
+ "payload_v3_same_method_t": 158,
+ "tests": {
+  "from_other_v3": {
+   "12": {
+    "v30": {
+     "real": 539.0,
+     "inside": false,
+     "miss": 41.0,
+     "ranges_off": 1.28
+    },
+    "v60": {
+     "real": 1219.0,
+     "inside": false,
+     "miss": -165.0,
+     "ranges_off": -2.82
+    },
+    "v90": {
+     "real": 2436.0,
+     "inside": false,
+     "miss": -340.0,
+     "ranges_off": -2.88
+    },
+    "v120": {
+     "real": 4463.0,
+     "inside": false,
+     "miss": -307.0,
+     "ranges_off": -1.8
+    },
+    "h60": {
+     "real": 8.5,
+     "inside": true,
+     "miss": 0.3,
+     "ranges_off": 0.86
+    },
+    "h120": {
+     "real": 36.1,
+     "inside": false,
+     "miss": -3.1,
+     "ranges_off": -1.82
+    },
+    "maxq_t": {
+     "real": 65.0,
+     "inside": true,
+     "miss": -2.0,
+     "ranges_off": -1.0
+    },
+    "maxq": {
+     "real": 29.0,
+     "inside": false,
+     "miss": -11.2,
+     "ranges_off": -5.59
+    },
+    "meco_t": {
+     "real": 142.0,
+     "inside": true,
+     "miss": 2.0,
+     "ranges_off": 0.8
+    },
+    "meco_v": {
+     "real": 5709.0,
+     "inside": false,
+     "miss": -273.0,
+     "ranges_off": -2.28
+    },
+    "meco_h": {
+     "real": 52.0,
+     "inside": false,
+     "miss": -5.1,
+     "ranges_off": -1.46
+    },
+    "seco_t": {
+     "real": 557.0,
+     "inside": false,
+     "miss": 68.0,
+     "ranges_off": 6.48
+    },
+    "seco_h": {
+     "real": 146.0,
+     "inside": false,
+     "miss": -15.1,
+     "ranges_off": -1.59
+    },
+    "seco_v": {
+     "real": 26506.0,
+     "inside": false,
+     "miss": -14.0,
+     "ranges_off": -2.55
+    }
+   },
+   "13": {
+    "v30": {
+     "real": 514.0,
+     "inside": true,
+     "miss": 22.0,
+     "ranges_off": 0.6
+    },
+    "v60": {
+     "real": 1399.0,
+     "inside": true,
+     "miss": 22.0,
+     "ranges_off": 0.16
+    },
+    "v90": {
+     "real": 2777.0,
+     "inside": true,
+     "miss": 9.0,
+     "ranges_off": 0.03
+    },
+    "v120": {
+     "real": 4866.0,
+     "inside": true,
+     "miss": 126.0,
+     "ranges_off": 0.39
+    },
+    "h60": {
+     "real": 8.5,
+     "inside": true,
+     "miss": 0.4,
+     "ranges_off": 0.8
+    },
+    "h120": {
+     "real": 38.9,
+     "inside": true,
+     "miss": 0.2,
+     "ranges_off": 0.06
+    },
+    "maxq_t": {
+     "real": 62.0,
+     "inside": false,
+     "miss": -6.0,
+     "ranges_off": -2.4
+    },
+    "maxq": {
+     "real": 38.0,
+     "inside": true,
+     "miss": -2.4,
+     "ranges_off": -0.36
+    },
+    "meco_t": {
+     "real": 138.0,
+     "inside": true,
+     "miss": -4.0,
+     "ranges_off": -1.33
+    },
+    "meco_v": {
+     "real": 5873.0,
+     "inside": true,
+     "miss": -105.0,
+     "ranges_off": -0.54
+    },
+    "meco_h": {
+     "real": 52.0,
+     "inside": true,
+     "miss": -0.8,
+     "ranges_off": -0.2
+    },
+    "apo_h": {
+     "real": 96.0,
+     "inside": true,
+     "miss": 4.6,
+     "ranges_off": 0.26
+    },
+    "apo_t": {
+     "real": 232.0,
+     "inside": true,
+     "miss": 9.0,
+     "ranges_off": 0.38
+    },
+    "fast_v": {
+     "real": 4133.0,
+     "inside": true,
+     "miss": -124.0,
+     "ranges_off": -0.42
+    },
+    "seco_t": {
+     "real": 487.0,
+     "inside": true,
+     "miss": -10.0,
+     "ranges_off": -0.27
+    },
+    "seco_h": {
+     "real": 148.0,
+     "inside": true,
+     "miss": -13.1,
+     "ranges_off": -1.25
+    },
+    "seco_v": {
+     "real": 26510.0,
+     "inside": true,
+     "miss": 1.0,
+     "ranges_off": 0.14
+    }
+   },
+   "14": {
+    "v30": {
+     "real": 519.0,
+     "inside": true,
+     "miss": 30.0,
+     "ranges_off": 0.81
+    },
+    "v60": {
+     "real": 1416.0,
+     "inside": true,
+     "miss": 57.0,
+     "ranges_off": 0.44
+    },
+    "v90": {
+     "real": 2775.0,
+     "inside": true,
+     "miss": 64.0,
+     "ranges_off": 0.25
+    },
+    "v120": {
+     "real": 4837.0,
+     "inside": true,
+     "miss": 159.0,
+     "ranges_off": 0.58
+    },
+    "h60": {
+     "real": 8.4,
+     "inside": true,
+     "miss": 0.3,
+     "ranges_off": 0.6
+    },
+    "h120": {
+     "real": 37.6,
+     "inside": true,
+     "miss": -1.4,
+     "ranges_off": -0.47
+    },
+    "maxq_t": {
+     "real": 64.0,
+     "inside": false,
+     "miss": -2.5,
+     "ranges_off": -0.83
+    },
+    "maxq": {
+     "real": 39.0,
+     "inside": true,
+     "miss": 1.1,
+     "ranges_off": 0.21
+    },
+    "meco_t": {
+     "real": 138.0,
+     "inside": true,
+     "miss": -4.0,
+     "ranges_off": -1.33
+    },
+    "meco_v": {
+     "real": 5935.0,
+     "inside": true,
+     "miss": 20.0,
+     "ranges_off": 0.13
+    },
+    "meco_h": {
+     "real": 51.0,
+     "inside": false,
+     "miss": -5.2,
+     "ranges_off": -1.49
+    },
+    "apo_h": {
+     "real": 99.0,
+     "inside": true,
+     "miss": 7.9,
+     "ranges_off": 0.43
+    },
+    "apo_t": {
+     "real": 240.0,
+     "inside": true,
+     "miss": 18.0,
+     "ranges_off": 0.72
+    },
+    "fast_v": {
+     "real": 4193.0,
+     "inside": true,
+     "miss": -53.0,
+     "ranges_off": -0.17
+    },
+    "seco_t": {
+     "real": 505.0,
+     "inside": true,
+     "miss": 15.0,
+     "ranges_off": 0.39
+    },
+    "seco_h": {
+     "real": 164.0,
+     "inside": true,
+     "miss": 7.3,
+     "ranges_off": 0.69
+    },
+    "seco_v": {
+     "real": 26509.0,
+     "inside": true,
+     "miss": -11.0,
+     "ranges_off": -1.57
+    }
+   },
+   "15": {
+    "v30": {
+     "real": 515.0,
+     "inside": true,
+     "miss": 24.0,
+     "ranges_off": 0.69
+    },
+    "v60": {
+     "real": 1419.0,
+     "inside": true,
+     "miss": 48.0,
+     "ranges_off": 0.37
+    },
+    "v90": {
+     "real": 2825.0,
+     "inside": true,
+     "miss": 80.0,
+     "ranges_off": 0.3
+    },
+    "v120": {
+     "real": 4859.0,
+     "inside": true,
+     "miss": 123.0,
+     "ranges_off": 0.37
+    },
+    "h60": {
+     "real": 8.3,
+     "inside": true,
+     "miss": 0.2,
+     "ranges_off": 0.4
+    },
+    "h120": {
+     "real": 40.5,
+     "inside": false,
+     "miss": 2.5,
+     "ranges_off": 0.88
+    },
+    "maxq_t": {
+     "real": 64.0,
+     "inside": false,
+     "miss": -4.0,
+     "ranges_off": -1.14
+    },
+    "maxq": {
+     "real": 39.0,
+     "inside": true,
+     "miss": 0.5,
+     "ranges_off": 0.08
+    },
+    "meco_t": {
+     "real": 139.0,
+     "inside": true,
+     "miss": -1.0,
+     "ranges_off": -0.33
+    },
+    "meco_v": {
+     "real": 5845.0,
+     "inside": true,
+     "miss": -116.0,
+     "ranges_off": -0.57
+    },
+    "meco_h": {
+     "real": 56.0,
+     "inside": true,
+     "miss": 4.4,
+     "ranges_off": 1.1
+    },
+    "apo_h": {
+     "real": 92.0,
+     "inside": true,
+     "miss": -2.7,
+     "ranges_off": -0.15
+    },
+    "apo_t": {
+     "real": 220.0,
+     "inside": true,
+     "miss": -19.0,
+     "ranges_off": -0.78
+    },
+    "fast_v": {
+     "real": 4182.0,
+     "inside": true,
+     "miss": -110.0,
+     "ranges_off": -0.38
+    },
+    "seco_t": {
+     "real": 490.0,
+     "inside": true,
+     "miss": -9.0,
+     "ranges_off": -0.24
+    },
+    "seco_h": {
+     "real": 162.0,
+     "inside": true,
+     "miss": 4.2,
+     "ranges_off": 0.36
+    },
+    "seco_v": {
+     "real": 26520.0,
+     "inside": true,
+     "miss": 11.0,
+     "ranges_off": 1.57
+    }
+   },
+   "16": {
+    "v30": {
+     "real": 501.0,
+     "inside": true,
+     "miss": 18.0,
+     "ranges_off": 0.65
+    },
+    "v60": {
+     "real": 1404.0,
+     "inside": true,
+     "miss": 50.0,
+     "ranges_off": 0.4
+    },
+    "v90": {
+     "real": 2795.0,
+     "inside": true,
+     "miss": 59.0,
+     "ranges_off": 0.21
+    },
+    "v120": {
+     "real": 4825.0,
+     "inside": true,
+     "miss": 84.0,
+     "ranges_off": 0.24
+    },
+    "h60": {
+     "real": 8.1,
+     "inside": true,
+     "miss": 0.1,
+     "ranges_off": 0.22
+    },
+    "h120": {
+     "real": 39.8,
+     "inside": true,
+     "miss": 1.7,
+     "ranges_off": 0.63
+    },
+    "maxq_t": {
+     "real": 66.0,
+     "inside": true,
+     "miss": -2.5,
+     "ranges_off": -0.71
+    },
+    "maxq": {
+     "real": 40.0,
+     "inside": true,
+     "miss": 2.0,
+     "ranges_off": 0.31
+    },
+    "meco_t": {
+     "real": 139.0,
+     "inside": true,
+     "miss": -1.0,
+     "ranges_off": -0.33
+    },
+    "meco_v": {
+     "real": 5796.0,
+     "inside": true,
+     "miss": -142.0,
+     "ranges_off": -0.74
+    },
+    "meco_h": {
+     "real": 55.0,
+     "inside": true,
+     "miss": 3.4,
+     "ranges_off": 1.13
+    },
+    "back_t": {
+     "real": 188.0,
+     "inside": false,
+     "miss": 10.0,
+     "ranges_off": 2.22
+    },
+    "apo_h": {
+     "real": 90.0,
+     "inside": true,
+     "miss": -5.2,
+     "ranges_off": -0.32
+    },
+    "apo_t": {
+     "real": 216.0,
+     "inside": true,
+     "miss": -23.0,
+     "ranges_off": -1.1
+    },
+    "fast_v": {
+     "real": 4151.0,
+     "inside": true,
+     "miss": -128.0,
+     "ranges_off": -0.41
+    },
+    "light_t": {
+     "real": 376.0,
+     "inside": true,
+     "miss": -25.0,
+     "ranges_off": -0.82
+    },
+    "catch_t": {
+     "real": 392.0,
+     "inside": true,
+     "miss": -26.0,
+     "ranges_off": -0.85
+    },
+    "seco_t": {
+     "real": 486.0,
+     "inside": true,
+     "miss": -13.0,
+     "ranges_off": -0.36
+    },
+    "seco_h": {
+     "real": 162.0,
+     "inside": true,
+     "miss": 5.0,
+     "ranges_off": 0.45
+    },
+    "seco_v": {
+     "real": 26520.0,
+     "inside": true,
+     "miss": 11.0,
+     "ranges_off": 1.57
+    }
+   }
+  },
+  "from_v2": {
+   "12": {
+    "v30": {
+     "real": 539.0,
+     "inside": false,
+     "miss": 153.0,
+     "ranges_off": 1.47
+    },
+    "v60": {
+     "real": 1219.0,
+     "inside": false,
+     "miss": 229.0,
+     "ranges_off": 1.28
+    },
+    "v90": {
+     "real": 2436.0,
+     "inside": false,
+     "miss": 698.0,
+     "ranges_off": 1.87
+    },
+    "v120": {
+     "real": 4463.0,
+     "inside": false,
+     "miss": 1574.0,
+     "ranges_off": 3.02
+    },
+    "h60": {
+     "real": 8.5,
+     "inside": false,
+     "miss": 1.8,
+     "ranges_off": 1.2
+    },
+    "h120": {
+     "real": 36.1,
+     "inside": true,
+     "miss": 3.8,
+     "ranges_off": 0.72
+    },
+    "maxq_t": {
+     "real": 65.0,
+     "inside": true,
+     "miss": -3.0,
+     "ranges_off": -0.55
+    },
+    "maxq": {
+     "real": 29.0,
+     "inside": false,
+     "miss": 4.8,
+     "ranges_off": 1.61
+    },
+    "meco_t": {
+     "real": 142.0,
+     "inside": false,
+     "miss": -17.0,
+     "ranges_off": -1.48
+    },
+    "meco_v": {
+     "real": 5709.0,
+     "inside": false,
+     "miss": 1153.0,
+     "ranges_off": 2.37
+    },
+    "meco_h": {
+     "real": 52.0,
+     "inside": false,
+     "miss": -6.1,
+     "ranges_off": -0.94
+    },
+    "seco_t": {
+     "real": 557.0,
+     "inside": true,
+     "miss": 8.0,
+     "ranges_off": 0.22
+    },
+    "seco_h": {
+     "real": 146.0,
+     "inside": false,
+     "miss": -3.1,
+     "ranges_off": -0.89
+    },
+    "seco_v": {
+     "real": 26506.0,
+     "inside": false,
+     "miss": 12.0,
+     "ranges_off": 12.0
+    }
+   },
+   "13": {
+    "v30": {
+     "real": 514.0,
+     "inside": false,
+     "miss": 119.0,
+     "ranges_off": 1.21
+    },
+    "v60": {
+     "real": 1399.0,
+     "inside": false,
+     "miss": 394.0,
+     "ranges_off": 2.33
+    },
+    "v90": {
+     "real": 2777.0,
+     "inside": false,
+     "miss": 1003.0,
+     "ranges_off": 2.8
+    },
+    "v120": {
+     "real": 4866.0,
+     "inside": false,
+     "miss": 1927.0,
+     "ranges_off": 3.92
+    },
+    "h60": {
+     "real": 8.5,
+     "inside": false,
+     "miss": 1.7,
+     "ranges_off": 1.17
+    },
+    "h120": {
+     "real": 38.9,
+     "inside": false,
+     "miss": 6.1,
+     "ranges_off": 1.23
+    },
+    "maxq_t": {
+     "real": 62.0,
+     "inside": false,
+     "miss": -6.0,
+     "ranges_off": -1.2
+    },
+    "maxq": {
+     "real": 38.0,
+     "inside": false,
+     "miss": 13.6,
+     "ranges_off": 4.55
+    },
+    "meco_t": {
+     "real": 138.0,
+     "inside": false,
+     "miss": -21.0,
+     "ranges_off": -2.1
+    },
+    "meco_v": {
+     "real": 5873.0,
+     "inside": false,
+     "miss": 1242.0,
+     "ranges_off": 2.65
+    },
+    "meco_h": {
+     "real": 52.0,
+     "inside": false,
+     "miss": -6.8,
+     "ranges_off": -1.13
+    },
+    "apo_h": {
+     "real": 96.0,
+     "inside": true,
+     "miss": 5.6,
+     "ranges_off": 0.45
+    },
+    "apo_t": {
+     "real": 232.0,
+     "inside": true,
+     "miss": -8.0,
+     "ranges_off": -0.53
+    },
+    "fast_v": {
+     "real": 4133.0,
+     "inside": true,
+     "miss": 45.0,
+     "ranges_off": 0.13
+    },
+    "seco_t": {
+     "real": 487.0,
+     "inside": false,
+     "miss": -62.0,
+     "ranges_off": -1.72
+    },
+    "seco_h": {
+     "real": 148.0,
+     "inside": true,
+     "miss": -1.1,
+     "ranges_off": -0.31
+    },
+    "seco_v": {
+     "real": 26510.0,
+     "inside": false,
+     "miss": 16.0,
+     "ranges_off": 16.0
+    }
+   },
+   "14": {
+    "v30": {
+     "real": 519.0,
+     "inside": false,
+     "miss": 132.0,
+     "ranges_off": 1.23
+    },
+    "v60": {
+     "real": 1416.0,
+     "inside": false,
+     "miss": 424.0,
+     "ranges_off": 2.27
+    },
+    "v90": {
+     "real": 2775.0,
+     "inside": false,
+     "miss": 1033.0,
+     "ranges_off": 2.67
+    },
+    "v120": {
+     "real": 4837.0,
+     "inside": false,
+     "miss": 1944.0,
+     "ranges_off": 3.65
+    },
+    "h60": {
+     "real": 8.4,
+     "inside": false,
+     "miss": 1.7,
+     "ranges_off": 1.06
+    },
+    "h120": {
+     "real": 37.6,
+     "inside": true,
+     "miss": 5.2,
+     "ranges_off": 0.95
+    },
+    "maxq_t": {
+     "real": 64.0,
+     "inside": true,
+     "miss": -3.5,
+     "ranges_off": -0.64
+    },
+    "maxq": {
+     "real": 39.0,
+     "inside": false,
+     "miss": 15.1,
+     "ranges_off": 5.02
+    },
+    "meco_t": {
+     "real": 138.0,
+     "inside": false,
+     "miss": -21.0,
+     "ranges_off": -2.1
+    },
+    "meco_v": {
+     "real": 5935.0,
+     "inside": false,
+     "miss": 1348.0,
+     "ranges_off": 2.76
+    },
+    "meco_h": {
+     "real": 51.0,
+     "inside": false,
+     "miss": -8.2,
+     "ranges_off": -1.26
+    },
+    "apo_h": {
+     "real": 99.0,
+     "inside": true,
+     "miss": 8.9,
+     "ranges_off": 0.71
+    },
+    "apo_t": {
+     "real": 240.0,
+     "inside": true,
+     "miss": 1.0,
+     "ranges_off": 0.07
+    },
+    "fast_v": {
+     "real": 4193.0,
+     "inside": true,
+     "miss": 143.0,
+     "ranges_off": 0.39
+    },
+    "seco_t": {
+     "real": 505.0,
+     "inside": false,
+     "miss": -45.0,
+     "ranges_off": -1.27
+    },
+    "seco_h": {
+     "real": 164.0,
+     "inside": false,
+     "miss": 15.3,
+     "ranges_off": 3.82
+    },
+    "seco_v": {
+     "real": 26509.0,
+     "inside": false,
+     "miss": 15.0,
+     "ranges_off": 15.0
+    }
+   },
+   "15": {
+    "v30": {
+     "real": 515.0,
+     "inside": false,
+     "miss": 129.0,
+     "ranges_off": 1.22
+    },
+    "v60": {
+     "real": 1419.0,
+     "inside": false,
+     "miss": 429.0,
+     "ranges_off": 2.36
+    },
+    "v90": {
+     "real": 2825.0,
+     "inside": false,
+     "miss": 1088.0,
+     "ranges_off": 2.83
+    },
+    "v120": {
+     "real": 4859.0,
+     "inside": false,
+     "miss": 1989.0,
+     "ranges_off": 3.72
+    },
+    "h60": {
+     "real": 8.3,
+     "inside": true,
+     "miss": 1.6,
+     "ranges_off": 1.03
+    },
+    "h120": {
+     "real": 40.5,
+     "inside": false,
+     "miss": 8.3,
+     "ranges_off": 1.54
+    },
+    "maxq_t": {
+     "real": 64.0,
+     "inside": true,
+     "miss": -4.0,
+     "ranges_off": -0.8
+    },
+    "maxq": {
+     "real": 39.0,
+     "inside": false,
+     "miss": 15.5,
+     "ranges_off": 5.16
+    },
+    "meco_t": {
+     "real": 139.0,
+     "inside": false,
+     "miss": -19.0,
+     "ranges_off": -1.65
+    },
+    "meco_v": {
+     "real": 5845.0,
+     "inside": false,
+     "miss": 1292.0,
+     "ranges_off": 2.56
+    },
+    "meco_h": {
+     "real": 56.0,
+     "inside": true,
+     "miss": -1.6,
+     "ranges_off": -0.25
+    },
+    "apo_h": {
+     "real": 92.0,
+     "inside": true,
+     "miss": 3.3,
+     "ranges_off": 0.26
+    },
+    "apo_t": {
+     "real": 220.0,
+     "inside": false,
+     "miss": -18.0,
+     "ranges_off": -1.2
+    },
+    "fast_v": {
+     "real": 4182.0,
+     "inside": true,
+     "miss": 154.0,
+     "ranges_off": 0.45
+    },
+    "seco_t": {
+     "real": 490.0,
+     "inside": false,
+     "miss": -63.0,
+     "ranges_off": -1.64
+    },
+    "seco_h": {
+     "real": 162.0,
+     "inside": false,
+     "miss": 13.2,
+     "ranges_off": 3.29
+    },
+    "seco_v": {
+     "real": 26520.0,
+     "inside": false,
+     "miss": 26.0,
+     "ranges_off": 26.0
+    }
+   },
+   "16": {
+    "v30": {
+     "real": 501.0,
+     "inside": false,
+     "miss": 115.0,
+     "ranges_off": 1.14
+    },
+    "v60": {
+     "real": 1404.0,
+     "inside": false,
+     "miss": 413.0,
+     "ranges_off": 2.38
+    },
+    "v90": {
+     "real": 2795.0,
+     "inside": false,
+     "miss": 1055.0,
+     "ranges_off": 2.97
+    },
+    "v120": {
+     "real": 4825.0,
+     "inside": false,
+     "miss": 1935.0,
+     "ranges_off": 3.97
+    },
+    "h60": {
+     "real": 8.1,
+     "inside": true,
+     "miss": 1.4,
+     "ranges_off": 0.93
+    },
+    "h120": {
+     "real": 39.8,
+     "inside": false,
+     "miss": 7.5,
+     "ranges_off": 1.5
+    },
+    "maxq_t": {
+     "real": 66.0,
+     "inside": true,
+     "miss": -2.5,
+     "ranges_off": -0.5
+    },
+    "maxq": {
+     "real": 40.0,
+     "inside": false,
+     "miss": 16.0,
+     "ranges_off": 5.35
+    },
+    "meco_t": {
+     "real": 139.0,
+     "inside": false,
+     "miss": -20.0,
+     "ranges_off": -2.0
+    },
+    "meco_v": {
+     "real": 5796.0,
+     "inside": false,
+     "miss": 1217.0,
+     "ranges_off": 2.54
+    },
+    "meco_h": {
+     "real": 55.0,
+     "inside": true,
+     "miss": -3.6,
+     "ranges_off": -0.55
+    },
+    "back_t": {
+     "real": 188.0,
+     "inside": true,
+     "miss": -6.0,
+     "ranges_off": -0.6
+    },
+    "apo_h": {
+     "real": 90.0,
+     "inside": true,
+     "miss": 0.8,
+     "ranges_off": 0.06
+    },
+    "apo_t": {
+     "real": 216.0,
+     "inside": false,
+     "miss": -23.0,
+     "ranges_off": -1.53
+    },
+    "fast_v": {
+     "real": 4151.0,
+     "inside": true,
+     "miss": 111.0,
+     "ranges_off": 0.32
+    },
+    "light_t": {
+     "real": 376.0,
+     "inside": true,
+     "miss": -8.0,
+     "ranges_off": -0.3
+    },
+    "catch_t": {
+     "real": 392.0,
+     "inside": true,
+     "miss": -9.0,
+     "ranges_off": -0.34
+    },
+    "seco_t": {
+     "real": 486.0,
+     "inside": false,
+     "miss": -64.0,
+     "ranges_off": -1.75
+    },
+    "seco_h": {
+     "real": 162.0,
+     "inside": false,
+     "miss": 13.0,
+     "ranges_off": 3.24
+    },
+    "seco_v": {
+     "real": 26520.0,
+     "inside": false,
+     "miss": 26.0,
+     "ranges_off": 26.0
+    }
+   }
+  }
+ },
+ "real": {
+  "11": {
+   "v30": 404.0,
+   "v60": 1026.0,
+   "v90": 1810.0,
+   "v120": 3042.0,
+   "h60": 6.8,
+   "h120": 33.2,
+   "maxq": 24.7,
+   "maxq_t": 65.0,
+   "meco_t": 146.0,
+   "meco_v": 4178.0,
+   "meco_h": 50.5,
+   "apo_h": 88.3,
+   "apo_t": 229.0,
+   "fast_v": 3931.0,
+   "seco_t": 542.0,
+   "seco_h": 149.6,
+   "seco_v": 26494.0,
+   "down20000": 129.0,
+   "down10000": 129.0,
+   "down5000": 129.0,
+   "down2000": 129.0
+  },
+  "12": {
+   "v30": 539.0,
+   "v60": 1219.0,
+   "v90": 2436.0,
+   "v120": 4463.0,
+   "h60": 8.5,
+   "h120": 36.1,
+   "maxq": 28.8,
+   "maxq_t": 65.0,
+   "meco_t": 142.0,
+   "meco_v": 5709.0,
+   "meco_h": 51.9,
+   "apo_h": null,
+   "apo_t": null,
+   "fast_v": null,
+   "seco_t": 557.0,
+   "seco_h": 145.9,
+   "seco_v": 26506.0,
+   "down20000": 58.4,
+   "down10000": 43.5,
+   "down5000": 34.9,
+   "down2000": 24.6
+  },
+  "13": {
+   "v30": 514.0,
+   "v60": 1399.0,
+   "v90": 2777.0,
+   "v120": 4866.0,
+   "h60": 8.5,
+   "h120": 38.9,
+   "maxq": 37.6,
+   "maxq_t": 62.0,
+   "meco_t": 138.0,
+   "meco_v": 5873.0,
+   "meco_h": 52.2,
+   "apo_h": 95.6,
+   "apo_t": 232.0,
+   "fast_v": 4133.0,
+   "seco_t": 487.0,
+   "seco_h": 147.9,
+   "seco_v": 26510.0
+  },
+  "14": {
+   "v30": 519.0,
+   "v60": 1416.0,
+   "v90": 2775.0,
+   "v120": 4837.0,
+   "h60": 8.4,
+   "h120": 37.6,
+   "maxq": 39.1,
+   "maxq_t": 64.5,
+   "meco_t": 138.0,
+   "meco_v": 5935.0,
+   "meco_h": 50.8,
+   "apo_h": 98.9,
+   "apo_t": 240.0,
+   "fast_v": 4193.0,
+   "seco_t": 505.0,
+   "seco_h": 164.3,
+   "seco_v": 26509.0
+  },
+  "15": {
+   "v30": 515.0,
+   "v60": 1419.0,
+   "v90": 2825.0,
+   "v120": 4859.0,
+   "h60": 8.3,
+   "h120": 40.5,
+   "maxq": 39.5,
+   "maxq_t": 64.0,
+   "meco_t": 139.0,
+   "meco_v": 5845.0,
+   "meco_h": 56.4,
+   "apo_h": 92.3,
+   "apo_t": 220.0,
+   "fast_v": 4182.0,
+   "seco_t": 490.0,
+   "seco_h": 162.2,
+   "seco_v": 26520.0
+  },
+  "16": {
+   "v30": 501.0,
+   "v60": 1404.0,
+   "v90": 2795.0,
+   "v120": 4825.0,
+   "h60": 8.1,
+   "h120": 39.8,
+   "maxq": 40.0,
+   "maxq_t": 65.5,
+   "meco_t": 139.0,
+   "meco_v": 5796.0,
+   "meco_h": 55.4,
+   "apo_h": 89.8,
+   "apo_t": 216.0,
+   "fast_v": 4151.0,
+   "seco_t": 486.0,
+   "seco_h": 162.0,
+   "seco_v": 26520.0,
+   "down20000": 61.1,
+   "down10000": 43.0,
+   "down5000": 34.9,
+   "down2000": 24.1,
+   "back_t": 188.0,
+   "light_t": 376.0,
+   "catch_t": 392.0
+  }
+ }
+}

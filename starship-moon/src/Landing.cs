@@ -147,12 +147,15 @@ namespace StarshipMoon
                 l.down = true;
         }
 
-        /// The turning force there is now, kN m, about the ship's right, nose and back.
-        public Vector3 Torque()
+        /// The turning force there is now, kN m, about the ship's right, nose and back. sure: only the reaction wheels,
+        /// because the engines' swing is gone the moment they stop.
+        public Vector3 Torque(bool sure)
         {
             Vector3 sum = Vector3.zero, a, b;
             foreach (ITorqueProvider t in turners)
             {
+                if (sure && !(t is ModuleReactionWheel))
+                    continue;
                 t.GetPotentialTorque(out a, out b);
                 sum += new Vector3(Most(a.x, b.x), Most(a.y, b.y), Most(a.z, b.z));
             }
@@ -428,7 +431,7 @@ namespace StarshipMoon
             Vessel v = rig.v;
             CelestialBody b = v.mainBody;
             double feet = rig.Feet();
-            Vector3 torque = rig.Torque(), inertia = v.MOI;
+            Vector3 torque = rig.Torque(true), inertia = v.MOI;
             return new Ship
             {
                 time = Planetarium.GetUniversalTime(),
@@ -477,9 +480,9 @@ namespace StarshipMoon
         void Changed(Ship s)
         {
             was = guide.stage;
-            string text = "{0}: {1:F0} m up, {2:F0} m to go, {3:F1} m/s down, {4:F1} along, {5:F0} t, fuel {6:F0} t, refused {7} bad readings";
+            string text = "{0}: {1:F0} m up, {2:F0} m to go, {3:F1} m/s down, {4:F1} along, {5:F0} t, fuel {6:F0} t, refused {7} bad readings and {8} heights";
             Log(string.Format(text, was,
-                guide.high, guide.off, guide.down, guide.along, s.mass, s.fuel, guide.refused));
+                guide.high, guide.off, guide.down, guide.along, s.mass, s.fuel, guide.refused, guide.jumps));
         }
 
         // Time warp carries the ship along its orbit without thrust, so it is locked while there is work to do.
@@ -527,10 +530,11 @@ namespace StarshipMoon
             double angle = nose.Angle(order.nose);
             // pointing exactly backwards: any way round will do
             V3 turn = x.Mag > 1e-6 ? x.Unit * angle : V((Vector3d)t.right) * angle;
-            Vector3 e = t.InverseTransformDirection(F(turn)), w = rig.v.angularVelocity, i = rig.v.MOI, torque = rig.Torque();
-            c.pitch = -(float)Steer.Axis(e.x, w.x, i.x, torque.x);
-            c.roll = -(float)Steer.Axis(0, w.y, i.y, torque.y);
-            c.yaw = -(float)Steer.Axis(e.z, w.z, i.z, torque.z);
+            Vector3 e = t.InverseTransformDirection(F(turn)), w = rig.v.angularVelocity, i = rig.v.MOI;
+            Vector3 torque = rig.Torque(false), sure = rig.Torque(true);
+            c.pitch = -(float)Steer.Axis(e.x, w.x, i.x, torque.x, sure.x);
+            c.roll = -(float)Steer.Axis(0, w.y, i.y, torque.y, sure.y);
+            c.yaw = -(float)Steer.Axis(e.z, w.z, i.z, torque.z, sure.z);
             set = order.engines == 0 ? 0 : (float)order.throttle;
             c.mainThrottle = set;
             FlightInputHandler.state.mainThrottle = set;

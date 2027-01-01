@@ -16,7 +16,9 @@ Unofficial, fan-made, our own models. Needs the StarshipV3 parts, including the 
    By hand: set the other ship's port as target, "Control from here" on yours, RCS and SAS on. The port's menu shows the gap, sideways miss, tilt and whether the noses point the same way (needed: within 8 degrees). Touch at under 0.3 m/s.
 3. In the "Refueling" window that opens when two ships are docked, press "Send ... t to ..." (`FuelPanel.cs`). The same button is on the tanker's port: "Send fuel through this port". It settles the liquid, pumps, and stops by itself. "Keep for own use" is the landing fuel left in the main tank. The window also has "Undock"; KSP itself shows that on only one of the two ports.
 4. Depot to ship works the same, from the depot's probe port on its other side.
-Fast time warp works while the fuel settles and flows, up to 100x (`RailsPush.cs`). KSP switches thrusters off in fast warp, so the plugin works out the same push there: it burns the thrusters' fuel and changes the orbit by the speed they would have given (about 2.4 m/s for a full transfer). Physical time warp (Alt + .) works too.
+Fast time warp works while the fuel settles and flows, up to 100x (`RailsPush.cs`). Physical time warp (Alt + .) works too; there the thrusters really fire and KSP moves the ships.
+
+What is simplified in fast warp: KSP switches thrusters off there. The plugin still counts the settling push and burns the thrusters' fuel for it, but it leaves the orbit exactly as it is. In reality that push, 0.0001 g for the whole transfer, would shift the orbit a little. Left out is at most 1.6 m/s for 100 t and 2.3 m/s for 200 t, at 150 kg/s. That would move the low and high points by up to about 1 km in low Kerbin orbit and 5 to 6 km in low Earth orbit, depending on which way the ships point. The log line at the end of a transfer gives the figure for that transfer. At normal speed and in physical warp nothing is left out. (Up to refuel-17 the plugin changed the orbit by that amount itself.)
 "Settling rules: Off" skips settling and moves fuel 20 times faster, for quick tests.
 
 ## Launch windows
