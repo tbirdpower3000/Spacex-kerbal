@@ -238,6 +238,12 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
 - Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Build hud-26 catches 985 (95 % range 97.5 to 99.2 %) and lands with about 12 t more fuel, because its landing burn is shorter. Not flown in the game yet.
 
+### Better physics, a study: `physics-study`
+
+- Against the real Artemis II, KSP's gravity misses by 186 km after a 12-hour coast and all worlds pulling at once by 2.1 km (11 coasts). Calculated, not flown.
+- In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The trial is not in the game.
+- Plain KSP stays enough: Principia would only be for a separate copy of the game. **[ours]**
+
 ### Checked with NASA's programs: `nasa-check`
 
 - The owner asked for NASA's open source code as an outside check on our sums. **[owner]** JEOD flies our orbits and dockings again, GMAT our Moon trips. We also compared our tests with Trick and our autopilot's checks with the Core Flight System. They are only run or read; no NASA code is in the mod. **[ours]**
