@@ -61,7 +61,7 @@ namespace StarshipRefuel
         {
             Vector3 way = doors.sqrMagnitude > 1e-6 ? (Vector3)doors.normalized : Vector3.left;
             doorsAt = a.rootPart.transform.InverseTransformDirection(a.ReferenceTransform.TransformDirection(way));
-            Begin(a, b); park = null; parkMode = true;
+            Begin(a, b); park = null; parkMode = on;
         }
 
         // Rendezvous is over: from here on thrusters only

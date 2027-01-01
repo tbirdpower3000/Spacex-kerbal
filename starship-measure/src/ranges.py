@@ -141,7 +141,7 @@ def fly(exe, plan, seed, folder):
     env.update(PUSH=repr(d["push"]), LON=repr(plan["tower"]["lon"]), BOOK=str(book), AIR_M=row(x[0] for x in plan["drag"]))
     env["AIR_D"] = row(x[1] for x in plan["drag"])
     env["AIR_L"] = row(at([x[0] for x in plan["lift"]], [x[1] for x in plan["lift"]], m[0]) for m in plan["drag"])
-    args = ["home", "earms", f"{a['altitude_m'] / 1e3}", "0", repr(d["drag"]), repr(d["lift"]), repr(d["fuel_t"]), repr(d["side"])]
+    args = ["home", "earms", f"{a['altitude_m'] / 1e3}", repr(a.get("cargo_t", 0)), repr(d["drag"]), repr(d["lift"]), repr(d["fuel_t"]), repr(d["side"])]
     out = subprocess.run(["mono", str(exe), *args], capture_output=True, text=True, env={**os.environ, **env}).stdout
     said = next((x for x in reversed(out.splitlines()) if x.startswith("return")), "")
     got = dict(flight=seed, **{k: round(d[k], 5) for k in DRAWN}, end="caught" if "CAUGHT" in said else "not caught")
@@ -281,13 +281,19 @@ def judge(r, flown):
     return dict(o, verdict="outside" if least - real <= flown <= most + real else "beyond every simulated flight")
 
 
+def touch(down):
+    """miss and speed at the catch or landing, from a line of landings.csv. A lost ship has neither, even if the autopilot said "Landed" in the air"""
+    if down.get("end") in (None, "", "lost"):
+        return dict(miss_m=None, down_ms=None)
+    return dict(miss_m=math.hypot(float(down["east_m"]), float(down["north_m"])), down_ms=float(down["down_ms"]))
+
+
 def score(name, flight, recording, landings=None, before="yes"):
     D = P / name
     plan, made = (json.loads((D / n).read_text()) for n in ("plan.json", "made.json"))
     got = measure(list(csv.DictReader(open(recording))), plan["tower"])
     down = list(csv.DictReader(open(landings)))[-1] if landings else {}
-    for k in ("miss_m", "down_ms"):
-        got[k] = float(down[k]) if down.get(k) else None
+    got.update(touch(down))
     got["fuel_left_t"] = float(down["fuel_t"]) if down.get("fuel_t") else got["fuel_left_t"]
     rows = [judge(r, got.get(r["what"])) for r in csv.DictReader(open(D / "ranges.csv"))]
     if not landings:
@@ -324,6 +330,8 @@ def test():
     assert (w["low_95"], w["high_95"], w["middle"]) == (3810, 4190, 4000)
     assert [judge(w, x)["verdict"] for x in (4100, 4195, 4300, None)] == ["inside", "outside", "beyond every simulated flight", "never got there"]
     assert judge(w, 3990)["error"] == 10, "error is predicted minus flown"
+    assert touch(dict(end="caught", east_m="3", north_m="-4", down_ms="0.8")) == dict(miss_m=5, down_ms=0.8)
+    assert touch(dict(end="lost", east_m="3", north_m="4", down_ms="0.8"))["miss_m"] is None, "a lost ship never landed"
     source("V4")
     source("V3")
     print("ALL AS EXPECTED")

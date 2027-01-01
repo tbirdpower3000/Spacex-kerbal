@@ -107,6 +107,39 @@ namespace StarshipFailures
         }
     }
 
+    /// Landing engines that won't light: chosen beforehand, they fail when Super Heavy lights its landing burn. The burn
+    /// back uses the same 13 engines, high up and not falling, so that one is left alone.
+    public static class NoLight
+    {
+        public const int Most = 8; // of the 13
+        public const double Under = 35000; // m above the ground
+        public const double Falling = 60; // m/s
+
+        public static bool Now(bool lit, double height, double up)
+        {
+            return lit && height < Under && up < -Falling;
+        }
+
+        /// Which of the 13 fail: n different ones, by chance, that still worked.
+        public static List<int> Pick(int n, Random dice, Func<int, bool> dead)
+        {
+            var can = new List<int>();
+            for (int i = 0; i < 13; i++)
+                if (!dead(i))
+                    can.Add(i);
+            while (can.Count > Math.Max(0, n))
+                can.RemoveAt(dice.Next(can.Count));
+            return can;
+        }
+
+        /// From a saved game: 0 if it makes no sense.
+        public static int Read(string text)
+        {
+            int n;
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0 && n <= Most ? n : 0;
+        }
+    }
+
     /// One failure at a moment nobody knows. The clock only runs while the chosen part is in use, so an engine fails in a
     /// burn and a flap in the air.
     public class Surprise
@@ -169,6 +202,11 @@ namespace StarshipFailures
 
     public static class Words
     {
+        public static string Waiting(int n)
+        {
+            return n > 0 ? " " + n + " landing engines won't light." : "";
+        }
+
         public static string List(List<Break> all)
         {
             var names = new List<string>();

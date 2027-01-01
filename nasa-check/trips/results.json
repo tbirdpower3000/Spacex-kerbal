@@ -1,0 +1,566 @@
+{
+ "measures": [
+  {
+   "id": "To the Mun: Lowest point",
+   "trip": "To the Mun",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": 0.8333041265723296,
+   "precision": 2.696732822928619,
+   "range95": 0.5285596332940093,
+   "most": 7.558975543361157,
+   "propagated": 4.58391758964348,
+   "error_u": 4.5918432189944705,
+   "times": 0.18147486463068047,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "To the Mun: Size of the burn",
+   "trip": "To the Mun",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": -0.01094629169529071,
+   "precision": 0.044501091174986636,
+   "range95": 0.00872221387029738,
+   "most": 0.1455600795452483,
+   "propagated": 0.07489910850518174,
+   "error_u": 0.07503119302016083,
+   "times": 0.1458898793245824,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Past the Mun and home: Lowest point",
+   "trip": "Past the Mun and home",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": 0.2475858898833394,
+   "precision": 8.816185746299903,
+   "range95": 1.7279724062747812,
+   "most": 38.11923263128847,
+   "propagated": 14.623883736580018,
+   "error_u": 14.650434357115223,
+   "times": 0.016899559688692455,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Past the Mun and home: Size of the burn",
+   "trip": "Past the Mun and home",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": -0.0031501645025855396,
+   "precision": 0.018145619541516295,
+   "range95": 0.0035565414301371944,
+   "most": 0.14721774732606718,
+   "propagated": 0.03071860807174283,
+   "error_u": 0.030772154896119938,
+   "times": 0.10237061763207048,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Home from the Mun: Lowest point",
+   "trip": "Home from the Mun",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": -9.941053576767445e-05,
+   "precision": 0.05246367318742781,
+   "range95": 0.01028287994473585,
+   "most": 0.11227978393435478,
+   "propagated": 0.08827958428774023,
+   "error_u": 0.08843534006300538,
+   "times": 0.0011241041838799945,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Home from the Mun: Size of the burn",
+   "trip": "Home from the Mun",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": -0.061709242231700046,
+   "precision": 0.4118466992240103,
+   "range95": 0.08072195304790603,
+   "most": 1.0043135603154951,
+   "propagated": 0.7358201619998911,
+   "error_u": 0.7369718365325524,
+   "times": 0.08373351486814153,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "To Minmus: Lowest point",
+   "trip": "To Minmus",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": -4.686144298757426,
+   "precision": 60.230698127380705,
+   "range95": 11.805216832966616,
+   "most": 429.760976912803,
+   "propagated": 99.7929109622071,
+   "error_u": 99.97450899244323,
+   "times": 0.04687339148734042,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "To Minmus: Size of the burn",
+   "trip": "To Minmus",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": -0.0010736937383626355,
+   "precision": 0.035494691762226166,
+   "range95": 0.006956959585396328,
+   "most": 0.23396376036544098,
+   "propagated": 0.04423773671709824,
+   "error_u": 0.04437990627845283,
+   "times": 0.024193240328764087,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Home from Minmus: Lowest point",
+   "trip": "Home from Minmus",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": -0.00015327357687056065,
+   "precision": 0.005159995065760336,
+   "range95": 0.0010113590328890258,
+   "most": 0.013071112334728241,
+   "propagated": 0.009520328113967275,
+   "error_u": 0.009534301384390069,
+   "times": 0.016076015503506753,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Home from Minmus: Size of the burn",
+   "trip": "Home from Minmus",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": 0.022026436568012286,
+   "precision": 0.030425848091852035,
+   "range95": 0.005963466226002999,
+   "most": 0.11340483752064756,
+   "propagated": 0.053301041734294105,
+   "error_u": 0.05338781108344907,
+   "times": 0.4125742584498051,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "To the Moon: Lowest point",
+   "trip": "To the Moon",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": 5.630055232904851,
+   "precision": 39.89425990543223,
+   "range95": 7.819274941464716,
+   "most": 195.6546779256314,
+   "propagated": 68.80204689233395,
+   "error_u": 68.91761151047633,
+   "times": 0.08169254722428988,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "To the Moon: Size of the burn",
+   "trip": "To the Moon",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": -0.0068872668634867296,
+   "precision": 0.04512505003736037,
+   "range95": 0.008844509807322633,
+   "most": 0.32183788789552636,
+   "propagated": 0.07902802248520832,
+   "error_u": 0.07915674980272583,
+   "times": 0.08700795422564912,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Home from the Moon: Lowest point",
+   "trip": "Home from the Moon",
+   "what": "Lowest point",
+   "unit": "mm",
+   "n": 100,
+   "accuracy": -0.048525454476475716,
+   "precision": 0.7189611639739302,
+   "range95": 0.14091638813889032,
+   "most": 4.372849129140377,
+   "propagated": 1.2959573653292038,
+   "error_u": 1.2979501316707198,
+   "times": 0.03738622408706397,
+   "verdict": "No difference we can tell from zero"
+  },
+  {
+   "id": "Home from the Moon: Size of the burn",
+   "trip": "Home from the Moon",
+   "what": "Size of the burn",
+   "unit": "millionths of a m/s",
+   "n": 100,
+   "accuracy": -0.000255973873208859,
+   "precision": 0.001952557056689411,
+   "range95": 0.0003827011831111245,
+   "most": 0.004660364538722206,
+   "propagated": 0.003453854736975773,
+   "error_u": 0.0034593694995947257,
+   "times": 0.07399437187581351,
+   "verdict": "No difference we can tell from zero"
+  }
+ ],
+ "spread": [
+  {
+   "trip": "To the Mun",
+   "formula_ours": 2.367754845876585,
+   "formula_gmat": 2.36775484325915,
+   "random_ours": 2.274765182346806,
+   "random_gmat": 2.2747651663355493,
+   "flights": 1000,
+   "off": 4.0878796744129975,
+   "apart": 7.157978194300085,
+   "straight": "Yes"
+  },
+  {
+   "trip": "Past the Mun and home",
+   "formula_ours": 5.009274235412632,
+   "formula_gmat": 5.009274177172481,
+   "random_ours": 4.820937463311629,
+   "random_gmat": 4.820937427420038,
+   "flights": 1000,
+   "off": 3.9066420905536914,
+   "apart": 17.96989922877401,
+   "straight": "Yes"
+  },
+  {
+   "trip": "Home from the Mun",
+   "formula_ours": 0.36310928612210575,
+   "formula_gmat": 0.36310928227249106,
+   "random_ours": 0.3531462154381598,
+   "random_gmat": 0.35314621404695756,
+   "flights": 1000,
+   "off": 2.8212310505959737,
+   "apart": 0.24476158432662487,
+   "straight": "Yes"
+  },
+  {
+   "trip": "To Minmus",
+   "formula_ours": 39.58668361773561,
+   "formula_gmat": 39.586683893269885,
+   "random_ours": 37.23194562156525,
+   "random_gmat": 37.23194508400176,
+   "flights": 1000,
+   "off": 6.3245096565849535,
+   "apart": 63.109731490840204,
+   "straight": "Yes"
+  },
+  {
+   "trip": "Home from Minmus",
+   "formula_ours": 0.8184215782904422,
+   "formula_gmat": 0.8184215779327867,
+   "random_ours": 0.7994731337336921,
+   "random_gmat": 0.7994731336569647,
+   "flights": 1000,
+   "off": 2.3701164876244407,
+   "apart": 0.032952637411653996,
+   "straight": "Yes"
+  },
+  {
+   "trip": "To the Moon",
+   "formula_ours": 42.27411315699202,
+   "formula_gmat": 42.27411317651828,
+   "random_ours": 40.52321995165161,
+   "random_gmat": 40.52321934763871,
+   "flights": 1000,
+   "off": 4.320715894317884,
+   "apart": 86.09742159023881,
+   "straight": "Yes"
+  },
+  {
+   "trip": "Home from the Moon",
+   "formula_ours": 2.791480588833665,
+   "formula_gmat": 2.7914805852461595,
+   "random_ours": 2.7408460273325437,
+   "random_gmat": 2.7408460104519503,
+   "flights": 1000,
+   "off": 1.847406275149277,
+   "apart": 2.0931465551257133,
+   "straight": "Yes"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "To the Mun: Too fast by 0.02 m/s",
+   "trip": "To the Mun",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 2.1387039955638922,
+   "gmat": 2.1387039905832044,
+   "apart": 0.11528973118402064
+  },
+  {
+   "id": "To the Mun: Up or down by 0.02 m/s",
+   "trip": "To the Mun",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.019330058201013765,
+   "gmat": 0.019330063801176238,
+   "apart": 0.07185978756751865
+  },
+  {
+   "id": "To the Mun: Sideways by 0.02 m/s",
+   "trip": "To the Mun",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.00021017553121989164,
+   "gmat": 0.00021017523175984805,
+   "apart": 0.13904728984925896
+  },
+  {
+   "id": "To the Mun: 0.1 s late",
+   "trip": "To the Mun",
+   "input": "0.1 s late",
+   "ours": 0.8213436599705464,
+   "gmat": 0.8213436657665388,
+   "apart": 0.05642950418405235
+  },
+  {
+   "id": "Past the Mun and home: Too fast by 0.02 m/s",
+   "trip": "Past the Mun and home",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 4.710385188479653,
+   "gmat": 4.710385186165272,
+   "apart": 0.637998862657696
+  },
+  {
+   "id": "Past the Mun and home: Up or down by 0.02 m/s",
+   "trip": "Past the Mun and home",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.19102478000301693,
+   "gmat": 0.1910248136705721,
+   "apart": 0.5685207433998585
+  },
+  {
+   "id": "Past the Mun and home: Sideways by 0.02 m/s",
+   "trip": "Past the Mun and home",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.004709967327443652,
+   "gmat": 0.004709955863704076,
+   "apart": 0.6277720094658434
+  },
+  {
+   "id": "Past the Mun and home: 0.1 s late",
+   "trip": "Past the Mun and home",
+   "input": "0.1 s late",
+   "ours": 2.025678268733628,
+   "gmat": 2.025678281705042,
+   "apart": 0.7167679141275585
+  },
+  {
+   "id": "Home from the Mun: Too fast by 0.02 m/s",
+   "trip": "Home from the Mun",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 0.3625258832409788,
+   "gmat": 0.3625258821450839,
+   "apart": 0.03345211734995246
+  },
+  {
+   "id": "Home from the Mun: Up or down by 0.02 m/s",
+   "trip": "Home from the Mun",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.0072543764345909725,
+   "gmat": 0.007254375332884306,
+   "apart": 0.030510942451655865
+  },
+  {
+   "id": "Home from the Mun: Sideways by 0.02 m/s",
+   "trip": "Home from the Mun",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.006891795384011663,
+   "gmat": 0.006891794385008162,
+   "apart": 0.03113498678430915
+  },
+  {
+   "id": "Home from the Mun: 0.1 s late",
+   "trip": "Home from the Mun",
+   "input": "0.1 s late",
+   "ours": 0.017090534924202545,
+   "gmat": 0.0170905363388324,
+   "apart": 0.028193462640047073
+  },
+  {
+   "id": "To Minmus: Too fast by 0.02 m/s",
+   "trip": "To Minmus",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 40.92209594206514,
+   "gmat": 40.922095849610315,
+   "apart": 11.931709901546128
+  },
+  {
+   "id": "To Minmus: Up or down by 0.02 m/s",
+   "trip": "To Minmus",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.16919168992888425,
+   "gmat": 0.16919169151342905,
+   "apart": 0.1319073562626727
+  },
+  {
+   "id": "To Minmus: Sideways by 0.02 m/s",
+   "trip": "To Minmus",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.004109619158623759,
+   "gmat": 0.0041096143814160786,
+   "apart": 0.11806758266175166
+  },
+  {
+   "id": "To Minmus: 0.1 s late",
+   "trip": "To Minmus",
+   "input": "0.1 s late",
+   "ours": 19.011990848450775,
+   "gmat": 19.01200164859691,
+   "apart": 218.3886352722766
+  },
+  {
+   "id": "Home from Minmus: Too fast by 0.02 m/s",
+   "trip": "Home from Minmus",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 0.8185583164036184,
+   "gmat": 0.8185583164542122,
+   "apart": 0.004726171027868986
+  },
+  {
+   "id": "Home from Minmus: Up or down by 0.02 m/s",
+   "trip": "Home from Minmus",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.0009783079138747023,
+   "gmat": 0.0009783081484213468,
+   "apart": 0.00444002216681838
+  },
+  {
+   "id": "Home from Minmus: Sideways by 0.02 m/s",
+   "trip": "Home from Minmus",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.010772151864022307,
+   "gmat": 0.010772151636281814,
+   "apart": 0.005060515832155943
+  },
+  {
+   "id": "Home from Minmus: 0.1 s late",
+   "trip": "Home from Minmus",
+   "input": "0.1 s late",
+   "ours": 0.001959850678256637,
+   "gmat": 0.001959850795160997,
+   "apart": 0.0046923523768782616
+  },
+  {
+   "id": "To the Moon: Too fast by 0.02 m/s",
+   "trip": "To the Moon",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 44.0288571952046,
+   "gmat": 44.02885713276951,
+   "apart": 1.3349901419132948
+  },
+  {
+   "id": "To the Moon: Up or down by 0.02 m/s",
+   "trip": "To the Moon",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.2807167353621224,
+   "gmat": 0.2807167318868353,
+   "apart": 0.2819367218762636
+  },
+  {
+   "id": "To the Moon: Sideways by 0.02 m/s",
+   "trip": "To the Moon",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.00956387463180234,
+   "gmat": 0.009563868237486416,
+   "apart": 0.26943825650960207
+  },
+  {
+   "id": "To the Moon: 0.1 s late",
+   "trip": "To the Moon",
+   "input": "0.1 s late",
+   "ours": 13.038397757919995,
+   "gmat": 13.038397462731423,
+   "apart": 4.59442799910903
+  },
+  {
+   "id": "Home from the Moon: Too fast by 0.02 m/s",
+   "trip": "Home from the Moon",
+   "input": "Too fast by 0.02 m/s",
+   "ours": 2.959830122624167,
+   "gmat": 2.9598301227714847,
+   "apart": 0.020788516849279404
+  },
+  {
+   "id": "Home from the Moon: Up or down by 0.02 m/s",
+   "trip": "Home from the Moon",
+   "input": "Up or down by 0.02 m/s",
+   "ours": 0.05294213141733429,
+   "gmat": 0.05294213225549433,
+   "apart": 0.02053193747997284
+  },
+  {
+   "id": "Home from the Moon: Sideways by 0.02 m/s",
+   "trip": "Home from the Moon",
+   "input": "Sideways by 0.02 m/s",
+   "ours": 0.21687765927148003,
+   "gmat": 0.21687765805687914,
+   "apart": 0.025161541998386383
+  },
+  {
+   "id": "Home from the Moon: 0.1 s late",
+   "trip": "Home from the Moon",
+   "input": "0.1 s late",
+   "ours": 0.22804303985903404,
+   "gmat": 0.2280430399238786,
+   "apart": 0.01976173371076584
+  }
+ ],
+ "sky": [
+  {
+   "sky": "Earth and Moon pull at once",
+   "n": 39,
+   "aside": 2646.2014397680127,
+   "aside_s": 717.2447911902171,
+   "hits": 39,
+   "change": 6.52299275135473,
+   "change_s": 6.174442171295436,
+   "change_most": 31.46112968381675,
+   "extra": 0.4815697947131831,
+   "extra_s": 0.12801531262541727,
+   "extra95": 0.04017775711219869,
+   "plan": 3121.27787035562,
+   "found": 39
+  },
+  {
+   "sky": "The Sun pulls too",
+   "n": 39,
+   "aside": 2481.04616151689,
+   "aside_s": 1465.895423924704,
+   "hits": 33,
+   "change": 9.166695517317917,
+   "change_s": 8.758738398225383,
+   "change_most": 39.9502008710212,
+   "extra": 0.42874796605164167,
+   "extra_s": 0.3293282850159032,
+   "extra95": 0.10336007133976856,
+   "plan": 3121.27787035562,
+   "found": 39
+  },
+  {
+   "sky": "The Earth's bulge too",
+   "n": 39,
+   "aside": 11520.087955760424,
+   "aside_s": 4297.945381178175,
+   "hits": 14,
+   "change": 10.548907314984291,
+   "change_s": 8.368645600171044,
+   "change_most": 33.39823690397279,
+   "extra": 2.3131642968461654,
+   "extra_s": 0.7977712124669777,
+   "extra95": 0.25038143756591874,
+   "plan": 3121.27787035562,
+   "found": 39
+  }
+ ]
+}

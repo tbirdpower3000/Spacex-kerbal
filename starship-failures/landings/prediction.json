@@ -1,0 +1,532 @@
+{
+ "made": "2027-01-01T03:59:03+00:00",
+ "flights_each": 200,
+ "world": "KSP with the real Earth, no wind",
+ "ship": "Starship V3 and Super Heavy, cargo 0 to 100 t",
+ "spread": "one standard deviation: drag 25 %, sideways push 25 %, grid fins 20 % (our judgement); cargo evenly 0 to 100 t; which engines fail by chance",
+ "code": {
+  "Core.cs": "40c478caa719ac611f97cfd06c4c64ad",
+  "Climb.cs": "e180135c7831da9ced7cf179e5b37f16",
+  "Guard.cs": "ff69abff3dc6988b00edf35fd49efa4b",
+  "Ship.cs": "77666b8305777af09fdbaaaf2aee42d3",
+  "Home.cs": "7149e69486b5381edba739f068c1fa7f",
+  "Catch.cs": "03cbddc054d299cd8fa31686c687bc4a"
+ },
+ "left_out": "the steering's own swing in KSP, heating, physics at more than normal speed, touching the tower other than by our simple shapes",
+ "cases": [
+  {
+   "burn": "normal",
+   "dead": 0,
+   "caught": 200,
+   "flights": 200,
+   "pct": 100.0,
+   "low": 98.2,
+   "high": 100,
+   "of_3_landings": 3.0,
+   "ends": {
+    "caught": 200
+   },
+   "fuel_kept_at_separation_t": {
+    "low_95": 527.9,
+    "middle": 539.7,
+    "high_95": 551.5
+   },
+   "when_caught": {
+    "fuel left at the catch, t": {
+     "middle": 74.9,
+     "low_95": 44.73,
+     "high_95": 104.78,
+     "u": 16.56,
+     "from_each": {
+      "air drag": 14.67,
+      "air sideways": 6.58,
+      "grid fins": 0.16,
+      "cargo": 1.32
+     },
+     "rest_mostly_which_engines": 3.27
+    },
+    "height above the arms when the landing burn lights, m": {
+     "middle": 4472.82,
+     "low_95": 1876.94,
+     "high_95": 8416.18,
+     "u": 1761.13,
+     "from_each": {
+      "air drag": -1508.03,
+      "air sideways": -780.57,
+      "grid fins": -36.51,
+      "cargo": -269.34
+     },
+     "rest_mostly_which_engines": 277.75
+    },
+    "speed then, m/s": {
+     "middle": 826.96,
+     "low_95": 489.26,
+     "high_95": 1102.54,
+     "u": 167.75,
+     "from_each": {
+      "air drag": -143.74,
+      "air sideways": -75.45,
+      "grid fins": -4.03,
+      "cargo": -28.76
+     },
+     "rest_mostly_which_engines": 16.03
+    },
+    "landing burn, s": {
+     "middle": 29.15,
+     "low_95": 24.87,
+     "high_95": 34.81,
+     "u": 2.55,
+     "from_each": {
+      "air drag": -1.77,
+      "air sideways": -1.25,
+      "grid fins": -0.04,
+      "cargo": -0.96
+     },
+     "rest_mostly_which_engines": 0.76
+    },
+    "off center at the catch, m": {
+     "middle": 0.61,
+     "low_95": 0.13,
+     "high_95": 0.76,
+     "u": 0.16,
+     "from_each": {
+      "air drag": 0.03,
+      "air sideways": 0.01,
+      "grid fins": 0.0,
+      "cargo": -0.13
+     },
+     "rest_mostly_which_engines": 0.1
+    },
+    "speed at the catch, m/s": {
+     "middle": 0.15,
+     "low_95": 0.14,
+     "high_95": 0.16,
+     "u": 0.01,
+     "from_each": {
+      "air drag": -0.0,
+      "air sideways": -0.0,
+      "grid fins": -0.0,
+      "cargo": 0.0
+     },
+     "rest_mostly_which_engines": 0.01
+    }
+   }
+  },
+  {
+   "burn": "normal",
+   "dead": 3,
+   "caught": 138,
+   "flights": 200,
+   "pct": 69.0,
+   "low": 62.1,
+   "high": 75.3,
+   "of_3_landings": 2.07,
+   "ends": {
+    "caught": 138,
+    "hit": 59,
+    "low": 3
+   },
+   "fuel_kept_at_separation_t": {
+    "low_95": 527.9,
+    "middle": 539.7,
+    "high_95": 551.5
+   },
+   "when_caught": {
+    "fuel left at the catch, t": {
+     "middle": 67.3,
+     "low_95": 33.82,
+     "high_95": 103.3,
+     "u": 18.14,
+     "from_each": {
+      "air drag": 13.78,
+      "air sideways": 6.31,
+      "grid fins": -0.26,
+      "cargo": 0.94
+     },
+     "rest_mostly_which_engines": 8.28
+    },
+    "height above the arms when the landing burn lights, m": {
+     "middle": 4612.27,
+     "low_95": 1846.98,
+     "high_95": 8394.56,
+     "u": 1856.29,
+     "from_each": {
+      "air drag": -1536.57,
+      "air sideways": -710.76,
+      "grid fins": -28.55,
+      "cargo": -277.71
+     },
+     "rest_mostly_which_engines": 296.75
+    },
+    "speed then, m/s": {
+     "middle": 839.8,
+     "low_95": 483.61,
+     "high_95": 1095.52,
+     "u": 177.81,
+     "from_each": {
+      "air drag": -146.26,
+      "air sideways": -72.32,
+      "grid fins": -4.82,
+      "cargo": -27.35
+     },
+     "rest_mostly_which_engines": 14.85
+    },
+    "landing burn, s": {
+     "middle": 34.64,
+     "low_95": 23.75,
+     "high_95": 53.17,
+     "u": 7.77,
+     "from_each": {
+      "air drag": -1.66,
+      "air sideways": -1.41,
+      "grid fins": 0.35,
+      "cargo": -0.71
+     },
+     "rest_mostly_which_engines": 7.35
+    },
+    "off center at the catch, m": {
+     "middle": 1.35,
+     "low_95": 0.28,
+     "high_95": 2.2,
+     "u": 0.61,
+     "from_each": {
+      "air drag": 0.09,
+      "air sideways": -0.02,
+      "grid fins": 0.01,
+      "cargo": 0.0
+     },
+     "rest_mostly_which_engines": 0.6
+    },
+    "speed at the catch, m/s": {
+     "middle": 0.18,
+     "low_95": 0.08,
+     "high_95": 0.72,
+     "u": 0.18,
+     "from_each": {
+      "air drag": 0.0,
+      "air sideways": 0.01,
+      "grid fins": 0.0,
+      "cargo": 0.01
+     },
+     "rest_mostly_which_engines": 0.18
+    }
+   }
+  },
+  {
+   "burn": "normal",
+   "dead": 5,
+   "caught": 0,
+   "flights": 200,
+   "pct": 0.0,
+   "low": 0,
+   "high": 1.8,
+   "of_3_landings": 0.0,
+   "ends": {
+    "hit": 81,
+    "low": 119
+   },
+   "fuel_kept_at_separation_t": {
+    "low_95": 527.9,
+    "middle": 539.7,
+    "high_95": 551.5
+   }
+  },
+  {
+   "burn": "higher",
+   "dead": 0,
+   "caught": 200,
+   "flights": 200,
+   "pct": 100.0,
+   "low": 98.2,
+   "high": 100,
+   "of_3_landings": 3.0,
+   "ends": {
+    "caught": 200
+   },
+   "fuel_kept_at_separation_t": {
+    "low_95": 550.3,
+    "middle": 560.9,
+    "high_95": 573.8
+   },
+   "when_caught": {
+    "fuel left at the catch, t": {
+     "middle": 71.73,
+     "low_95": 39.69,
+     "high_95": 104.76,
+     "u": 17.13,
+     "from_each": {
+      "air drag": 15.66,
+      "air sideways": 6.03,
+      "grid fins": 0.38,
+      "cargo": 0.29
+     },
+     "rest_mostly_which_engines": 3.22
+    },
+    "height above the arms when the landing burn lights, m": {
+     "middle": 9230.08,
+     "low_95": 4127.76,
+     "high_95": 14984.39,
+     "u": 2996.98,
+     "from_each": {
+      "air drag": -2594.08,
+      "air sideways": -1245.23,
+      "grid fins": -72.81,
+      "cargo": -569.98
+     },
+     "rest_mostly_which_engines": 365.47
+    },
+    "speed then, m/s": {
+     "middle": 1037.92,
+     "low_95": 675.37,
+     "high_95": 1208.35,
+     "u": 151.86,
+     "from_each": {
+      "air drag": -126.37,
+      "air sideways": -61.73,
+      "grid fins": -6.49,
+      "cargo": -34.52
+     },
+     "rest_mostly_which_engines": 36.36
+    },
+    "landing burn, s": {
+     "middle": 38.42,
+     "low_95": 31.74,
+     "high_95": 44.92,
+     "u": 3.78,
+     "from_each": {
+      "air drag": -2.84,
+      "air sideways": -2.21,
+      "grid fins": -0.13,
+      "cargo": -0.15
+     },
+     "rest_mostly_which_engines": 1.07
+    },
+    "off center at the catch, m": {
+     "middle": 0.67,
+     "low_95": 0.51,
+     "high_95": 0.79,
+     "u": 0.08,
+     "from_each": {
+      "air drag": -0.01,
+      "air sideways": -0.0,
+      "grid fins": -0.0,
+      "cargo": 0.01
+     },
+     "rest_mostly_which_engines": 0.08
+    },
+    "speed at the catch, m/s": {
+     "middle": 0.15,
+     "low_95": 0.14,
+     "high_95": 0.15,
+     "u": 0.01,
+     "from_each": {
+      "air drag": -0.0,
+      "air sideways": -0.0,
+      "grid fins": 0.0,
+      "cargo": 0.0
+     },
+     "rest_mostly_which_engines": 0.01
+    }
+   }
+  },
+  {
+   "burn": "higher",
+   "dead": 3,
+   "caught": 200,
+   "flights": 200,
+   "pct": 100.0,
+   "low": 98.2,
+   "high": 100,
+   "of_3_landings": 3.0,
+   "ends": {
+    "caught": 200
+   },
+   "fuel_kept_at_separation_t": {
+    "low_95": 550.3,
+    "middle": 560.9,
+    "high_95": 573.8
+   },
+   "when_caught": {
+    "fuel left at the catch, t": {
+     "middle": 63.88,
+     "low_95": 29.04,
+     "high_95": 104.58,
+     "u": 18.69,
+     "from_each": {
+      "air drag": 15.41,
+      "air sideways": 5.93,
+      "grid fins": 0.05,
+      "cargo": 0.77
+     },
+     "rest_mostly_which_engines": 8.6
+    },
+    "height above the arms when the landing burn lights, m": {
+     "middle": 9230.08,
+     "low_95": 4127.76,
+     "high_95": 14984.39,
+     "u": 2996.98,
+     "from_each": {
+      "air drag": -2594.08,
+      "air sideways": -1245.23,
+      "grid fins": -72.81,
+      "cargo": -569.98
+     },
+     "rest_mostly_which_engines": 365.47
+    },
+    "speed then, m/s": {
+     "middle": 1037.92,
+     "low_95": 675.37,
+     "high_95": 1208.35,
+     "u": 151.86,
+     "from_each": {
+      "air drag": -126.37,
+      "air sideways": -61.73,
+      "grid fins": -6.49,
+      "cargo": -34.52
+     },
+     "rest_mostly_which_engines": 36.36
+    },
+    "landing burn, s": {
+     "middle": 43.31,
+     "low_95": 29.79,
+     "high_95": 60.14,
+     "u": 8.54,
+     "from_each": {
+      "air drag": -2.91,
+      "air sideways": -2.15,
+      "grid fins": 0.13,
+      "cargo": -0.64
+     },
+     "rest_mostly_which_engines": 7.69
+    },
+    "off center at the catch, m": {
+     "middle": 1.31,
+     "low_95": 0.5,
+     "high_95": 2.2,
+     "u": 0.52,
+     "from_each": {
+      "air drag": 0.02,
+      "air sideways": -0.02,
+      "grid fins": -0.0,
+      "cargo": 0.01
+     },
+     "rest_mostly_which_engines": 0.52
+    },
+    "speed at the catch, m/s": {
+     "middle": 0.16,
+     "low_95": 0.05,
+     "high_95": 0.72,
+     "u": 0.18,
+     "from_each": {
+      "air drag": 0.01,
+      "air sideways": 0.01,
+      "grid fins": 0.0,
+      "cargo": -0.0
+     },
+     "rest_mostly_which_engines": 0.18
+    }
+   }
+  },
+  {
+   "burn": "higher",
+   "dead": 5,
+   "caught": 189,
+   "flights": 200,
+   "pct": 94.5,
+   "low": 90.4,
+   "high": 97.2,
+   "of_3_landings": 2.83,
+   "ends": {
+    "caught": 189,
+    "dry_wait": 2,
+    "dry_arms": 5,
+    "hit": 4
+   },
+   "fuel_kept_at_separation_t": {
+    "low_95": 550.3,
+    "middle": 560.9,
+    "high_95": 573.8
+   },
+   "when_caught": {
+    "fuel left at the catch, t": {
+     "middle": 63.76,
+     "low_95": 24.0,
+     "high_95": 102.28,
+     "u": 19.65,
+     "from_each": {
+      "air drag": 16.19,
+      "air sideways": 6.52,
+      "grid fins": -0.04,
+      "cargo": 0.28
+     },
+     "rest_mostly_which_engines": 8.73
+    },
+    "height above the arms when the landing burn lights, m": {
+     "middle": 9104.97,
+     "low_95": 4054.12,
+     "high_95": 15074.2,
+     "u": 3035.3,
+     "from_each": {
+      "air drag": -2622.02,
+      "air sideways": -1222.41,
+      "grid fins": -72.58,
+      "cargo": -564.2
+     },
+     "rest_mostly_which_engines": 362.24
+    },
+    "speed then, m/s": {
+     "middle": 1035.64,
+     "low_95": 667.62,
+     "high_95": 1208.56,
+     "u": 154.1,
+     "from_each": {
+      "air drag": -127.43,
+      "air sideways": -61.46,
+      "grid fins": -6.69,
+      "cargo": -34.39
+     },
+     "rest_mostly_which_engines": 37.12
+    },
+    "landing burn, s": {
+     "middle": 44.92,
+     "low_95": 32.6,
+     "high_95": 63.98,
+     "u": 9.78,
+     "from_each": {
+      "air drag": -3.82,
+      "air sideways": -2.75,
+      "grid fins": 0.2,
+      "cargo": -0.11
+     },
+     "rest_mostly_which_engines": 8.55
+    },
+    "off center at the catch, m": {
+     "middle": 1.84,
+     "low_95": 0.58,
+     "high_95": 2.2,
+     "u": 0.54,
+     "from_each": {
+      "air drag": -0.03,
+      "air sideways": -0.06,
+      "grid fins": -0.0,
+      "cargo": -0.01
+     },
+     "rest_mostly_which_engines": 0.54
+    },
+    "speed at the catch, m/s": {
+     "middle": 0.19,
+     "low_95": 0.06,
+     "high_95": 0.73,
+     "u": 0.23,
+     "from_each": {
+      "air drag": 0.0,
+      "air sideways": 0.01,
+      "grid fins": 0.0,
+      "cargo": 0.01
+     },
+     "rest_mostly_which_engines": 0.23
+    }
+   }
+  }
+ ]
+}

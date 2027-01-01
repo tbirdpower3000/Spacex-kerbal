@@ -59,6 +59,8 @@ namespace StarshipAutopilot
                 return bad;
             if (!Finite(s.height) || !Finite(s.time) || !Finite(s.spinUp) || !Finite(s.cda))
                 return "height, time or drag";
+            if (!Finite(s.pivot) || !Finite(s.hang))
+                return "pivot or hang";
             return Finite(s.thrust) && Finite(s.ve) && Finite(s.f3) && Finite(s.f6) ? null : "engines";
         }
 
