@@ -94,7 +94,7 @@ namespace StarshipRefuel
         {
             on = parkMode = leaveMode = false; park = null; leave = null; Hold(false); if (v != null) { v.OnPreAutopilotUpdate -= Touch; v.OnFlyByWire -= Fly; } foreach (var k in kept) if (k.Key != null) { k.Key.thrustPercentage = k.Value.limit; k.Key.enablePitch = k.Value.p; k.Key.enableYaw = k.Value.y; k.Key.enableRoll = k.Value.r; }
             if (v != null) foreach (var q in v.FindPartModulesImplementing<ModuleRefuelPort>()) q.thrusters = -1;
-            foreach (var k in pull) if (k.Key != null) { k.Key.acquireForce = k.Value.x; k.Key.acquireTorque = k.Value.y; } kept.Clear(); pull.Clear(); FlightInputHandler.state.mainThrottle = 0;
+            foreach (var k in pull) if (k.Key != null) { k.Key.acquireForce = k.Value.x; k.Key.acquireTorque = k.Value.y; } kept.Clear(); pull.Clear(); FlightInputHandler.state.mainThrottle = 0; if (v != null) v.ctrlState.mainThrottle = 0; Relight();
             var w = FlightGlobals.ActiveVessel; if (w != null) { w.ActionGroups.SetGroup(KSPActionGroup.SAS, true); w.ActionGroups.SetGroup(KSPActionGroup.RCS, rcsWas); }
         }
         internal void End(string why) { why = why.Replace("Docking", Task); Release(); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); Log("end: " + why); ScreenMessages.PostScreenMessage(why, 6f); }
@@ -126,7 +126,7 @@ namespace StarshipRefuel
         float mended; public void Update()
         {
             if (Time.time - mended < 1 && Time.time >= mended) return; mended = Time.time; Prepare();
-            if (on) return; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } if (own < 0) { MendParked(w); return; }
+            if (on) return; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } Relight(w, ports); if (own < 0) { MendParked(w); return; }
             foreach (var r in w.FindPartModulesImplementing<ModuleRCS>()) { r.thrustPercentage = own; r.enablePitch = r.enableYaw = r.enableRoll = true; } Log("thrusters put back to " + own.ToString("F0") + " % after loading");
         }
 
@@ -199,7 +199,7 @@ namespace StarshipRefuel
         {   // the most efficient engines that can still burn
             main.Clear(); double isp = 0; string kind = ""; var all = v.FindPartModulesImplementing<ModuleEngines>(); foreach (var e in all) { double i = e.atmosphereCurve.Evaluate(0); if (!e.flameout && e.isEnabled && e.maxThrust > 0 && i > isp) { isp = i; kind = e.part.partInfo.name; } }
             thrust = 0; foreach (var e in all) if (e.part.partInfo.name == kind && Math.Abs(e.atmosphereCurve.Evaluate(0) - isp) < .1) { main.Add(e); thrust += e.maxThrust * e.thrustPercentage / 100; } if (isp > 0) exhaust = isp * 9.80665;
-            foreach (var e in all) if (main.Contains(e)) { if (!e.EngineIgnited) e.Activate(); } else if (e.EngineIgnited) e.Shutdown();
+            Remember(all); foreach (var e in all) if (main.Contains(e)) { if (!e.EngineIgnited) e.Activate(); } else if (e.EngineIgnited) e.Shutdown();
         }
         void Quiet() { foreach (var e in main) if (e != null && e.EngineIgnited) e.Shutdown(); }
         Vector3d Nose() { Vector3 d = Vector3.zero; foreach (var e in main) if (e != null) foreach (var t in e.thrustTransforms) d -= t.forward; return d.sqrMagnitude > 0 ? (Vector3d)d.normalized : (Vector3d)v.ReferenceTransform.up; }
