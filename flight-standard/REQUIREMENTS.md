@@ -2,7 +2,7 @@
 
 Each requirement has a number, where it comes from, how it is checked, and what is known today. `trace.py` fails if a requirement marked "test" has no test, or a test names no requirement.
 
-- **test**: `src/Tests.cs`. **flights**: the simulated flights in `starship-mod/src/autopilot/Sim.cs`. **reading**: someone read the code. **flown**: seen in KSP's own log.
+- **test**: `src/Tests.cs`, `src/Systems.cs` and `src/Way.cs`. **flights**: the simulated flights in `starship-mod/src/autopilot/Sim.cs`. **reading**: someone read the code. **flown**: seen in KSP's own log.
 - NASA letters are the items of [SWE-134](https://swehb.nasa.gov/display/SWEHBVC/SWE-134+-+Safety+Critical+Software+Design+Requirements), NASA's list for safety-critical software.
 
 | Number | Requirement | From | Checked by | State |
@@ -40,8 +40,23 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-34 | The Moon lander never turns faster than its reaction wheels alone can stop. | ours, a tumble in simulation | flights | met in simulation, not yet flown |
 | FS-35 | A Moon landing can be stopped at any moment, and the ship then flies back to an orbit clear of the highest ground. It is refused when the fuel isn't enough. | Apollo 11, P70 and P71 | flights | met in simulation, not yet flown |
 | FS-36 | The Moon lander lands and goes back to orbit with up to half the Raptors' push and 70 % of the landing engines' push missing without being told. | owner, Apollo 11 | flights | met in simulation, not yet flown |
+| FS-40 | After separation the flight computer looks ahead once a second with the ship's real mass, speed, flight path and push. On a normal climb it changes nothing, and it foresees the fuel left in orbit within 4 t. | owner | test | met in simulation, not yet flown |
+| FS-41 | If the planned orbit would not leave the fuel to land, it takes a lower one that does. If none does, it still goes to orbit and says that a tanker has to come first. | owner, after the Space Shuttle's abort to orbit | test | met in simulation, not yet flown |
+| FS-42 | If orbit is out of reach, it gets light enough by burning and dumping fuel, and lands on its engines at under 8 m/s. | owner, after the Shuttle's aborts | test | met in simulation for five failures that lost the ship before. With four or more of the six engines dead it is still lost. Not yet flown |
+| FS-43 | A place or speed that doesn't fit the ship's own motion is not used: it flies on its own reckoning for up to 1.5 s. A ship that really was moved is believed after 5 readings. | NASA g, i | test | met in simulation, not yet flown |
+| FS-44 | It knows the real push of its engines within 1 %, and notices a fuel leak. | NASA i | test | met in simulation, not yet flown |
+| FS-45 | The ship's place, speed and pointing error at the tower are worked out in the tower's own axes, with a rotation tensor. | owner | test | met |
+| FS-46 | How hard the ship is to turn comes from its whole inertia tensor, added up from every part and its fuel. | owner | test | met |
+| FS-47 | Expected and actual drag are compared all the way through the air, within 2 %. | owner | test | met in simulation, not yet flown |
+| FS-48 | Looking ahead runs on other processor cores and never holds the game up. The answers are used 0.5 s of flight after the question, so the flight is the same on any computer. A late or broken calculation leaves the last good plan flying. | owner | test | met in simulation, not yet flown |
+| FS-49 | Starship only comes to a tower with all landing engines working, trusted readings and no leak. Otherwise it lands on the bare ground beside the towers. | after SpaceX's rule for catching the booster | test | the decision is tested. Not yet flown |
+| FS-50 | Places and flight paths are also worked out in spherical coordinates (distance from the planet's centre, latitude, longitude, speed, path angle, heading). Changing there and back loses nothing, also at the poles, at the date line, in vertical flight and with the planet turning. | owner | test | met |
+| FS-51 | On the way home it first aims beside the tower, 250 m to the side, and at the tower itself only once the ship falls flat below 480 m/s. | owner | test, flights | met in simulation, not yet flown |
+| FS-52 | Once Fly home has chosen a pass over the tower, planning again does not skip it. | found in simulation, 2026-12-31 | test | met in simulation, not yet flown |
+| FS-53 | A Starship that comes in on the tower's own side stays above the tower's top until it is past it. | found in simulation, 2026-12-31 | flights | met in simulation, not yet flown |
+| FS-54 | An error inside the guidance itself is treated like a bad reading: the last good order is held for up to 0.5 s, then the engines are cut until it works again. It is logged and shown. Starship also flies on if the onboard checks fail. | NASA j, k, after NASA's Health and Safety app | test, reading | met in the tests, not yet flown |
 
-The numbers from FS-30 on are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`).
+The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
 
 ## The guard
 

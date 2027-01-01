@@ -1,0 +1,35 @@
+{
+ "v3-earth": {
+  "world": "earth",
+  "v4": false,
+  "cargo_t": 0,
+  "orbit_km": 200,
+  "separation_s": 132.3,
+  "engines_off_s": 456.1,
+  "fuel_left_t": 188.8,
+  "booster_caught": true,
+  "ship_caught": true
+ },
+ "v3-kerbin": {
+  "world": "kerbin",
+  "v4": false,
+  "cargo_t": 0,
+  "orbit_km": 100,
+  "separation_s": 75.5,
+  "engines_off_s": 261.1,
+  "fuel_left_t": 226.5,
+  "booster_caught": true,
+  "ship_caught": true
+ },
+ "v4-earth": {
+  "world": "earth",
+  "v4": true,
+  "cargo_t": 0,
+  "orbit_km": 200,
+  "separation_s": 127.5,
+  "engines_off_s": 436.9,
+  "fuel_left_t": 281.7,
+  "booster_caught": true,
+  "ship_caught": true
+ }
+}

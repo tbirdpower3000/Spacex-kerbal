@@ -54,6 +54,20 @@ namespace StarshipAutopilot
             padAlt = r.Mag - w.radius;
         }
 
+        /// A copy to fly ahead with; this one stays as it is.
+        public Climb Copy()
+        {
+            return (Climb)MemberwiseClone();
+        }
+
+        /// For flying ahead: a plane fixed among the stars moves back over the ground while the planet turns.
+        public void Drift(double seconds)
+        {
+            double turn = w.spin.Mag * seconds;
+            if (follows && turn > 0)
+                normal = Home.Turn(normal, w.spin.Unit, -turn);
+        }
+
         bool follows; // a plane was given
         const double ClearSpeed = 45; // m/s the ship gains over the booster before it does anything else
         bool joined; // the booster was attached at the last step, or the ship isn't clear of it yet
