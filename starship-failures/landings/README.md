@@ -2,7 +2,7 @@
 
 On real Starship flights some of Super Heavy's 13 landing engines have failed to light. This test asks KSP whether lighting them earlier helps. The normal landing burn counts on all 13. The higher one, a switch in the booster's menu from autopilot build hud-29 on, counts on 9 and starts about twice as high.
 
-**State, 2027-01-01:** predicted, not flown. hud-29 isn't in this repository yet.
+**State, 2027-01-01:** predicted, not flown. hud-29 isn't in this repository yet. The prediction holds for hud-29, hud-30, and hud-31 with "Tower: straight in": all 1,200 simulated landings, flown again with hud-31, came out identical.
 
 ## Prediction
 
@@ -37,7 +37,7 @@ With wind and sensor errors, as in reality, 200 landings each gave with the norm
 Two launches in the real-Earth game, each giving 9 landings.
 
 1. In the assembly building, load the V3 stack. Right-click Super Heavy's engines and set "Landing burn" to Normal (first launch) or Higher (second).
-2. Launch from Starbase with Starship on autopilot. At separation press "Ride Super Heavy".
+2. Launch from Starbase with Starship on autopilot. At separation press "Ride Super Heavy". From build hud-31 on, set the switch on the HUD to "Tower: straight in" before the landing burn and leave it there: the prediction is for that way. With "beside first" the booster often lands on the ground on purpose when engines are dead, which is another test.
 3. On the way down, when it is 30 to 35 km up and the HUD says "Falling, steering with the grid fins", press F5. Not earlier: loaded above the air, the autopilot would start its burn back again.
 4. Fly the landing, all engines working. Hold F9 to load again, 3 landings in all.
 5. Load again, press Esc to pause, open the failure window (flame with a red bar), switch it on, and set "Won't light for landing" to 3. Go on. Repeat for 3 landings, then 3 more with 5. Set the number again after every load.
