@@ -146,9 +146,9 @@ def add(folder, note=""):
     folder = pathlib.Path(folder)
     B = table(folder / "builds.csv")
     known = builds()
+    conditions.L = L
     names = {}
     n = add_flights(folder, B, known, note, names), add_landings(folder, B, known)
-    conditions.L = L
     conditions.fill(names, known)
     return n
 
