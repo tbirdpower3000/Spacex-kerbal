@@ -73,4 +73,18 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
   - Super Heavy still aims at the tower from its boostback burn on. Only Starship's way home is in stages.
   - Several cores do not raise the frame rate: the autopilots took under 1 ms of most steps before.
   - The files that talk to KSP were split. Simulated only, not flown yet.
+- Build 25, a lower path home for Super Heavy:
+  - After a steep climb, the normal case, the boostback burn points slightly down instead of slightly up. V3 on the real Earth then turns at 90 km instead of 116 km, as on Flight 16, and falls at 1,227 m/s at most instead of 1,356. In our simulator that is 26 % less peak heating, and Starship loses at most 3 t of fuel.
+  - After a flat climb it still points up. Pointing down there used up the fuel or never got home.
+  - The owner chose to leave the moment of release as it was. Letting go 4 or 7 s earlier would lower the air's push by 11 or 21 %, and cost Starship about 12 or 21 t.
+  - Simulated only, not flown yet.
+- Build 26, after a Starship V4 came home from orbit to 9 m of its aim on the real Earth, hovered over two minutes at the tower and was lost there. It holds build 25 too:
+  - It waits above the arms with its whole tail clear of them. Build 22 waited at V3's height, where V4's tail, 18 m longer, already hung between the arms and hit them.
+  - Starship now also steers the point that the swivelling engines don't shove (`pivot`), as the booster does. Before, V4 swung by up to 19 degrees in flight and 18 in our simulator. Now it is under 1 degree over the arms.
+  - If the arms haven't taken it after 9 s, or it can't settle above them for 60 s, it goes out between them and lands on the ground 80 m in front of the tower. That costs about 23 s of hovering. With too little fuel for that it stays.
+  - Touching an arm high up no longer counts as a landing, so the engines stay on, and the arms go on looking for the ship.
+  - Landing burns of both ships run at normal time speed. The lost flight ran at four times the speed, in steps four times as long.
+  - The height above the ground is counted from the ship's foot. KSP gives it from the nose part, so it was 20 to 30 m too much, and a landing on the ground would have been too fast.
+  - Super Heavy's landing burn is shorter: it uses the engines' push more fully.
+  - `flight-standard/src/Hover.cs` flies the last 700 m with the real steering law and solid arms: V3 and V4, normal and fast physics. Simulated only, not flown yet.
 - Not yet proven in KSP: the hud-11 landing burn, Starship's catch, Starship's soft landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.

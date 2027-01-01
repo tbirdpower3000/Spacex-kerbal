@@ -10,8 +10,8 @@ namespace StarshipRefuel
         public static string Detail { get { try { return me == null ? "" : me.More(); } catch (Exception e) { Watcher.Oops(e); return ""; } } }
         /// Universal time of the best launch, NaN when there is none.
         public static double Launch { get { return me == null || !me.Shown ? double.NaN : me.at; } }
-        /// Warps to 30 s before the window.
-        public static void Skip() { if (me != null && me.Shown && me.at > Planetarium.GetUniversalTime() + 45) TimeWarp.fetch.WarpTo(me.at - 30); }
+        /// Warps to 45 s before the window, as every skipped wait does.
+        public static void Skip() { if (me != null && me.Shown && me.at > Planetarium.GetUniversalTime() + 60) TimeWarp.fetch.WarpTo(me.at - 45); }
         /// The plane to climb in: x, y, z at right angles to it, in the game's axes at this moment. Null when no window is being used.
         public static double[] Plane() { try { return me == null ? null : me.Normal(); } catch (Exception e) { Watcher.Oops(e); return null; } }
     }

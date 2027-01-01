@@ -177,6 +177,19 @@ namespace StarshipAutopilot
             if (pilot.on && v.packed && BurnSoon(pilot.order) && TimeWarp.CurrentRateIndex > 0)
                 TimeWarp.SetRate(0, false); // out of time warp in time for the next burn
             Warp(v);
+            Slow(v);
+        }
+        /// Landing burns run at normal speed. KSP's fast physics takes steps up to four times as long, too coarse to steer a
+        /// ship between a tower's arms.
+        void Slow(Vessel v)
+        {
+            if (v.packed || TimeWarp.WarpMode != TimeWarp.Modes.LOW || TimeWarp.CurrentRateIndex == 0)
+                return;
+            if (!(pilot != null && pilot.Landing) && !(BoosterNear && b.Landing))
+                return;
+            TimeWarp.SetRate(0, true);
+            ScreenMessages.PostScreenMessage("Normal time speed for the landing", 4);
+            U.Log("time speed back to normal for the landing");
         }
         static bool BurnSoon(ShipOrder o)
         {

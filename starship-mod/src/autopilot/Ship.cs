@@ -49,6 +49,8 @@ namespace StarshipAutopilot
         public double low6; // and of six, kN
         public double sets; // how many times the three's fuel all of them burn: 2 with three vacuum engines, 3 with V4's six; 0 counts as 2
         public double size; // how much longer the ship is than V3, for the air's push on it: 1.34 for V4; 0 counts as 1
+        public double pivot; // turning inertia / (mass * distance from the centre of mass to the engines), m
+        public double hang; // how far its foot hangs below the place where a tower's arms hold it, m; 0 counts as V3's 42
         public bool booster; // Super Heavy is still attached
         public bool ground; // standing on something
         public double time; // game time, s
@@ -339,6 +341,7 @@ namespace StarshipAutopilot
                     Land(s, o, g, true);
                 return o;
             }
+            Turning(s);
             PrepareReturn(s, g);
             climb.Ends(s.r, s.v, out o.low, out o.high);
             // clear of the air, and the last burn finished: at 97 % KSP still called it sub-orbital
@@ -358,6 +361,20 @@ namespace StarshipAutopilot
             else
                 Rise(s, o);
             return o;
+        }
+
+        V3 turn; // how the nose's direction changes, 1/s
+        V3 noseOld;
+        double noseAt = -1; // when that was, s of game time
+
+        void Turning(Flight s)
+        {
+            double dt = s.time - noseAt;
+            if (dt <= 0)
+                return; // asked twice in the same moment
+            turn = dt < .5 ? (s.nose - noseOld) / dt : new V3(0, 0, 0);
+            noseOld = s.nose;
+            noseAt = s.time;
         }
 
         /// On the way back to Starbase, Home.cs decides until the braking burn is done. True if it gave the order.
@@ -600,6 +617,13 @@ namespace StarshipAutopilot
                 BellyFirst(s, o, f.up);
         }
 
+        /// Is it down? KSP says "landed" as soon as anything touches anything, also a flap against a tower's arm high up in
+        /// the air, and shutting the engines down there is a crash. So it has to be low, or still with its engines off.
+        public static bool Down(bool touching, double height, double speed, double throttle)
+        {
+            return touching && (height < 8 || speed < .5 && throttle < .01);
+        }
+
         /// Gravity on the ground, m/s2: the engines are chosen for the landing, not for where the ship is now.
         double Surface
         {
@@ -678,7 +702,9 @@ namespace StarshipAutopilot
         /// The flip and the landing burn: lean against the drift, and slow down on a steady line.
         void TailFirst(Flight s, ShipOrder o, Descent f)
         {
-            V3 spot = f.there ? ret.goal : f.up;
+            if (f.there)
+                ret.Tick(s.time);
+            V3 spot = f.there ? ret.Toward(ret.goal, s) : f.up;
             double H = Math.Max(0, s.height - (f.arm ? .3 : 2)),
                 ay = f.arm ? SlowIntoArms(s, o, f, H, spot) : SlowToGround(s, f, H);
             o.engines = f.n;
@@ -701,6 +727,8 @@ namespace StarshipAutopilot
                 slow = burn.Push(s.v.Mag, f.h);
             if (f.there && H < 90 && ret.Early(s))
                 want = Math.Min(want, H > 25 ? Math.Sqrt(2 * 3 * (H - 25)) : (H - 25) * .3);
+            if (f.there && ret.Level(s))
+                return f.g - 1.2 * f.vy; // stay level
             return f.g + (H > 1 && want > 1 ? .95 * slow : 0) + 1.2 * (-f.vy - want);
         }
 
@@ -708,24 +736,51 @@ namespace StarshipAutopilot
         // the middle and reaches 91 m above the foot's resting place
         const double TowerSide = 8, // m from the middle, towards the tower
             OverTop = 110; // m above the foot's resting place, the height it waits at
+        const double V3Hang = 42; // from the arms' hold down to V3's foot, m. The heights here are V3's
+
+        /// How much further this ship's tail hangs below the arms' hold than V3's. It waits that much higher: at V3's
+        /// heights the tail of a V4 would already be between the arms.
+        static double Longer(Flight s)
+        {
+            return s.hang > 0 ? s.hang - V3Hang : 0;
+        }
 
         /// The same for a tower's arms: slower, from a little way off the tower, and over the middle before the foot
         /// goes between them. Then down to rest where they close.
         double SlowIntoArms(Flight s, ShipOrder o, Descent f, double H, V3 spot)
         {
-            ret.goal = spot + ret.away * (8 * Math.Max(0, Math.Min(1, (H - 60) / 70)));
-            double want = H > 50 ? burn.Want(H) : Math.Sqrt(1.6 * H) + .05;
-            if (H > 35 && H < 100 && ret.Early(s))
-                want = Math.Min(want, (H - 50) * .4);
+            double more = Longer(s),
+                clear = H - more; // for its tail to clear the arms, what the same height is to a V3
+            ret.goal = spot + ret.away * (8 * Math.Max(0, Math.Min(1, (clear - 60) / 70)));
+            double want = H > 50 ? burn.Want(H) : Math.Sqrt(1.6 * H) + .05,
+                slowing =
+                    H > 50 && want > 5 ? .9 * burn.Push(s.v.Mag, f.h)
+                    : H > .5 && want > .5 ? .8
+                    : 0;
+            if (clear > 35 && clear < 100 && ret.Early(s))
+                Hold(ref want, ref slowing, (clear - 50) * .4, .4 * -f.vy);
+            if (H < 3)
+                ret.Hang(s);
             if (V3.Dot((s.r - spot).Off(f.up), ret.away) < -TowerSide)
-                want = Math.Min(want, H > OverTop ? Math.Sqrt(2 * 5 * (H - OverTop)) : (H - OverTop) * .4);
-            double slowing =
-                H > 50 && want > 5 ? .9 * burn.Push(s.v.Mag, f.h)
-                : H > .5 && want > .5 ? .8
-                : 0;
+            {
+                double over = clear - OverTop;
+                if (over > 0)
+                    want = Math.Min(want, Math.Sqrt(2 * 5 * over));
+                else
+                    Hold(ref want, ref slowing, over * .4, .4 * -f.vy);
+            }
             if (f.upright > .95 && H < 600)
                 o.belly = ret.away * (V3.Dot(s.belly, ret.away) < 0 ? -1 : 1); // flaps out to the sides, over the arms
             return f.g + 1.2 * (-f.vy - want) + slowing;
+        }
+
+        /// Waiting at a height: no faster than "most" towards it. The push that slows the fall goes with that speed too.
+        static void Hold(ref double want, ref double slowing, double most, double push)
+        {
+            if (want <= most)
+                return;
+            want = most;
+            slowing = Math.Max(0, Math.Min(slowing, push));
         }
 
         /// Fast: look where the burn would end with the engines straight against the motion, and lean from there. In
@@ -738,12 +793,14 @@ namespace StarshipAutopilot
                 q = w.top > 0 && f.h < w.top ? .5 * w.air(Math.Max(0, f.h)).rho * sp * sp / 1000 : 0,
                 power = Math.Max(.3, Math.Min(1, ay * s.mass / f.F)) * f.F,
                 wins = power - 640 * s.Size * q;
-            V3 e = (ret.goal - s.r).Off(f.up) - burn.Carry(f.up, H, s.v.Off(f.up), -f.vy, s.mass, s.nose, out T);
+            V3 high = s.nose.Off(f.up) * s.pivot, // the steered point, see LeanToSpot
+                v = s.v + turn.Off(f.up) * s.pivot,
+                e = (ret.goal - s.r - high).Off(f.up) - burn.Carry(f.up, H, v.Off(f.up), -f.vy, s.mass, s.nose, out T);
             ret.way = Way.Land;
             ret.goal = spot;
             ret.miss = e.Mag;
             T = Math.Max(8, T);
-            V3 d = s.v.Unit,
+            V3 d = v.Unit,
                 a = (e * (12 / (T * T))).Off(d),
                 back = -d;
             double lean = Math.Abs(wins) < .3 * power ? 0 : Math.Max(-.3, Math.Min(.3, a.Mag * s.mass / wins));
@@ -759,8 +816,10 @@ namespace StarshipAutopilot
             if (f.there)
             {
                 ret.way = Way.Land;
+                // swinging the engines to turn also shoves the ship sideways, the wrong way. The point "pivot" metres above
+                // the centre of mass doesn't feel that, so steer that point instead
                 if (H > 3 || f.arm)
-                    push = ret.Settle(s.r, s.v);
+                    push = ret.Settle(s.r, s.v, s.nose.Off(f.up) * s.pivot, turn.Off(f.up) * s.pivot);
                 ret.goal = spot;
                 ret.Reach(s, f.g, burn.ve);
             }

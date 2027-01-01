@@ -19,19 +19,19 @@ Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep th
 
 ## What the autopilot survives, in our simulator
 
-Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is build hud-19 and later, last run again with hud-22, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
+Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is build hud-19 and later, last run again with hud-26, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
 
 | Failures tried | Before | Now |
 |---|---|---|
 | Starship's return: 22 failures, both worlds, light and heavy (88 flights) | 80 survive | 82 |
-| Super Heavy's return: 11 failures, both worlds (22 flights) | 4 survive | 20 |
+| Super Heavy's return: 11 failures, both worlds (22 flights) | 4 survive | 21 |
 | Climb to orbit: 7 failures, both worlds (14 flights) | 12 survive | 12 |
 
 - **One dead engine on Starship:** always caught. With a center engine dead it often hovers a meter or two off center.
 - **Two of three center engines dead, in the landing burn or before the flip:** caught, except heavy (209 t of fuel) on Kerbin.
-- **Jammed flaps:** a front flap, or a rear flap stuck open or where it was, is always caught. A rear flap stuck folded is the bad one: 4 of 8 flights were lost, two of them against the tower. Such a ship also turns far off its heat shield, and we don't simulate the heat of that.
+- **Jammed flaps:** caught, except when a heavy ship (209 t of fuel) has a rear flap stuck folded (3 of 4 flights lost) or, on the real Earth, a front flap stuck open from entry (1 lost). A ship with a rear flap stuck folded also turns far off its heat shield, and we don't simulate the heat of that.
 - **Super Heavy, one or two of the three center engines dead:** always caught. On Kerbin little fuel is left when they die at separation, 2 t in the worst flight. Before, one dead center engine lost it in 6 of 8 flights.
-- **Super Heavy, ring of ten:** one dead, or three dead from separation, is caught. Three dying at the landing burn is not: it comes down below the arms.
+- **Super Heavy, ring of ten:** one dead, or three dead from separation, is caught. Three dying at the landing burn is caught on the real Earth, but not on Kerbin, where it comes down below the arms.
 - **Climb:** Kerbin reaches orbit even with 6 of 33 engines out from T+20 s. On the real Earth, 1 out is fine, and 3 or 6 out is not, with 20 t of cargo.
 
 These results rest on our own model of the ship (`ShipBody.cs`: a stiff body, six separate engines, four flaps). Weights and thrust are the mod's. The air's push on the flaps is estimated.

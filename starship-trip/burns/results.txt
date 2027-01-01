@@ -1,0 +1,84 @@
+
+Earth, V3 ship full: instant 3123.1 m/s, push 9.27 m/s2, 225 s, 15 deg of orbit, half speed after 137 s, robbins 9.1
+  best steering+start: +4.40 m/s, start 0.571 of burn before, ok True 2e-11
+  start at node  fixed nose: +   84.1 m/s, nose   -6.0 deg, low pt -38 km   | untouched: top 280313 km of 384400, turned 3.5 deg
+  half time      fixed nose: +   10.2 m/s, nose   -0.8 deg, low pt -1 km   | untouched: top 349039 km of 384400, turned 0.4 deg
+  half speed     fixed nose: +    9.2 m/s, nose    0.4 deg, low pt -0 km   | untouched: top 350037 km of 384400, turned -0.2 deg
+  end at node    fixed nose: +   48.6 m/s, nose    4.4 deg, low pt -20 km   | untouched: top 307149 km of 384400, turned -2.7 deg
+  best fixed start: (np.float64(8.99264489598363), np.float64(0.5800000000000003))
+  1 passes along flight: +4.8 m/s, waits 0.0 h
+  2 passes along flight: +1.3 m/s, waits 3.6 h
+  3 passes along flight: +0.6 m/s, waits 8.5 h
+  4 passes along flight: +0.3 m/s, waits 14.5 h
+
+Earth, half engines: instant 3123.1 m/s, push 4.63 m/s2, 450 s, 30 deg of orbit, half speed after 273 s, robbins 36.3
+  best steering+start: +17.44 m/s, start 0.569 of burn before, ok True 6e-10
+  start at node  fixed nose: +  341.2 m/s, nose  -10.6 deg, low pt -171 km   | untouched: top 156096 km of 384400, turned 6.7 deg
+  half time      fixed nose: +   41.0 m/s, nose   -1.5 deg, low pt -3 km   | untouched: top 274524 km of 384400, turned 0.9 deg
+  half speed     fixed nose: +   37.0 m/s, nose    0.6 deg, low pt -1 km   | untouched: top 276690 km of 384400, turned -0.4 deg
+  end at node    fixed nose: +  172.7 m/s, nose    7.5 deg, low pt -75 km   | untouched: top 192362 km of 384400, turned -5.1 deg
+  best fixed start: (np.float64(36.13547083220374), np.float64(0.5800000000000003))
+  1 passes along flight: +19.1 m/s, waits 0.0 h
+  2 passes along flight: +5.0 m/s, waits 3.6 h
+  3 passes along flight: +2.2 m/s, waits 8.5 h
+  4 passes along flight: +1.3 m/s, waits 14.5 h
+
+Earth, one vacuum engine: instant 3123.1 m/s, push 1.58 m/s2, 1339 s, 90 deg of orbit, half speed after 808 s, robbins 321.7
+  best steering+start: +142.96 m/s, start 0.551 of burn before, ok True 8e-11
+  start at node  fixed nose: + 2457.5 m/s, nose   -2.4 deg, low pt -2357 km   | untouched: top 31222 km of 384400, turned 10.6 deg
+  half time      fixed nose: +  395.5 m/s, nose   -3.9 deg, low pt -113 km   | untouched: top 91241 km of 384400, turned 1.9 deg
+  half speed     fixed nose: +  344.4 m/s, nose   -0.8 deg, low pt -69 km   | untouched: top 90980 km of 384400, turned -0.6 deg
+  end at node    fixed nose: +  782.1 m/s, nose    5.1 deg, low pt -536 km   | untouched: top 42418 km of 384400, turned -7.9 deg
+  best fixed start: (np.float64(344.31569003940194), np.float64(0.6000000000000003))
+  1 passes along flight: +153.6 m/s, waits 0.0 h
+  2 passes along flight: +42.8 m/s, waits 3.5 h
+  3 passes along flight: +19.5 m/s, waits 8.5 h
+  4 passes along flight: +11.1 m/s, waits 14.4 h
+
+Mun, V3 ship full: instant 841.6 m/s, push 14.04 m/s2, 53 s, 10 deg of orbit, half speed after 28 s, robbins 1.0
+  best steering+start: +0.48 m/s, start 0.521 of burn before, ok True 2e-11
+  start at node  fixed nose: +    8.2 m/s, nose   -3.7 deg, low pt -1 km   | untouched: top 11538 km of 12000, turned 2.1 deg
+  half time      fixed nose: +    1.0 m/s, nose   -0.1 deg, low pt -0 km   | untouched: top 11858 km of 12000, turned 0.1 deg
+  half speed     fixed nose: +    1.0 m/s, nose    0.1 deg, low pt -0 km   | untouched: top 11859 km of 12000, turned -0.0 deg
+  end at node    fixed nose: +    6.9 m/s, nose    3.3 deg, low pt -1 km   | untouched: top 11586 km of 12000, turned -2.0 deg
+  best fixed start: (np.float64(1.0154496889648499), np.float64(0.5200000000000002))
+  1 passes along flight: +0.5 m/s, waits 0.0 h
+  2 passes along flight: +0.1 m/s, waits 1.2 h
+  3 passes along flight: +0.1 m/s, waits 2.7 h
+  4 passes along flight: +0.0 m/s, waits 4.5 h
+
+Mun, half engines: instant 841.6 m/s, push 7.02 m/s2, 106 s, 19 deg of orbit, half speed after 56 s, robbins 4.1
+  best steering+start: +1.92 m/s, start 0.520 of burn before, ok True 7e-10
+  start at node  fixed nose: +   33.4 m/s, nose   -7.0 deg, low pt -6 km   | untouched: top 10355 km of 12000, turned 4.2 deg
+  half time      fixed nose: +    4.1 m/s, nose   -0.3 deg, low pt -0 km   | untouched: top 11456 km of 12000, turned 0.2 deg
+  half speed     fixed nose: +    4.1 m/s, nose    0.1 deg, low pt -0 km   | untouched: top 11457 km of 12000, turned -0.1 deg
+  end at node    fixed nose: +   26.1 m/s, nose    6.1 deg, low pt -4 km   | untouched: top 10501 km of 12000, turned -3.8 deg
+  best fixed start: (np.float64(4.077428832525129), np.float64(0.5200000000000002))
+  1 passes along flight: +2.1 m/s, waits 0.0 h
+  2 passes along flight: +0.5 m/s, waits 1.2 h
+  3 passes along flight: +0.2 m/s, waits 2.7 h
+  4 passes along flight: +0.1 m/s, waits 4.5 h
+
+Mun, one vacuum engine: instant 841.6 m/s, push 2.40 m/s2, 312 s, 57 deg of orbit, half speed after 165 s, robbins 35.1
+  best steering+start: +16.08 m/s, start 0.511 of burn before, ok True 6e-10
+  start at node  fixed nose: +  301.9 m/s, nose  -11.7 deg, low pt -75 km   | untouched: top 5270 km of 12000, turned 9.9 deg
+  half time      fixed nose: +   37.5 m/s, nose   -1.2 deg, low pt -1 km   | untouched: top 8613 km of 12000, turned 0.3 deg
+  half speed     fixed nose: +   36.8 m/s, nose   -0.2 deg, low pt -1 km   | untouched: top 8605 km of 12000, turned -0.3 deg
+  end at node    fixed nose: +  145.6 m/s, nose    9.3 deg, low pt -28 km   | untouched: top 5448 km of 12000, turned -9.1 deg
+  best fixed start: (np.float64(36.84227287283363), np.float64(0.5400000000000003))
+  1 passes along flight: +17.3 m/s, waits 0.0 h
+  2 passes along flight: +4.4 m/s, waits 1.2 h
+  3 passes along flight: +2.0 m/s, waits 2.7 h
+  4 passes along flight: +1.1 m/s, waits 4.5 h
+
+Mun, nuclear-class 0.1 g: instant 841.6 m/s, push 1.00 m/s2, 798 s, 147 deg of orbit, half speed after 410 s, robbins 229.9
+  best steering+start: +90.47 m/s, start 0.460 of burn before, ok True 3e-11
+  start at node  fixed nose: + 1172.5 m/s, nose   28.3 deg, low pt -641 km   | untouched: top 1754 km of 12000, turned 1.9 deg
+  half time      fixed nose: +  391.9 m/s, nose    0.8 deg, low pt -119 km   | untouched: top 3709 km of 12000, turned 0.2 deg
+  half speed     fixed nose: +  390.9 m/s, nose    0.7 deg, low pt -117 km   | untouched: top 3679 km of 12000, turned -0.0 deg
+  end at node    fixed nose: no answer   | untouched: top 1719 km of 12000, turned 3.3 deg
+  best fixed start: (np.float64(390.8031973666559), np.float64(0.5200000000000002))
+  1 passes along flight: +94.8 m/s, waits 0.0 h
+  2 passes along flight: +27.4 m/s, waits 1.2 h
+  3 passes along flight: +12.5 m/s, waits 2.7 h
+  4 passes along flight: +7.1 m/s, waits 4.5 h
