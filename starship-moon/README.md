@@ -23,19 +23,22 @@ Unofficial, fan-made, our own models. Based on what is published about SpaceX's 
 2. Press "Find a landing spot". It shows the slope, the time, the fuel it takes, and whether enough is left to climb back to orbit. To come down near a ship that already stands there, set that ship as your target first. Your orbit must pass over it.
 3. Press "Land there". It does the burns, lowers the legs and changes to the landing engines.
 4. "Skip the waits with time warp" is off until you turn it on. "Skip ahead" skips one wait.
-5. Any flight key, or "Stop", gives you the ship.
+5. "Abort: back to orbit", or KSP's abort key (Backspace), stops the landing and flies the ship back to a low orbit. The button shows the fuel that takes, with a fifth to spare, and is off when there isn't enough.
+6. Any flight key, or "Stop", gives you the ship.
 
-How it works: `Planner.cs` picks the spot and flies the landing ahead, `Descent.cs` steers, `Landing.cs` connects them to KSP. The braking curve is Apollo's (Klumpp, "Apollo lunar descent guidance", 1974). SpaceX hasn't published its own, so every limit is ours.
+How it works: `Planner.cs` picks the spot and flies the landing ahead, `Descent.cs` steers, `Meter.cs` measures the engines' push, `Ascent.cs` flies back up after an abort, `BurnCheck.cs` compares push, fuel and specific impulse for the log, `Landing.cs` connects them to KSP. The braking curve is Apollo's (Klumpp, "Apollo lunar descent guidance", 1974). SpaceX hasn't published its own, so every limit is ours.
 
-Test flights without KSP, on made-up hills, with wrong push (7 % weak to 5 % strong), engines up to 0.8 s late, controls at 60 to 110 %, ground up to 8 m off, now and then an impossible reading, and in one flight of four a second in which the ground seems to be 3 m under the soles, 250 flights a batch:
+Test flights without KSP, on made-up hills, with wrong push (7 % weak to 5 % strong), engines up to 0.8 s late, controls at 60 to 110 %, ground up to 8 m off, now and then an impossible reading, and in one flight of four a second in which the ground seems to be 3 m under the soles, 100 flights a batch. In one of three, much of the engines' push is missing without the ship being told:
 
-| World | Flights | Landed | Refused | Lost | Worst touchdown |
+| World | Flights | Landed | Refused | Lost | Hardest landing |
 |---|---|---|---|---|---|
-| Mun | 1,000 | 1,000 | 0 | 0 | 1.2 m/s, 1.0 degrees, 19 m off |
-| Minmus | 1,000 | 1,000 | 0 | 0 | 1.1 m/s, 1.6 degrees, 4 m off |
-| The real Moon | 1,000 | 1,000 | 0 | 0 | 1.2 m/s, 1.0 degrees, 4 m off |
+| Mun | 1,000 | 998 | 0 | 2 | 2.4 m/s |
+| Minmus | 1,000 | 999 | 0 | 1 | 1.1 m/s |
+| The real Moon | 1,000 | 998 | 0 | 2 | 2.5 m/s |
 
-The build before this one (moon-4) lost 19 of the same 3,000 flights and refused 37. What changed:
+In the 5 that count as lost, the landing engines lost about two thirds of their push in the last 3 to 7 seconds and the ship touched down at 2.7 to 2.9 m/s, over the limit of 2.5 m/s. No other flight was lost.
+
+In an earlier batch of 3,000 flights without engine losses, build moon-4 lost 19 and refused 37, and moon-5 lost and refused none. What changed in moon-5:
 
 - A turn is never faster than the reaction wheels alone can stop. Before, a turn begun with the engines' swing could run on after they shut down.
 - Below 16 m, and near the spot, it only stands still. Before, it could still be sliding toward the spot when it touched down.
@@ -43,10 +46,16 @@ The build before this one (moon-4) lost 19 of the same 3,000 flights and refused
 - A height that jumps by more than 15 m and an eighth of the height is not believed for 2 seconds. This follows Apollo's lander, which tested its landing radar in the same way (50 feet and an eighth): `SERVICER.agc` in the [Luminary 099 listing](https://github.com/chrislgarry/Apollo-11), public domain. The idea is Apollo's, the code is ours.
 - "Too heavy" now goes by the weight after braking.
 
-Weak spot, not solved: if the engines push much less than the ship believes, it can still crash. With 33 % missing, 42 of 60 landed on the Mun and 10 of 60 on the real Moon. Apollo's lander measured its engine's push with its accelerometers; ours doesn't.
+The ship measures what its engines really push (`Meter.cs`), as Apollo's did with its accelerometers: it compares the speed gained with the push ordered and corrects the throttle. Landing engines too weak to stop the ship in the height left hand back to the Raptors. In one test flight of three, up to half the Raptors' push and 70 % of the landing engines' is missing without the ship being told.
+
+After each burn the log has one line with three figures that should agree: the push KSP reports, the push from the fuel burned times the specific impulse KSP reports (325 s for the landing engines, 330 and 355 s for the Raptors, tuned for play on Kerbin), and the share of full push from the speed gained.
 
 Not simulated: legs flexing or sliding on the ground, fuel sloshing, rocks, and KSP's own engine and steering behavior.
-Run them with `mcs -out:land.exe Descent.cs Planner.cs LandSim.cs && mono land.exe 100`.
+The ship never falls faster while braking than it can still stop from after turning upright. Before, a landing that came in more than about 8 km above its spot, as into a deep basin behind mountains, could be lost: another test in this project found that.
+
+Aborts, pressed at a random moment between the first burn and the ground, in the same simulator: 2,998 of 2,998 came back to an orbit clear of the highest ground. None ran out of fuel, and none that began above 300 m came closer than about 220 m to the ground. The order of events is from Apollo's abort programs (P70 and P71 in Luminary 099): full push at once, straight up near the ground, then over into orbit. The code and the limits are ours. Real burns only.
+
+Run them with `mcs -out:land.exe Descent.cs Meter.cs Ascent.cs Planner.cs LandSim.cs && mono land.exe 100`.
 
 ## The trip in numbers
 `out/mission.json`, from `src/mission.py`. Fuel left after each step, starting with full tanks (450 t) in a 100 km orbit of Kerbin, no cargo:

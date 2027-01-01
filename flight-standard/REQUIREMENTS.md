@@ -38,6 +38,8 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-32 | In the Moon landing, a reading that cannot be true holds the last good order and stops time warp. Above the last kilometre the engines are cut after 0.5 s; below it they never are. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
 | FS-33 | In the Moon landing, a height that jumps by more than 15 m and an eighth of the height is not used for up to 2 s. The height is carried on from the speed instead. | Apollo 11, Luminary 099 | flights | met in simulation, not yet flown |
 | FS-34 | The Moon lander never turns faster than its reaction wheels alone can stop. | ours, a tumble in simulation | flights | met in simulation, not yet flown |
+| FS-35 | A Moon landing can be stopped at any moment, and the ship then flies back to an orbit clear of the highest ground. It is refused when the fuel isn't enough. | Apollo 11, P70 and P71 | flights | met in simulation, not yet flown |
+| FS-36 | The Moon lander lands and goes back to orbit with up to half the Raptors' push and 70 % of the landing engines' push missing without being told. | owner, Apollo 11 | flights | met in simulation, not yet flown |
 | FS-40 | After separation the flight computer looks ahead once a second with the ship's real mass, speed, flight path and push. On a normal climb it changes nothing, and it foresees the fuel left in orbit within 4 t. | owner | test | met in simulation, not yet flown |
 | FS-41 | If the planned orbit would not leave the fuel to land, it takes a lower one that does. If none does, it still goes to orbit and says that a tanker has to come first. | owner, after the Space Shuttle's abort to orbit | test | met in simulation, not yet flown |
 | FS-42 | If orbit is out of reach, it gets light enough by burning and dumping fuel, and lands on its engines at under 8 m/s. | owner, after the Shuttle's aborts | test | met in simulation for five failures that lost the ship before. With four or more of the six engines dead it is still lost. Not yet flown |
@@ -54,7 +56,7 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-53 | A Starship that comes in on the tower's own side stays above the tower's top until it is past it. | found in simulation, 2026-12-31 | flights | met in simulation, not yet flown |
 | FS-54 | An error inside the guidance itself is treated like a bad reading: the last good order is held for up to 0.5 s, then the engines are cut until it works again. It is logged and shown. Starship also flies on if the onboard checks fail. | NASA j, k, after NASA's Health and Safety app | test, reading | met in the tests, not yet flown |
 
-The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
+The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
 
 ## The guard
 
