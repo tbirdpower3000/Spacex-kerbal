@@ -96,10 +96,12 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 NASA compared Perseverance's landing on Mars with 8,001 simulated ones and looked at what fell outside ([paper](https://ntrs.nasa.gov/citations/20210024480)). `ranges.py` does the same for our flights home from orbit, on a smaller scale.
 
 1. `python src/ranges.py predict <name>` flies `library/predictions/<name>/plan.json` 300 times in the autopilot's own simulator. It starts from the orbit in the saved game, with KSP's air as measured on earlier flights. Each flight draws its own drag, lift, engine push, fuel and waiting time.
-2. It keeps a 95 % range for 25 figures or so: speed at ten heights, distance to go, times, hardest air, fuel, the miss. `ranges.csv` has them, `flights.csv` has every simulated flight and `made.json` the time and the sources used. It refuses to run twice for one name.
+2. It keeps a 95 % range for 24 figures: speed at ten heights, distance to go, times, hardest air, fuel, the miss. `ranges.csv` has them, `flights.csv` has every simulated flight and `made.json` the time and the sources used. It refuses to run twice for one name.
 3. After the flight, `python src/ranges.py score <name> <flight id> <recording.csv> <landings.csv>` says which figures were inside, outside, or beyond every simulated flight, and adds them to `library/range_scores.csv`.
 
 What falls outside shows which part of the model to look at. With a good model about 1 figure in 20 is outside by chance, but the figures hang together, so one wrong input can push several out at once. The spreads in `plan.json` are our own judgement.
+
+First prediction: `v4-fly-home-hud-22`, saved 2027-01-01 00:47 UTC, before the flight. All 300 were caught, with 192 to 203 t of fuel left. It isn't flown yet. Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside on every figure, and the twelfth, with unusual drag and lift, on 13 of 24. V4's crash with the older autopilot is inside on only 8 of 22, and wrong from 60 km down.
 
 Limits: the simulator has no tower contact, no flaps that reach their stops, no heating and no wind. Only the way home from orbit is covered. Inside the range means the simulator matches KSP, not the real Starship.
 
