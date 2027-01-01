@@ -247,7 +247,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### Flight core and GMAT bridge: `flight-core`
 
 - The owner's ask **[owner]**: GMAT in the autopilot and the mission planning, the code to NASA's rules, in Rust, on threads of its own, and a bridge instead of rewriting GMAT. **Not in the game, and no autopilot uses it yet.**
-- The Rust library does two sums, coasting and Lambert's problem. Against the C# ones on 100,000 random orbits: at most 0.02 mm and 0.000000002 m/s apart. It is not faster than C#.
+- The Rust library does two sums, coasting and Lambert's problem. Against the C# ones on 100,000 random orbits: at most 0.3 mm and 0.000000007 m/s apart, on Linux and Windows. It is not faster than C#.
 - Every loop has a fixed limit and nothing calls itself (Power of Ten; loops as such are allowed). The build fails if the library could stop the game.
 - GMAT runs beside the game as its own program, off the game's thread. A missing, slow, crashed or wrong GMAT costs one answer, never the flight: our own sums check each burn first. 40 of 40 burns agree with ours within 0.000004 m/s. Tested outside the game.
 - GMAT plans orbits and burns, not landings.

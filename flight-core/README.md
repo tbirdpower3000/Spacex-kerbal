@@ -11,11 +11,11 @@ Unofficial fan project, not connected to NASA. "To NASA's rules" means we follow
 
 | Compared | Result |
 |---|---|
-| Coasting, Rust against C#, 100,000 random orbits around Kerbin, the Mun, the Earth and the Moon | at most 0.02 mm apart |
-| Paths, Rust against C#, the same orbits | at most 0.000000002 m/s apart, and both find the same ones. Both miss 2 of about 75,000 direct paths, where start and end are nearly the same place |
+| Coasting, Rust against C#, 100,000 random orbits around Kerbin, the Mun, the Earth and the Moon | at most 0.02 mm apart on Linux, 0.3 mm on Windows, whose own sine and the like differ a little. Rust brings its own |
+| Paths, Rust against C#, the same orbits | at most 0.000000002 m/s apart on Linux, 0.000000007 on Windows, and both find the same ones. Both miss 2 of about 75,000 direct paths, where start and end are nearly the same place |
 | Burns for a far place, Rust against GMAT, 20 at Kerbin and 20 at the Earth. GMAT started 1 % off | at most 0.000004 m/s apart |
 | Four threads at once | the same answers to the last bit |
-| Speed for 100,000 paths, on the Linux machine that ran the tests | C# 80 ms, **Rust 111 ms**. On four threads 21 and 31 ms |
+| Speed for 100,000 paths, on the Linux machine that ran the tests | C# 80 ms, **Rust 111 ms**. On four threads 21 and 31 ms. GitHub's Windows machine: 90 and 150 ms |
 
 The three measures of [MEASURES.md](../starship-measure/MEASURES.md), for the size of the burn, ours minus GMAT's, 20 burns each:
 
