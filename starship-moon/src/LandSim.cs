@@ -433,9 +433,23 @@ namespace StarshipMoon
             return ok ? 0 : 1;
         }
 
+        /// Landings that come in high, as into a deep basin behind mountains.
+        static int High(World w, int flights, int seed)
+        {
+            int lost = 0;
+            foreach (double over in new double[] { 5000, 9000 })
+            {
+                w.moon.over = over;
+                Console.Write("from " + over + " m higher, ");
+                lost += Series(w, flights, seed);
+            }
+            w.moon.over = 0;
+            return lost;
+        }
+
         static int All(World w, int flights, int seed)
         {
-            return Sums(w) + Asked(w) + Aborts(w, flights, seed + 1) + Series(w, flights, seed);
+            return Sums(w) + Asked(w) + High(w, Math.Max(3, flights / 10), seed + 2) + Aborts(w, flights, seed + 1) + Series(w, flights, seed);
         }
 
         static int Main(string[] a)

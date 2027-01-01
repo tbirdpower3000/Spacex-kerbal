@@ -49,6 +49,8 @@ The ship measures what its engines really push (`Meter.cs`), as Apollo's did wit
 After each burn the log has one line with three figures that should agree: the push KSP reports, the push from the fuel burned times the specific impulse KSP reports (325 s for the landing engines, 330 and 355 s for the Raptors, tuned for play on Kerbin), and the share of full push from the speed gained.
 
 Not simulated: legs flexing or sliding on the ground, fuel sloshing, rocks, and KSP's own engine and steering behavior.
+The ship never falls faster while braking than it can still stop from after turning upright. Before, a landing that came in more than about 8 km above its spot, as into a deep basin behind mountains, could be lost: another test in this project found that.
+
 Aborts, pressed at a random moment between the first burn and the ground, in the same simulator: 2,992 of 2,992 came back to an orbit clear of the highest ground. None ran out of fuel, and none that began above 300 m came closer than about 220 m to the ground. The order of events is from Apollo's abort programs (P70 and P71 in Luminary 099): full push at once, straight up near the ground, then over into orbit. The code and the limits are ours. Real burns only.
 
 Run them with `mcs -out:land.exe Descent.cs Meter.cs Ascent.cs Planner.cs LandSim.cs && mono land.exe 100`.

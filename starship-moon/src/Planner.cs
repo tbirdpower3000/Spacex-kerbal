@@ -50,7 +50,7 @@ namespace StarshipMoon
             this.ship = ship;
             this.wanted = wanted;
             this.lit = lit;
-            floor = Math.Max(1000, .001 * w.radius);
+            floor = Math.Max(1000, .001 * w.radius) + w.over;
             reach = Math.Max(600, .003 * w.radius);
             why = Refuse();
             done = why != "";

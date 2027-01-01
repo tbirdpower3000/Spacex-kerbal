@@ -90,6 +90,7 @@ namespace StarshipMoon
         public double radius; // m
         public V3 spin; // rad/s: ground at r moves at Cross(spin, r)
         public Func<V3, double> ground; // metres above the radius
+        public double over; // m more than needed to stay over the highest ground on the way down; only the test flights use it
         public double top; // no ground is higher than this, metres above the radius
 
         public double G(double r)
@@ -264,6 +265,7 @@ namespace StarshipMoon
         const double GateHigh = 1000; // m above the spot where braking should end
         const double GateDown = 15; // m/s down there
         const double GateSpeed = 6; // m/s along the ground there
+        const double Spared = 500; // m above the spot, kept over when working out the fastest fall
         const double GateShort = 100; // m before the spot
         const double Still = 16; // m under the soles where it stops steering for the spot and only stands still
         const double Hover = 20; // m under the soles where it waits: for the legs, or to get over the spot
@@ -429,6 +431,14 @@ namespace StarshipMoon
             return Math.Max(.5, 2 * (off - GateShort) / (along + GateSpeed));
         }
 
+        /// The fastest fall, m/s, that can still be stopped after the ship has turned from level to upright.
+        double Fastest(Ship s)
+        {
+            double brake = Steer.Limit(.6 * (Pull(w, s) - w.G(s.r.Mag)), .3, 5);
+            double turning = brake * (2 + 2.5 * Math.Sqrt(Math.PI / 2 / Math.Max(.005, s.quick)));
+            return Math.Sqrt(turning * turning + 2 * brake * Math.Max(0, high - Spared)) - turning;
+        }
+
         /// The push wanted now to be at the point above the spot, at the wanted speed, when the time is up.
         V3 Curve(Ship s)
         {
@@ -437,6 +447,7 @@ namespace StarshipMoon
             V3 side = flat.Off(ahead);
             double slow = (V3.Dot(flat, ahead) - GateSpeed) / t;
             double rise = 1.0 / 2 - 6 * (-GateDown - down) / t + 12 * (GateHigh - high) / (t * t) + Weight(s);
+            rise = Math.Max(rise, Weight(s) + .3 * (down - Fastest(s)));
             return ahead * -slow - side * (4 / t) + up * Steer.Limit(rise, .1, Pull(w, s));
         }
 
