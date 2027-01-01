@@ -6,6 +6,7 @@ A web page that plays three flights side by side: one of SpaceX's real Starship 
 - **Six KSP flights so far:** the three real-Earth flights of 31 December 2026 from launch to their crash (the refueled Starship, the tanker and the crewed V4), a Kerbin flight from launch to landing, an earlier Kerbin launch with a booster catch, and the first real-Earth launch, which stops 2 minutes 27 seconds in.
 - **Drag, expected and actual:** on the way home of the three real-Earth flights, how hard the air was to slow the ship by the autopilot's own drag table, against how hard it did. `starship-measure/src/drag.py` makes these figures from the game's recording and log, and explains them.
 - **New flights:** pick the files the recorder saved in `GameData/StarshipMeasure/PluginData/flights`. They stay in the browser. The recorder is in `starship-measure`.
+- **Flight 17, forecast:** in the list of real flights you can also pick our forecast of SpaceX's next flight, with its likely range shaded, launch only. It comes unchanged from `flight-forecast/flight17.json`.
 - **Scaled to the planet:** speed as a share of low-orbit speed over the ground (7,363 m/s on Earth, 2,041 m/s on Kerbin) and height as a share of 100 km and 70 km. This scaling is our own.
 
 ## Following a real flight live

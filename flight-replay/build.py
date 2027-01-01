@@ -63,6 +63,11 @@ for no, when, split, off, hit, booster, ship in [(15, "13 November 2026", 145, 4
     f = dict(id=f"flight{no}", kind="real", when=when, name=f"SpaceX Flight {no}", world="Earth", split=split, booster=real("booster", 0, hit, 1, no), ship=real("ship", 0, 610, 1, no), marks=[[split, "Hot staging"]]+([[off, "Ship engines off"]] if off else []), ends=dict(booster=[hit]+booster))
     if ship: f["ship"] += real("ship", 2100, 3972, 2, no); f["ends"]["ship"] = ship
     F.append(f)
+# the saved forecast of SpaceX's next flight: its middle as a track, its likely range as band rows [time, slow, fast, low, high]. Read only, it is never changed
+P = json.load(open(H.parent/"flight-forecast/flight17.json")); B, ms = P["bands"], lambda k: [round(x/3.6, 1) for x in k]; lo, mid, hi = B["speed_kmh"]; low, middle, high = B["height_km"]; Q = P["prediction"]
+up = [[t, v, round(h*1000), 0] for t, v, h in zip(B["t"], ms(mid), middle)]; split = Q["meco_t"]["middle"]
+F.append(dict(id="forecast17", kind="forecast", when="Made 1 January 2027, before the flight", name="SpaceX Flight 17, our forecast", world="Earth", split=split, booster=[r for r in up if r[0] <= split], ship=up, marks=[[split, "Separation"], [Q["seco_t"]["middle"], "Ship engines off"]], ends={},
+    band=[[t, a, b, round(c*1000), round(d*1000)] for t, a, b, c, d in zip(B["t"], ms(lo), ms(hi), low, high)]))
 # our simulator. Its way home is a run of its own, counted back from touchdown, so it gets a clock far from the launch's
 HOME = 100000
 for name, s in json.load(open(M/"library/simulated/flights.json")).items():
