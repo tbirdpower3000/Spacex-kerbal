@@ -45,6 +45,8 @@ The biggest gap is repeats on the real Earth: two more launches of the refuelabl
 
 `python src/library.py add <PluginData folder>` takes new flights in, with their conditions. Then run `python src/measures.py`.
 
+`python src/statspage.py <folder>` then makes the files behind the statistics web page; the page itself is `src/stats.html`.
+
 ## Results so far
 
 Miss is the root mean square difference in speed. Every real-Earth KSP figure rests on one flight: the three launches so far were three different ships, so there is no precision score yet. The first precision score is for the climb from Kerbin: three launches of the standard and refuelable Starship scatter by 2 km/h and 9 m after one minute, and 3 km/h and 19 m after 80 s (one standard deviation). Against the second of them the Kerbin simulator is 3.7 % off.
