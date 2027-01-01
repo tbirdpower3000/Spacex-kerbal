@@ -23,6 +23,10 @@ static class Check {
         NoteLines();
         Courses();
         Breakup();
+        Margins();
+        Engines();
+        Crew();
+        InWords();
         Flight16(a);
         Console.WriteLine(bad == 0 ? "ALL AS EXPECTED" : bad + " WRONG");
         return bad;
@@ -157,6 +161,72 @@ static class Check {
         Is("another craft ends the file", t.Ends(Guid.NewGuid(), 101) + " " + t.Ends(v, 101) + " " + t.Ends(v, 99), "True False True");
         t.Clear();
         Is("a reverted flight starts at once", t.Due(v, 50, 101, false).ToString(), "True");
+    }
+    // By hand: 380 s of exhaust is 3,726.5 m/s. 150 t with 10 t to spare: 3726.5 * ln(150/140) = 257.1 m/s. 10 t short: to end up 10 t
+    // heavier, 3726.5 * ln(160/150) = 240.5 m/s is missing.
+    static void Margins() {
+        var s = new Systems { need = 30, left = 40, weight = 150, exhaust = 380 * 9.80665 };
+        Near("fuel margin", s.Margin, 10, 1e-9);
+        Near("margin as speed", s.Speed, 257.1, .05);
+        s.left = 20;
+        Near("short, as speed", s.Speed, -240.5, .05);
+        s.need = double.NaN;
+        Is("no need known", double.IsNaN(s.Margin) + " " + double.IsNaN(s.Speed), "True True");
+        Is("no more fuel than ship", double.IsNaN(Systems.Change(3000, 100, 100)).ToString(), "True");
+    }
+    static Systems Six() {
+        var s = new Systems();
+        for (int i = 0; i < 6; i++)
+            s.engines.Add(new Engine { name = "Raptor " + (i + 1), push = i == 1 ? 0 : i == 4 ? 1600 : 2000, ought = i == 5 ? 0 : 2000 });
+        return s;
+    }
+    static void Engines() {
+        var s = Six();
+        Near("engines that should burn", s.On, 5, 0);
+        Near("dead or weak ones", s.Bad, 2, 0);
+        Near("push of what it should be", s.Push, 76, 1e-9);
+        Is("each engine", s.Each, "100 0 100 100 80 -");
+        Is("their names", s.Names.Split(';').Length + s.Names.Substring(0, 9), "6Raptor 1;");
+        Is("all off", double.IsNaN(new Systems().Push) + " " + new Systems().Each, "True ");
+        int cells = Systems.Head.Split(',').Length;
+        Near("as many cells as names", s.Row().Split(',').Length, cells, 0);
+        Is("nothing known leaves cells empty", new Systems().Row(), ",,,,0,0,,,,,,,,,0.0,0.0,,,,");
+    }
+    // 100 s at 2 g, 20 s at 3.5 g, 10 s at 4.5 g, back to 1 g, and one false reading of 30 g for a single step
+    static void Crew() {
+        var l = new Load();
+        for (int i = 0; i < 150 * 50; i++) {
+            double t = i / 50.0;
+            l.Step(t < 100 ? 2 : t < 120 ? 3.5 : t < 130 ? 4.5 : 1, .02);
+        }
+        Near("seconds over 3 g", l.above[0], 30, .2);
+        Near("seconds over 4 g", l.above[1], 10, .2);
+        Near("the most", l.most, 4.5, .01);
+        l = new Load();
+        l.Step(1, .02);
+        l.Step(30, .02);
+        Near("a false reading is flattened", l.most, 3.32, .01);
+        l.Step(5, 30);
+        Near("a jump in time doesn't count", l.now, 3.32, .01);
+    }
+    static void InWords() {
+        var s = Six();
+        s.need = 30;
+        s.left = 42.5;
+        s.weight = 150;
+        s.exhaust = 3726.5;
+        s.up = -850;
+        s.right = 40;
+        s.ahead = -12300;
+        Is("fuel", s.Fuel(), "Fuel: 13 t more than the way home needs (worth 324 m/s).");
+        Is("engines", s.Engines(), "Engines: 2 of 5 give less than they should, 76 % together.");
+        Is("path", s.Path(), "Path: 850 m below the plan, 40 m right, 12.3 km behind.");
+        s.booster = true;
+        s.left = 29;
+        Is("short", s.Fuel(), "Fuel: 1.0 t short for Super Heavy's way home (worth 25 m/s).");
+        s.miss = 12;
+        Is("coming down", s.Path(), "Path: will come down 12 m from its aim.");
+        Is("nothing known", new Systems().Fuel() + new Systems().Pointing(), "Fuel: no figure for the way home now.Nose: nothing to point at now.");
     }
     static void Flight16(string[] a) {
         if (a.Length > 0) {
