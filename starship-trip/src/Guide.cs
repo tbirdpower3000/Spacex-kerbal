@@ -53,11 +53,16 @@ namespace StarshipTrip
         const double Closing = 8; // m/s: from here on the path stays as it is
         const double Small = 2; // m/s: from here on the ship keeps its direction
         const double Again = 2; // s between looking ahead in a burn
+        const double Level = .02; // rad the orbit at home may be flatter than wanted
+        const double Tilting = 150; // m/s, the most a burn for that may take
+        const double Dear = 15; // m/s, the most for passing the moon at the planned side too
         const double Patience = .5; // s without good readings before the engines are cut
         static readonly double[] Checks = { .06, .5, .88 }; // parts of a leg where the course is looked at
 
         public readonly World w;
-        public readonly bool home;
+        public bool home; // from the planet's side: on a flyby it turns true once the moon is passed
+        public bool swing; // going past the moon without stopping, until it is passed
+        public double pass, passHeight; // s and m: when and how high it is lowest over the moon, on a flyby
         public Stage stage;
         public string why = ""; // it failed
         public Plan plan; // null when it took over a ship already on its way
@@ -87,6 +92,9 @@ namespace StarshipTrip
             this.w = w;
             this.plan = plan;
             home = plan.home;
+            swing = plan.swing;
+            pass = plan.pass;
+            passHeight = plan.passHeight;
             stage = Stage.Wait;
             next = plan.at;
             arrive = plan.arrive;
@@ -94,8 +102,9 @@ namespace StarshipTrip
         }
 
         /// A ship that is already on its way, or between its dips.
-        public Guide(World w, bool home, bool dips = false)
+        public Guide(World w, bool home, bool dips = false, bool swing = false)
         {
+            this.swing = swing && !home;
             this.w = w;
             this.home = home;
             stage = dips ? Stage.Dips : Stage.Coast;
@@ -109,7 +118,48 @@ namespace StarshipTrip
         /// The latest moment to meet the moon on this flight. Without a plan: as long as the slowest path there takes.
         double By(State s)
         {
+            if (plan != null && swing)
+                return pass + (Route.Late - 1) * (pass - plan.at);
             return plan != null ? arrive + (Route.Late - 1) * (arrive - plan.at) : s.t + .6 * Orbits.Period(w.mu, w.moon.r0, w.moon.v0);
+        }
+
+        // ---- where it should go
+        double[] Miss(State s)
+        {
+            return swing ? Path.SwingMiss(w, s, By(s)) : Route.Miss(w, s, home, By(s));
+        }
+
+        /// The change that puts a path right.
+        bool Fix(State s, out V3 change)
+        {
+            if (!swing)
+                return Aim.Fix(Miss, s, 2, out change);
+            // Passing further to the side does no harm, and holding that too can take a lot of speed when the moon will be nearly straight
+            // behind the planet. So it is left open in the burn out, and put right on the way if that is cheap.
+            V3 loose;
+            bool some = Aim.Fix(Miss, s, 2, out loose, Aim.Fine);
+            if (stage == Stage.Coast && Aim.Fix(Miss, s, 3, out change) && (!some || change.Mag < loose.Mag + Dear))
+                return true;
+            change = loose;
+            return some || Past(s, out change);
+        }
+
+        /// Too far off to see the way home from here: first past the moon at the right height, and then home if that works. The height
+        /// alone is a good part of it, and there is a later check.
+        bool Past(State s, out V3 change)
+        {
+            V3 more;
+            State at;
+            if (!Aim.Fix(x => Path.MoonMiss(w, x, By(x), w.moon.pass, out at), s, 2, out change))
+                return false;
+            if (Aim.Fix(Miss, s.Push(change), 2, out more, Aim.Fine))
+                change = change + more;
+            return true;
+        }
+
+        Plan Judge(State s, V3 change)
+        {
+            return swing ? Route.JudgeSwing(w, s, change, By(s)) : Route.Judge(w, s, change, home, By(s));
         }
 
         void Fail(string text)
@@ -237,8 +287,8 @@ namespace StarshipTrip
             State s = a.s.After(w, plan.at - a.s.t);
             V3 more;
             Plan p = null;
-            if (Aim.Fix(x => Route.Miss(w, x, home, By(x)), s.Push(plan.change), 2, out more))
-                p = Route.Judge(w, s, plan.change + more, home, By(s));
+            if (Fix(s.Push(plan.change), out more))
+                p = Judge(s, plan.change + more);
             if (p == null || p.burn > plan.burn * 1.1 + 20)
             {
                 Fail("the orbit has changed since the plan was made");
@@ -246,6 +296,8 @@ namespace StarshipTrip
             }
             plan = p;
             arrive = p.arrive;
+            pass = p.pass;
+            passHeight = p.passHeight;
             path = s.Push(p.change);
             SetMark(path);
             return true;
@@ -286,7 +338,7 @@ namespace StarshipTrip
                 // the ship is never quite where the plan was made for, so the path is put right from where it is now
                 looked = a.s.t;
                 gain = ToMark(a.s, gain);
-                if (Aim.Fix(x => Route.Miss(w, x, home, By(x)), a.s.Push(gain), 2, out more) && more.Mag < 200)
+                if (Fix(a.s.Push(gain), out more) && more.Mag < 200)
                 {
                     gain = gain + more;
                     SetMark(a.s.Push(gain));
@@ -331,6 +383,8 @@ namespace StarshipTrip
         /// Looks ahead: when and how low the ship arrives. false: it isn't going there.
         bool Look(State s)
         {
+            if (swing)
+                return LookPast(s);
             State p;
             double edge = 0;
             if (s.atMoon == home)
@@ -348,9 +402,42 @@ namespace StarshipTrip
             return true;
         }
 
+        /// The same on a flyby: when and how high it passes the moon, and how low it then comes at the planet.
+        bool LookPast(State s)
+        {
+            State p = s, q;
+            if (!s.atMoon && !Path.Enter(w, s, By(s) - s.t, out p) || !Path.Leave(w, p, out q))
+                return false;
+            pass = p.t + Conic.ToLow(w.moon.mu, p.r, p.v);
+            passHeight = Orbits.Low(w.moon.mu, p.r, p.v) - w.moon.radius;
+            arrive = q.t + Conic.ToLow(w.mu, q.r, q.v);
+            low = Orbits.Low(w.mu, q.r, q.v) - w.radius;
+            legTo = s.atMoon ? pass : p.t;
+            return true;
+        }
+
+        /// Whether the way home ends in an orbit too flat to pass over Starbase. A flyby comes home as the moon throws it, so that is put
+        /// right early on the way back, where it costs little. More tilt than needed does no harm.
+        bool Flat(State s)
+        {
+            if (!home || check > 1)
+                return false;
+            double[] off = Miss(s);
+            return off != null && off[1] < -Level * (w.radius + w.park);
+        }
+
+        /// Whether the path is good enough to leave alone.
+        bool Fine(State s)
+        {
+            if (!swing)
+                return Math.Abs(low - Wanted) < Slack(s) && !Flat(s);
+            double[] off = Miss(s); // it also tells falling home backwards from falling home
+            return off != null && Math.Abs(off[0]) < .1 * Wanted && passHeight > .9 * w.moon.pass && passHeight < 1.5 * w.moon.pass;
+        }
+
         double Wanted
         {
-            get { return home ? w.park : w.moon.low; }
+            get { return home || swing ? w.park : w.moon.low; }
         }
 
         /// m the lowest point may be off before it is worth a burn: less on the last leg.
@@ -359,8 +446,28 @@ namespace StarshipTrip
             return s.atMoon == home ? .1 * Wanted : .025 * Wanted;
         }
 
+        /// Past the moon: from here on it is a way home like any other, with its own checks.
+        void Passed(State s)
+        {
+            if (!swing || !s.atMoon || V3.Dot(s.r, s.v) <= 0)
+                return;
+            swing = false;
+            home = true;
+            plan = null;
+            Begin(s);
+        }
+
+        /// s, game time of the next look at the course. Not when there is too little time left to turn for a burn.
+        double NextCheck(State s, double start)
+        {
+            double last = swing && s.atMoon ? pass - 4 * Turn : start - 2 * Turn;
+            double at = check < Checks.Length ? legFrom + Checks[check] * (legTo - legFrom) : 1e99;
+            return at > last ? 1e99 : at;
+        }
+
         Order Coasting(Reading a)
         {
+            Passed(a.s);
             if (legFrom <= 0 || legMoon != a.s.atMoon)
                 Begin(a.s);
             if (legTo <= 0 && !Look(a.s))
@@ -368,33 +475,31 @@ namespace StarshipTrip
                 // not going there yet: right after a poor burn, or taken over from the pilot
                 return Correct(a, true);
             }
-            bool final = a.s.atMoon != home;
+            bool final = a.s.atMoon != home && !swing;
             double speed = Conic.Fast(home ? w.mu : w.moon.mu, (home ? w.radius : w.moon.radius) + low, 0) * .5;
             double start = arrive - Long(a, speed) / 2 - 2 * Turn;
             if (final && a.s.t > start)
                 return Arriving(a, speed);
-            double at = check < Checks.Length ? legFrom + Checks[check] * (legTo - legFrom) : 1e99;
-            if (final && at > start - 2 * Turn)
-                at = 1e99;
+            double at = NextCheck(a.s, final ? start : 1e99);
             if (a.s.t >= at)
             {
                 check++;
                 return Correct(a, false);
             }
-            bool off = Math.Abs(low - Wanted) > Slack(a.s);
+            bool off = !Fine(a.s);
             next = Math.Min(off ? at : 1e99, final ? start : legTo + 20);
             return new Order { free = next };
         }
 
         Order Correct(Reading a, bool must)
         {
-            V3 change;
-            if (!must && Look(a.s) && Math.Abs(low - Wanted) < Slack(a.s))
+            V3 change = new V3(0, 0, 0);
+            if (!must && Look(a.s) && Fine(a.s))
                 return new Order { free = a.s.t + 30 };
             // it takes a while to turn: work it out for then
             State s = a.s.After(w, Turn);
-            int only = home ? 1 : 2;
-            if (!Aim.Fix(x => Route.Miss(w, x, home, By(x)), s, only, out change))
+            bool tilts = Flat(a.s) && Aim.Fix(Miss, s, 2, out change) && change.Mag < Tilting;
+            if (!tilts && !(home ? Aim.Fix(Miss, s, 1, out change) : Fix(s, out change)))
             {
                 Fail(must ? "the ship isn't on a way there" : "no correction found");
                 return new Order();

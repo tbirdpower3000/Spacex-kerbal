@@ -68,16 +68,18 @@ namespace StarshipTrip
         }
 
         /// A Mun trip: the offer and the plan.
-        static void Out()
+        static void Out(bool past)
         {
             World w = Kerbin();
             w.Use(new Belly(Skies.Of(w.mu, w.radius), 1), 0);
             double r = w.radius + 101500, mass = 626, fuel = 450, exhaust = 3364;
             State s = new State { t = 1000, r = new V3(r, 0, 0), v = new V3(0, .995, .09).Unit * Conic.Round(w.mu, r) };
-            Route route = new Route(w, new Reading { s = s, mass = mass, fuel = fuel, thrust = 8790, exhaust = exhaust });
+            Route route = new Route(w, new Reading { s = s, mass = mass, fuel = fuel, thrust = 8790, exhaust = exhaust }, past);
             while (!route.done)
                 route.Work();
             Board b = New("Kerbin", "the Mun", false);
+            b.past = past;
+            b.turnPast = () => { };
             b.Planned(route.best, s.t, mass, fuel, exhaust);
             b.Key("Go", true, null);
             b.Key("Plan again", false, null);
@@ -136,11 +138,28 @@ namespace StarshipTrip
             Panel(b);
         }
 
+        /// A Mun flyby: on the way out, near the Mun and on the way back.
+        static void Pass(Guide g, State s, double fuel)
+        {
+            if (g.stage != Stage.Coast || g.swing && g.pass < s.t || (seen == 1) != s.atMoon || (seen == 2) != g.home || seen > 2)
+                return;
+            // the test flight jumps over the waits, so this looks a bit further along the same path
+            double[] later = { .35 * (g.pass - s.t), g.pass - s.t - 600, .3 * (g.arrive - s.t) };
+            s = s.After(g.w, later[seen++]);
+            Board b = New("Kerbin", "the Mun", g.home);
+            b.turnAir = null;
+            b.title = Words.Title(g, g.home ? "Kerbin" : "the Mun");
+            b.Flying(g, s);
+            b.Key("Stop", false, null);
+            Panel(b);
+        }
+
         static void Main(string[] a)
         {
-            Out();
-            TripSim.Watch = Watch;
-            TripSim.One("MoonDips", 4);
+            bool past = a.Length > 1; // mono preview.exe page.html flyby
+            Out(past);
+            TripSim.Watch = past ? (Action<Guide, State, double>)Pass : Watch;
+            TripSim.One(past ? "MunDipsPast" : "MoonDips", 4);
             const string Css = "body{margin:0;background:#4c5b6b;display:flex;gap:22px;padding:20px;align-items:flex-start;font-family:Arial,Liberation Sans}"
                 + "div{position:relative;width:310px}i{position:absolute;font-style:normal;overflow:hidden}";
             File.WriteAllText(a[0], "<meta charset=utf-8><style>" + Css + "</style>" + page);

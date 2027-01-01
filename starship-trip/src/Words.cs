@@ -52,7 +52,7 @@ namespace StarshipTrip
                 case Stage.Burn:
                     return "Burning for " + place;
                 case Stage.Coast:
-                    return "On the way to " + place;
+                    return (g.swing ? "On the way past " : "On the way to ") + place;
                 case Stage.Fix:
                     return "Correcting the course";
                 case Stage.Brake:
@@ -74,6 +74,9 @@ namespace StarshipTrip
                 case Stage.Wait:
                     return "Burn in " + Long(g.next - now) + ", " + Num(g.left, "F0") + " m/s." + Yours;
                 case Stage.Coast:
+                    if (g.swing)
+                        return "Past it in " + Long(g.pass - now) + ", " + Num(g.passHeight / 1000, "F0") + " km over the ground, back in "
+                            + Long(g.arrive - now) + "." + Yours;
                     return "Arriving in " + Long(g.arrive - now) + ", lowest point " + Num(g.low / 1000, "F0") + " km. "
                         + Num(g.spent, "F0") + " m/s burnt so far." + Yours;
                 case Stage.Brake:
@@ -96,7 +99,7 @@ namespace StarshipTrip
             if (!p.Enough(mass, fuel, exhaust))
                 return s + ", and that isn't enough. Refuel first.";
             s += ", " + Num(left, "F0") + " t left at " + place + ".";
-            if (p.home)
+            if (p.home || p.swing)
                 return s;
             double back = arrives * (1 - Math.Exp(-1.03 * p.back / exhaust));
             return s + (left > back ? " Coming back to " + from + " takes about " + Num(back, "F0") + " t, without landing."

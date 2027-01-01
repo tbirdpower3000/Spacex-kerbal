@@ -16,8 +16,15 @@ namespace StarshipTrip
         public double radius; // m
         public double edge; // m, where its pull takes over
         public double low; // m above the ground, the orbit to end in
+        public double pass = 1e5; // m above the ground, how near a flyby comes
         public V3 r0, v0; // m and m/s from the planet, at the time t0
         public double t0; // s
+
+        /// m above the ground for a flyby. Nearer costs more speed and lets errors grow more. 2,000 km at the real Moon, else 100 km.
+        public static double Pass(double radius)
+        {
+            return radius < 1e6 ? 1e5 : 2e6;
+        }
 
         public void At(double planet, double t, out V3 r, out V3 v)
         {
@@ -266,8 +273,17 @@ namespace StarshipTrip
         /// by: s, game time. Meeting the moon later than that, after another round, doesn't count.
         public static double[] MoonMiss(World w, State s, double by)
         {
+            State m;
+            return MoonMiss(w, s, by, w.moon.low, out m);
+        }
+
+        /// The same for any height. at: the ship as the moon's pull takes over.
+        public static double[] MoonMiss(World w, State s, double by, double height, out State at)
+        {
             State m = s;
-            if (!s.atMoon && !Enter(w, s, by - s.t, out m))
+            bool meets = s.atMoon || Enter(w, s, by - s.t, out m);
+            at = m;
+            if (!meets)
                 return null;
             double left2 = V3.Dot(m.v, m.v) - 2 * w.moon.mu / m.r.Mag;
             if (left2 <= 0)
@@ -278,10 +294,23 @@ namespace StarshipTrip
             V3 along = e.Unit, side = V3.Cross(h, e).Unit;
             V3 go = (along * (1 / k) + side * Math.Sqrt(Math.Max(0, 1 - 1 / (k * k)))).Unit;
             V3 b = V3.Cross(go, h) * (1 / Math.Sqrt(left2));
-            double low = w.moon.radius + w.moon.low, want = low * Math.Sqrt(1 + 2 * w.moon.mu / (low * left2));
+            double low = w.moon.radius + height, want = low * Math.Sqrt(1 + 2 * w.moon.mu / (low * left2));
             V3 north = V3.Cross(w.moon.r0, w.moon.v0).Unit;
             V3 ahead = -V3.Cross(go, north).Unit, over = V3.Cross(go, ahead);
             return new[] { V3.Dot(b, ahead) - want, V3.Dot(b, over) };
+        }
+
+        /// How far off a flyby is, m: the path that swings past the moon and then falls home by itself. first: too low (-) or too high (+)
+        /// at the planet. second and third: where it passes the moon, as above.
+        /// The first goes by the turning force of the path, which changes evenly and tells falling home eastwards from westwards.
+        public static double[] SwingMiss(World w, State s, double by)
+        {
+            State m, p;
+            double[] past = MoonMiss(w, s, by, w.moon.pass, out m);
+            if (past == null || !Leave(w, m, out p))
+                return null;
+            double want = w.radius + w.park, side = V3.Dot(V3.Cross(p.r, p.v), V3.Cross(w.moon.r0, w.moon.v0)) < 0 ? -1 : 1;
+            return new[] { side * Math.Sqrt(Orbits.Low(w.mu, p.r, p.v) * want) - want, past[0], past[1] };
         }
 
         /// How far off a path home is, m. first: too low (-) or too high (+) at the planet. second: the tilt of the orbit, as metres
@@ -301,11 +330,12 @@ namespace StarshipTrip
     public static class Aim
     {
         const double Nudge = .02; // m/s, to see which way the path moves
+        public const double Fine = .0005; // m/s, the same for a flyby, where a little moves it a lot
         const double Good = 30; // m
         const int Tries = 14;
 
-        /// miss: one or two numbers that should be zero, or null. The answer is in change, m/s. only: how many of the numbers count.
-        public static bool Fix(Func<State, double[]> miss, State s, int only, out V3 change)
+        /// miss: one, two or three numbers that should be zero, or null. The answer is in change, m/s. only: how many of the numbers count.
+        public static bool Fix(Func<State, double[]> miss, State s, int only, out V3 change, double nudge = Nudge)
         {
             change = new V3(0, 0, 0);
             double[] now = miss(s);
@@ -315,7 +345,7 @@ namespace StarshipTrip
                 if (off < Good)
                     return true;
                 V3 step;
-                if (!Step(miss, s.Push(change), now, only, out step))
+                if (!Step(miss, s.Push(change), now, only, nudge, out step))
                     return false;
                 // a step that makes it worse is halved
                 double share = 1;
@@ -337,23 +367,43 @@ namespace StarshipTrip
 
         static double Size(double[] m, int only)
         {
-            return only == 1 ? Math.Abs(m[0]) : Math.Sqrt(m[0] * m[0] + m[1] * m[1]);
+            return only == 1 ? Math.Abs(m[0]) : Math.Sqrt(m[0] * m[0] + m[1] * m[1] + (only == 3 ? m[2] * m[2] : 0));
         }
 
-        static bool Step(Func<State, double[]> miss, State s, double[] now, int only, out V3 step)
+        /// The step for three numbers: one answer, or none when they don't depend on the speed in three different ways.
+        static bool Whole(Func<State, double[]> miss, State s, double[] now, out V3 step)
         {
             step = new V3(0, 0, 0);
-            double[] x = miss(s.Push(new V3(Nudge, 0, 0))), y = miss(s.Push(new V3(0, Nudge, 0))), z = miss(s.Push(new V3(0, 0, Nudge)));
+            double[] x = miss(s.Push(new V3(Fine, 0, 0))), y = miss(s.Push(new V3(0, Fine, 0))), z = miss(s.Push(new V3(0, 0, Fine)));
             if (x == null || y == null || z == null)
                 return false;
-            V3 a = new V3(x[0] - now[0], y[0] - now[0], z[0] - now[0]) * (1 / Nudge);
+            V3[] a = new V3[3];
+            for (int i = 0; i < 3; i++)
+                a[i] = new V3(x[i] - now[i], y[i] - now[i], z[i] - now[i]) * (1 / Fine);
+            V3 bc = V3.Cross(a[1], a[2]), ca = V3.Cross(a[2], a[0]), ab = V3.Cross(a[0], a[1]);
+            double d = V3.Dot(a[0], bc);
+            if (Math.Abs(d) <= 1e-7 * a[0].Mag * a[1].Mag * a[2].Mag)
+                return false;
+            step = (bc * now[0] + ca * now[1] + ab * now[2]) * (-1 / d);
+            return true;
+        }
+
+        static bool Step(Func<State, double[]> miss, State s, double[] now, int only, double nudge, out V3 step)
+        {
+            if (only == 3)
+                return Whole(miss, s, now, out step);
+            step = new V3(0, 0, 0);
+            double[] x = miss(s.Push(new V3(nudge, 0, 0))), y = miss(s.Push(new V3(0, nudge, 0))), z = miss(s.Push(new V3(0, 0, nudge)));
+            if (x == null || y == null || z == null)
+                return false;
+            V3 a = new V3(x[0] - now[0], y[0] - now[0], z[0] - now[0]) * (1 / nudge);
             double aa = V3.Dot(a, a);
             if (only == 1)
             {
                 step = a * (-now[0] / Math.Max(1e-9, aa));
                 return aa > 1e-9;
             }
-            V3 b = new V3(x[1] - now[1], y[1] - now[1], z[1] - now[1]) * (1 / Nudge);
+            V3 b = new V3(x[1] - now[1], y[1] - now[1], z[1] - now[1]) * (1 / nudge);
             double bb = V3.Dot(b, b), ab = V3.Dot(a, b), d = aa * bb - ab * ab;
             if (d <= 1e-12 * aa * bb)
                 return false;

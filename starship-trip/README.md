@@ -2,7 +2,7 @@
 
 Flies a Starship from a low orbit to the Moon and into a low orbit there, and flies it home again. It fills the gap between refueling and the automatic landing.
 
-**State:** simulated only. Compiled against KSP 1.12.4 without errors or warnings. Not flown in KSP. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md).
+**State:** simulated only. Compiled against KSP 1.12.4 without errors or warnings. Not flown in KSP. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
 Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
@@ -20,6 +20,17 @@ The picture is drawn outside the game by the panel's own code (`Board.cs`), with
 6. Any flight key, or "Stop", gives you the ship. "Carry on" takes the trip up again, also after loading a saved game.
 
 On the real Earth the cheapest start can be days away: 4.6 days on average in our simulator, 13 at most. In a low orbit KSP limits how fast time can go, so that wait takes a while.
+
+## Fly past, without stopping
+![The panel on a flyby, in four states](pictures/panel-flyby.png)
+
+Switch on "Fly past, don't stop" before you press "Go". The ship swings round the back of the Mun 100 km up (2,000 km at the real Moon), and the Mun's pull sends it home. There is no burn at the Mun. A good first trip: if the engines never light again at the Mun, the ship still comes back to Kerbin.
+
+- The height is our own pick: high enough that a small mistake doesn't hit the ground. The autopilot picks the flying time so that this height also leads home.
+- On the way it corrects its course, with both the height over the Mun and the height at home in mind.
+- At home it brakes as after any trip: in the air with tiles and flaps, on the engines without.
+- The switch is for a trip that hasn't begun. It can't be changed on the way. "Carry on" stays a flyby, also after loading a saved game: the ship's id is kept in `GameData/StarshipTrip/PluginData/flyby.cfg`.
+- At Minmus and the real Moon the ship would also come back without corrections, but it could hit the planet. So we call it a free return only at the Mun.
 
 ## Home by dips
 At the real Earth the dips save about 2,000 m/s of engine braking, at Kerbin about 600. What to expect:
@@ -78,9 +89,29 @@ Coming home by dips, whole trips again. On top of the errors above, drag is 10 %
 - A separate step-by-step calculation puts the lowest point within about 30 m of the plan's, on 144 plans.
 - The ship that never brakes isn't safe: most swing back into a high orbit, but some hit the planet.
 
+Flybys, whole trips again with the same errors. The last two columns brake on the engines at home, as the Moon lander does:
+
+| | Mun, 1,000 | Minmus, 500 | Real Moon, 250 | Mun, engines, 300 | Real Moon, engines, 200 |
+|---|---|---|---|---|---|
+| Past it and home | 1,000 | 500 | 250 | 300 | 200 |
+| **Accuracy and precision:** lowest point over the moon (wanted 100, 100, 2,000, 100, 2,000 km) | 100.0 ± 0.8 km | 179 ± 302 km | 2,016 ± 56 km | 100.1 ± 0.9 km | 2,016 ± 54 km |
+| Orbit at home, lowest point (wanted 80, 80, 200, 101.3, 203 km) | 80.0 ± 0.2 km | 80.0 ± 0.2 km | 201.2 ± 5.3 km | 101.8 ± 0.5 km | 208.4 ± 2.6 km |
+| Orbit at home, highest point | 94 ± 6 km | 94 ± 6 km | 258 ± 15 km | 101.8 ± 0.5 km | 208.7 ± 2.6 km |
+| All burns, planned | 1,131 ± 17 m/s | 1,278 ± 73 m/s | 4,382 ± 123 m/s | 1,687 ± 17 m/s | 6,349 ± 127 m/s |
+| Burnt above the plan | -2.2 ± 0.7 % | -2.9 ± 1.4 % | 0.8 ± 0.8 % | 1.3 ± 0.4 % | 1.5 ± 0.6 % |
+| Days, after the wait for the burn | 0.65 | 4.2 | 10.4 | 0.44 | 6.5 |
+| **Error growth:** 1 m/s too much in the burn out moves the lowest point at home by | 229 ± 7 km | 2,518 ± 373 km | 7,296 ± 1,082 km | 236 ± 8 km | 7,342 ± 1,079 km |
+| With no correction after the burn: lowest point over the moon | 100 ± 1 km (98 at least) | 206 ± 331 km (8 at least) | 2,026 ± 51 km | 100 ± 1 km | 2,030 ± 59 km |
+| The same, lowest point at home | 80 ± 7 km (34 to 92) | 147 ± 129 km (-36 to 1,139) | 114 ± 348 km (-1,437 to 618) | 100 ± 8 km (59 to 112) | 131 ± 424 km (-2,445 to 671) |
+
+- Earlier rounds lost four ships, at Minmus and the real Moon: the burn or a correction held the point beside the moon too strictly. Now it gives way when that is cheaper, and those flights come home. That is why Minmus is sometimes passed much higher than 100 km. It is never passed below 92 km.
+- In a few flights the orbit at home is tilted more than usual: up to 30 degrees from the Mun, where 5.5 is normal, and up to 63 from the real Moon, where 29.5 is.
+- The step-by-step calculation agrees within 60 m at the Mun and the real Moon with dips, 700 m at the real Moon with engines, and 2.1 km at Minmus (12 plans each).
+- Trips that stop at the moon fly exactly as before: 96 of them came out the same to the last digit as with build trip-4.
+
 Not simulated: KSP's own engine and steering behavior, time warp's small errors, fuel sloshing. The real Moon's figures are written from memory of Real Solar System's and only used in these tests. In the game they are read from KSP. Real flights need more than one world's pull at a time, so don't use this for the real sky.
 
-Run them: `sh flight-standard/run.sh`, or see the top of `src/TripSim.cs`. Requirements: FS-60 to FS-64, and FS-70 to FS-74 for the dips.
+Run them: `sh flight-standard/run.sh`, or see the top of `src/TripSim.cs`. Requirements: FS-60 to FS-67, and FS-70 to FS-74 for the dips.
 
 ## Rust and GMAT listen along
 From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.

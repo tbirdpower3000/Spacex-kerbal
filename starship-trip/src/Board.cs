@@ -50,13 +50,14 @@ namespace StarshipTrip
 
         public string title = "", note = "";
         public bool alarm; // title and note in amber
-        public string from = "", to = ""; // names at the ends of the line
+        public string from = "", to = "", world = ""; // names at the ends of the line, and the moon's as it stands in a sentence
         public bool home; // the planet is at the right end
         public double along = -1; // share of the way, below zero: not under way
         public double there, back, all; // t: fuel to get there, to come back and in the tanks. all 0: no bar
         public bool skip, small; // the switch for time warp; only the title shows
         public bool air, heavy; // the switch for braking in the air; it can't, because the nose is too heavy for the flaps
-        public Action turnSkip, turnAir, fold;
+        public bool past; // the switch for a flyby
+        public Action turnSkip, turnAir, turnPast, fold;
         public readonly List<Key> keys = new List<Key>();
         readonly List<Row> rows = new List<Row>();
 
@@ -77,7 +78,11 @@ namespace StarshipTrip
 
         public double H
         {
-            get { return small ? 58 : 120 + (all > 0 ? 20 : 0) + rows.Count * Tall + NoteTall + 30 + (turnAir != null ? 30 : 0) + (keys.Count > 0 ? 44 : 0); }
+            get
+            {
+                int switches = 1 + (turnAir != null ? 1 : 0) + (turnPast != null ? 1 : 0);
+                return small ? 58 : 120 + (all > 0 ? 20 : 0) + rows.Count * Tall + NoteTall + 30 * switches + (keys.Count > 0 ? 44 : 0);
+            }
         }
 
         public void Draw(IPaper p)
@@ -108,6 +113,11 @@ namespace StarshipTrip
             if (note.Length > 0)
                 p.Text(Side, y + 4, In, Math.Max(31, NoteTall - 8), note, 13, false, -1, alarm ? Amber : Grey);
             y += NoteTall + 4;
+            if (turnPast != null)
+            {
+                Switch(p, y, "Fly past, don't stop", past, turnPast);
+                y += 30;
+            }
             if (turnAir != null)
             {
                 Switch(p, y, "Brake in the air at home", air, turnAir);
@@ -176,6 +186,7 @@ namespace StarshipTrip
         public void Ends(string planet, string moon, bool homeward)
         {
             home = homeward;
+            world = moon;
             from = Words.Big(homeward ? moon : planet);
             to = Words.Big(homeward ? planet : moon);
         }
@@ -190,6 +201,11 @@ namespace StarshipTrip
             all = fuel;
             there = mass - arrives;
             Row("Burn in", Words.Long(q.at - now), White);
+            if (q.swing)
+            {
+                Swinging(q, now, fuel, left, enough);
+                return enough;
+            }
             Row("In orbit there in", Words.Long(q.arrive - now + q.round), White);
             if (q.home)
                 Row("Braking", q.dips ? "air first, about " + Words.Long(q.round) : "on the engines", White);
@@ -203,6 +219,20 @@ namespace StarshipTrip
             if (enough && heavy)
                 note = "The nose is too heavy for the flaps, so it will brake on the engines.";
             return enough;
+        }
+
+        /// A flyby: past the moon and home.
+        void Swinging(Plan q, double now, double fuel, double left, bool enough)
+        {
+            Row("Past " + world + " in", Words.Long(q.pass - now), White);
+            Row("Nearest to the ground", Words.Num(q.passHeight / 1000, "N0") + " km", White);
+            Row("Back in orbit in", Words.Long(q.arrive - now + q.round), White);
+            Row("Braking at home", q.dips ? "air first, about " + Words.Long(q.round) : "on the engines", White);
+            Row("Fuel for it all", Words.Num(there, "F0") + " t of " + Words.Num(fuel, "F0") + " t", enough ? White : Amber);
+            if (enough)
+                Row("Left in orbit at " + from, Words.Num(left, "F0") + " t", Teal);
+            else
+                note = "Refuel first, then plan again.";
         }
 
         void Return(double need, double left)
@@ -243,10 +273,17 @@ namespace StarshipTrip
             }
             along = g.stage == Stage.Wait ? -1 : Along(g.w, s, g.home);
             bool coast = g.stage == Stage.Coast;
-            if (coast)
+            if (coast && g.swing)
+            {
+                Row("Past " + world + " in", Words.Long(g.pass - s.t), White);
+                Row("Nearest to the ground", Words.Num(g.passHeight / 1000, "N0") + " km", White);
+                Row("Back at " + from + " in", Words.Long(g.arrive - s.t), White);
+            }
+            else if (coast)
+            {
                 Row("Arriving in", Words.Long(g.arrive - s.t), White);
-            if (coast)
                 Row("Lowest point", Words.Num(g.low / 1000, "F0") + " km", White);
+            }
             if (g.stage == Stage.Wait || g.stage == Stage.Brake && !g.Steering)
                 Row(g.stage == Stage.Wait ? "Burn in" : "Braking in", Words.Long(g.next - s.t), White);
             if (!coast)

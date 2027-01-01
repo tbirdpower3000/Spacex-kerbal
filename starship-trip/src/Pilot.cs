@@ -33,6 +33,8 @@ namespace StarshipTrip
         double zero; // s, game time the axes are laid out for
         Shield shield; // null: no tiles, so it brakes on its engines
         static bool dips = true; // the player's switch for braking in the air
+        static bool past; // the player's switch for a flyby, for a trip that hasn't begun
+        static string pastShip; // the id of the ship that is on a flyby, kept in a file because a loaded game doesn't know. null: not read yet
         static Ear ear; // the Rust sums and GMAT listening along; null: switched off, or nothing planned yet
         bool heavy; // the nose is too heavy for the flaps
         double skin; // K, of the hottest part
@@ -195,6 +197,7 @@ namespace StarshipTrip
                     radius = moon.Radius,
                     edge = moon.sphereOfInfluence,
                     low = moon.Radius < 1e6 ? 2e4 : 1e5,
+                    pass = Moon.Pass(moon.Radius),
                     r0 = a.In(moon.orbit.getRelativePositionAtUT(t0).xzy),
                     v0 = a.In(moon.orbit.getOrbitalVelocityAtUT(t0).xzy),
                     t0 = t0,
@@ -251,6 +254,58 @@ namespace StarshipTrip
             return low < w.radius + 4 * w.park && high < 1.5 * w.moon.r0.Mag ? Way.OnHome : Way.None;
         }
 
+        // ---- past the moon without stopping
+        static string PastFile
+        {
+            get { return KSPUtil.ApplicationRootPath + "GameData/StarshipTrip/PluginData/flyby.cfg"; }
+        }
+
+        /// Whether this ship's trip is a flyby: its own when it is on its way, else what the switch says.
+        bool Past(Vessel v)
+        {
+            if (way != Way.OnOut || v == null)
+                return way == Way.Out && past;
+            if (pastShip == null)
+            {
+                ConfigNode c = System.IO.File.Exists(PastFile) ? ConfigNode.Load(PastFile) : null;
+                pastShip = (c != null ? c.GetValue("ship") : null) ?? "";
+            }
+            return pastShip == v.id.ToString();
+        }
+
+        /// Writes down whether this ship stops at the moon. Without the file a loaded game takes the trip for one that stops.
+        static void Remember(Vessel v, bool flyby)
+        {
+            pastShip = flyby ? v.id.ToString() : "";
+            try
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PastFile));
+                ConfigNode c = new ConfigNode();
+                c.AddValue("ship", pastShip);
+                c.Save(PastFile);
+            }
+            catch (System.IO.IOException e)
+            {
+                Log("the flyby wasn't written down: " + e.Message);
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                Log("the flyby wasn't written down: " + e.Message);
+            }
+        }
+
+        /// The switch for a flyby. A plan that stands is made again.
+        void TurnPast()
+        {
+            Vessel v = FlightGlobals.ActiveVessel;
+            if (way == Way.OnOut)
+                Remember(v, !Past(v));
+            else
+                past = !past;
+            if (plan != null)
+                Look(false);
+        }
+
         string To(bool home)
         {
             return home ? "a low orbit of " + Name(moon.referenceBody) : Name(moon);
@@ -263,11 +318,11 @@ namespace StarshipTrip
             switch (way)
             {
                 case Way.Out:
-                    return "Fly to " + To(false);
+                    return past ? "Fly past " + To(false) + " and home" : "Fly to " + To(false);
                 case Way.Home:
                     return "Fly back to " + To(true);
                 case Way.OnOut:
-                    return "Carry on to " + To(false);
+                    return (Past(FlightGlobals.ActiveVessel) ? "Carry on past " : "Carry on to ") + To(false);
                 case Way.OnHome:
                 case Way.OnDips:
                     return "Carry on to " + To(true);
@@ -296,13 +351,13 @@ namespace StarshipTrip
             rig = new Rig(v);
             if (way == Way.OnOut || way == Way.OnHome || way == Way.OnDips)
             {
-                Begin(new Guide(world, way != Way.OnOut, way == Way.OnDips));
+                Begin(new Guide(world, way != Way.OnOut, way == Way.OnDips, Past(v)));
                 return;
             }
             rig.Weigh();
-            route = new Route(world, Read());
+            route = new Route(world, Read(), past);
             Log(string.Format("planning: {0} from {1}, mass {2:F0} t, orbit {3:F0} by {4:F0} m",
-                Offer(way), v.mainBody.name, v.totalMass, v.orbit.PeA, v.orbit.ApA));
+                way == Way.Out && past ? "past the moon" : Offer(way), v.mainBody.name, v.totalMass, v.orbit.PeA, v.orbit.ApA));
         }
 
         static string Offer(Way w)
@@ -357,6 +412,8 @@ namespace StarshipTrip
             }
             Log(string.Format("plan: burn {0:F1} m/s in {1:F0} s, brake {2:F1} m/s, there in {3:F0} s, fuel {4:F0} t",
                 plan.burn, plan.at - Planetarium.GetUniversalTime(), plan.brake, plan.arrive - Planetarium.GetUniversalTime(), rig.Fuel()));
+            if (plan.swing)
+                Log(string.Format("flyby: past the moon in {0:F0} s at {1:F0} m", plan.pass - Planetarium.GetUniversalTime(), plan.passHeight));
             if (go)
                 Go();
         }
@@ -391,6 +448,9 @@ namespace StarshipTrip
         {
             guide = g;
             plan = null;
+            swung = !g.swing;
+            if (!g.home)
+                Remember(rig.v, g.swing);
             on = true;
             order = new Order();
             since = Time.time;
@@ -486,6 +546,8 @@ namespace StarshipTrip
             rig.Weigh();
             Reading a = Read();
             order = guide.Step(a, TimeWarp.fixedDeltaTime);
+            if (!swung && !guide.swing)
+                Swung(a);
             if (guide.stage != was)
                 Changed(a);
             Dipped(a);
@@ -504,11 +566,22 @@ namespace StarshipTrip
                 Wait(a.s.t);
         }
 
+        bool swung; // no flyby, or the moon is passed already
+
+        /// The moon is passed, so now it is a trip home: look again whether the flaps can hold the ship with the fuel it still has.
+        void Swung(Reading a)
+        {
+            swung = true;
+            Brakes();
+            Log(string.Format("past the moon: {0:F0} m over the ground, mass {1:F1} t, fuel {2:F1} t, {3}", guide.passHeight, a.mass, a.fuel,
+                world.belly != null ? "home by dips" : "home on the engines"));
+        }
+
         void Changed(Reading a)
         {
             was = guide.stage;
             Log(string.Format("{0}: {1:F1} m/s to go, {2:F1} burnt, low point {3:F0} m in {4:F0} s, mass {5:F1} t, fuel {6:F1} t, refused {7} bad readings",
-                was, guide.left, guide.spent, guide.low, guide.arrive - a.s.t, a.mass, a.fuel, guide.refused));
+                guide.swing ? was + " (flyby)" : was.ToString(), guide.left, guide.spent, guide.low, guide.arrive - a.s.t, a.mass, a.fuel, guide.refused));
         }
 
         StarshipAutopilot.Dip step;
@@ -638,7 +711,7 @@ namespace StarshipTrip
                 return "Planning the trip";
             if (on)
                 return Words.Title(guide, Name(guide.home ? moon.referenceBody : moon));
-            return plan != null ? "Trip to " + To(plan.home) : "";
+            return plan == null ? "" : (plan.swing ? "Trip past " : "Trip to ") + To(plan.home);
         }
 
         internal string Detail()
@@ -650,7 +723,7 @@ namespace StarshipTrip
                 return Words.Detail(guide, now);
             if (plan == null || note.Length > 0)
                 return note;
-            string planet = Name(moon.referenceBody), there = plan.home ? planet : Name(moon);
+            string planet = Name(moon.referenceBody), there = plan.home || plan.swing ? planet : Name(moon);
             return Words.Offer(plan, now, rig.v.totalMass, rig.Fuel(), rig.exhaust, there, planet);
         }
 
@@ -663,10 +736,15 @@ namespace StarshipTrip
                 desk.Show(Fill());
         }
 
+        bool Homeward
+        {
+            get { return on ? guide.home : plan != null ? plan.home : way == Way.Home || way == Way.OnHome || way == Way.OnDips; }
+        }
+
         Board Fill()
         {
             Board b = new Board { skip = warp, small = small, turnSkip = () => warp = !warp, fold = () => small = !small };
-            bool home = on ? guide.home : plan != null ? plan.home : way == Way.Home || way == Way.OnHome || way == Way.OnDips;
+            bool home = Homeward;
             b.Ends(Name(moon.referenceBody), Name(moon), home);
             b.title = Title();
             if (on || route != null)
@@ -680,6 +758,8 @@ namespace StarshipTrip
                 b.turnAir = Turn;
                 b.heavy = heavy && dips;
             }
+            b.past = Past(FlightGlobals.ActiveVessel);
+            b.turnPast = way == Way.Out || way == Way.OnOut ? (Action)TurnPast : null;
             if (plan != null && rig.v != null)
             {
                 if (b.Planned(plan, Planetarium.GetUniversalTime(), rig.v.totalMass, rig.Fuel(), rig.exhaust))
@@ -718,7 +798,9 @@ namespace StarshipTrip
         {
             bool again = way == Way.OnOut || way == Way.OnHome || way == Way.OnDips;
             b.title = Offered() ?? "";
-            b.note = again ? "Takes over from where the ship is now." : "Flies into a low orbit of " + place + ". Plan first, then decide.";
+            b.note = again ? "Takes over from where the ship is now."
+                : way == Way.Out && past ? "Swings round " + place + " without stopping and falls home. Plan first, then decide."
+                : "Flies into a low orbit of " + place + ". Plan first, then decide.";
             if (again)
                 b.along = Board.Along(world, Where(FlightGlobals.ActiveVessel), way == Way.OnHome);
             if (note.Length > 0)

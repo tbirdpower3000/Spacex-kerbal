@@ -2,6 +2,7 @@
 // KSP's (one world at a time). The ship turns slowly, its engines are weak or strong, late and a bit crooked, and now and then a
 // reading is nonsense. The guidance is told none of that.
 //   sh sim.sh trip.exe && mono trip.exe [flights per world] [Mun, Minmus, Moon, MunDips, MinmusDips or MoonDips] [seed] [number of the first flight]
+// The same names with Past behind them, such as MunDipsPast, are flybys: past the moon without stopping, and home.
 // The ones with Dips come home by dips into the air (Down.cs). There the real drag is 10 % under to 30 % over the plan's, the air is
 // 15 % thicker or thinner from dip to dip (one standard deviation), and the ship has to turn round for every burn.
 // Metres, seconds, tonnes, kN, radians.
@@ -25,6 +26,7 @@ namespace StarshipTrip
             public World world;
             public double dry, full, thrust, exhaust; // t, t, kN, m/s
             public double low, high, tilt; // m and rad: the orbits to start from
+            public bool past; // flies past the moon and home without stopping
             public double landing = .5; // share of the fuel that a landing takes at most
         }
 
@@ -43,12 +45,21 @@ namespace StarshipTrip
             public string why = "";
             public double grow, back, low, high, tilt, planned, spent, days, fuel, wait;
             public int fixes;
+            public double pass, freePass, freeHome; // m: height over the moon, and that and the one at home had it never corrected
             public double dips, heat, hard, air, late, heatMost, round; // number, W/cm2, m/s2, min, rad from square to the air while it is hot, W/cm2, s
         }
 
         // KSP's own figures. The real Moon: Real Solar System's, from memory of its files, so not exact. Ships: starship-moon/src/figures.py
         static Place Make(string name)
         {
+            if (name.EndsWith("Past", StringComparison.Ordinal))
+            {
+                Place f = Make(name.Substring(0, name.Length - 4));
+                f.name = name;
+                f.past = true;
+                f.world.moon.pass = Moon.Pass(f.world.moon.radius);
+                return f;
+            }
             if (name.EndsWith("Dips", StringComparison.Ordinal))
             {
                 Place d = Make(name.Substring(0, name.Length - 4));
@@ -249,7 +260,7 @@ namespace StarshipTrip
         static Leg Fly(Place p, Ship ship, bool home)
         {
             Leg l = new Leg();
-            Route route = new Route(p.world, ship.Read(true));
+            Route route = new Route(p.world, ship.Read(true), p.past);
             for (int i = 0; i < 1000000 && !route.done; i++)
                 route.Work();
             if (route.best == null)
@@ -264,16 +275,16 @@ namespace StarshipTrip
                 l.why = "not enough fuel";
                 return l;
             }
-            if (!home)
+            if (!home && !p.past)
                 l.back = Back(p.world, ship.s, route.best);
-            l.grow = Grow(p.world, ship.s, route.best);
+            l.grow = p.past ? Spoilt(p.world, ship.s, route.best) : Grow(p.world, ship.s, route.best);
             if (Checked.Count < 12)
                 Checked.Add(Apart(p.world, ship.s, route.best));
             l.planned = route.best.burn + route.best.brake;
             l.wait = route.best.at - ship.s.t;
             double mass = ship.mass, began = ship.s.t;
             Steer(p, ship, new Guide(p.world, route.best), l);
-            Measure(p, ship.s, home, l);
+            Measure(p, ship.s, home || p.past, l);
             l.spent = p.exhaust * Math.Log(mass / ship.mass);
             l.fuel = ship.mass - p.dry;
             l.days = (ship.s.t - began) / 86400;
@@ -293,11 +304,13 @@ namespace StarshipTrip
                     Watch(g, ship.s, ship.mass - p.dry);
                 if (Loaded(ship, g, began + l.wait))
                 {
-                    g = new Guide(p.world, g.home, g.stage == Stage.Dips);
+                    l.pass = Math.Max(l.pass, g.passHeight);
+                    g = new Guide(p.world, g.home, g.stage == Stage.Dips, g.swing);
                     continue;
                 }
                 if (g.stage != was)
                 {
+                    Alone(p, was, ship.s, l);
                     was = g.stage;
                     l.fixes += was == Stage.Fix ? 1 : 0;
                     Tell(ship.s.t - began, g);
@@ -313,10 +326,35 @@ namespace StarshipTrip
                 else
                     ship.Move(o, o.brisk ? 2 * Dt : Dt); // KSP's fastest in the air: steps of .08 s
             }
+            l.pass = Math.Max(l.pass, g.passHeight);
             l.round = near > 0 ? ship.s.t - near : 0;
             Felt(ship, g, l);
             l.there = g.stage == Stage.There;
             l.why = g.why;
+        }
+
+        /// Where a flyby ends when nothing is corrected after the burn.
+        static void Alone(Place p, Stage was, State s, Leg l)
+        {
+            if (was != Stage.Burn || !p.past)
+                return;
+            World w = p.world;
+            State m, q;
+            l.freePass = l.freeHome = double.NaN;
+            if (!Path.Enter(w, s, 1e7, out m))
+                return;
+            l.freePass = Orbits.Low(w.moon.mu, m.r, m.v) - w.moon.radius;
+            if (Path.Leave(w, m, out q))
+                l.freeHome = Conic.Half(w.mu, q.r, q.v) > 0 ? Orbits.Low(w.mu, q.r, q.v) - w.radius : double.PositiveInfinity;
+        }
+
+        /// How errors grow on a flyby: m the lowest point at home moves for each m/s too much at the end of the burn.
+        static double Spoilt(World w, State s, Plan plan)
+        {
+            const double Bit = .002;
+            State p = s.After(w, plan.at - s.t).Push(plan.change);
+            double[] a = Path.SwingMiss(w, p, plan.arrive), b = Path.SwingMiss(w, p.Push(p.v.Unit * Bit), plan.arrive);
+            return a == null || b == null ? double.NaN : 2 * Math.Abs(b[0] - a[0]) / Bit;
         }
 
         /// The game is loaded again: the guidance has to start afresh from where the ship is.
@@ -434,6 +472,7 @@ namespace StarshipTrip
         {
             State p = s.After(w, plan.at - s.t).Push(plan.change), q = p;
             double low = 1e99, dt = 1;
+            bool met = false; // the moon: a flyby's lowest point is the one at home after that
             V3 m, u;
             for (int i = 0; i < 3000000 && q.t < plan.arrive + 600; i++)
             {
@@ -450,10 +489,11 @@ namespace StarshipTrip
                     q = new State { atMoon = true, t = q.t, r = q.r - m, v = q.v - u };
                 else if (q.atMoon && q.r.Mag > w.moon.edge)
                     q = new State { t = q.t, r = q.r + m, v = q.v + u };
-                if (q.atMoon != plan.home)
+                met |= q.atMoon;
+                if (plan.swing ? met && !q.atMoon : q.atMoon != plan.home)
                     low = Math.Min(low, q.r.Mag);
             }
-            return low - (plan.home ? w.radius + w.park : w.moon.radius + w.moon.low);
+            return low - (plan.home || plan.swing ? w.radius + w.park : w.moon.radius + w.moon.low);
         }
 
         /// How errors grow: m the lowest point moves for each m/s too much at the end of the burn.
@@ -486,6 +526,21 @@ namespace StarshipTrip
             return s;
         }
 
+        /// What is special about flybys.
+        static void Past(Place p)
+        {
+            Console.WriteLine("  km over the moon at the nearest {0}", Spread(homes.Select(x => x.pass / 1000), "F1"));
+            Console.WriteLine("  fuel left, t {0}", Spread(homes.Select(x => x.fuel), "F1"));
+            double top = p.world.belly != null ? p.world.belly.sky.top : p.world.floor;
+            Console.WriteLine("  the same without corrections after the burn {0}, and then at home {1}", Spread(homes.Select(x => x.freePass / 1000), "F0"),
+                Spread(homes.Select(x => x.freeHome / 1000).Where(x => x < 1e9), "F0"));
+            int none = homes.Count(x => double.IsNaN(x.freePass)), hit = homes.Count(x => x.freePass < 0);
+            Leg[] free = homes.Where(x => x.freePass >= 0).ToArray();
+            int gone = free.Count(x => !(x.freeHome < 1e99)), air = free.Count(x => x.freeHome < top), high = free.Length - gone - air;
+            Console.WriteLine("  had nothing been corrected after the burn: {0} miss the moon, {1} hit it, {2} leave the planet, "
+                + "{3} fall into its air, {4} pass above it", none, hit, gone, air, high);
+        }
+
         static readonly List<double> Checked = new List<double>();
 
         static readonly List<Leg> outs = new List<Leg>(), homes = new List<Leg>();
@@ -498,8 +553,13 @@ namespace StarshipTrip
             State s = Orbit(d, p.world.mu, p.world.radius + p.low, p.world.radius + p.high, (p.tilt + Between(d, 0, 2)) * Rad);
             Ship ship = new Ship(p, e, s, p.dry + p.full * Between(d, .75, 1), d);
             Leg leg = Fly(p, ship, false);
-            string what = "out";
-            if (Good(p, leg, false))
+            string what = p.past ? "past" : "out";
+            if (p.past && Good(p, leg, true) && leg.pass > .5 * p.world.moon.pass)
+            {
+                homes.Add(leg);
+                return 1;
+            }
+            if (!p.past && Good(p, leg, false))
             {
                 outs.Add(leg);
                 ship.mass -= (ship.mass - p.dry) * Between(d, 0, p.landing); // what a landing takes
@@ -526,12 +586,14 @@ namespace StarshipTrip
             for (int i = from; i < from + n; i++)
                 count[Round(p, seed, i) + 1]++;
             Say("To the " + p.name, outs);
-            Say("Home again", homes);
+            Say(p.past ? "Past it and home" : "Home again", homes);
+            if (p.past)
+                Past(p);
             double worst = Checked.Count > 0 ? Checked.Max(x => Math.Abs(x)) : 0;
             Console.WriteLine("  never braking, back at the planet at km {0}", Spread(outs.Select(x => x.back / 1000).Where(x => !double.IsNaN(x)), "F0"));
             Console.WriteLine("lowest point, worked out step by step instead, is at most {0:F0} m from the plan's ({1} plans)", worst, Checked.Count);
             Console.WriteLine("{0}: {1} of {2} there and back, {3} refused for too little fuel, {4} lost", p.name, count[2], n, count[1], count[0]);
-            return count[0] > 0 || worst > 300 ? 1 : 0;
+            return count[0] > 0 || worst > (p.past ? 5000 : 300) ? 1 : 0; // a flyby lets every rounding grow at the moon
         }
     }
 }
