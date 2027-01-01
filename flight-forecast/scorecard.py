@@ -30,11 +30,13 @@ def walk(lessons, real, rng):
     return out
 
 
-def once(lesson, version, cargo):
-    """one flight with the middle value of everything, flown with one real flight's habits"""
+def once(lesson, version, cargo, **factor):
+    """one flight with the middle value of everything, flown with one real flight's habits. factor: boost_push=1.01 is 1 % more push"""
     home = lesson["home"] or dict(tilt=0.0, push=1.1, drag=1.3, burn=m.LAND_BURN)
     zero = np.zeros(1, int)
     spec = m.one(dict(m.VERSIONS[version], cargo=float(cargo)), 1)
+    for k, x in factor.items():
+        spec[k] = spec[k] * x
     got = m.fly(spec, m.habit_rows([lesson["habit"]], zero), m.habit_rows([lesson["path"]], zero), m.habit_rows([home], zero))
     return {k: float(x[0]) for k, x in f.results(*got).items()}
 

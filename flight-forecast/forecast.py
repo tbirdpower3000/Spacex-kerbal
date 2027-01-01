@@ -219,7 +219,7 @@ def page_data():
     down = {n: coming_down(n) for n in (12, 16)}
     v3.update({f"down{s}": [d[f"down{s}"] for d in down.values()] for s in DOWN})
     keep = ("made", "prediction", "bands", "lift_push_tf", "lift_ratio", "payload_t", "payload_v3_same_method_t")
-    data = dict(v4={k: pred[k] for k in keep}, f17=next_one, card=dict(flights=card["flights"], game=card["game"]), v3=v3, flight16=launch_rows(16, 4), game=game)
+    data = dict(measures=json.loads((HERE / "flight17-measures.json").read_text())["figures"], v4={k: pred[k] for k in keep}, f17=next_one, card=dict(flights=card["flights"], game=card["game"]), v3=v3, flight16=launch_rows(16, 4), game=game)
     text = "// Made by forecast.py. Real flights: webcast readings by Flight Replay (Erik Hill, MIT licence)\nconst DATA = " + json.dumps(data) + ";\n"
     (HERE / "data.js").write_text(text)
     return text
