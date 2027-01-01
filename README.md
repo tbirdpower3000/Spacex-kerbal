@@ -53,6 +53,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships beside V3](starship-v4/README.md), not tried in the game yet |
 | `flight-forecast` | [Forecasts of SpaceX's Flight 17 and first V4 flight](flight-forecast/README.md), a page to put the real numbers next to them, and how our simulators do against real flights |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
+| `starship-helm` | [How the autopilots hand over to each other and share their waits](starship-helm/README.md), not tried in the game yet |
 | `starship-trip` | [Autopilot for the trip to the Moon and back](starship-trip/README.md), not tried in the game yet |
 | `starship-crew` | [Crewed Starship that can be refueled and docks with the Moon lander](starship-crew/README.md), not tried in the game yet |
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
@@ -60,12 +61,13 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md), not tried in the game yet |
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
-| `moon-return` | [Coming home from the Moon by dipping into the air](moon-return/README.md), simulated only, not in the game yet |
+| `moon-return` | [Coming home from the Moon by dipping into the air](moon-return/README.md), part of the Moon trip autopilot, not tried in the game yet |
 | `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
 | `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has saved a day of flights in the game |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `starship-catch` | [1,000 simulated booster catches with real weather: how often it works and why it misses](starship-catch/README.md) |
 | `flight-replay` | [Web page with telemetry of real Starship flights, KSP flights and our simulator side by side](flight-replay/README.md) |
+| `flight-core` | [Orbit sums in Rust and the bridge to NASA's GMAT](flight-core/README.md), not in the game yet |
 | `nasa-check` | [Our flight sums checked with NASA's own programs](nasa-check/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 
