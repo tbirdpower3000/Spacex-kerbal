@@ -64,7 +64,7 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
   - Balance (`Balance.cs`, `Tanks.cs`): the Tanker's flaps were at 95 % of their travel holding its nose up, then the change to falling flat asked for 15 degrees at once. Now the fuel is pumped down to the main tank, the wanted direction turns at 5 degrees a second at most, and thrusters come on only when the nose strays 10 degrees. Fitted to two falls; the simulator's ship can't tip over.
   - Fly home accepts passes a little further to the side (68 % of what it can steer, before 60 %).
   - Not seen in KSP yet.
-- Build 23, the systems of a real spacecraft:
+- Build 24, the systems of a real spacecraft:
   - After separation Starship looks ahead about once a second with its real mass, speed, path and fuel. If the planned orbit won't leave the fuel to land it takes a lower one, and if orbit is out of reach it gets light enough and lands on its engines.
   - The panel shows mass, path angle, heading, and expected against actual drag. Over 30 % apart it turns orange. The recorder saves the drag.
   - Fly home aims 250 m beside the tower until the ship falls flat below 480 m/s, then at the tower. It no longer skips the pass it waited for: in simulation the average wait on the real Earth falls from 23 to 12 hours. It plans with 8 % more drag and 15 % less lift than expected, because coming up short is worse than having height to spare.
