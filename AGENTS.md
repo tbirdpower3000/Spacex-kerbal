@@ -24,7 +24,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-catch/` | 1,000 simulated booster catches with wind and errors. Fly them again after changing the booster's guidance |
 | `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`) |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
-| `flight-replay/` | Web page that plays KSP flights next to the real Flight 16. `build.py` makes `flights.js`, `node check.js` tests it |
+| `flight-replay/` | Web page with real flights, KSP flights and our simulator side by side. `build.py` makes `flights.js`, `node check.js` tests it, `live.py` records a real flight from SpaceX's tracker. Run `starship-measure/src/simflight.py` and `build.py` after changing the autopilot |
 
 ## The models and SpaceX, in brief
 

@@ -1,5 +1,6 @@
 """Writes flights.js, the recordings behind the replay page.   python build.py [<starship-measure folder>]
-Flight 16 comes from ../starship-sim/data (webcast readings by Flight Replay, MIT). The KSP flights come from the flight library in starship-measure.
+The real flights come from ../starship-sim/data (webcast readings by Flight Replay, MIT). The KSP flights come from the flight library in starship-measure,
+and the simulator's from library/simulated there (starship-measure/src/simflight.py makes them).
 To add a KSP flight for good: take it into the library first (starship-measure/src/library.py add), then add a line to KSP below."""
 import csv, json, pathlib, sys
 H = pathlib.Path(__file__).resolve().parent; M = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else H.parent/"starship-measure"
@@ -14,9 +15,9 @@ def thin(T, step):
         if not out or i == len(T)-1 or gap or r[0]-out[-1][0] >= step-1e-6: out.append(r)
     return out
 # one reading: [seconds since liftoff, speed m/s, height m, 1 if the speed is unsure + 2 if the height is unsure]
-def real(stage, a, b, step=1):
+def real(stage, a, b, step=1, flight=16):
     T = []
-    for r in rows(H.parent/"starship-sim/data/flight16.csv"):
+    for r in rows(H.parent/f"starship-sim/data/flight{flight}.csv"):
         t = float(r["t_s"])
         if r["stage"] != stage or not a <= t <= b: continue
         how = dict(x.split(":") for x in r["provenance"].split(";")); v, h = num(r["speed_kmh"]), num(r["alt_km"])
@@ -32,10 +33,10 @@ def split(climb, h):
     """when the climb passed height h: the booster's own recording starts there, on a clock of its own"""
     a, b = next(((p, q) for p, q in zip(climb, climb[1:]) if p[2] <= h <= q[2]), climb[-2:]); return a[0]+(h-a[2])*(b[0]-a[0])/(b[2]-a[2])
 
-F = [dict(id="flight16", name="SpaceX Flight 16", world="Earth", split=145, stack=[], booster=real("booster", 0, 392), ship=real("ship", 0, 610)+real("ship", 79000, 81089, 6),
+F = [dict(id="flight16", kind="real", when="21 to 22 December 2026", name="SpaceX Flight 16", world="Earth", split=145, stack=[], booster=real("booster", 0, 392), ship=real("ship", 0, 610)+real("ship", 79000, 81089, 6),
      marks=[[145, "Hot staging"], [376, "Booster landing burn"], [392, "Booster caught"], [487, "Ship engines off"]], ends=dict(booster=[392, "caught", "Caught by the tower"], ship=[81089, "caught", "Caught by the tower"]))]
 EARTH = "in KSP with Real Solar System, on autopilot, without cargo. Super Heavy flew home by calculation, not live, so its return isn't shown. "
-KSP = [dict(id="earth-4", name="Real Earth, crewed Starship V4, launch to crash", world="Earth", climb="ksp-5a2e9e7d", booster=None, ship="ksp-5a2e9e7d", sep=128.5, off=440.0, drag="ksp-5a2e9e7d", ends=dict(ship=["crashed", "Hit the ground 794 km short of the tower"]),
+KSP = [dict(id="earth-4", sim="sim-v4-earth", name="Real Earth, crewed Starship V4, launch to crash", world="Earth", climb="ksp-5a2e9e7d", booster=None, ship="ksp-5a2e9e7d", sep=128.5, off=440.0, drag="ksp-5a2e9e7d", ends=dict(ship=["crashed", "Hit the ground 794 km short of the tower"]),
             say="The air slowed your Starship V4 1.7 times as hard high up as its autopilot expected, so it came down 794 km short.",
             note="V4's first flight, 31 December 2026 " + EARTH + "V4 is a longer rocket than the V3 of Flight 16, so its climb differs. Like the refueled ship it never lit its landing engines: the ground there is about 1,800 m higher than the autopilot counted."),
        dict(id="earth-3", name="Real Earth, refueled Starship, launch to crash", world="Earth", climb="ksp-d856b54c", booster=None, ship="ksp-daa8d7f9", sep=132.4, off=457.6, drag="ksp-daa8d7f9", ends=dict(ship=["crashed", "Hit the ground 972 km short of the tower"]),
@@ -48,7 +49,7 @@ KSP = [dict(id="earth-4", name="Real Earth, crewed Starship V4, launch to crash"
        dict(id="kerbin-1", name="Kerbin, first booster catch", world="Kerbin", climb="ksp-kerbin-1", booster="ksp-kerbin-booster-1", ends=dict(booster=["caught", "Caught, 0.44 m off centre"]), note="Flown 31 December 2026 on autopilot. Time warp left a gap of 160 seconds in the booster's recording, and Starship wasn't recorded after separation."),
        dict(id="earth-1", name="Real Earth, first launch", world="Earth", climb="ksp-earth-1", booster=None, ends={}, note="Flown 31 December 2026 in KSP with Real Solar System, the first 30 seconds or so by hand, without cargo. The recording stops 2 minutes 27 seconds in. The booster's return isn't shown: only 29 seconds of it were kept.")]
 for k in KSP:
-    c = [r for r in ksp(k["climb"]) if r[0] <= 620]; f = dict(id=k["id"], name=k["name"], world=k["world"], note=k["note"]); s = k.get("sep", 128.0); b = []
+    c = [r for r in ksp(k["climb"]) if r[0] <= 620]; f = dict(id=k["id"], kind="ksp", sim=k.get("sim", "sim-v3-earth" if k["world"] == "Earth" else "sim-v3-kerbin"), name=k["name"], world=k["world"], note=k["note"]); s = k.get("sep", 128.0); b = []
     if k["booster"]: b = ksp(k["booster"]); at = split(c, b[0][2]); shift = at-b[0][0]; b = ksp(k["booster"], shift); s = max((x for x in c), key=lambda x: x[1] if x[0] < at+1 else 0)[0]
     home = [r for r in ksp(k["ship"], k.get("shift", 0)) if r[0] <= k.get("down", 1e9)+k.get("shift", 0)] if k.get("ship") else []
     if k.get("drag"): home = [r for r in home if r[0] > home[-1][0]-2000]
@@ -56,7 +57,20 @@ for k in KSP:
     f["ends"] = {w: [e[2] if len(e) > 2 else round(f[w][-1][0], 1)]+e[:2] for w, e in k["ends"].items()}; f["marks"] = [[f["split"], "Separation"]]+([[round(f["ends"]["booster"][0]), "Booster caught"]] if b else [])+([[k["off"], "Ship engines off"]] if k.get("off") else [])
     if k.get("drag"): f.update(say=k["say"], drag=drag(k["drag"], ksp(k["ship"], k.get("shift", 0))[-1][0]-home[-1][0]))
     F.append(f)
-for f in F: del f["stack"]
-out = "// Made by build.py. Flight 16: webcast readings by Flight Replay, https://github.com/egnaro9/flight-replay (MIT, copyright Erik Hill). Not SpaceX data.\nconst FLIGHTS = [\n" + ",\n".join(json.dumps(f, separators=(",", ":")) for f in F) + "\n];\nif (typeof module !== 'undefined') module.exports = FLIGHTS;\n"
+# Flights 12 to 15. How they ended: https://en.wikipedia.org/wiki/List_of_Starship_launches, read 1 January 2027. Separation and cutoff: Flight Replay's readings. Flights 13 to 15 have none of the way home.
+LOST, SEA = ["crashed", "Hit the sea too fast"], ["down", "Splashed down in the sea"]
+for no, when, split, off, hit, booster, ship in [(15, "13 November 2026", 145, 491, 411, ["down", "Landed offshore, short of fuel"], None), (14, "28 September 2026", 149, 506, 432, SEA, None), (13, "24 July 2026", 146, 488, 423, LOST, None), (12, "22 May 2026", 149, None, 384, LOST, [3972] + SEA)]:
+    f = dict(id=f"flight{no}", kind="real", when=when, name=f"SpaceX Flight {no}", world="Earth", split=split, booster=real("booster", 0, hit, 1, no), ship=real("ship", 0, 610, 1, no), marks=[[split, "Hot staging"]]+([[off, "Ship engines off"]] if off else []), ends=dict(booster=[hit]+booster))
+    if ship: f["ship"] += real("ship", 2100, 3972, 2, no); f["ends"]["ship"] = ship
+    F.append(f)
+# our simulator. Its way home is a run of its own, counted back from touchdown, so it gets a clock far from the launch's
+HOME = 100000
+for name, s in json.load(open(M/"library/simulated/flights.json")).items():
+    R = rows(M/f"library/simulated/{name}.csv"); get = lambda *who: [[round(float(r["t_s"])+(HOME if r["part"] == "home" else 0), 1), round(float(r["speed_ms"]), 1), round(float(r["altitude_m"])), 0] for r in R if r["part"] in who]
+    b, home = thin(get("stack", "booster"), 1), thin(get("home"), 2); caught = lambda ok: ["caught", "Caught by the tower"] if ok else ["crashed", "Not caught"]
+    F.append(dict(id="sim-"+name, kind="sim", when=("Starship V4" if s["v4"] else "Starship V3")+", no cargo", name="Our simulator", world=s["world"].capitalize(), split=s["separation_s"], booster=b, ship=thin(get("stack", "ship"), 1)+home, ownclock=True,
+        marks=[[s["separation_s"], "Separation"], [s["engines_off_s"], "Ship engines off"]], ends=dict(booster=[b[-1][0]]+caught(s["booster_caught"]), ship=[home[-1][0]]+caught(s["ship_caught"]))))
+for f in F: f.pop("stack", None)
+out = "// Made by build.py. Flights 12 to 16: webcast readings by Flight Replay, https://github.com/egnaro9/flight-replay (MIT, copyright Erik Hill). Not SpaceX data.\nconst FLIGHTS = [\n" + ",\n".join(json.dumps(f, separators=(",", ":")) for f in F) + "\n];\nif (typeof module !== 'undefined') module.exports = FLIGHTS;\n"
 (H/"flights.js").write_text(out)
 for f in F: print(f["id"], "split", f["split"], "booster", len(f["booster"]), f["booster"][-1][0], "ship", len(f["ship"]), f["ship"][-1][0], f["marks"])

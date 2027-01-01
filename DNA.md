@@ -200,8 +200,9 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 ### Flight replay: `flight-replay`
 
-- A web page that plays our KSP flights next to the real Flight 16, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
-- It opens recordings from the game's flight recorder directly. Flight 16's side is webcast readings, not SpaceX data.
+- A web page that plays three flights side by side: a real one (Flights 12 to 16), one of ours in KSP, and the same flight in our simulator, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
+- It opens recordings from the game's flight recorder directly. The real side is webcast readings, not SpaceX data.
+- `live.py` follows a real flight while it happens, from SpaceX's public tracker file, when SpaceX fills it. Tested with a made-up flight only. Its recordings stay off the public repository. **[ours]**
 - "Scaled to the planet" divides speed by low-orbit speed over the ground (7,363 m/s on Earth, 2,041 m/s on Kerbin) and height by 100 km or 70 km. **[ours]**
 
 ### Accuracy and precision: `starship-measure`
