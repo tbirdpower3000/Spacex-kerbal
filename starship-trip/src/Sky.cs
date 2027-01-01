@@ -29,6 +29,7 @@ namespace StarshipTrip
 
     public class World
     {
+        public const double Big = 3e6; // m: larger planets are taken for the real Earth
         public double mu; // m3/s2
         public double radius; // m
         public double park; // m above the ground, the orbit to come back to
@@ -36,6 +37,21 @@ namespace StarshipTrip
         public V3 axis = new V3(0, 0, 1); // the planet's north
         public double tilt; // rad between the equator and the orbit to come back to
         public Moon moon;
+        public Belly belly; // null: no braking in the air, only on the engines
+
+        /// Brakes in the air from now on, or on the engines again when there is no belly.
+        public void Use(Belly b, double orbit)
+        {
+            belly = b;
+            park = b != null ? b.park : orbit;
+        }
+
+        /// m/s to come home with from the moon on the textbook path: what the engines burn at the planet.
+        public double Stop()
+        {
+            double r = radius + park, fast = Conic.Fast(mu, r, -2 * mu / (r + moon.r0.Mag));
+            return belly != null ? belly.Cost(r, fast) : fast - Conic.Round(mu, r);
+        }
 
         /// The tilt there really can be: a path from the moon can't be flatter than the moon's own orbit.
         public double Lean

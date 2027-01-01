@@ -102,7 +102,7 @@ namespace StarshipTrip
                     main.AddRange(p.FindModulesImplementing<ModuleEngines>());
                 foreach (PartModule m in p.Modules)
                 {
-                    if (m is ITorqueProvider && !(m is ModuleRCS))
+                    if (m is ITorqueProvider)
                         turners.Add((ITorqueProvider)m);
                     if (m.moduleName == "ModuleMoonThrust")
                         swap = m;
@@ -149,12 +149,15 @@ namespace StarshipTrip
             return t;
         }
 
-        /// The turning force, kN m, about the ship's right, nose and back.
+        /// The turning force, kN m, about the ship's right, nose and back. The thrusters count when they are on.
         public Vector3 Torque()
         {
             Vector3 sum = Vector3.zero, a, b;
+            bool thrusters = v.ActionGroups[KSPActionGroup.RCS];
             foreach (ITorqueProvider t in turners)
             {
+                if (t is ModuleRCS && !thrusters)
+                    continue;
                 t.GetPotentialTorque(out a, out b);
                 sum += new Vector3(Most(a.x, b.x), Most(a.y, b.y), Most(a.z, b.z));
             }
@@ -206,6 +209,36 @@ namespace StarshipTrip
         }
 
         static UnityEngine.Object hud;
+
+        /// Hands the ship, in orbit, to the Starship autopilot's "Fly home". false: it isn't there.
+        public static bool FlyHome()
+        {
+            Type t = Find("StarshipAutopilot.Hud");
+            MethodInfo m = t == null ? null : t.GetMethod("FlyHome", Any, null, Type.EmptyTypes, null);
+            object h = m == null ? null : UnityEngine.Object.FindObjectOfType(t);
+            if (h != null)
+                m.Invoke(h, null);
+            return h != null;
+        }
+
+        /// Whether "Fly home" is there to hand the ship to.
+        public static bool CanFlyHome
+        {
+            get
+            {
+                Type t = Find("StarshipAutopilot.Hud");
+                return t != null && t.GetMethod("FlyHome", Any, null, Type.EmptyTypes, null) != null;
+            }
+        }
+
+        /// The Starship autopilot takes the ship by itself when it falls into the air with its switch on. Not during the dips.
+        public static void Quiet()
+        {
+            Type t = Find("StarshipAutopilot.Hud");
+            FieldInfo f = t == null ? null : t.GetField("ShipAuto", Any);
+            if (f != null && f.IsStatic && f.FieldType == typeof(bool))
+                f.SetValue(null, false);
+        }
 
         /// Whether the Starship autopilot is flying home.
         static bool FlyingHome()

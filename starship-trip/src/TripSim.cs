@@ -1,13 +1,15 @@
 // Test flights for the Moon trip, without KSP: from a low orbit to the moon, into a low orbit there, and home again. The pull is
 // KSP's (one world at a time). The ship turns slowly, its engines are weak or strong, late and a bit crooked, and now and then a
 // reading is nonsense. The guidance is told none of that.
-//   R=../../starship-refuel/src; mcs -out:trip.exe $R/Dock.cs $R/Meet.cs Sky.cs Route.cs Guide.cs TripSim.cs
-//   mono trip.exe [flights per world] [Mun, Minmus or Moon] [seed] [number of the first flight]
+//   sh sim.sh trip.exe && mono trip.exe [flights per world] [Mun, Minmus, Moon, MunDips, MinmusDips or MoonDips] [seed] [number of the first flight]
+// The ones with Dips come home by dips into the air (Down.cs). There the real drag is 10 % under to 30 % over the plan's, the air is
+// 15 % thicker or thinner from dip to dip (one standard deviation), and the ship has to turn round for every burn.
 // Metres, seconds, tonnes, kN, radians.
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using StarshipRefuel;
+using Vec = StarshipAutopilot.V3;
 
 namespace StarshipTrip
 {
@@ -21,13 +23,16 @@ namespace StarshipTrip
             public World world;
             public double dry, full, thrust, exhaust; // t, t, kN, m/s
             public double low, high, tilt; // m and rad: the orbits to start from
+            public double landing = .5; // share of the fuel that a landing takes at most
         }
 
         class Wrong
         {
             public double push = 1, lag, crooked, quick = 2 * Rad; // share, s, rad, rad/s
+            public bool amid; // the same in the middle of its second dip
             public bool blind, reload; // reload: the game is loaded again on the way, so the guidance starts afresh
             public double engines = 1; // share of the push that is left, which the ship knows
+            public double drag = 1; // real drag over the plan's
         }
 
         class Leg
@@ -36,16 +41,39 @@ namespace StarshipTrip
             public string why = "";
             public double grow, back, low, high, tilt, planned, spent, days, fuel, wait;
             public int fixes;
+            public double dips, heat, hard, air, late, heatMost, round; // number, W/cm2, m/s2, min, rad from square to the air while it is hot, W/cm2, s
         }
 
         // KSP's own figures. The real Moon: Real Solar System's, from memory of its files, so not exact. Ships: starship-moon/src/figures.py
         static Place Make(string name)
         {
+            if (name.EndsWith("Dips", StringComparison.Ordinal))
+            {
+                Place d = Make(name.Substring(0, name.Length - 4));
+                bool earth = d.name == "Moon";
+                d.world.Use(new Belly(Skies.Of(d.world.mu, d.world.radius), 1), 0);
+                d.dry = earth ? 135 : 215; // the crewed Starship, V3
+                d.landing = .1;
+                d.name = name;
+                return d;
+            }
             if (name == "Moon")
             {
                 World e = new World { mu = 3.986004418e14, radius = 6.371e6, park = 2.03e5, floor = 1.45e5, tilt = 28.9 * Rad };
                 e.moon = Body(e.mu, 4.9028e12, 1.7371e6, 6.61e7, 1e5, 3.84308e8, .0533, 28.36);
-                return new Place { name = name, world = e, dry = 107.4, full = 1600, thrust = 15820, exhaust = 365 * G0, low = 1.8e5, high = 3e5, tilt = 26 };
+                return new Place
+                {
+                    name = name,
+                    landing = .25,
+                    world = e,
+                    dry = 107.4,
+                    full = 1600,
+                    thrust = 15820,
+                    exhaust = 365 * G0,
+                    low = 1.8e5,
+                    high = 3e5,
+                    tilt = 26,
+                };
             }
             World k = new World { mu = 3.5316e12, radius = 6e5, park = 1.013e5, floor = 7.5e4, tilt = 5.5 * Rad };
             k.moon = name == "Mun"
@@ -86,7 +114,9 @@ namespace StarshipTrip
             readonly Random dice;
             public State s;
             public double mass, fast, tick; // t, m/s2 now, steps
-            public V3 nose = new V3(1, 0, 0);
+            public V3 nose = new V3(1, 0, 0), belly = new V3(0, 1, 0);
+            public double day = 1, heat, hard, air, late; // the air today, and the worst so far
+            double slow;
 
             public Ship(Place p, Wrong e, State s, double mass, Random dice)
             {
@@ -101,7 +131,9 @@ namespace StarshipTrip
             public Reading Read(bool clean = false)
             {
                 tick++;
-                Reading a = new Reading { s = s, nose = nose, mass = mass, fuel = mass - p.dry, thrust = p.thrust * e.engines, exhaust = p.exhaust };
+                Reading a = new Reading { s = s, nose = nose, belly = belly, slow = slow, mass = mass, fuel = mass - p.dry };
+                a.thrust = p.thrust * e.engines;
+                a.exhaust = p.exhaust;
                 if (e.blind && !clean && tick % 900 < 6)
                 {
                     a.s.v = dice.Next(2) == 0 ? new V3(double.NaN, 0, 0) : a.s.v * 3;
@@ -113,25 +145,62 @@ namespace StarshipTrip
             public void Move(Order o, double dt)
             {
                 if (o.point)
-                {
-                    double angle = nose.Angle(o.aim);
-                    V3 axis = V3.Cross(nose, o.aim);
-                    if (axis.Mag < 1e-9)
-                        axis = V3.Cross(nose, Math.Abs(nose.x) < .9 ? new V3(1, 0, 0) : new V3(0, 1, 0));
-                    nose = nose.Turn(axis, Math.Min(angle * Math.Min(1, dt), e.quick * dt)).Unit;
-                }
+                    Turn(o, dt);
                 double have = p.thrust * e.engines, want = Math.Min(o.push * mass / have, 1);
                 want = mass <= p.dry ? 0 : want * have * e.push / mass;
                 fast += (want - fast) * Math.Min(1, dt / Math.Max(dt, e.lag));
                 V3 way = nose.Turn(V3.Cross(nose, new V3(.3, .5, .8)), e.crooked), a = way * fast;
                 mass -= fast * mass / p.exhaust * dt;
                 double mu = s.atMoon ? p.world.moon.mu : p.world.mu;
+                a = a + Air(o, dt);
                 V3 g = s.r * (-mu / Math.Pow(s.r.Mag, 3)) + a, mid = s.r + s.v * (dt / 2) + g * (dt * dt / 8);
                 V3 g2 = mid * (-mu / Math.Pow(mid.Mag, 3)) + a;
                 s.r = s.r + s.v * dt + g2 * (dt * dt / 2);
                 s.v = s.v + g2 * dt;
                 s.t += dt;
                 Edge();
+            }
+
+            public double Normal()
+            {
+                return Math.Sqrt(-2 * Math.Log(1 - dice.NextDouble())) * Math.Cos(2 * Math.PI * dice.NextDouble());
+            }
+
+            void Turn(Order o, double dt)
+            {
+                V3 axis = V3.Cross(nose, o.aim);
+                if (axis.Mag < 1e-9)
+                    axis = V3.Cross(nose, Math.Abs(nose.x) < .9 ? new V3(1, 0, 0) : new V3(0, 1, 0));
+                double angle = nose.Angle(o.aim), step = Math.Min(angle * Math.Min(1, dt), e.quick * dt);
+                nose = nose.Turn(axis, step).Unit;
+                belly = belly.Turn(axis, step).Off(nose).Unit;
+                V3 want = o.belly.Off(nose);
+                if (o.belly.Mag < .5 || want.Mag < .1)
+                    return;
+                angle = belly.Angle(want);
+                belly = belly.Turn(nose * (V3.Dot(V3.Cross(belly, want), nose) < 0 ? -1 : 1), Math.Min(angle * Math.Min(1, dt), e.quick * dt)).Unit;
+            }
+
+            /// What the air does, m/s2.
+            V3 Air(Order o, double dt)
+            {
+                slow = 0;
+                Belly b = p.world.belly;
+                if (s.atMoon || b == null || s.r.Mag > b.sky.radius + b.sky.top)
+                    return new V3(0, 0, 0);
+                Skies.Felt f = Skies.Meet(b.sky, To(s.r), To(s.v), To(nose), mass, b.size, e.drag, day);
+                slow = f.slow.Mag;
+                air += dt / 60;
+                heat = Math.Max(heat, f.heat);
+                hard = Math.Max(hard, slow);
+                if (o.belly.Mag > .5 && o.push <= 0 && f.heat > 1)
+                    late = Math.Max(late, Math.Max(nose.Angle(o.aim), belly.Angle(o.belly)));
+                return new V3(f.slow.x, f.slow.y, f.slow.z);
+            }
+
+            static Vec To(V3 a)
+            {
+                return new Vec(a.x, a.y, a.z);
             }
 
             /// KSP hands the ship from one world to the other.
@@ -192,13 +261,16 @@ namespace StarshipTrip
         {
             double began = ship.s.t;
             Stage was = Stage.Wait;
+            int dips = -1;
+            double near = 0;
             for (int i = 0; i < 4000000 && g.stage != Stage.There && g.stage != Stage.Failed; i++)
             {
                 Order o = g.Step(ship.Read(), Dt);
-                if (ship.e.reload && g.stage == Stage.Coast && ship.s.t > began + l.wait + 9000)
+                if (Watch != null)
+                    Watch(g, ship.s, ship.mass - p.dry);
+                if (Loaded(ship, g, began + l.wait))
                 {
-                    ship.e.reload = false;
-                    g = new Guide(p.world, g.home);
+                    g = new Guide(p.world, g.home, g.stage == Stage.Dips);
                     continue;
                 }
                 if (g.stage != was)
@@ -207,13 +279,41 @@ namespace StarshipTrip
                     l.fixes += was == Stage.Fix ? 1 : 0;
                     Tell(ship.s.t - began, g);
                 }
+                if (g.down != null && g.down.Count != dips)
+                {
+                    dips = g.down.Count;
+                    near = near > 0 ? near : ship.s.t;
+                    ship.day = Math.Max(.5, 1 + .15 * ship.Normal());
+                }
                 if (o.free > ship.s.t + 20)
                     ship.Warp(o.free - 5);
                 else
-                    ship.Move(o, Dt);
+                    ship.Move(o, o.brisk ? 2 * Dt : Dt); // KSP's fastest in the air: steps of .08 s
             }
+            l.round = near > 0 ? ship.s.t - near : 0;
+            Felt(ship, g, l);
             l.there = g.stage == Stage.There;
             l.why = g.why;
+        }
+
+        /// The game is loaded again: the guidance has to start afresh from where the ship is.
+        static bool Loaded(Ship ship, Guide g, double left)
+        {
+            bool coast = ship.e.reload && g.stage == Stage.Coast && ship.s.t > left + 9000;
+            bool amid = ship.e.amid && g.down != null && g.down.Count == 1 && g.down.inAir;
+            ship.e.reload &= !coast;
+            ship.e.amid &= !amid;
+            return coast || amid;
+        }
+
+        static void Felt(Ship ship, Guide g, Leg l)
+        {
+            l.dips = g.down != null ? g.down.Count : 0;
+            l.heatMost = g.down != null ? g.down.Heat : 0;
+            l.heat = ship.heat;
+            l.hard = ship.hard;
+            l.air = ship.air;
+            l.late = ship.late;
         }
 
         static void Tell(double t, Guide g)
@@ -232,6 +332,13 @@ namespace StarshipTrip
         }
 
         static bool Loud;
+        internal static Action<Guide, State, double> Watch; // for the pictures (Preview.cs): sees every step of the way, with the fuel
+
+        /// One flight there and back for the pictures.
+        internal static void One(string place, int number)
+        {
+            Round(Make(place), 1, number);
+        }
 
         static Wrong Trouble(Random d, int i)
         {
@@ -243,12 +350,17 @@ namespace StarshipTrip
                 quick = Between(d, .7, 3) * Rad,
                 blind = i % 4 == 0,
                 reload = i % 5 == 1,
+                amid = i % 5 == 2,
                 engines = i % 7 == 3 ? .5 : 1,
+                drag = Between(d, .9, 1.3),
             };
         }
 
         static bool Good(Place p, Leg l, bool home)
         {
+            Belly b = p.world.belly;
+            if (home && b != null)
+                return l.there && l.low > 1.05 * b.sky.top && l.high < 1.7 * b.end && l.heat < 1.5 * b.heat; // W/cm2; a tenth in degrees
             double want = home ? p.world.park : p.world.moon.low;
             return l.there && l.low > .9 * want && l.high < 1.1 * want;
         }
@@ -274,7 +386,23 @@ namespace StarshipTrip
             Console.WriteLine("  burnt above the plan, % {0}", Spread(l.Select(x => 100 * (x.spent / x.planned - 1)), "F2"));
             Console.WriteLine("  km the low point moves for 1 m/s {0}", Spread(l.Select(x => x.grow / 1000).Where(x => !double.IsNaN(x)), "F0"));
             Console.WriteLine("  corrections {0}", Spread(l.Select(x => (double)x.fixes), "F1"));
+            if (l.Max(x => x.dips) > 0)
+                Dipped(l);
             Console.WriteLine("  days, waiting first {0}, all {1}", Spread(l.Select(x => x.wait / 86400), "F2"), Spread(l.Select(x => x.days), "F2"));
+        }
+
+        /// Accuracy and precision of the dips, and what they do to ship and crew.
+        static void Dipped(List<Leg> l)
+        {
+            const double Glow = .85 * 5.67e-8; // W/m2 K4: tiles shine 85 % as well as a black body
+            Console.WriteLine("  dips {0}, minutes in the air {1}", Spread(l.Select(x => x.dips), "F1"), Spread(l.Select(x => x.air), "F0"));
+            Console.WriteLine("  days from arriving to the low orbit {0}", Spread(l.Select(x => x.round / 86400), "F2"));
+            Console.WriteLine("  heat it plans with at the end, W/cm2 {0}", Spread(l.Select(x => x.heatMost), "F1"));
+            Console.WriteLine("  most heat, W/cm2 {0}", Spread(l.Select(x => x.heat), "F1"));
+            Console.WriteLine("  that is, on real tiles, degrees C {0}", Spread(l.Select(x => Math.Pow(x.heat * 1e4 / Glow, .25) - 273), "F0"));
+            Console.WriteLine("  most the crew feels from the air, g {0}", Spread(l.Select(x => x.hard / G0), "F2"));
+            Console.WriteLine("  furthest from square to the air, degrees {0}", Spread(l.Select(x => x.late / Rad), "F1"));
+            Console.WriteLine("  engines after arriving and before, m/s {0}", Spread(l.Select(x => x.spent), "F0"));
         }
 
         /// The sums against a plain step-by-step calculation that knows nothing of orbits. Returns how far apart they put the lowest
@@ -351,7 +479,7 @@ namespace StarshipTrip
             if (Good(p, leg, false))
             {
                 outs.Add(leg);
-                ship.mass -= (ship.mass - p.dry) * Between(d, 0, p.name == "Moon" ? .25 : .5); // what a landing takes
+                ship.mass -= (ship.mass - p.dry) * Between(d, 0, p.landing); // what a landing takes
                 leg = Fly(p, ship, true);
                 what = "home";
                 if (Good(p, leg, true))

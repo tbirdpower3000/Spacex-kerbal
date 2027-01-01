@@ -60,11 +60,14 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-62 | On the trip, a reading that cannot be true holds the last order and stops time warp, and after 0.5 s the engines are cut. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
 | FS-63 | A trip that was interrupted, by the pilot or by loading a saved game, can be taken up again from where the ship is. | ours | flights | met in simulation while coasting, not yet flown |
 | FS-64 | A burn that takes clearly more than planned is stopped. | NASA h | reading | written, not seen to be needed |
-| FS-70 | Coming back from the Moon by dips into the air, it reaches low orbit without going over the heat limit it planned with by more than a tenth in degrees, with drag 10 % under to 30 % over plan. | owner | flights | met in simulation, not in the game yet |
-| FS-71 | A dip that would keep the ship in the air is broken off: the engines push it out again. | ours | flights | met in simulation, not in the game yet |
+| FS-70 | Coming back from the Moon by dips into the air, it reaches low orbit without going over the heat limit it planned with by more than a tenth in degrees, with drag 10 % under to 30 % over plan. | owner | flights | met in simulation, not yet flown |
+| FS-71 | A dip that would keep the ship in the air is broken off: the engines push it out again. | ours | flights | met in simulation, not yet flown |
+| FS-72 | Only a ship with tiles and flaps comes home by dips, and only when the flaps can hold it flat. Any other ship brakes on its engines. | ours | reading | written, not yet flown |
+| FS-73 | In the dips KSP's own heat sums leave the backup layer under the tiles unused, and a part above 80 % of its limit makes the next dips shallower. | owner | flights, reading | met in simulation, not yet flown |
+| FS-74 | In the air the ship holds its belly square to the flow with flaps and wheels, within 15 degrees while it is hot. Time runs faster than normal only while it does. | ours | flights | met in simulation, not yet flown |
 
 The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
-The numbers FS-60 to FS-64 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 and FS-71 are the Moon return's by dips: `Dips.cs`, flown by `moon-return/DipSim.cs`.
+The numbers FS-60 to FS-64 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 to FS-74 are the Moon return's by dips: `Dips.cs`, `Down.cs` and `Shield.cs`, flown by `moon-return/DipSim.cs`, `moon-return/HoldSim.cs`, `moon-return/heat.py` and `TripSim.cs`.
 
 ## The guard
 

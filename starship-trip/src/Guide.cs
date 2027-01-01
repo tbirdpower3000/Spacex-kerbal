@@ -15,6 +15,7 @@ namespace StarshipTrip
         Coast, // on the way
         Fix, // a small correction
         Brake, // waiting to brake at the lowest point, and braking
+        Dips, // the same by dips into the air (Down.cs)
         There,
         Failed,
     }
@@ -23,7 +24,9 @@ namespace StarshipTrip
     public struct Reading
     {
         public State s;
-        public V3 nose;
+        public V3 nose, belly; // belly: where the tiles face
+        public double slow; // m/s2, what the air takes, as the ship feels it
+        public double hot; // the hottest part, as a share of its limit
         public double mass, fuel; // t
         public double thrust; // kN, all the engines it may use
         public double exhaust; // m/s
@@ -34,6 +37,8 @@ namespace StarshipTrip
     {
         public bool point; // turn the nose to aim
         public V3 aim;
+        public V3 belly; // where the tiles should face; 0: anywhere
+        public bool brisk; // in the air, but time may run up to 4 times as fast
         public double push; // m/s2
         public double free; // s, game time: nothing to do until then, so time warp is fine. 0: no time warp
     }
@@ -43,6 +48,7 @@ namespace StarshipTrip
         public const double Hard = 25; // m/s2, the hardest push asked for
         const double Turn = 150; // s before a burn to start pointing
         const double Straight = .05; // rad from the wanted direction where the engines may push
+        const double Rough = .3; // the same when the engines push it out of the air
         const double Ease = 1.5; // s, over which a burn fades out
         const double Closing = 8; // m/s: from here on the path stays as it is
         const double Small = 2; // m/s: from here on the ship keeps its direction
@@ -61,6 +67,7 @@ namespace StarshipTrip
         public double low; // m, its height there
         public double spent; // m/s burnt so far
         public int refused; // readings that could not be true
+        public Down down; // only while it comes home by dips
         bool fresh, pushed, steering;
         V3 hold; // direction kept at the end of a burn
         V3 mark; // m, where the path changes worlds
@@ -86,12 +93,12 @@ namespace StarshipTrip
             left = plan.burn;
         }
 
-        /// A ship that is already on its way.
-        public Guide(World w, bool home)
+        /// A ship that is already on its way, or between its dips.
+        public Guide(World w, bool home, bool dips = false)
         {
             this.w = w;
             this.home = home;
-            stage = Stage.Coast;
+            stage = dips ? Stage.Dips : Stage.Coast;
         }
 
         public bool Steering
@@ -121,15 +128,15 @@ namespace StarshipTrip
             if (pushed && a.mass < mass)
                 spent += a.exhaust * Math.Log(mass / a.mass);
             mass = a.mass;
-            kept = Act(a);
+            kept = Act(a, dt);
             kept.push = Math.Max(0, Math.Min(kept.push, Math.Min(Hard, a.thrust / a.mass)));
-            if (kept.push > 0 && a.nose.Angle(kept.aim) > Straight)
+            if (kept.push > 0 && a.nose.Angle(kept.aim) > (down != null && down.Climbing ? Rough : Straight))
                 kept.push = 0;
             pushed = kept.push > 0;
             return kept;
         }
 
-        Order Act(Reading a)
+        Order Act(Reading a, double dt)
         {
             switch (stage)
             {
@@ -143,6 +150,8 @@ namespace StarshipTrip
                     return Fixing(a);
                 case Stage.Brake:
                     return Braking(a);
+                case Stage.Dips:
+                    return Dipping(a, dt);
                 default:
                     return new Order();
             }
@@ -157,7 +166,7 @@ namespace StarshipTrip
         bool Sane(Reading a, double dt)
         {
             double all = a.s.r.x + a.s.r.y + a.s.r.z + a.s.v.x + a.s.v.y + a.s.v.z + a.nose.x + a.nose.y + a.nose.z + a.s.t;
-            if (!Number(all) || !Number(a.thrust + a.exhaust + a.fuel) || !(a.mass > 1) || a.s.r.Mag < 1000)
+            if (!Number(all) || !Number(a.thrust + a.exhaust + a.fuel + a.slow + a.hot + V3.Dot(a.belly, a.belly)) || !(a.mass > 1) || a.s.r.Mag < 1000)
                 return false;
             if (known && a.s.atMoon == last.s.atMoon && lost < 4 * Patience)
                 return Follows(a.s, dt);
@@ -363,11 +372,7 @@ namespace StarshipTrip
             double speed = Conic.Fast(home ? w.mu : w.moon.mu, (home ? w.radius : w.moon.radius) + low, 0) * .5;
             double start = arrive - Long(a, speed) / 2 - 2 * Turn;
             if (final && a.s.t > start)
-            {
-                stage = Stage.Brake;
-                allowed = spent + 2 * speed + 100;
-                return Braking(a);
-            }
+                return Arriving(a, speed);
             double at = check < Checks.Length ? legFrom + Checks[check] * (legTo - legFrom) : 1e99;
             if (final && at > start - 2 * Turn)
                 at = 1e99;
@@ -431,6 +436,38 @@ namespace StarshipTrip
         {
             V3 up = s.r.Unit;
             return s.v.Off(up).Unit * Conic.Round(mu, s.r.Mag) - s.v;
+        }
+
+        Order Arriving(Reading a, double speed)
+        {
+            stage = home && w.belly != null ? Stage.Dips : Stage.Brake;
+            if (stage == Stage.Dips)
+                return Dipping(a, 0);
+            allowed = spent + 2 * speed + 100;
+            return Braking(a);
+        }
+
+        /// From the first braking burn to a low orbit, with the air doing most of the work.
+        Order Dipping(Reading a, double dt)
+        {
+            if (down == null)
+            {
+                down = new Down(w.belly, a);
+                double r = a.s.r.Mag;
+                allowed = spent + 1.5 * w.belly.Cost(r, a.s.v.Mag) + 200;
+            }
+            Order o = down.Step(a, dt);
+            next = down.next;
+            left = down.Left;
+            low = down.low;
+            steering = o.push > 0;
+            if (down.Phase == StarshipAutopilot.Dip.Done)
+                stage = Stage.There;
+            else if (down.Phase == StarshipAutopilot.Dip.Lost)
+                Fail("the air has caught the ship. Press Fly home now");
+            else if (spent > allowed && !down.inAir)
+                Fail("the burns took more than planned");
+            return stage == Stage.Dips ? o : new Order();
         }
 
         Order Braking(Reading a)

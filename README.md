@@ -60,7 +60,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md), not tried in the game yet |
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
-| `moon-return` | [Coming home from the Moon by dipping into the air](moon-return/README.md), simulated only, not in the game yet |
+| `moon-return` | [Coming home from the Moon by dipping into the air](moon-return/README.md), part of the Moon trip autopilot, not tried in the game yet |
 | `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
 | `starship-measure` | [Accuracy and precision](starship-measure/README.md): a flight recorder, and flights in KSP and the simulator compared with real ones. The recorder has saved a day of flights in the game |
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |

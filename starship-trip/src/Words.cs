@@ -22,9 +22,30 @@ namespace StarshipTrip
             return s < 2 * 86400 ? Num(s / 3600, "F1") + " h" : Num(s / 86400, "F1") + " days";
         }
 
-        public static string Title(Stage stage, bool home, bool steering, string place)
+        /// A dip by its number: what the ship does now.
+        static string Dip(Down d)
         {
-            switch (stage)
+            string n = "Dip " + (d.Count + 1);
+            switch (d.Phase)
+            {
+                case StarshipAutopilot.Dip.Arrive:
+                    return "Turning round to brake";
+                case StarshipAutopilot.Dip.Brake:
+                    return "First braking, on the engines";
+                case StarshipAutopilot.Dip.Out:
+                    return "Going round for dip " + (d.Count + 1);
+                case StarshipAutopilot.Dip.Trim:
+                    return "Setting the depth of dip " + (d.Count + 1);
+                case StarshipAutopilot.Dip.Raise:
+                    return "Lifting the orbit out of the air";
+                default:
+                    return d.Climbing ? n + ": climbing out on the engines" : d.inAir ? n + ": braking in the air" : n + ": falling to the air";
+            }
+        }
+
+        public static string Title(Guide g, string place)
+        {
+            switch (g.stage)
             {
                 case Stage.Wait:
                     return "Waiting for the burn to " + place;
@@ -35,7 +56,9 @@ namespace StarshipTrip
                 case Stage.Fix:
                     return "Correcting the course";
                 case Stage.Brake:
-                    return steering ? "Braking into orbit round " + place : "Turning round to brake";
+                    return g.Steering ? "Braking into orbit round " + place : "Turning round to brake";
+                case Stage.Dips:
+                    return g.down != null ? Dip(g.down) : "Turning round to brake";
                 case Stage.There:
                     return "In orbit round " + place;
                 default:
@@ -55,6 +78,8 @@ namespace StarshipTrip
                         + Num(g.spent, "F0") + " m/s burnt so far." + Yours;
                 case Stage.Brake:
                     return (g.Steering ? "" : "Braking in " + Long(g.next - now) + ". ") + Num(g.left, "F0") + " m/s to go." + Yours;
+                case Stage.Dips:
+                    return g.down == null ? "" : Num(g.down.Count, "F0") + " dips done, far end " + Num(g.down.high / 1000, "N0") + " km." + Yours;
                 case Stage.Fix:
                     return Num(g.left, g.left < 10 ? "F1" : "F0") + " m/s to go." + Yours;
                 default:
@@ -73,7 +98,7 @@ namespace StarshipTrip
             s += ", " + Num(left, "F0") + " t left at " + place + ".";
             if (p.home)
                 return s;
-            double back = arrives * (1 - Math.Exp(-1.03 * (p.burn + p.brake) / exhaust));
+            double back = arrives * (1 - Math.Exp(-1.03 * p.back / exhaust));
             return s + (left > back ? " Coming back to " + from + " takes about " + Num(back, "F0") + " t, without landing."
                 : " That is NOT enough to come back to " + from + ".");
         }

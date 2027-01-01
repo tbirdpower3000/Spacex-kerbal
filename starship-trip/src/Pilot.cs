@@ -13,6 +13,7 @@ namespace StarshipTrip
         Home,
         OnOut, // already on the way
         OnHome,
+        OnDips, // home already, going round and round through the air
     }
 
     [KSPAddon(KSPAddon.Startup.Flight, false)]
@@ -30,7 +31,11 @@ namespace StarshipTrip
         World world;
         CelestialBody moon;
         double zero; // s, game time the axes are laid out for
-        bool go, warp, asked, locked, rcsWas, hidden, arrived;
+        Shield shield; // null: no tiles, so it brakes on its engines
+        static bool dips = true; // the player's switch for braking in the air
+        bool heavy; // the nose is too heavy for the flaps
+        double skin; // K, of the hottest part
+        bool go, warp, asked, locked, rcsWas, hidden, arrived, landing;
         float since, set, looked = -9;
         double warped = -1;
         string note = "";
@@ -80,10 +85,20 @@ namespace StarshipTrip
         }
 
         // ---- who can go where
+        /// In space, or between two dips: KSP calls that flying or suborbital.
+        static bool High(Vessel v)
+        {
+            if (v.situation == Vessel.Situations.ORBITING || v.situation == Vessel.Situations.ESCAPING)
+                return true;
+            double air = v.mainBody.atmosphereDepth;
+            bool up = v.situation == Vessel.Situations.FLYING || v.situation == Vessel.Situations.SUB_ORBITAL;
+            return up && v.mainBody.atmosphere && v.altitude > .3 * air && v.orbit.ApA > air && v.orbit.PeA > .3 * air;
+        }
+
         /// A Starship by itself in space, with its booster gone and nothing docked.
         static bool Fits(Vessel v)
         {
-            if (v == null || !v.loaded || v.situation != Vessel.Situations.ORBITING && v.situation != Vessel.Situations.ESCAPING)
+            if (v == null || !v.loaded || !High(v))
                 return false;
             bool raptor = false;
             foreach (Part p in v.parts)
@@ -119,9 +134,21 @@ namespace StarshipTrip
             return best;
         }
 
+        static double Orbit(CelestialBody p)
+        {
+            return 1.45 * (p.atmosphere ? p.atmosphereDepth : 2e4); // 101 km at Kerbin, 203 km at the real Earth
+        }
+
+        /// How it brakes at home: in the air with a belly, else on the engines.
+        void Brakes()
+        {
+            CelestialBody p = moon.referenceBody;
+            heavy = shield != null && shield.At(moon) && !shield.Balanced; // what is aboard in a low orbit at home is burnt by then
+            world.Use(dips && shield != null && !heavy ? shield.On(p, new Axes(moon, zero)) : null, Orbit(p));
+        }
+
         static World Make(CelestialBody moon, double t0)
         {
-            const double Big = 3e6; // m: larger planets are taken for the real Earth
             CelestialBody p = moon.referenceBody;
             Axes a = new Axes(moon, t0);
             double air = p.atmosphere ? p.atmosphereDepth : 2e4;
@@ -130,9 +157,9 @@ namespace StarshipTrip
                 mu = p.gravParameter,
                 radius = p.Radius,
                 floor = air + 5000,
-                park = air * 1.45, // 101 km at Kerbin, 203 km at the real Earth
+                park = Orbit(p),
                 axis = a.In(p.angularVelocity).Unit,
-                tilt = (p.Radius > Big ? 26.5 : 5.5) * Math.PI / 180, // Starbase's latitude and a bit, so Fly home can reach it
+                tilt = (p.Radius > World.Big ? 26.5 : 5.5) * Math.PI / 180, // Starbase's latitude and a bit, so Fly home can reach it
                 moon = new Moon
                 {
                     mu = moon.gravParameter,
@@ -167,17 +194,26 @@ namespace StarshipTrip
                 return;
             zero = Planetarium.GetUniversalTime();
             world = Make(moon, zero);
+            shield = Shield.Of(v);
+            Brakes();
             way = Judge(world, Where(v));
+        }
+
+        static Way AtMoon(World w, State s, double low, double high)
+        {
+            if (high < w.moon.edge * .5)
+                return low > w.moon.radius + 5000 ? Way.Home : Way.None;
+            return V3.Dot(s.r, s.v) < 0 ? Way.OnOut : Way.OnHome;
         }
 
         static Way Judge(World w, State s)
         {
             double half = Conic.Half(s.atMoon ? w.moon.mu : w.mu, s.r, s.v), low = Orbits.Low(s.atMoon ? w.moon.mu : w.mu, s.r, s.v);
             double high = half > 0 ? 2 * half - low : 1e99;
-            if (s.atMoon && high < w.moon.edge * .5)
-                return low > w.moon.radius + 5000 ? Way.Home : Way.None;
             if (s.atMoon)
-                return V3.Dot(s.r, s.v) < 0 ? Way.OnOut : Way.OnHome;
+                return AtMoon(w, s, low, high);
+            if (w.belly != null && w.belly.Amid(low - w.radius, high - w.radius))
+                return Way.OnDips;
             if (high < w.moon.r0.Mag * .2)
                 return low > w.radius + w.floor - 5000 ? Way.Out : Way.None;
             State p;
@@ -204,6 +240,7 @@ namespace StarshipTrip
                 case Way.OnOut:
                     return "Carry on to " + To(false);
                 case Way.OnHome:
+                case Way.OnDips:
                     return "Carry on to " + To(true);
                 default:
                     return null;
@@ -217,7 +254,7 @@ namespace StarshipTrip
             Sort(v);
             plan = null;
             note = "";
-            arrived = false;
+            arrived = landing = false;
             go = fly;
             if (way == Way.None)
                 return;
@@ -228,9 +265,9 @@ namespace StarshipTrip
                 return;
             }
             rig = new Rig(v);
-            if (way == Way.OnOut || way == Way.OnHome)
+            if (way == Way.OnOut || way == Way.OnHome || way == Way.OnDips)
             {
-                Begin(new Guide(world, way == Way.OnHome));
+                Begin(new Guide(world, way != Way.OnOut, way == Way.OnDips));
                 return;
             }
             rig.Weigh();
@@ -360,6 +397,9 @@ namespace StarshipTrip
             Release();
             if (TimeWarp.CurrentRateIndex > 0)
                 TimeWarp.SetRate(0, false);
+            if (fast)
+                TimeWarp.fetch.Mode = TimeWarp.Modes.HIGH;
+            fast = false;
             Sort(FlightGlobals.ActiveVessel); // now, or the next look would find a new way and wipe the note
             note = why;
             looked = Time.realtimeSinceStartup;
@@ -380,12 +420,18 @@ namespace StarshipTrip
         // ---- every physics step
         V3 Nose()
         {
-            return new Axes(moon, zero).In((Vector3d)rig.v.ReferenceTransform.up);
+            return new Axes(moon, zero).In(shield != null ? shield.Nose : (Vector3d)rig.v.ReferenceTransform.up);
         }
 
         Reading Read()
         {
-            return new Reading { s = Where(rig.v), nose = Nose(), mass = rig.v.totalMass, fuel = rig.Fuel(), thrust = rig.thrust, exhaust = rig.exhaust };
+            Reading a = new Reading { s = Where(rig.v), nose = Nose(), mass = rig.v.totalMass, fuel = rig.Fuel(), thrust = rig.thrust, exhaust = rig.exhaust };
+            if (shield == null)
+                return a;
+            a.belly = new Axes(moon, zero).In(shield.Belly);
+            a.hot = shield.Hot(out skin);
+            a.slow = rig.v.packed ? 0 : rig.v.geeForce * 9.80665; // what the ship feels: in a dip with the engines off that is the air
+            return a;
         }
 
         public void FixedUpdate()
@@ -403,18 +449,22 @@ namespace StarshipTrip
                 End("Trip stopped: " + busy + " has taken over.");
                 return;
             }
+            if (guide.stage == Stage.Dips)
+                Others.Quiet();
             rig.Weigh();
             Reading a = Read();
             order = guide.Step(a, TimeWarp.fixedDeltaTime);
             if (guide.stage != was)
                 Changed(a);
+            Dipped(a);
             if (guide.stage == Stage.Failed)
                 End("Trip stopped: " + guide.why + ". The ship is yours.");
             else if (guide.stage == Stage.There)
             {
                 arrived = true;
-                End(string.Format("In orbit round {0}, {1:F0} by {2:F0} km, with {3:F0} t of fuel left.",
-                    Name(rig.v.mainBody), rig.v.orbit.PeA / 1000, rig.v.orbit.ApA / 1000, a.fuel));
+                landing = guide.home && Others.CanFlyHome;
+                End(string.Format("In orbit round {0}, {1:F0} by {2:F0} km, with {3:F0} t of fuel left.{4}",
+                    Name(rig.v.mainBody), rig.v.orbit.PeA / 1000, rig.v.orbit.ApA / 1000, a.fuel, landing ? " Fly home can take it from here." : ""));
             }
             else if (a.fuel < .1)
                 End("Out of fuel. The ship is yours.");
@@ -427,6 +477,23 @@ namespace StarshipTrip
             was = guide.stage;
             Log(string.Format("{0}: {1:F1} m/s to go, {2:F1} burnt, low point {3:F0} m in {4:F0} s, mass {5:F1} t, fuel {6:F1} t, refused {7} bad readings",
                 was, guide.left, guide.spent, guide.low, guide.arrive - a.s.t, a.mass, a.fuel, guide.refused));
+        }
+
+        StarshipAutopilot.Dip step;
+        double told;
+
+        /// One line in the log for each part of each dip, and every 10 s in the air: this is what gets compared with the test flights.
+        void Dipped(Reading a)
+        {
+            Down d = guide.down;
+            if (guide.stage != Stage.Dips || d == null || rig.v.packed || d.Phase == step && (!d.inAir || a.s.t < told))
+                return;
+            step = d.Phase;
+            told = a.s.t + 10;
+            Log(string.Format("dip {0} {1}{2}: height {3:F0} m, far end {4:F0}, near end {5:F0}, feels {6:F2} m/s2, drag x{7:F2}, heat plan {8:F1}, "
+                + "hottest {9:F0} % at {10:F0} K, off {11:F1} deg, air took {12:F0} m/s, engines {13:F0}, fuel {14:F1} t",
+                d.Count + 1, step, d.Climbing ? " climbing out" : "", a.s.r.Mag - world.radius, d.high, d.low, a.slow, d.Drag, d.Heat,
+                a.hot * 100, skin, a.nose.Angle(order.aim) * 57.3, d.Taken, guide.spent, a.fuel));
         }
 
         // Time warp carries the ship along its orbit without thrust, so it is locked while there is work to do.
@@ -443,6 +510,11 @@ namespace StarshipTrip
 
         void Wait(double now)
         {
+            if (order.brisk || fast)
+            {
+                Brisk(order.brisk);
+                return;
+            }
             double left = order.free - now;
             bool busy = order.free <= 0 || left <= 0;
             Hold(busy);
@@ -460,6 +532,28 @@ namespace StarshipTrip
                 Skip();
         }
 
+        bool fast; // the quick time in the air was our doing
+
+        /// In the air KSP runs time at most 4 times as fast, and it still works out every push on the ship. Back to normal as soon as
+        /// the ship isn't where it should point.
+        void Brisk(bool quick)
+        {
+            const int Fastest = 3; // the last of KSP's four speeds in the air
+            if (!warp && !fast)
+            {
+                Hold(false); // the player's own choice then
+                return;
+            }
+            quick &= warp;
+            Hold(true);
+            int want = quick ? Fastest : 0;
+            fast = quick;
+            if (rig.v.packed || TimeWarp.CurrentRateIndex == want)
+                return;
+            TimeWarp.fetch.Mode = quick ? TimeWarp.Modes.LOW : TimeWarp.Modes.HIGH;
+            TimeWarp.SetRate(want, !quick, false);
+        }
+
         void Skip()
         {
             warped = order.free;
@@ -472,14 +566,17 @@ namespace StarshipTrip
                 return;
             Transform t = rig.v.ReferenceTransform;
             V3 turn = new V3(0, 0, 0);
-            if (order.point)
+            if (order.point && order.belly.Mag > .5 && shield != null)
+                turn = Flat();
+            else if (order.point)
             {
-                V3 aim = new Axes(moon, zero).Out(order.aim), nose = Axes.V((Vector3d)t.up), x = V3.Cross(nose, aim);
+                V3 aim = new Axes(moon, zero).Out(order.aim), nose = Axes.V(shield != null ? shield.Nose : (Vector3d)t.up), x = V3.Cross(nose, aim);
                 double angle = nose.Angle(aim);
                 // pointing exactly backwards: any way round will do
                 turn = x.Mag > 1e-6 ? x.Unit * angle : Axes.V((Vector3d)t.right) * (V3.Dot(nose, aim) < 0 ? Math.PI : 0);
-                rig.Light();
             }
+            if (order.point)
+                rig.Light();
             V3 error = Axes.V((Vector3d)t.InverseTransformDirection(F(turn)));
             V3 w = Dock.Steer(error, Axes.V((Vector3d)rig.v.angularVelocity), Axes.V((Vector3d)rig.v.MOI), Axes.V((Vector3d)rig.Torque()));
             c.pitch = -(float)w.x;
@@ -490,13 +587,25 @@ namespace StarshipTrip
             FlightInputHandler.state.mainThrottle = set;
         }
 
+        /// The turn that brings the nose where it should be and the tiles into the wind. In the air it also looks after the thrusters
+        /// and pumps the fuel down to where the flaps can hold the ship.
+        V3 Flat()
+        {
+            Axes a = new Axes(moon, zero);
+            V3 nose = Axes.V(shield.Nose), belly = Axes.V(shield.Belly), aim = a.Out(order.aim), face = a.Out(order.belly);
+            shield.Thrusters(guide.down != null && guide.down.inAir ? nose.Angle(aim) : 0);
+            if (order.push <= 0)
+                shield.Pump(TimeWarp.fixedDeltaTime);
+            return Dock.Error(nose, belly, aim, face);
+        }
+
         // ---- words and the panel
         internal string Title()
         {
             if (route != null)
                 return "Planning the trip";
             if (on)
-                return Words.Title(guide.stage, guide.home, guide.Steering, Name(guide.home ? moon.referenceBody : moon));
+                return Words.Title(guide, Name(guide.home ? moon.referenceBody : moon));
             return plan != null ? "Trip to " + To(plan.home) : "";
         }
 
@@ -525,22 +634,19 @@ namespace StarshipTrip
         Board Fill()
         {
             Board b = new Board { skip = warp, small = small, turnSkip = () => warp = !warp, fold = () => small = !small };
-            bool home = on ? guide.home : plan != null ? plan.home : way == Way.Home || way == Way.OnHome;
+            bool home = on ? guide.home : plan != null ? plan.home : way == Way.Home || way == Way.OnHome || way == Way.OnDips;
             b.Ends(Name(moon.referenceBody), Name(moon), home);
             b.title = Title();
-            if (on)
-            {
-                b.Flying(guide, Where(rig.v));
-                double left = order.free - Planetarium.GetUniversalTime();
-                if (!warp && left > 15 && TimeWarp.CurrentRateIndex == 0)
-                    b.Key("Skip ahead", false, Skip);
-            }
             if (on || route != null)
             {
-                if (route != null)
-                    b.note = "This takes a few seconds.";
-                b.Key("Stop", false, () => End("Trip stopped. The ship is yours."));
+                Busy(b);
                 return b;
+            }
+            if (shield != null && moon.referenceBody.atmosphere)
+            {
+                b.air = dips;
+                b.turnAir = Turn;
+                b.heavy = heavy && dips;
             }
             if (plan != null && rig.v != null)
             {
@@ -553,18 +659,42 @@ namespace StarshipTrip
             return b;
         }
 
+        /// Planning or flying.
+        void Busy(Board b)
+        {
+            if (route != null)
+                b.note = "This takes a few seconds.";
+            else
+                b.Flying(guide, Where(rig.v), skin);
+            if (on && !warp && order.free - Planetarium.GetUniversalTime() > 15 && TimeWarp.CurrentRateIndex == 0)
+                b.Key("Skip ahead", false, Skip);
+            b.Key("Stop", false, () => End("Trip stopped. The ship is yours."));
+        }
+
+        /// The switch for braking in the air. A plan that stands is made again.
+        void Turn()
+        {
+            dips = !dips;
+            bool again = plan != null;
+            Sort(FlightGlobals.ActiveVessel);
+            if (again)
+                Look(false);
+        }
+
         /// Nothing is planned or flying: what it can do, and how the last trip ended.
         void Idle(Board b, string place)
         {
-            bool again = way == Way.OnOut || way == Way.OnHome;
+            bool again = way == Way.OnOut || way == Way.OnHome || way == Way.OnDips;
             b.title = Offered() ?? "";
             b.note = again ? "Takes over from where the ship is now." : "Flies into a low orbit of " + place + ". Plan first, then decide.";
             if (again)
                 b.along = Board.Along(world, Where(FlightGlobals.ActiveVessel), way == Way.OnHome);
             if (note.Length > 0)
                 b.Said(note, arrived, again);
+            if (landing && !again)
+                b.Key("Fly home", true, () => landing = !Others.FlyHome());
             if (Offered() != null)
-                b.Key(again ? "Carry on" : "Plan the trip", true, () => Look(false));
+                b.Key(again ? "Carry on" : "Plan the trip", !landing || again, () => Look(false));
         }
     }
 }

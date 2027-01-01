@@ -15,6 +15,9 @@ namespace StarshipTrip
         public double at; // s, the middle of the burn
         public V3 change; // m/s
         public double burn, brake; // m/s: leaving, and braking at the other end
+        public double back; // m/s: what the way home takes later, on a trip to the moon
+        public bool dips; // it brakes in the air at home
+        public double round; // s that takes, about
         public double arrive; // s, when it is lowest at the other end
 
         /// Whether the fuel covers this leg, with 3 % and 20 m/s to spare. t, t, m/s.
@@ -247,6 +250,13 @@ namespace StarshipTrip
             q.arrive = p.t + Conic.ToLow(mu, p.r, p.v);
             State low = p.After(w, q.arrive - p.t);
             q.brake = low.v.Mag - Conic.Round(mu, low.r.Mag);
+            q.back = q.brake + w.Stop();
+            q.dips = home && w.belly != null;
+            if (q.dips)
+            {
+                q.brake = w.belly.Cost(low.r.Mag, low.v.Mag);
+                q.round = w.belly.takes;
+            }
             return q;
         }
 

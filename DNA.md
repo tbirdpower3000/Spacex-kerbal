@@ -174,7 +174,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - Flies any Starship from a low orbit to a low orbit of the Moon and back to one round home: the burn to leave, corrections on the way, and the braking. **[owner]** It starts where the docking and refueling end, and ends where the automatic landing starts.
 - Real burns only, and any flight key gives the ship back. **[owner]** Waits are skipped with fast time warp, which can be switched off.
-- It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]**
+- It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]** That is how the Moon lander comes back. A Starship with tiles and flaps brakes in the air instead, see "Moon return by dips" below. A switch on the panel turns that off.
 - It weighs waiting against fuel: 25 minutes may cost 1 m/s, as for docking. **[ours]**
 - In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4, not flown.
 
@@ -189,8 +189,10 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 ### Moon return by dips: `moon-return`
 
 - Instead of braking into low orbit on the engines alone, the ship brakes a third of the way and the air does the rest, in many small dips. **[owner]** chose it from our list of tests; the design is ours. **[ours]** SpaceX has published no such plan.
-- Real Earth, 300 t ship: the engines brake 1,126 m/s, about 81 t of fuel instead of about 175 t. Then 25 dips over 3.3 days with the tiles at about 1,075 °C, or 11 dips over 1.3 days at about 1,330 °C. Our tanker sums then need 4 V4 tankers for the trip home instead of 7.
-- The guidance is `starship-mod/src/autopilot/Dips.cs`. Simulated only. It is not in the game's plugin and has no button yet.
+- Real Earth, 300 t ship: the engines brake 1,126 m/s, about 81 t of fuel instead of about 175 t. The air does the rest, in about 20 dips over 2.5 days, with the tiles at about 1,190 °C. Our tanker sums then need 4 V4 tankers for the trip home instead of 7.
+- The heat limit is 20 W/cm². An earlier choice, 30, would have saved a day, but in KSP's own heat sums it burns up the backup layer of the rear flaps. At 20 no part burns any: 2,100 of 3,000 K at the hottest. A part that gets hotter than 80 % of its limit makes the next dips shallower. **[ours]**
+- At Kerbin it is about 4 dips in 5 hours, and takes about 45 t less fuel than the engines alone, for a 320 t ship.
+- The guidance is `starship-mod/src/autopilot/Dips.cs`. The Moon trip autopilot flies it (`starship-trip/src/Down.cs`), ends in a low orbit and then offers Fly home. Simulated only, never flown in KSP.
 
 ### Fuel gauge and autosaves: `starship-gauge`
 
@@ -296,7 +298,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
-| Moon return by dips into the air | Simulated only, not in the game |
+| Moon return by dips into the air | Simulated only, built into the Moon trip autopilot |
 | Failure practice, Moon trip plan, mission bot | Checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
