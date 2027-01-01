@@ -153,13 +153,28 @@ Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside o
 
 **Waiting for its flight:** `v4-fly-home-hud-26`, saved 2027-01-01 02:08 UTC from that build's own code, before it was in the repository. It starts from the same orbit and uses the air measured on the flight above. All 300 were caught, with 183 to 201 t left, and pass 40 km at 2,812 to 3,053 m/s. Those catches still don't count contact with the tower.
 
-**Also waiting:** `v4-empty-fly-home-hud-26`, for a V4 without crew or cargo, saved 2027-01-01 03:28 UTC while that ship was still climbing to orbit. To be in time it has 120 simulated flights instead of 300, and its fuel in orbit (278 t, give or take 2 t) is an estimate from the climb. All 120 were caught, with 183 to 204 t left.
+**Second prediction scored:** `v4-empty-fly-home-hud-26`, for a V4 without crew or cargo. It was saved 2027-01-01 03:28 UTC while that ship was still climbing, and Fly home was pressed at 03:29. To be in time it had 120 simulated flights instead of 300, and its fuel was estimated from the climb: 278 t, and it had 277 t. 19 of 24 figures were inside (`ksp-50e2513e`, one flight, so again no precision).
+
+| Part of the flight | Predicted, 95 % range | Flown | |
+|---|---|---|---|
+| Speed at ten heights, 100 to 10 km | 2,935 m/s at 40 km (2,824 to 3,055) | 3,002 m/s | all ten inside, at most 3.5 % off |
+| Caught by the tower | 120 of 120 | yes, at 1.3 m/s | as predicted |
+| Fuel left | 198.3 t (182.5 to 203.8) | 198.6 t | inside |
+| Hardest air | 22.2 kPa (20.5 to 24.1) | 23.5 kPa | inside |
+| Landing burn starts | 3,293 m (3,157 to 3,358) | 3,090 m | outside |
+| Off centre at the catch | 0 m (0 to 0) | 0.5 m | outside: the simulator rounds to whole metres |
+| Distance to go at 80 km | 3,540 km (3,534 to 3,548) | 3,522 km | beyond all 120 |
+| 60 to 20 km | 375 s (369 to 384) | 360 s | beyond all 120 |
+| Hardest braking | 2.08 g (2.08 to 2.10) | 2.29 g | beyond all 120 |
+
+- **Distance at 80 km:** every simulated flight started from the same orbit. Braking from another point of that orbit moves this figure by up to 11 km, which is more than half the miss. The next plan should vary the orbit too.
+- **Time and braking:** not explained. The gap builds up mostly between 40 and 25 km, where the real ship falls faster than ours. It was there on all three flights compared so far.
 
 **Compared afterwards, not a prediction:** the V3 Tanker came home with hud-26 on 2026-12-31 (22:18 on the game PC's clock) and was caught. No range had been saved for that ship, so it isn't in `range_scores.csv`. Flown again in the simulator from its saved orbit with 40 t of fuel and the autopilot's own air figures, it was caught in 31 of 31.
 
 - Speed is about 1 % off down to 40 km, then 5 % at 30 km and 12 % at 20 and 10 km.
 - It had 13.5 t left. The simulator says 16.2 t (15.9 to 21.1). The real one paused twice above the arms, which the simulator doesn't do.
-- From 60 to 20 km it took 300 s, not 320. V4's flight was also 20 s quicker there. Two ships with the same gap point to a fault in the simulator, not chance. Measured air doesn't close it on either ship, and the cause isn't found yet.
+- From 60 to 20 km it took 300 s, not 320. V4's flights were 20 and 15 s quicker there too. Three flights with the same gap point to a fault in the simulator, not chance. Measured air doesn't close it, and the cause isn't found yet.
 
 Limits: the simulator has no tower contact, no flaps that reach their stops, no heating and no wind. Only the way home from orbit is covered. Inside the range means the simulator matches KSP, not the real Starship.
 
