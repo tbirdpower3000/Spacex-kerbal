@@ -120,6 +120,7 @@ public class ShipBody
             ve3 = 3200,
             height = height,
             spinUp = (.8 * f3 * .259 * Center + 2000) / (Mass * 230),
+            pivot = 230 / Center, // the swung engines shove the tail aside: this point above the middle of its mass stays
             throttle = thr,
             cda = 235,
             time = time,

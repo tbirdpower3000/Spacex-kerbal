@@ -31,6 +31,8 @@ starship-measure/out/*
 !starship-measure/out/*.json
 !starship-measure/out/results.txt
 starship-measure/GameData/
+flight-core/out/*
+flight-core/target/
 f104/out/*
 !f104/out/plugin/
 # never commit KSP's own files or saves

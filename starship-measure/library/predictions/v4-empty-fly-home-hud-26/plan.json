@@ -1,0 +1,138 @@
+{
+ "name": "v4-empty-fly-home-hud-26",
+ "flight": "Starship V4, no crew and no cargo, launched 2026-12-31 22:21 on the game PC's clock: Fly home from its orbit",
+ "world": "Earth",
+ "craft": "Starship V4",
+ "ship": "V4",
+ "autopilot": "hud-26",
+ "start": {
+  "lat": 0.43707695379113687,
+  "lon": -64.73883451253427,
+  "altitude_m": 199632.04,
+  "sma_m": 6573511.8177,
+  "ecc": 0.0004342594187351337,
+  "inc_deg": 25.99064144768998,
+  "lpe_deg": 359.22256214312773,
+  "mna_rad": 0.030951014348800786,
+  "fuel_t": 278.0,
+  "empty_t": 131.8,
+  "cargo_t": 1.1
+ },
+ "tower": {
+  "lat": 25.99718,
+  "lon": -97.15778
+ },
+ "start_from": "the orbit V4 Crewed reached twice, since this ship was still climbing. Fuel: estimated from its weight 150 s after lift-off, when it was 18 t heavier than V4 Crewed at the same height and speed. Empty weight from the flight recorder",
+ "drag": [
+  [
+   1.2,
+   1.032
+  ],
+  [
+   2,
+   1.032
+  ],
+  [
+   3.3,
+   1.032
+  ],
+  [
+   4.2,
+   1.02
+  ],
+  [
+   6.2,
+   0.98
+  ],
+  [
+   8.4,
+   1.035
+  ],
+  [
+   10.8,
+   1.047
+  ],
+  [
+   13,
+   1.052
+  ],
+  [
+   15.7,
+   1.07
+  ],
+  [
+   18,
+   1.087
+  ],
+  [
+   20.7,
+   1.104
+  ],
+  [
+   22,
+   1.104
+  ]
+ ],
+ "lift": [
+  [
+   1.2,
+   0.848
+  ],
+  [
+   2,
+   0.848
+  ],
+  [
+   3.3,
+   0.848
+  ],
+  [
+   4.2,
+   0.903
+  ],
+  [
+   6.2,
+   0.896
+  ],
+  [
+   8.4,
+   0.948
+  ],
+  [
+   10.8,
+   0.955
+  ],
+  [
+   13,
+   0.948
+  ],
+  [
+   15.7,
+   0.94
+  ],
+  [
+   18,
+   0.933
+  ],
+  [
+   20.7,
+   0.918
+  ],
+  [
+   22,
+   0.913
+  ]
+ ],
+ "air_from": "Mach number, then how much harder KSP's air pushes on V4 than the autopilot's figures (times 1.34 for its length). From the game's log of V4's flight home with hud-22 on 2027-01-01, library id ksp-a56aa998",
+ "spread": {
+  "drag": 0.05,
+  "lift": 0.08,
+  "push": 0.01,
+  "side": 0.15,
+  "fuel_t": 2.0,
+  "wait_s": 60
+ },
+ "spread_note": "drag, lift, push (engines) and side (air on a ship falling tail first): one standard deviation as a share, our own judgement. fuel_t: the same in tonnes. wait_s: Fly home is pressed any time up to this long after loading. Drag and lift are wider than for hud-22, whose air figures were about 10 % off in drag",
+ "not_covered": "The simulator can't touch the tower. hud-26's last 700 m were tested apart from this, in flight-standard's Hover.cs",
+ "known_fault": "Two flights took about 20 s less from 60 to 20 km than simulated (V4 with hud-22, V3 Tanker with hud-26). Not corrected here"
+}

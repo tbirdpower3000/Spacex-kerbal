@@ -66,6 +66,13 @@ namespace StarshipAutopilot
                 on.OnFlyByWire -= Fly;
             hooked = false;
         }
+        /// From a little before the landing burn until the arms have it.
+        public bool Landing
+        {
+            get {
+                return g != null && (g.phase >= Phase.Landing13 && g.phase < Phase.Caught || g.phase == Phase.Fins && Above() < 6000);
+            }
+        }
         // The booster's height above the real ground below it, measured from the ends of its engines, m
         double Above()
         {

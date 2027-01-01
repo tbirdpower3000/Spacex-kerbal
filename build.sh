@@ -19,6 +19,6 @@ if command -v mcs >/dev/null && command -v mono >/dev/null; then n=$((n+1)); run
 if command -v mcs >/dev/null && command -v mono >/dev/null; then n=$((n+1)); run sh starship-missions/src/check.sh & pids="$pids $!"; else echo "skipped: starship-missions/src/check.sh (needs Mono)"; fi
 if command -v mcs >/dev/null && command -v mono >/dev/null; then n=$((n+1)); run env PYTHON="$PY" sh starship-sounds/src/check.sh & pids="$pids $!"; else echo "skipped: starship-sounds/src/check.sh (needs Mono)"; fi
 for s in conditions library measures; do n=$((n+1)); run "$PY" starship-measure/src/$s.py test & pids="$pids $!"; done
-if command -v node >/dev/null; then n=$((n+1)); run node flight-replay/check.js & pids="$pids $!"; n=$((n+1)); run "$PY" flight-replay/livecheck.py & pids="$pids $!"; n=$((n+1)); run env PYTHON="$PY" node mission-planner/check.js & pids="$pids $!"; else echo "skipped: flight-replay/check.js and mission-planner/check.js (need Node)"; fi
+if command -v node >/dev/null; then n=$((n+1)); run node flight-replay/check.js & pids="$pids $!"; n=$((n+1)); run "$PY" flight-replay/livecheck.py & pids="$pids $!"; n=$((n+1)); run env PYTHON="$PY" node mission-planner/check.js & pids="$pids $!"; n=$((n+1)); run node space-economy/check.js & pids="$pids $!"; else echo "skipped: flight-replay/check.js, mission-planner/check.js and space-economy/check.js (need Node)"; fi
 for p in $pids; do wait $p; done
 rm -rf "$T"

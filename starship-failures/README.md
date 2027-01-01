@@ -9,6 +9,7 @@ Switch off an engine or jam a flap in flight, and see whether the autopilot cope
 A toolbar button in flight (a flame with a red bar) opens a small window. Nothing can break until its switch is on, and the switch is off again at every flight.
 
 - **Break:** any of Starship's six engines, any flap, or one more of Super Heavy's 33 engines from the center, middle or outer ring. Press a broken engine or flap again to mend it.
+- **Won't light for landing:** choose 0 to 8 of Super Heavy's 13 landing engines. They work until then and fail in the moment the landing burn lights, which ones is left to chance. The choice is kept in saves made while it is set. Mending everything or switching off clears it.
 - **A flap sticks** where it is, open, or folded.
 - **Surprise me:** something fails after 5 to 60 seconds of use. You aren't told what or when. An engine only fails while it burns, a flap only while falling through air.
 - **Undo:** "Mend everything", or turn the switch off. Turning it on also saves the game first as "Before failure practice" (Alt+F9), unless KSP forbids saving at that moment. That save is written over each time.
@@ -19,19 +20,19 @@ Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep th
 
 ## What the autopilot survives, in our simulator
 
-Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is build hud-19 and later, last run again with hud-22, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
+Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is build hud-19 and later, last run again with hud-26, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
 
 | Failures tried | Before | Now |
 |---|---|---|
 | Starship's return: 22 failures, both worlds, light and heavy (88 flights) | 80 survive | 82 |
-| Super Heavy's return: 11 failures, both worlds (22 flights) | 4 survive | 20 |
+| Super Heavy's return: 11 failures, both worlds (22 flights) | 4 survive | 21 |
 | Climb to orbit: 7 failures, both worlds (14 flights) | 12 survive | 12 |
 
 - **One dead engine on Starship:** always caught. With a center engine dead it often hovers a meter or two off center.
 - **Two of three center engines dead, in the landing burn or before the flip:** caught, except heavy (209 t of fuel) on Kerbin.
-- **Jammed flaps:** a front flap, or a rear flap stuck open or where it was, is always caught. A rear flap stuck folded is the bad one: 4 of 8 flights were lost, two of them against the tower. Such a ship also turns far off its heat shield, and we don't simulate the heat of that.
+- **Jammed flaps:** caught, except when a heavy ship (209 t of fuel) has a rear flap stuck folded (3 of 4 flights lost) or, on the real Earth, a front flap stuck open from entry (1 lost). A ship with a rear flap stuck folded also turns far off its heat shield, and we don't simulate the heat of that.
 - **Super Heavy, one or two of the three center engines dead:** always caught. On Kerbin little fuel is left when they die at separation, 2 t in the worst flight. Before, one dead center engine lost it in 6 of 8 flights.
-- **Super Heavy, ring of ten:** one dead, or three dead from separation, is caught. Three dying at the landing burn is not: it comes down below the arms.
+- **Super Heavy, ring of ten:** one dead, or three dead from separation, is caught. Three dying at the landing burn is caught on the real Earth, but not on Kerbin, where it comes down below the arms.
 - **Climb:** Kerbin reaches orbit even with 6 of 33 engines out from T+20 s. On the real Earth, 1 out is fine, and 3 or 6 out is not, with 20 t of cargo.
 
 These results rest on our own model of the ship (`ShipBody.cs`: a stiff body, six separate engines, four flaps). Weights and thrust are the mod's. The air's push on the flaps is estimated.
@@ -39,6 +40,7 @@ These results rest on our own model of the ship (`ShipBody.cs`: a stiff body, si
 ## Files
 
 - `src/Rules.cs`: what is broken, when a surprise comes, how it ended. `Breaker.cs`: breaks and mends KSP parts. `Records.cs`: keeps it in the save. `Practice.cs`: button and window.
+- `landings/`: the test with landing engines that don't light: how to fly it, and the prediction made before the first flight.
 - `src/Flights.cs`, `ShipFlight.cs`, `BoosterFlight.cs`, `ClimbFlight.cs`, `ShipBody.cs`, `Fault.cs`, `Worlds.cs`: the practice flights outside the game. They fly the autopilot's own source, unchanged.
 - `sh src/check.sh`: the rules and 8 flights, half a minute. `full`: all 132. `fixes`: all 132 with the suggested changes.
 - `sh src/make_plugin.sh <copy of KSP_x64_Data/Managed>`: builds the plugin.
