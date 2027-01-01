@@ -1,0 +1,62 @@
+id,column,value,source
+ksp-earth-1,start_fuel_t,5250,the craft's design; not measured
+ksp-earth-1,orbit_high_km,203,the game's log
+ksp-earth-1,orbit_low_km,136,the game's log
+ksp-earth-1,version,V3,the only version that existed
+ksp-earth-1,variant,standard,the only version that existed
+ksp-earth-1,autopilot_share_pct,76,"the game's log: by hand for the first 30 of 124 s"
+ksp-earth-1,throttle_limit_pct,100,the 95 % limit came later
+ksp-earth-1,failures,none,failure practice did not exist yet
+ksp-earth-1,booster_end,home by calculation,the game's log
+ksp-kerbin-1,start_fuel_t,1950,the craft's design; not measured
+ksp-kerbin-1,version,V3,the only version that existed
+ksp-kerbin-1,variant,standard,the only version that existed
+ksp-kerbin-1,autopilot_share_pct,100,the game's log
+ksp-kerbin-1,throttle_limit_pct,100,no limit on Kerbin
+ksp-kerbin-1,failures,none,failure practice did not exist yet
+ksp-kerbin-1,booster_end,caught,the game's log
+ksp-kerbin-booster-1,version,V3,the only version that existed
+ksp-kerbin-booster-1,failures,none,failure practice did not exist yet
+ksp-d856b54c,site,Starbase,the game's log
+ksp-d856b54c,started_from,launch,the game's log
+ksp-d856b54c,booster_end,home by calculation,the game's log
+ksp-a459d6cc,site,Starbase,the game's log
+ksp-a459d6cc,started_from,launch,the game's log
+ksp-a459d6cc,booster_end,home by calculation,the game's log
+ksp-5a2e9e7d,site,Starbase,the game's log
+ksp-5a2e9e7d,started_from,launch,the game's log
+ksp-d856b54c,failures,none,the game's log has no failure
+ksp-a459d6cc,failures,none,the game's log has no failure
+ksp-daa8d7f9,failures,none,the game's log has no failure
+ksp-5c915ab5,failures,none,the game's log has no failure
+ksp-5a2e9e7d,failures,none,the game's log has no failure
+ksp-5c915ab5,started_from,tracking station,the game's log
+ksp-5a2e9e7d,booster_end,home by calculation,the game's log
+ksp-daa8d7f9,started_from,same flight,the game's log
+ksp-bc1b1b7c,booster_end,caught,the recording of its booster
+ksp-d856b54c,ksp_version,1.12.4,the game's log
+ksp-a459d6cc,ksp_version,1.12.4,the game's log
+ksp-daa8d7f9,ksp_version,1.12.4,the game's log
+ksp-5c915ab5,ksp_version,1.12.4,the game's log
+ksp-5a2e9e7d,ksp_version,1.12.4,the game's log
+ksp-21bda316,failures,none,the game's log has no failure
+ksp-7756afa5,pilot,autopilot,the game's log
+ksp-7756afa5,autopilot_share_pct,100,the game's log
+ksp-kerbin-booster-1,pilot,autopilot,the game's log
+ksp-kerbin-booster-1,autopilot_share_pct,100,the game's log
+ksp-earth-1,pilot,mixed,the game's log
+ksp-earth-1,end,in orbit,the game's log
+ksp-kerbin-1,pilot,autopilot,the game's log
+ksp-kerbin-1,end,in orbit,the game's log
+ksp-kerbin-booster-1,end,caught,the game's log
+ksp-kerbin-booster-1,miss_m,0.44,the game's log
+ksp-kerbin-booster-1,down_ms,0.7,the game's log
+ksp-kerbin-booster-1,parts_lost,0,the game's log
+ksp-kerbin-booster-1,end_fuel_t,40.2,the game's log
+ksp-e7f89726,cargo,space station test,its name
+ksp-a56aa998,crew,3,the crash report of that evening
+ksp-a56aa998,started_from,launch,the game's log
+ksp-a56aa998,failures,none,the game's log has no failure
+ksp-a56aa998,booster_end,home by calculation,the game's log
+ksp-a56aa998,ksp_version,1.12.4,the game's log
+ksp-a56aa998,parts_lost,12,the game's log

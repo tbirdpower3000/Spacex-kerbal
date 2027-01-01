@@ -42,9 +42,9 @@ NASA sorts software into classes A (carries people in space) to F (office use). 
 | Climb, `Climb.cs` | 22 | 11 | meets the rules |
 | Way home, `Home.cs` | 35 | 11 | meets the rules |
 | Starship, `Ship.cs` | 67 | 15 | meets the rules |
-| KSP side, `Autopilot.cs` and `Hud.cs`, now 12 files | 46 and 96 | 15 | meets the rules since build hud-23. It can only be tested inside KSP, and it has not been flown since the split |
+| KSP side, `Autopilot.cs` and `Hud.cs`, now 12 files | 46 and 96 | 15 | meets the rules since build hud-24. It can only be tested inside KSP, and it has not been flown since the split |
 | Onboard systems (`FlightComputer.cs` and the files in [SPACECRAFT.md](SPACECRAFT.md)) | new | 15 | meet the rules. Not flown in KSP |
-| Moon landing, `starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`, `Landing.cs` | new | 14 | meets them. Not flown in KSP |
+| Moon landing, `starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`, `Landing.cs` | new | 14 | meets them. Not flown in KSP |
 | Test flights, `Sim.cs` | 71 | same | does not meet them. The accuracy tools read this file, so both change together |
 | Docking and launch windows, `starship-refuel/src` | 75 | same | do not meet them. Written before this standard, so their state on the day it started is the baseline |
 
@@ -111,6 +111,6 @@ So trust the simulator for comparing two designs or finding faults. Do not trust
 ## Next, in order
 
 1. Fly build hud-22 on the real Earth, where three flights home crashed with hud-21. It has the corrected drag and ground height, the guard, the broken-engine handling and the new landing and catch, and look for "refused a bad" in `KSP.log`.
-2. Fly build hud-23, whose KSP side was split into smaller files, and compare its log with hud-22's.
+2. Fly build hud-24, whose KSP side was split into smaller files, and compare its log with hud-22's.
 3. Test engine failures: one engine out in the landing burn, for the booster and for Starship.
 4. Score the way home again after three recorded landings.

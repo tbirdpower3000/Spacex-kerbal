@@ -19,8 +19,9 @@ def once(s, old, new):
     return s.replace(old, new)
 
 
-def build(folder, A=A):
-    s = (A / "Sim.cs").read_text()
+def build(folder, A=A, source=None, more=()):
+    """source: another Sim.cs text, such as starship-v4's. more: further (old, new) lines to change in the copy."""
+    s = source or (A / "Sim.cs").read_text()
     s = once(
         s,
         "static int calcBad;",
@@ -51,6 +52,8 @@ def build(folder, A=A):
             else Fly(new Case { name = "measured start", earth = a[3] == "earth", alt = n(4), vh = n(5), vv = n(6), cross = n(7), prop = n(8),
                 auto = n(8) <= 0, cdaTrue = n(9) }, false); TR.Close(); return 0; }""",
     )
+    for old, new in more:
+        s = once(s, old, new)
     f = pathlib.Path(folder)
     (f / "Sim.cs").write_text(s)
     src = [f / "Sim.cs"] + [A / n for n in ("Core.cs", "Climb.cs", "Home.cs", "Ship.cs") if (A / n).exists()]

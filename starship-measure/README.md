@@ -6,7 +6,7 @@ State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among th
 
 ## The recorder (`plugin`, installs as `GameData/StarshipMeasure`)
 
-- Records every flight of our craft twice a second into `PluginData/flights`, and every landing, catch and crash into `PluginData/landings.csv`. With autopilot build hud-23 each line also has the measured and the expected drag, and always the path angle and heading.
+- Records every flight of our craft twice a second into `PluginData/flights`, and every landing, catch and crash into `PluginData/landings.csv`. With autopilot build hud-24 each line also has the measured and the expected drag, and always the path angle and heading.
 - Each of those keeps where it came down (latitude, longitude, height), the miss from its target (long or short, left or right, along the course it flew from 30 km up), the speed, the fuel left and the parts lost. Loose pieces of a tonne or more are kept too, with their place, if they fall within KSP's physics range of the craft being flown.
 - A target icon in KSP's toolbar opens "Accuracy and precision". On the real Earth it compares the climb with Flight 16 live.
 - Landing accuracy is how far the middle of the landings is from the target. Landing precision is their scatter around that middle. Precision needs three or more flights of the same kind.
@@ -16,6 +16,36 @@ State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among th
 
 `sh plugin/make.sh` tests the sums (needs Mono). `sh plugin/make.sh <KSP's Managed folder>` also builds the plugin.
 `python src/flights.py <PluginData folder>` scores recorded flights afterwards, and `python src/flights.py test` tests that script.
+
+## Accuracy, precision and propagated error, always together
+
+The owner's rule: every prediction and every comparison carries all three. [MEASURES.md](MEASURES.md) has the definitions and formulas, `src/measures.py` has them as code, and [library/measures.csv](library/measures.csv) has all three for every comparison we have. Where there are too few flights it says so. What it shows now:
+
+| Comparison | Accuracy | Precision | Propagated error | What it means |
+|---|---|---|---|---|
+| Simulator at full throttle against Flight 16, speed after 2 minutes | +517 km/h (+10.7 %) | n/a, it always gives the same answer | ± 407 km/h | within the uncertainty |
+| Simulator at full throttle against Flight 16, height after 1 minute | +2.4 km (+30 %) | n/a | ± 1.0 km | a real difference |
+| Simulator against KSP, fuel left in orbit of the real Earth | +6.5 t (+3.6 %) | n/a | ± 16 t | within the uncertainty |
+| KSP, refuelable Starship against Flight 16, speed after 2 minutes | -154 km/h (-3.2 %) | not enough flights (1 of 3) | not worked out | not sure yet |
+| KSP, tanker against Flight 16, speed after 2 minutes | -386 km/h (-8.0 %) | not enough flights (1 of 3) | not worked out | not sure yet |
+| Three similar climbs from Kerbin in KSP, speed after 1 minute | no real flight to compare with | 1.7 km/h, 3 flights | not worked out | repeats are very alike |
+| Super Heavy caught by the tower on Kerbin | 0.45 m off | not enough flights (2 of 3) | not worked out | not sure yet |
+
+The biggest gap is repeats on the real Earth: two more launches of the refuelable Starship on autopilot, without cargo, would give the first precision there.
+
+## The conditions of every flight
+
+[library/conditions.csv](library/conditions.csv) has one row per flight with the same columns for real flights, KSP and the simulator: rocket, fuel, cargo, launch site, pilot, throttle, time warp, failures, wind, builds of our plugins, result and more. [library/columns.csv](library/columns.csv) says what each column means and its unit.
+
+- "unknown" means it happened but nobody noted it. "n/a" means it doesn't apply. Nothing is guessed.
+- A value that is there is never changed by the script, and no row is removed.
+- The recorder didn't save most conditions during the flights of 31 December 2026, so those rows have gaps that can't be filled. The next recorder saves them by itself, in `PluginData/notes`. It compiles and its text is tested outside the game; it has not run in KSP yet.
+- `library/recordings` has the recordings of the KSP flights in full, and `library/notes` what the recorder noted beside them. Craft names and the titles of saves are left out.
+- Real flights come from Wikipedia's list of Starship launches, except speed and height, which are webcast readings. SpaceX doesn't publish fuel or weights, so they are unknown.
+
+`python src/library.py add <PluginData folder>` takes new flights in, with their conditions. Then run `python src/measures.py`.
+
+`python src/statspage.py <folder>` then makes the files behind the statistics web page; the page itself is `src/stats.html`.
 
 ## Results so far
 
@@ -49,7 +79,9 @@ On 31 December 2026 three Starships flew home from orbit of the real Earth on au
 - The table was fitted to Kerbin, where the ship comes in about three times slower. The autopilot corrects itself in flight, and its correction agrees with ours to within a few percent, but the ship had already fallen short.
 - Below 25 km the tanker no longer flew belly first, because its flaps couldn't hold the nose of a nearly empty ship, so its comparison stops there.
 - The V4's figures count its longer body (1.34 times V3's). Its climb isn't scored against Flight 16, which was a V3.
-- Autopilot build hud-22 has corrected figures, simulated only and not flown yet. `drag.py` still holds the older table, which is what these three flights used.
+- Autopilot build hud-22 has corrected figures. The crewed V4 flew home with them the same evening (`ksp-a56aa998`): the air braked it 1.16 times as hard as expected at 80 km, 1.08 at 70 and 60 km, 1.05 at 50 km, 1.04 at 40 km and 1.02 at 30 km.
+- **Accuracy** of hud-22's table between 70 and 50 km: 7 % too low, where the old table was 42 % too low on the same craft. **Precision:** not enough flights (1 of 3). **Propagated error:** not worked out.
+- That flight reached the second tower but wasn't caught: its tail touched the arms while it waited, KSP took the contact for a landing, and the engines were cut 152 m up. The recorder noted "3 m from the target" at that moment. The ship hadn't come down yet, so `landings.csv` keeps the line but it counts as no landing miss.
 
 ### Error against real Flight 16, first two minutes
 
@@ -91,6 +123,20 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 - Starship's first full flight home (2026-12-31, hud-9) came down short of the second tower, hovered at about 135 m until its fuel ran out, and crashed 330 m short at about 30 m/s. Its line in `landings.csv` was added by hand from the recording.
 - Starship's next flight home, a tanker with build hud-15 on the same day, was caught by the second tower at 0.75 m/s, 2.0 m short and 1.3 m left, with 3.7 t of fuel left. The arms accept up to 2.2 m by the autopilot's own measure, which read 2.2 m.
 
+## Scored against a range saved beforehand (`src/ranges.py`)
+
+NASA compared Perseverance's landing on Mars with 8,001 simulated ones and looked at what fell outside ([paper](https://ntrs.nasa.gov/citations/20210024480)). `ranges.py` does the same for our flights home from orbit, on a smaller scale.
+
+1. `python src/ranges.py predict <name>` flies `library/predictions/<name>/plan.json` 300 times in the autopilot's own simulator. It starts from the orbit in the saved game, with KSP's air as measured on earlier flights. Each flight draws its own drag, lift, engine push, fuel and waiting time.
+2. It keeps a 95 % range for 24 figures: speed at ten heights, distance to go, times, hardest air, fuel, the miss. `ranges.csv` has them, `flights.csv` has every simulated flight and `made.json` the time and the sources used. It refuses to run twice for one name.
+3. After the flight, `python src/ranges.py score <name> <flight id> <recording.csv> <landings.csv>` says which figures were inside, outside, or beyond every simulated flight, and adds them to `library/range_scores.csv`.
+
+What falls outside shows which part of the model to look at. With a good model about 1 figure in 20 is outside by chance, but the figures hang together, so one wrong input can push several out at once. The spreads in `plan.json` are our own judgement.
+
+First prediction: `v4-fly-home-hud-22`, saved 2027-01-01 00:47 UTC, before the flight. All 300 were caught, with 192 to 203 t of fuel left. It isn't flown yet. Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside on every figure, and the twelfth, with unusual drag and lift, on 13 of 24. V4's crash with the older autopilot is inside on only 8 of 22, and wrong from 60 km down.
+
+Limits: the simulator has no tower contact, no flaps that reach their stops, no heating and no wind. Only the way home from orbit is covered. Inside the range means the simulator matches KSP, not the real Starship.
+
 ## The flight library (`library`)
 
 `library/drag` holds the expected and actual drag of the flights home that have it. Add one with `src/drag.py add`.
@@ -103,7 +149,7 @@ After flying, `python src/library.py add <GameData/StarshipMeasure/PluginData>` 
 
 ## Files
 
-- `src/logs.py` takes flights out of KSP's log into `data`. `src/simtrace.py` runs the autopilot's own test simulator and saves what it flew.
+- `src/logs.py` takes flights out of KSP's log into `data`. `src/simtrace.py` runs the autopilot's own test simulator and saves what it flew. `src/simflight.py` does that for three whole flights, launch to both catches, second by second, into `library/simulated` (the replay page shows them).
 - `src/measure.py` makes `out/results.json` and `results.txt` (needs numpy, scipy, Mono and Node). It also uses `starship-heat` and an older autopilot build, `starship-mod/release/hud-3`, which are not in the repository, so the re-entry rows and `uncertainty.py` can only be remade in the shared project folder.
 - `src/drag.py` compares expected and actual drag from a recording and KSP's log.
 - `src/error.py` works out the errors above into `out/error.json`. `src/flight16.py` writes the Flight 16 table for the plugin. `src/page.py` writes the files behind the scoreboard page, and `src/page.html` is that page.
