@@ -1,0 +1,156 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.st{max-width:1120px;margin:0 auto;display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.st>*,.st-card,.st-two>*{min-width:0}
+.st h1{font:400 var(--cds-font-size-title)/1.2 var(--font-anthropic-serif);margin:0 0 8px;text-wrap:balance}
+.st h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.st h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.st p{margin:0;max-width:70ch;line-height:1.5}.st-mut{color:var(--color-fg-muted)}
+.st-lead{font-size:var(--cds-font-size-heading)}
+.st-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-lg)}
+.st-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.st-num{font:400 2rem/1.2 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.st-cap{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.45}
+.st-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 12px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.st-key svg{vertical-align:middle;margin-right:6px}
+.st-plot{position:relative;min-height:330px}.st-plot svg{display:block}
+.st-plot text{font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);fill:var(--cds-text-secondary)}
+.st-plot text.who{fill:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.st-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.5;max-width:260px;font-variant-numeric:tabular-nums;z-index:2}
+.st-bar{display:flex;flex-wrap:wrap;gap:10px 16px;margin:12px 0}
+.st-bar label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);flex:1 1 150px;max-width:240px}
+.st-bar select{min-height:40px;width:100%;font-size:16px}
+.st-wrap{overflow-x:auto;margin-top:10px}.st-wrap:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.st table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.st th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:left;vertical-align:bottom}
+.st th,.st td{padding:8px 16px 8px 0;border-bottom:1px solid var(--color-border-line)}.st td{vertical-align:top}.st .r{text-align:right;white-space:nowrap}
+.st .no{color:var(--color-fg-muted);font-style:italic}
+#flights th{min-width:84px}#flights th:first-child,#flights td:first-child{position:sticky;left:0;background:var(--color-panel);min-width:130px;max-width:190px}
+.st .long{min-width:220px}#comparisons td:first-child{min-width:170px}.st summary{cursor:pointer;min-height:32px}
+</style>
+<div class="st">
+<header>
+<h1 id="top">How close are our Starship flights, and how sure are we?</h1>
+<p class="st-lead">In the climb, the simulator at full throttle was <b data-draw="lead-sim" data-source="measures" data-field="accuracy" data-where="id=sim-v-120">—</b> km/h too fast against real Flight 16 after two minutes, give or take <b data-draw="lead-u" data-source="measures" data-field="error_u" data-where="id=sim-v-120">—</b>. The refuelable Starship in KSP, which now flies at 95% throttle, was <b data-draw="lead-ksp" data-source="measures" data-field="accuracy" data-where="id=ksp-d856b54c-v120">—</b> km/h too slow, but that is only one flight.</p>
+</header>
+<section class="st-two" aria-label="The three measures">
+<div class="st-card" id="accuracy" data-embeddable><h2>Accuracy</h2><p class="st-cap">How far we are from the real flight. Ours minus real, so plus means too fast or too high.</p><div class="st-num"><span data-draw="n-acc" data-source="measures" data-field="accuracy_pct" data-where="id=ksp-d856b54c-v120">—</span></div><p class="st-cap">Speed after two minutes, refuelable Starship in KSP against Flight 16</p></div>
+<div class="st-card" id="precision" data-embeddable><h2>Precision</h2><p class="st-cap">How much repeats of the same flight differ from each other. It needs at least three similar flights.</p><div class="st-num"><span data-draw="n-pre" data-source="measures" data-field="precision" data-where="id=repeat-ksp-kerbin-1-v60">—</span></div><p class="st-cap">Speed after one minute, three climbs from Kerbin in KSP. On the real Earth we have only one similar flight of each ship.</p></div>
+<div class="st-card" id="propagated" data-embeddable><h2>Propagated error</h2><p class="st-cap">How unsure the result is, because we don't know the weights, engine push and drag exactly.</p><div class="st-num"><span data-draw="n-pro" data-source="measures" data-field="propagated" data-where="id=sim-v-120">—</span></div><p class="st-cap">Speed after two minutes, in the simulator. One standard deviation.</p></div>
+</section>
+<section class="st-card" id="chart" data-embeddable data-source="measures">
+<h2>Our rockets climb higher than the real one; speed is closer</h2>
+<p class="st-mut">Difference from real Flight 16, one and two minutes after liftoff. Zero means the same as Flight 16.</p>
+<div class="st-key"><span><svg width="34" height="12" aria-hidden="true"><path d="M1 6H33M1 2V10M33 2V10" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17" cy="6" r="5" fill="currentColor"/></svg>With its 95% range</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>One flight, range not known yet</span></div>
+<div class="st-two"><div><h3>Speed</h3><div class="st-plot" data-draw="plot-speed"></div></div><div><h3>Height</h3><div class="st-plot" data-draw="plot-height"></div></div></div>
+</section>
+<section class="st-card" id="comparisons">
+<h2>Every comparison, with all three measures</h2>
+<p class="st-mut">"At least" means part of the uncertainty isn't worked out, so the real range is wider. The simulator always gives the same answer, so it has no precision of its own.</p>
+<div class="st-bar"><label>Show<select class="dash-select" id="pick" data-draw="pick" data-source="measures"></select></label></div>
+<div class="st-wrap" tabindex="0" role="region" aria-label="Comparisons"><table data-source="measures" data-row-key="id"><thead><tr><th data-field="who">What</th><th data-field="what">Measured</th><th class="r" data-field="t">Seconds</th><th class="r" data-field="ours">Ours</th><th class="r" data-field="reference">Reference</th><th data-field="unit">Unit</th><th class="r" data-field="accuracy">Accuracy</th><th class="r" data-field="precision">Precision</th><th class="r" data-field="propagated">Propagated</th><th class="r" data-field="error_u">Total uncertainty</th><th data-field="verdict">What it means</th></tr></thead><tbody data-draw="comparisons"></tbody></table></div>
+</section>
+<section class="st-card" id="conditions">
+<h2>What every flight was flown with</h2>
+<p class="st-mut">Real flights, KSP flights and simulator runs in the same columns. "Unknown" means it happened but nobody noted it. A dash means it doesn't apply.</p>
+<div class="st-bar"><label>Flights<select class="dash-select" id="kind" data-draw="kind"></select></label><label>Planet<select class="dash-select" id="world" data-draw="world"></select></label><label>Columns<select class="dash-select" id="group" data-draw="group" data-source="columns"></select></label></div>
+<p class="st-cap"><span data-draw="count" data-source="flights">—</span> shown</p>
+<div class="st-wrap" tabindex="0" role="region" aria-label="Flights and their conditions"><table id="flights" data-draw="flights" data-source="flights" data-row-key="id"></table></div>
+</section>
+<section class="st-card" id="columns">
+<details><summary>What each column means</summary><div class="st-wrap"><table data-source="columns" data-row-key="column"><thead><tr><th data-field="title">Column</th><th data-field="group">Group</th><th data-field="unit">Unit</th><th data-field="what">Meaning</th></tr></thead><tbody data-draw="columns"></tbody></table></div></details>
+</section>
+<footer class="st-cap"><p>A fan project, not connected to SpaceX. Real speeds and heights are readings from the webcasts, good to about 1.2% in speed and 1.6% in height. KSP conditions were not all saved before 1 January 2027, so older flights have gaps. The definitions and formulas are in <a href="https://github.com/tbirdpower3000/spacex-kerbal/pull/34">pull request 34</a>.</p></footer>
+</div>
+<script>
+const rows = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : null; };
+const has = (v) => v !== null && v !== undefined && v !== '';
+const size = (v) => { const a = Math.abs(v); return a >= 100 ? d3.format(',.0f')(a) : a >= 10 ? a.toFixed(1) : a >= 1 ? a.toFixed(2) : String(+a.toPrecision(2)); };
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + size(v);
+const pct = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+const word = (name, id, f) => dash.draw(name, (el) => { const d = rows('measures'), r = d && d.find((x) => x.id === id); el.textContent = r ? f(r) : '—'; });
+word('lead-sim', 'sim-v-120', (r) => size(r.accuracy)); word('lead-u', 'sim-v-120', (r) => size(r.error_u)); word('lead-ksp', 'ksp-d856b54c-v120', (r) => size(r.accuracy));
+word('n-acc', 'ksp-d856b54c-v120', (r) => pct(r.accuracy_pct)); word('n-pre', 'repeat-ksp-kerbin-1-v60', (r) => '±' + size(r.precision) + ' km/h'); word('n-pro', 'sim-v-120', (r) => '±' + size(r.propagated) + ' km/h');
+
+const cell = (text, cls) => { const e = document.createElement('td'); e.textContent = text; if (cls) e.className = cls; return e; };
+const line = (key, cells) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(key); tr.append(...cells); return tr; };
+const choose = (sel, list, now, go) => { sel.replaceChildren(...list.map(([v, t]) => new Option(t, v))); sel.value = now; sel.onchange = () => go(sel.value); };
+
+// ---- comparisons
+let pick = '';
+const KINDS = [['', 'Everything'], ['sim', 'Simulator against Flight 16'], ['ksp', 'KSP against Flight 16'], ['repeat', 'Repeats of the same flight'], ['kerbin', 'Simulator against KSP'], ['land', 'Landings at the tower']];
+const part = (r) => (r.id === 'fuel-in-orbit' ? 'kerbin' : r.id.split('-')[0]);
+dash.draw('pick', (sel) => choose(sel, KINDS, pick, (v) => { pick = v; dash.draw('comparisons'); }));
+dash.draw('comparisons', (el) => {
+  const num = (v, f = size) => (has(v) ? cell(f(v), 'r') : cell('—', 'r no'));
+  el.replaceChildren(...(rows('measures') || []).filter((r) => !pick || part(r) === pick).map((r) => line(r.id, [
+    cell(r.who), cell(r.what), num(r.t, String), num(r.ours), num(r.reference), cell(r.unit),
+    has(r.accuracy) ? cell(sign(r.accuracy) + (has(r.accuracy_pct) ? ` (${pct(r.accuracy_pct)})` : ''), 'r') : cell('—', 'r no'),
+    has(r.precision) ? cell(`±${size(r.precision)}, ${r.flights} flights`, 'r') : r.few ? cell(`Not enough flights (${r.flights} of 3)`, 'no') : cell('—', 'r no'),
+    has(r.propagated) ? cell('±' + size(r.propagated), 'r') : cell('Not worked out', 'r no'),
+    has(r.error_u) ? cell((r.at_least ? 'at least ' : '') + '±' + size(r.error_u), 'r') : cell('—', 'r no'), cell(r.verdict)])));
+});
+
+// ---- the chart: one row per rocket and time, error in percent
+function plot(name, what) {
+  dash.draw(name, (el) => {
+    const all = rows('measures'); if (!all) { el.textContent = '—'; return; }
+    const d = all.filter((r) => r.what.toLowerCase() === what && r.against === 'Real Flight 16'), names = [...new Set(d.map((r) => r.who))];
+    const range = (r) => (!r.at_least && has(r.error_u) ? 200 * r.error_u / r.reference : 0);
+    const W = el.clientWidth || 320, H = names.length * 76 + 34, left = 62, right = 52;
+    const lo = Math.min(-15, d3.min(d, (r) => r.accuracy_pct - range(r))), hi = d3.max(d, (r) => r.accuracy_pct + range(r));
+    const x = d3.scaleLinear([lo, hi], [left, W - right]).nice(4), color = dash.colors[0];
+    el.replaceChildren(); el.style.minHeight = H + 'px';
+    const s = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `${what} against Flight 16: ` + d.map((r) => `${r.who}, ${r.t} seconds, ${pct(r.accuracy_pct)}`).join('; '));
+    for (const t of x.ticks(4)) {
+      s.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 0).attr('y2', H - 24).style('stroke', t ? 'var(--cds-chart-grid)' : 'var(--cds-chart-reference)').attr('stroke-width', t ? 1 : 2);
+      s.append('text').attr('x', x(t)).attr('y', H - 8).attr('text-anchor', 'middle').text(t ? (t > 0 ? '+' : '−') + Math.abs(t) + '%' : 'Real');
+    }
+    const tip = document.createElement('div'); tip.className = 'st-tip'; tip.hidden = true; el.append(tip);
+    names.forEach((n, i) => {
+      const top = i * 76, back = s.append('rect').attr('x', 0).attr('y', top + 2).attr('height', 18).style('fill', 'var(--color-panel)');
+      const label = s.append('text').attr('class', 'who').attr('x', 0).attr('y', top + 15).text(n.replace(', 44 t of cargo', '')); back.attr('width', label.node().getComputedTextLength() + 6);
+      d.filter((r) => r.who === n).forEach((r, k) => {
+        const y = top + 34 + k * 22, e = range(r), g = s.append('g').attr('tabindex', 0), cx = x(r.accuracy_pct);
+        g.append('text').attr('x', 0).attr('y', y + 4).text(r.t / 60 + ' min');
+        if (e) for (const [a, b, c, f] of [[-e, e, 0, 0], [-e, -e, -5, 5], [e, e, -5, 5]]) g.append('line').attr('x1', x(r.accuracy_pct + a)).attr('x2', x(r.accuracy_pct + b)).attr('y1', y + c).attr('y2', y + f).style('stroke', color).attr('stroke-width', 2);
+        g.append('circle').attr('cx', cx).attr('cy', y).attr('r', 5.5).style('fill', e ? color : 'var(--color-panel)').style('stroke', color).attr('stroke-width', 2);
+        const tx = x(r.accuracy_pct + e) + 10; g.append('text').attr('x', tx).attr('y', y + 4).text(pct(r.accuracy_pct)).style('font-variant-numeric', 'tabular-nums');
+        g.append('rect').attr('x', 0).attr('y', y - 11).attr('width', W).attr('height', 22).attr('fill', 'transparent');
+        const show = () => { const u = ' ' + r.unit; tip.replaceChildren(...[`${n}, ${r.t / 60} min`, `Ours ${size(r.ours)}${u}, real ${size(r.reference)}${u}`, `Accuracy ${sign(r.accuracy)}${u}`, r.few ? `Precision: not enough flights (${r.flights} of 3)` : 'Precision: none, always the same answer', has(r.propagated) ? `Propagated error ±${size(r.propagated)}${u}` : 'Propagated error not worked out', r.verdict].map((t) => { const q = document.createElement('div'); q.textContent = t; return q; })); tip.hidden = false; tip.style.left = Math.max(0, Math.min(cx - 60, W - tip.offsetWidth)) + 'px'; tip.style.top = (y + 16 + tip.offsetHeight > H ? y - tip.offsetHeight - 12 : y + 16) + 'px'; };
+        const hide = () => { tip.hidden = true; };
+        g.on('pointerenter', show).on('focus', show).on('pointerleave', hide).on('blur', hide);
+      });
+    });
+  });
+}
+plot('plot-speed', 'speed'); plot('plot-height', 'height');
+
+// ---- the flights
+let kind = '', world = '', group = 'Load';
+const again = () => { dash.draw('flights'); dash.draw('count'); };
+const shown = () => (rows('flights') || []).filter((r) => (!kind || r.kind === kind) && (!world || r.world === world));
+dash.draw('kind', (sel) => choose(sel, [['', 'All'], ['real', 'Real'], ['KSP', 'KSP'], ['simulator', 'Simulator']], kind, (v) => { kind = v; again(); }));
+dash.draw('world', (sel) => choose(sel, [['', 'Both'], ['Earth', 'Earth'], ['Kerbin', 'Kerbin']], world, (v) => { world = v; again(); }));
+const GROUPS = [['Load', 'Fuel, cargo and crew'], ['Start', 'Place and start'], ['Flying', 'Pilot, throttle, failures'], ['Result', 'Result'], ['Game', 'Game settings and plugins'], ['Rocket', 'Rocket, source and notes']];
+dash.draw('group', (sel) => choose(sel, GROUPS, group, (v) => { group = v; again(); }));
+dash.draw('count', (el) => { const n = shown().length; el.textContent = rows('flights') ? n + (n === 1 ? ' flight' : ' flights') : '—'; });
+dash.draw('flights', (el) => {
+  const cols = rows('columns'); if (!cols || !rows('flights')) { el.replaceChildren(); return; }
+  const use = [{column: 'flight', title: 'Flight', unit: ''}, ...cols.filter((c) => c.group === group)], data = shown();
+  const numeric = (c) => c.column !== 'flight' && data.some((r) => /^-?[\d.]+$/.test(r[c.column])) && data.every((r) => /^-?[\d.]+(e[-+]?\d+)?$/.test(r[c.column]) || ['unknown', 'n/a', ''].includes(r[c.column]));
+  const head = document.createElement('tr'), isNum = new Map(use.map((c) => [c.column, numeric(c)]));
+  for (const c of use) { const th = document.createElement('th'); th.dataset.field = c.column; th.textContent = c.title + (c.unit ? `, ${c.unit}` : ''); if (isNum.get(c.column)) th.className = 'r'; head.append(th); }
+  const show = (c, v) => {
+    if (v === 'n/a' || v === '') return cell('—', isNum.get(c.column) ? 'r no' : 'no');
+    if (v === 'unknown') return cell('Unknown', isNum.get(c.column) ? 'r no' : 'no');
+    if (isNum.get(c.column)) return cell(/_lat|_lon/.test(c.column) || Math.abs(v) < 1000 ? v : d3.format(',.0f')(v), 'r');
+    return cell(c.column === 'id' || c.column === 'flight' || c.column === 'recording' || group === 'Game' ? v : v[0].toUpperCase() + v.slice(1), ['note', 'source', 'other_mods'].includes(c.column) ? 'long' : '');
+  };
+  const top = document.createElement('thead'), body = document.createElement('tbody'); top.append(head);
+  body.append(...data.map((r) => line(r.id, use.map((c) => show(c, r[c.column])))));
+  el.replaceChildren(top, body);
+});
+dash.draw('columns', (el) => el.replaceChildren(...(rows('columns') || []).map((c) => line(c.column, [cell(c.title), cell(c.group || 'Filter'), cell(c.unit), cell(c.what[0].toUpperCase() + c.what.slice(1), 'long')]))));
+</script>

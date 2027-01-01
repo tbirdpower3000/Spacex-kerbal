@@ -42,6 +42,13 @@ namespace StarshipMoon
                 me.Look(true);
         }
 
+        /// Stops the landing and goes back to orbit.
+        public static void Abort()
+        {
+            if (me != null)
+                me.Back();
+        }
+
         public static void Stop()
         {
             if (me != null)
@@ -141,10 +148,10 @@ namespace StarshipMoon
             return legs.TrueForAll(l => l.at >= 1);
         }
 
-        public void LowerLegs()
+        public void Legs(bool down)
         {
             foreach (ModuleMoonLeg l in legs)
-                l.down = true;
+                l.down = down;
         }
 
         /// The turning force there is now, kN m, about the ship's right, nose and back. sure: only the reaction wheels,
@@ -165,6 +172,11 @@ namespace StarshipMoon
         static float Most(float a, float b)
         {
             return Mathf.Max(Mathf.Abs(a), Mathf.Abs(b));
+        }
+
+        public List<ModuleEnginesFX> Burning(int which)
+        {
+            return which == 2 ? new List<ModuleEnginesFX> { ring } : main;
         }
 
         /// 0 none, 1 Raptors, 2 landing engines. Lights what is needed; an engine at zero throttle burns nothing.
@@ -196,6 +208,9 @@ namespace StarshipMoon
         internal Planner planner;
         Rig rig;
         Guide guide;
+        BurnCheck check;
+        Ascent climb; // the way back up, once the landing is stopped with the abort button
+        V3 plane; // across the orbit the landing began from
         Plan plan;
         Order order;
         double lat, lon; // degrees, of the spot
@@ -282,21 +297,29 @@ namespace StarshipMoon
                 note = "Something is missing on the lander.";
                 return;
             }
+            Moon m = Mapped(v.mainBody);
             CelestialBody b = v.mainBody;
-            north = V(b.GetSurfaceNVector(90, 0));
-            zero = V(b.GetSurfaceNVector(0, 0));
-            east = V(b.GetSurfaceNVector(0, 90));
-            Moon m = World(b);
-            m.ground = d => b.TerrainAltitude(Latitude(d), Longitude(d), true);
             V3 sun = V((Planetarium.fetch.Sun.position - b.position).normalized);
             began = Planetarium.GetUniversalTime();
             planner = new Planner(m, Read(), Wanted(v), d => V3.Dot(d, sun) > .15);
             Log(string.Format("looking for a spot on {0}, mass {1:F0} t, orbit {2:F0} by {3:F0} m", b.name, v.totalMass, v.orbit.PeA, v.orbit.ApA));
         }
 
+        /// The world with its hills, as it lies now.
+        Moon Mapped(CelestialBody b)
+        {
+            north = V(b.GetSurfaceNVector(90, 0));
+            zero = V(b.GetSurfaceNVector(0, 0));
+            east = V(b.GetSurfaceNVector(0, 90));
+            Moon m = World(b);
+            m.ground = d => b.TerrainAltitude(Latitude(d), Longitude(d), true);
+            return m;
+        }
+
         static Moon World(CelestialBody b)
         {
-            return new Moon { mu = b.gravParameter, radius = b.Radius, spin = V(b.angularVelocity) };
+            double top = b.pqsController == null ? 0 : Math.Max(0, b.pqsController.radiusMax - b.Radius);
+            return new Moon { mu = b.gravParameter, radius = b.Radius, spin = V(b.angularVelocity), top = top };
         }
 
         double Latitude(V3 d)
@@ -321,6 +344,8 @@ namespace StarshipMoon
 
         public void Update()
         {
+            if (on && climb == null && GameSettings.AbortActionGroup.GetKeyDown())
+                Back();
             if (planner == null)
                 return;
             if (rig.v != FlightGlobals.ActiveVessel || !Fits(rig.v))
@@ -373,6 +398,9 @@ namespace StarshipMoon
                 return;
             }
             guide = new Guide(World(rig.v.mainBody), plan.burnAt, plan.low);
+            climb = null;
+            check = new BurnCheck();
+            plane = V3.Cross(V(rig.v.CoMD - rig.v.mainBody.position), V(rig.v.obt_velocity));
             on = true;
             since = Time.time;
             was = Stage.Wait;
@@ -386,6 +414,65 @@ namespace StarshipMoon
             rig.v.OnPreAutopilotUpdate += Touch;
             rig.v.OnFlyByWire += Fly;
             Log("start");
+        }
+
+        void Check(Ship s)
+        {
+            int e = order.engines;
+            double most = e == 2 ? s.small.thrust : s.raptors.thrust;
+            string line = check.Step(s.time, s.fuel, e, order.throttle, most, rig.Burning(e), guide.meter.Share(e));
+            if (line != null)
+                Log(line);
+        }
+
+        // ---- back to orbit
+        /// t of fuel to get back to orbit from here, with a fifth to spare.
+        double Needed()
+        {
+            return Ascent.Need(World(rig.v.mainBody), Read()) * 1.2;
+        }
+
+        internal void Back()
+        {
+            if (!on || climb != null)
+                return;
+            if (guide.stage == Stage.Wait)
+            {
+                End("Landing stopped. You are still in orbit, and the ship is yours.");
+                return;
+            }
+            Ship s = Read();
+            double need = Needed();
+            if (need > s.fuel * 1.2)
+            {
+                ScreenMessages.PostScreenMessage("Not enough fuel to go back to orbit. The landing goes on.", 6f);
+                return;
+            }
+            Moon m = Mapped(rig.v.mainBody);
+            climb = new Ascent(m, plane, guide.meter, guide.weak);
+            Log(string.Format("abort in {0}: {1:F0} m up, {2:F1} m/s down, {3:F1} along, fuel {4:F0} t, needs up to {5:F0} t, highest ground {6:F0} m",
+                guide.stage, guide.high, guide.down, guide.along, s.fuel, need, m.top));
+        }
+
+        void Climb(Ship s)
+        {
+            Way before = climb.way;
+            order = climb.Step(s);
+            if (s.above > 200)
+                rig.Legs(false);
+            if (climb.way != before)
+            {
+                string text = "back up, {0}: {1:F0} m over the ground, orbit {2:F0} by {3:F0} m, fuel {4:F0} t, refused {5} readings";
+                Log(string.Format(text, climb.way, s.above, climb.low, climb.high, s.fuel, climb.refused));
+            }
+            if (climb.way == Way.Orbit)
+                End("Back in orbit, " + Far(climb.low) + " by " + Far(climb.high) + ", with " + s.fuel.ToString("F0") + " t of fuel left.");
+            else if (climb.way == Way.Failed)
+                End("The way back to orbit stopped: " + climb.why + ". The ship is yours.");
+            else if (s.fuel < .1)
+                End("Out of fuel. The ship is yours.");
+            else
+                Wait(s);
         }
 
         void Release()
@@ -462,9 +549,15 @@ namespace StarshipMoon
             }
             rig.Weigh();
             Ship s = Read();
+            Check(s);
+            if (climb != null)
+            {
+                Climb(s);
+                return;
+            }
             order = guide.Step(s, TimeWarp.fixedDeltaTime);
             if (order.legs && !s.legsDown)
-                rig.LowerLegs();
+                rig.Legs(true);
             if (guide.stage != was)
                 Changed(s);
             if (guide.stage == Stage.Failed)
@@ -547,7 +640,12 @@ namespace StarshipMoon
                 return "Looking for flat ground";
             if (!on)
                 return plan != null ? "Landing spot found" : "";
-            switch (guide.stage)
+            return climb != null ? "Going back to orbit" : guide.weak ? "Landing on the Raptors" : Doing(guide.stage);
+        }
+
+        static string Doing(Stage stage)
+        {
+            switch (stage)
             {
                 case Stage.Wait:
                     return "Waiting for the first burn";
@@ -570,11 +668,26 @@ namespace StarshipMoon
                 return "This takes a few seconds.";
             if (!on)
                 return plan != null ? Offered() : note;
+            if (climb != null)
+                return Upward() + "Any flight key gives you the ship.";
             string s = guide.stage == Stage.Wait || guide.stage == Stage.Coast ? Long(order.wait) + " until there is something to do. " : "";
             if (guide.stage != Stage.Wait && guide.stage != Stage.Lower)
                 s += Far(guide.high) + " up, " + Far(guide.off) + " to go, "
                     + guide.down.ToString("F1") + " m/s down, " + guide.along.ToString("F0") + " m/s along. ";
-            return s + "Any flight key gives you the ship.";
+            return s + Pushing() + "Any flight key gives you the ship.";
+        }
+
+        /// Said only when the engines push clearly less than they should.
+        string Pushing()
+        {
+            double share = guide.meter.Share(order.engines);
+            return share < .93 ? "The engines give only " + (share * 100).ToString("F0") + " % of their push. " : "";
+        }
+
+        string Upward()
+        {
+            string s = climb.way == Way.Coast ? Long(order.wait) + " until there is something to do. " : "";
+            return s + (climb.high > 0 ? "The path now tops out at " + Far(climb.high) + ". " : "");
         }
 
         string Offered()
@@ -622,6 +735,19 @@ namespace StarshipMoon
             GUI.DragWindow();
         }
 
+        void Abort()
+        {
+            if (!on || climb != null || guide.stage == Stage.Wait)
+                return;
+            double need = Needed(), have = rig.Fuel();
+            GUI.enabled = need <= have * 1.2;
+            string amount = "about " + need.ToString("F0") + " t of " + have.ToString("F0") + " t";
+            string cost = need > have * 1.2 ? "not enough fuel" : need > have ? "fuel is tight" : amount;
+            if (GUILayout.Button("Abort: back to orbit (" + cost + ")"))
+                Back();
+            GUI.enabled = true;
+        }
+
         void Keys()
         {
             bool to = GUILayout.Toggle(warp, " Skip the waits with time warp");
@@ -631,6 +757,7 @@ namespace StarshipMoon
                 Skip(Planetarium.GetUniversalTime());
             if (on || planner != null)
             {
+                Abort();
                 if (GUILayout.Button("Stop"))
                     End("Landing stopped. The ship is yours.");
                 return;

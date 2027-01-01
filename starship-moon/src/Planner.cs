@@ -50,7 +50,7 @@ namespace StarshipMoon
             this.ship = ship;
             this.wanted = wanted;
             this.lit = lit;
-            floor = Math.Max(1000, .001 * w.radius);
+            floor = Math.Max(1000, .001 * w.radius) + w.over;
             reach = Math.Max(600, .003 * w.radius);
             why = Refuse();
             done = why != "";
@@ -254,7 +254,7 @@ namespace StarshipMoon
             return g.stage == Stage.Down;
         }
 
-        static void Move(Moon w, ref Ship s, Order o, double dt)
+        public static void Move(Moon w, ref Ship s, Order o, double dt)
         {
             double turn = s.nose.Angle(o.nose);
             if (turn > 1e-9)
