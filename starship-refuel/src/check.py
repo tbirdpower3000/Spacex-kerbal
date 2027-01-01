@@ -25,7 +25,9 @@ def formulas():
         if l[0] == "T": res["transfers"].append(dict(load=v[0], push_g=v[1], minutes=round(v[2], 1), moved=round(v[3], 2), gas=round(v[4], 2)))
         if l[0] == "P": assert abs(v[3]) < .05, "ships would turn"
 def engines():
-    d = tempfile.mkdtemp(); subprocess.run(["mcs", "-define:CHECK", "-out:" + d + "/e.exe", HERE + "/EnginesSim.cs", HERE + "/Engines.cs"], check=True); subprocess.run(["mono", d + "/e.exe"], check=True)
+    exe = os.path.join(tempfile.mkdtemp(), "e.exe")
+    subprocess.run(["mcs", "-define:CHECK", "-out:" + exe, HERE + "/EnginesSim.cs", HERE + "/Engines.cs"], check=True)
+    subprocess.run(["mono", exe], check=True)
 def quat(q): x, y, z, w = q; return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 def crafts():
     boxes = {}
