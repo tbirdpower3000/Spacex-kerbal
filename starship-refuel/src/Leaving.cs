@@ -112,7 +112,8 @@ namespace StarshipRefuel
         internal void BeginLeave(Vessel a, Vessel b)
         {
             if (Time.time - tried < 2 && Time.time >= tried) return;
-            tried = Time.time; Begin(a, b); leaveMode = true; Hold(true); sizeIt = Size(it);
+            tried = Time.time; Begin(a, b); if (!on) return;
+            leaveMode = true; Hold(true); sizeIt = Size(it);
             Transform t = v.ReferenceTransform, root = v.rootPart.transform; faceWas = V((Vector3d)root.forward); noseWas = V((Vector3d)root.up);
             ModuleDockingNode m, n; Vector3d c = v.CoMD - it.CoMD; bool ports = Touching(v, it, out m, out n) < 15;
             Vector3d beside = Vector3d.Exclude(t.up, c), way = ports ? (Vector3d)n.nodeTransform.forward : beside.magnitude > 3 ? beside : c;

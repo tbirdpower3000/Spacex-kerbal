@@ -29,6 +29,9 @@ def table(world):
     T["depot_tank"] = dict(mass=round(T["ship_tank"]["mass"] + INSUL, 3), prop=t["ship_prop"]); T.update({p: dict(mass=PORT_MASS) for p in PORTS}); return T
 stats.table = table
 KEEP = {w: stats.TUNE[w]["ship_reserve"] - stats.TUNE[w]["header"] for w in ("kerbin", "earth")}       # t left in the main tank for coming home, on top of the nose tank
+# Fly home needs more on Kerbin than the climb's sums set aside: 65 t in all for a catch by the tower, 12 of them in the nose.
+# From our simulator, and the limit the autopilot refused at in KSP on 2027-01-01. 2 t spare for backing away.
+KEEP["kerbin"] = max(KEEP["kerbin"], 55)
 # ---------------------------------------------------------------- configs
 def refuel(pid, flow, keep): return ("MODULE", [("name", "ModuleRefuelPort"), ("maxFlow", flow), ("keep", keep)])
 def slide(name, tr): return ("MODULE", [("name", "ModuleRefuelProbe"), ("slideName", name), ("travel", round(tr, 3))])

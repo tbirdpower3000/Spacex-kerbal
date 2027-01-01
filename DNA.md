@@ -132,7 +132,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - At a tower, Starship waits with its whole tail clear of the arms, whatever its length. If they don't take it in time it leaves them and lands on the ground in front of the tower. Landing burns run at normal time speed. Since build hud-26, after a V4 was lost at the tower on the real Earth on 2026-12-31, not yet flown in KSP. **[ours]**
 - On the real Earth, V3's booster turns at 90 km after its boostback burn, as on Flight 16. It is let go at the same moment as before. **[owner]** Since build hud-25, simulated only.
 - The autopilot has the onboard systems of a real spacecraft: it reads mass, speed, flight path and fuel and changes the plan with them, compares expected with actual drag, checks its readings, engines and tanks, and plans on several processor cores. The tower's heading is a rotation tensor, the ship's mass an inertia tensor, and place and path are also kept in spherical coordinates. **[owner]** Compared with real vehicles in [SPACECRAFT.md](flight-standard/SPACECRAFT.md). Since build hud-24, not yet flown in KSP. **[ours]**
-- An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
+- An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. The Moon trip and the Moon landing follow the same switch. **[ours]**
+- The autopilots know about each other through one shared notice (`starship-helm`). One flies at a time, and its panel says what it waits for. **[owner]** Every skipped or automatic wait ends 45 s before the engines start, not before the node. **[owner]** The ship turns to the burn first, and "Skip to the burn" takes the player on after looking around. **[owner]** Each decision is written down with its reason and numbers, for a list on the flight display. **[owner]** The Moon trip doesn't take a ship that the main autopilot is landing, or one whose trip home has ended. **[ours]** Since builds moon-9, trip-7 and refuel-21. The display's own part comes with its next build. Checked outside the game only.
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
@@ -156,6 +157,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
 - Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin counts the settling push and burns their fuel for it, but leaves the orbit exactly as it is. **[owner]** The push left out would be up to 2.3 m/s for 200 t. Since refuel-18, not yet flown in KSP.
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
+- When docking ends, the main engines are put back as they were before it, at zero throttle. Up to refuel-19 they stayed off, so the throttle did nothing afterwards (Tanker on Kerbin, 2027-01-01). Since refuel-20, checked outside the game, not flown in KSP. **[ours]**
 - Automatic parking, for ships that work beside another one without docking: it stops 150 m ahead or behind on the other ship's own orbit and turns its doors to it. **[ours]** 300 of 300 worked in simulation. Not flown in KSP.
 - After undocking at our ports, the ship you fly backs away by itself on its thrusters, until neither ship can reach the other by turning, and then takes an orbit that keeps them apart. Any flight key takes over. Why: in a real-Earth flight on 2026-12-31 the two ships were about a metre apart after undocking and touched when one began to turn for home. Since refuel-17, 300 of 300 got clear in simulation. Not flown in KSP. **[ours]**
 - On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 19 degrees on the real Earth (simulated only).
@@ -168,7 +170,9 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Its nose cap swings right back (175 degrees), so it can dock against a flat hull.
 - It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
 - It measures its engines' real push from the speed gained, as Apollo's lander did, and corrects the throttle. Too weak landing engines hand back to the Raptors. Simulated only. **[owner]**
+- The landing spot can be moved on the way down, with keys or a mouse click, until the last 100 m, as Apollo's crews did. **[owner]** The ship flies the rest of the landing ahead to the new spot first, shows the extra fuel, and refuses a spot that is too steep, out of reach or too dear. If nobody moves it, the landing is the same as before. Simulated only. **[ours]**
 - An abort button (and KSP's abort key) stops the landing at any moment and flies back to a low orbit, if the fuel is enough. Apollo's lander had the same. Simulated only. **[ours]**
+- Once landed, "Back to orbit" flies it up again by itself. **[owner]** It shows the fuel it takes and what is left. With a ship in orbit as the target it goes into that ship's orbit plane and can wait until the landing place passes under it; otherwise it goes against the Moon's turning, as the trip autopilot arrives. Simulated only. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
 - In our simulator with wrong push, late engines, weak controls, wrong ground height, false height readings and, in one flight of three, hidden engine losses, 2,995 of the last 3,000 random flights landed (1,000 each on the Mun, Minmus and the real Moon). The other 5 touched down just under 3 m/s after losing engines in the last seconds. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
@@ -176,9 +180,11 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - Flies any Starship from a low orbit to a low orbit of the Moon and back to one round home: the burn to leave, corrections on the way, and the braking. **[owner]** It starts where the docking and refueling end, and ends where the automatic landing starts.
 - Real burns only, and any flight key gives the ship back. **[owner]** Waits are skipped with fast time warp, which can be switched off.
-- It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]**
+- It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]** That is how the Moon lander comes back. A Starship with tiles and flaps brakes in the air instead, see "Moon return by dips" below. A switch on the panel turns that off.
 - It weighs waiting against fuel: 25 minutes may cost 1 m/s, as for docking. **[ours]**
-- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4, not flown.
+- In space it burns the vacuum Raptors only. **[owner]** All engines burn in the air or when a vacuum engine is out. A burn starts when half its speed will be gained at the node, and the nose turns along with the path, after published studies. **[ours]** In the simulator a trip to the real Moon arrives with 22.9 ± 1.9 t more fuel. Not flown.
+- The first Moon flight is a flyby. **[owner]** A switch on the panel makes the trip one: past the Mun at 100 km, or the real Moon at 2,000 km, and home by the moon's own pull, with no burn there. **[ours]** At the Mun it comes back even without corrections. At Minmus and the real Moon it comes back too, but could then hit the planet. In the simulator 2,250 of 2,250 flybys came home. Flown in KSP once, at the Mun on 2027-01-01: 253.9 t of fuel left, 254.0 ± 0.9 predicted. Fly home then refused the ship as too heavy, which the trip doesn't check yet.
+- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4. A trip that stops at a moon hasn't flown in KSP.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
@@ -191,8 +197,10 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 ### Moon return by dips: `moon-return`
 
 - Instead of braking into low orbit on the engines alone, the ship brakes a third of the way and the air does the rest, in many small dips. **[owner]** chose it from our list of tests; the design is ours. **[ours]** SpaceX has published no such plan.
-- Real Earth, 300 t ship: the engines brake 1,126 m/s, about 81 t of fuel instead of about 175 t. Then 25 dips over 3.3 days with the tiles at about 1,075 °C, or 11 dips over 1.3 days at about 1,330 °C. Our tanker sums then need 4 V4 tankers for the trip home instead of 7.
-- The guidance is `starship-mod/src/autopilot/Dips.cs`. Simulated only. It is not in the game's plugin and has no button yet.
+- Real Earth, 300 t ship: the engines brake 1,126 m/s, about 81 t of fuel instead of about 175 t. The air does the rest, in about 20 dips over 2.5 days, with the tiles at about 1,190 °C. Our tanker sums then need 4 V4 tankers for the trip home instead of 7.
+- The heat limit is 20 W/cm². An earlier choice, 30, would have saved a day, but in KSP's own heat sums it burns up the backup layer of the rear flaps. At 20 no part burns any: 2,100 of 3,000 K at the hottest. A part that gets hotter than 80 % of its limit makes the next dips shallower. **[ours]**
+- At Kerbin it is about 4 dips in 5 hours, and takes about 45 t less fuel than the engines alone, for a 320 t ship.
+- The guidance is `starship-mod/src/autopilot/Dips.cs`. The Moon trip autopilot flies it (`starship-trip/src/Down.cs`), ends in a low orbit and then offers Fly home, or says how much too heavy the ship is for it. Flown in KSP once, at Kerbin after a Mun flyby. At the real Earth simulated only.
 
 ### Fuel gauge and autosaves: `starship-gauge`
 
@@ -252,6 +260,14 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Our guidance was flown next to NASA's published guidance in the same simulated ships (`nasa-check/autopilots`, the owner's ask **[owner]**). Moon landing, 1,000 flights each: ours burns 253 t and lands within 3 m, Apollo's method set up for Starship burns 270 t and stops 12 m short. Climb, 300 each: the same fuel within 0.1 t, but the Shuttle's ends within 0.1 km of the wanted height and ours within 4 km. It also showed a fault in our landing when it comes in over ground 8 km or more above the spot; a fix is written and landed 1,050 of 1,050. Simulated, not flown.
 - Found in the planner, fixed in pull request 35: on the real Earth it lets a parked ship go about 26 m/s too fast for its height, so the burn for the Moon looks that much too cheap. With all real pulls, 12 trips cost 29 to 56 m/s more than planned, and the way home 18 to 23. The planner's 5 % extra covers that.
 
+### Flight core and GMAT bridge: `flight-core`
+
+- The owner's ask **[owner]**: GMAT in the autopilot and the mission planning, the code to NASA's rules, in Rust, on threads of its own, and a bridge instead of rewriting GMAT. **Not in the game, and no autopilot uses it yet.**
+- The Rust library does two sums, coasting and Lambert's problem. Against the C# ones on 100,000 random orbits: at most 0.3 mm and 0.000000007 m/s apart, on Linux and Windows. It is not faster than C#.
+- Every loop has a fixed limit and nothing calls itself (Power of Ten; loops as such are allowed). The build fails if the library could stop the game.
+- GMAT runs beside the game as its own program, off the game's thread. A missing, slow, crashed or wrong GMAT costs one answer, never the flight: our own sums check each burn first. 40 of 40 burns agree with ours within 0.000004 m/s. Tested outside the game.
+- GMAT plans orbits and burns, not landings.
+
 ### Flight replay: `flight-replay`
 
 - A web page that plays three flights side by side: a real one (Flights 12 to 16), one of ours in KSP, and the same flight in our simulator, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
@@ -299,12 +315,12 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch windows | Used once on Kerbin, in that same flight, and once on the real Earth |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic parking beside another ship | Simulated only |
-| Autopilot for the trip to the Moon and back | Simulated only |
+| Autopilot for the trip to the Moon and back | One flyby of the Mun flown in KSP and back in orbit at home. Stopping at a moon and the real Moon: simulated only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
-| Moon return by dips into the air | Simulated only, not in the game |
+| Moon return by dips into the air | Flown once at Kerbin, after the flyby: five dips. Real Earth: simulated only |
 | Failure practice, Moon trip plan, mission bot | Checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
