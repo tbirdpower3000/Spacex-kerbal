@@ -68,7 +68,9 @@ namespace StarshipMoon
                 return "The orbit is too low to plan a landing. Raise its low point first";
             if (a * (1 + Orbit.Shape(w.mu, r, v).Mag) > 2 * w.radius)
                 return "Lower the orbit first: its high point is too far up";
-            if (ship.small.thrust < 1.5 * ship.mass * w.G(w.radius))
+            // braking burns fuel first, so the landing engines carry less than the ship weighs now
+            double landed = Math.Max(ship.mass - ship.fuel, ship.mass * Math.Exp(-Math.Sqrt(w.mu / w.radius) / ship.raptors.exhaust));
+            if (ship.small.thrust < 1.5 * landed * w.G(w.radius))
                 return "The ship is too heavy for its landing engines";
             return ship.raptors.thrust < 2 * ship.mass * w.G(w.radius) ? "There is not enough engine push to land" : "";
         }
