@@ -150,7 +150,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - It measures its engines' real push from the speed gained, as Apollo's lander did, and corrects the throttle. Too weak landing engines hand back to the Raptors. Simulated only. **[owner]**
 - An abort button (and KSP's abort key) stops the landing at any moment and flies back to a low orbit, if the fuel is enough. Apollo's lander had the same. Simulated only. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
-- In our simulator with wrong push, late engines, weak controls, wrong ground height and false height readings, the last 3,000 random flights (1,000 each on the Mun, Minmus and the real Moon) lost none and refused none. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
+- In our simulator with wrong push, late engines, weak controls, wrong ground height, false height readings and, in one flight of three, hidden engine losses, 2,995 of the last 3,000 random flights landed (1,000 each on the Mun, Minmus and the real Moon). The other 5 touched down just under 3 m/s after losing engines in the last seconds. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
