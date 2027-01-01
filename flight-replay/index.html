@@ -55,6 +55,7 @@ table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:t
 <li>Your Starship V4 is a longer rocket than Flight 16's V3, so its climb isn't meant to match.</li>
 <li><b>Real flights:</b> the numbers for Flights 12 to 16 were read off SpaceX's webcast by <a href="https://github.com/egnaro9/flight-replay">Flight Replay</a> (Erik Hill, MIT licence). They are not SpaceX data. In the first two minutes they are good to about 1.2 % in speed and 1.6 % in height. In Flight 16 no booster readings exist from 2:22 to 3:13 or after 5:45, and its catch time comes from the webcast picture.</li>
 <li>The webcast hides Starship's height after separation, so those minutes are Flight Replay's estimate (dashed). In Flight 16 so is some of the speed in its last three minutes.</li>
+<li><b>Flight 17, our forecast:</b> made on 1 January 2027, before the flight, and never changed afterwards. It is a calculation, not a flight. The shaded area is its likely range. It leaves out the way home.</li>
 <li><b>Yours:</b> recorded by the mod inside KSP, twice a second.</li>
 <li><b>Simulator:</b> the program the autopilot is tested in, with the same guidance (build hud-22) and no cargo. It is a calculation, not a flight. Its way home is a separate run from a round orbit.</li>
 <li>In all three real-Earth flights home Starship was lost, with autopilot build hud-21. Build hud-22 has corrected drag figures and measures its height above the ground. So far that is simulated only, not flown, so don't use Fly home on the real Earth with older builds.</li>
@@ -69,9 +70,9 @@ table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:t
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), COL = ["var(--real)", "var(--you)", "var(--sim)"], KEY = "flight16-replay-own";
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch {} } };
 let own = store.get(), live = [], S = { id: "earth-4", real: "flight16", follow: true, ch: "launch", un: "real", x: 300, rate: 10 }, on = false, last = 0;
-const of = k => FLIGHTS.filter(f => f.kind === k), list = () => [...of("ksp"), ...(own ? [own] : [])], reals = () => [...live, ...of("real")];
+const of = k => FLIGHTS.filter(f => f.kind === k), list = () => [...of("ksp"), ...(own ? [own] : [])], reals = () => [...live, ...of("real"), ...of("forecast")];
 const mine = () => list().find(f => f.id === S.id) || list()[0], real = () => reals().find(f => f.id === S.real) || of("real")[0], sim = () => of("sim").find(f => f.id === (mine().sim || (mine().world === "Kerbin" ? "sim-v3-kerbin" : "sim-v3-earth"))), three = () => [real(), mine(), sim()];
-const short = f => f.live ? "the real flight" : f.name.replace("SpaceX ", ""), back = f => chapters(f).home;
+const short = f => f.live ? "the real flight" : f.band ? "the Flight 17 forecast" : f.name.replace("SpaceX ", ""), back = f => chapters(f).home;
 const share = () => S.un === "share", V = (f, v) => share() ? 100 * v / ORBIT[f.world] : v * 3.6, H = (f, h) => share() ? 100 * h / AIR[f.world] : h / 1000, n = (x, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const vt = (f, v) => share() ? n(V(f, v)) + " % of orbit speed" : n(V(f, v)) + " km/h", ht = (f, h) => share() ? n(H(f, h)) + " % of the way to space" : n(H(f, h), H(f, h) < 20 ? 1 : 0) + " km";
 const mmss = s => { s = Math.round(Math.abs(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, tick = x => S.ch === "home" ? (x > -.5 ? "Touchdown" : mmss(x) + " to go") : "T+" + mmss(x);
@@ -86,8 +87,14 @@ function pieces(f, who, k, X, Y) {
   push(); return out;
 }
 const lines = (P, c, w, o = 1) => P.map(([d, e]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" opacity="${o}"${e ? ' stroke-dasharray="5 5"' : ""}/>`).join("");
+/** the likely range of a forecast as a filled area; k: 1 speed, 2 height */
+function range(who, k, X, Y, o) {
+  const f = real(), R = S.ch === "launch" && f.band ? f.band.filter(r => who === "ship" || r[0] <= f.split) : []; if (!R.length) return "";
+  const pt = (r, j) => X(r[0]).toFixed(1) + " " + Y(k === 1 ? V(f, r[j]) : H(f, r[j])).toFixed(1), j = k === 1 ? 1 : 3; return `<path d="M${[...R.map(r => pt(r, j + 1)), ...R.map(r => pt(r, j)).reverse()].join("L")}Z" fill="var(--real)" opacity="${o}"/>`;
+}
+const top = k => S.ch === "launch" && real().band ? Math.max(...real().band.map(r => k === 1 ? V(real(), r[2]) : H(real(), r[4]))) : 0;
 function nice(max, count) { const r = max / count, p = 10 ** Math.floor(Math.log10(r)), s = [1, 2, 2.5, 5, 10].find(m => m * p >= r) * p, o = []; for (let y = 0; y <= max; y += s) o.push(y); return o; }
-function most(k) { let m = 0; const [a, b] = SPAN[S.ch]; for (const f of three()) for (const who of WHO[S.ch]) for (const r of f[who]) { const x = S.ch === "home" ? (f.ends.ship ? r[0] - f.ends.ship[0] : 1e9) : r[0]; if (r[k] != null && x >= a && x <= b) m = Math.max(m, k === 1 ? V(f, r[1]) : H(f, r[2])); } return m; }
+function most(k) { let m = top(k); const [a, b] = SPAN[S.ch]; for (const f of three()) for (const who of WHO[S.ch]) for (const r of f[who]) { const x = S.ch === "home" ? (f.ends.ship ? r[0] - f.ends.ship[0] : 1e9) : r[0]; if (r[k] != null && x >= a && x <= b) m = Math.max(m, k === 1 ? V(f, r[1]) : H(f, r[2])); } return m; }
 function xticks(W) { const [a, b] = SPAN[S.ch], s = (b - a) / 60 / Math.max(2, Math.floor(W / 95)), step = [1, 2, 5, 10].find(m => m >= s) || 10, o = []; for (let m = Math.ceil(a / 60 / step) * step; m * 60 <= b; m += step) o.push(m * 60); return o; }
 
 // The two skies. Everything but the ships is drawn once; the ships move over it.
@@ -103,7 +110,7 @@ function sky(i) {
   for (const y of nice(max, 4)) if (y) g += `<path d="M0 ${Y(y)}H${W}" stroke="#fff" opacity=".13"/><text x="${W - 6}" y="${Y(y) - 4}" text-anchor="end" style="fill:#dbe4ee">${n(y)}${share() ? " %" : " km"}</text>`;
   if (air > T0 - 8) g += `<path d="M0 ${air}H${W}" stroke="#dbe4ee" stroke-width="1.5" stroke-dasharray="6 4" opacity=".55"/><text x="8" y="${air - 5}" style="fill:#dbe4ee">${f.world === "Earth" ? "Space starts, 100 km" : "Kerbin's air ends, 70 km"}</text>`;
   for (const x of xticks(W)) if (X(x) > 24 && X(x) < W - 30) g += `<text x="${X(x)}" y="${HH - 9}" text-anchor="middle" style="fill:#dbe4ee">${S.ch === "home" ? (x ? "−" + mmss(x) : "0:00") : mmss(x)}</text>`;
-  for (const who of WHO[S.ch]) { three().forEach((o, j) => { if (j !== i) g += lines(pieces(o, who, 2, X, Y), COL[j], 1.5, .28); }); g += lines(pieces(f, who, 2, X, Y), COL[i], 2.25);
+  for (const who of WHO[S.ch]) { g += range(who, 2, X, Y, i ? .1 : .22); three().forEach((o, j) => { if (j !== i) g += lines(pieces(o, who, 2, X, Y), COL[j], 1.5, .28); }); g += lines(pieces(f, who, 2, X, Y), COL[i], 2.25);
     const e = f.ends[who]; if (e) g += `<g transform="translate(${X(S.ch === "home" ? 0 : e[0]) + (e[1] === "caught" ? 9 : 0)} ${B})">${e[1] === "crashed" ? CRASH : e[1] === "caught" ? `<g transform="scale(-1 1)">${TOWER}</g>` : ""}</g>`; }
   el.setAttribute("viewBox", `0 0 ${W} ${HH}`); el.innerHTML = g + `<g id="m${i}"></g>`; geo[i] = { X, Y, B, W };
 }
@@ -114,15 +121,15 @@ function ships(i) {
   else { if (S.ch === "launch") { const st = state(f, "booster", t); if (st.is === "down") { const x = X(f.ends.booster[0]); g += `<g transform="translate(${x} ${B - 24})">${st.how === "crashed" ? "" : BOOST}</g><text class="w" x="${x - 14}" y="${B - 46}">${esc(st.how === "caught" ? "Caught" : st.text)}</text>`; used.push(B - 46); } else put("booster", st, BOOST, 18, "Super Heavy"); }
     const st = state(f, "ship", t); put("ship", st, st.how === "crashed" ? "" : SHIP, st.is === "down" && st.how === "caught" ? 26 : 11, st.is === "down" ? { caught: "Caught", crashed: "Hit the ground" }[st.how] || "Down" : "Starship"); }
   $("m" + i).innerHTML = `<path d="M${X(S.x)} 0V${B}" stroke="#fff" opacity=".22"/>` + g;
-  $("t" + i).innerHTML = (S.ch === "home" ? ["ship"] : ["booster", "ship"]).map(who => { const st = state(f, who, t); return `<div><span>${NAME[who]}</span>${st.is === "none" ? "<b>No reading</b>" + "<span>nothing recorded here</span>" : st.is === "down" ? `<b>${{ caught: "Caught", crashed: "Crashed" }[st.how] || "Down"}</b><span>${esc(st.text)}</span>` : `<b>${st.v == null ? "–" : share() ? n(V(f, st.v)) + " <small>% of orbit speed</small>" : n(V(f, st.v)) + " <small>km/h</small>"}</b><b>${st.h == null ? "–" : share() ? n(H(f, st.h)) + " <small>% of the way to space</small>" : n(H(f, st.h), H(f, st.h) < 20 ? 1 : 0) + " <small>km high</small>"}</b>`}</div>`; }).join("");
+  $("t" + i).innerHTML = (S.ch === "home" ? ["ship"] : ["booster", "ship"]).map(who => { const st = state(f, who, t); return `<div><span>${NAME[who]}</span>${st.is === "none" ? "<b>No reading</b>" + "<span>" + (f.band ? "not in the forecast" : "nothing recorded here") + "</span>" : st.is === "down" ? `<b>${{ caught: "Caught", crashed: "Crashed" }[st.how] || "Down"}</b><span>${esc(st.text)}</span>` : `<b>${st.v == null ? "–" : share() ? n(V(f, st.v)) + " <small>% of orbit speed</small>" : n(V(f, st.v)) + " <small>km/h</small>"}</b><b>${st.h == null ? "–" : share() ? n(H(f, st.h)) + " <small>% of the way to space</small>" : n(H(f, st.h), H(f, st.h) < 20 ? 1 : 0) + " <small>km high</small>"}</b>`}</div>`; }).join("");
   $("t" + i).style.gridTemplateColumns = S.ch === "home" ? "1fr" : "";
 }
 let cg = {};
 function charts() {
   $("charts").innerHTML = WHO[S.ch].map(who => `<div><h3>${NAME[who]}${share() ? ", % of orbit speed" : ", km/h"}</h3><svg id="c-${who}" data-who="${who}" role="img" aria-label="${NAME[who]}'s speed in the three flights"></svg></div>`).join("");
-  for (const who of WHO[S.ch]) { const el = $("c-" + who), W = el.clientWidth || 500, HH = 230, L = 52, B = HH - 26, [a, b] = SPAN[S.ch]; let m = 0; for (const f of three()) for (const r of f[who]) { const x = S.ch === "home" ? (f.ends.ship ? r[0] - f.ends.ship[0] : 1e9) : r[0]; if (r[1] != null && x >= a && x <= b) m = Math.max(m, V(f, r[1])); }
+  for (const who of WHO[S.ch]) { const el = $("c-" + who), W = el.clientWidth || 500, HH = 230, L = 52, B = HH - 26, [a, b] = SPAN[S.ch]; let m = who === "ship" ? top(1) : 0; for (const f of three()) for (const r of f[who]) { const x = S.ch === "home" ? (f.ends.ship ? r[0] - f.ends.ship[0] : 1e9) : r[0]; if (r[1] != null && x >= a && x <= b) m = Math.max(m, V(f, r[1])); }
     const X = x => L + (x - a) / (b - a) * (W - L - 12), Y = y => B - y / (m * 1.06) * (B - 12); let g = nice(m * 1.05, 4).map(y => `<path d="M${L} ${Y(y)}H${W}" stroke="#2b3646"/><text x="${L - 7}" y="${Y(y) + 4}" text-anchor="end">${n(y)}</text>`).join("") + xticks(W - L).filter(x => X(x) > L + 10 && X(x) < W - 14).map(x => `<text x="${X(x)}" y="${HH - 6}" text-anchor="middle">${S.ch === "home" ? (x ? "−" + mmss(x) : "0:00") : mmss(x)}</text>`).join("");
-    three().forEach((f, i) => g += lines(pieces(f, who, 1, X, Y), COL[i], 2)); el.setAttribute("viewBox", `0 0 ${W} ${HH}`); el.innerHTML = g + `<g id="h-${who}"></g>`; cg[who] = { X, Y, B, W, L };
+    g += range(who, 1, X, Y, .2); three().forEach((f, i) => g += lines(pieces(f, who, 1, X, Y), COL[i], 2)); el.setAttribute("viewBox", `0 0 ${W} ${HH}`); el.innerHTML = g + `<g id="h-${who}"></g>`; cg[who] = { X, Y, B, W, L };
     const xAt = e => Math.min(b, Math.max(a, a + (e.clientX - el.getBoundingClientRect().left - L) / (W - L - 12) * (b - a)));
     el.onpointermove = e => hair(who, xAt(e)); el.onpointerleave = () => hair(who, S.x); el.onclick = e => go(xAt(e)); hair(who, S.x); }
 }
@@ -164,7 +171,7 @@ function frame() { ships(0); ships(1); ships(2); now(); for (const w of WHO[S.ch
 function go(x) { S.x = Math.min(SPAN[S.ch][1], Math.max(SPAN[S.ch][0], x)); frame(); }
 function moments() {
   const P = three(), cell = fn => P.map(fn), M = [], see = (f, who, t) => { const s = state(f, who, t); return s.is !== "read" ? "" : [s.v == null ? "" : vt(f, s.v), s.h == null ? "" : ht(f, s.h)].filter(Boolean).join(", "); };
-  const mark = (f, w) => (f.marks.find(m => w.test(m[1])) || [null])[0], add = (name, fn) => { const c = cell(fn); if (c.some(Boolean)) M.push([name, ...c.map(x => x || ["No reading", ""])]); };
+  const mark = (f, w) => (f.marks.find(m => w.test(m[1])) || [null])[0], add = (name, fn) => { const c = cell(fn); if (c.some(Boolean)) M.push([name, ...c.map((x, i) => x || [P[i].band ? "Not in the forecast" : "No reading", ""])]); };
   if (S.ch === "launch") {
     for (const t of [60, 120]) add(`${t / 60} minute${t > 60 ? "s" : ""} after liftoff`, f => { const s = see(f, "ship", t); return s && [s, ""]; });
     add("The ships separate", f => { const t = f.split; return ["T+" + mmss(t), see(f, "ship", t)]; });
@@ -189,7 +196,7 @@ function all(x) {
   $("pick").innerHTML = list().map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(""); $("pick").value = f.id; $("forget").hidden = !own;
   for (const e of document.querySelectorAll("[data-ch]")) { e.setAttribute("aria-pressed", e.dataset.ch === S.ch); e.disabled = e.dataset.ch === "home" && !home; } for (const e of document.querySelectorAll("[data-un]")) e.setAttribute("aria-pressed", e.dataset.un === S.un);
   $("ch-home").title = home ? "" : `${back(f) ? short(r) : "Your flight"} has no readings of Starship coming home`;
-  $("pickreal").innerHTML = reals().map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(""); $("pickreal").value = r.id; $("who0").textContent = $("keyreal").textContent = r.name; $("threal").textContent = short(r); $("where0").textContent = r.when + (r.live ? ", SpaceX's own tracker" : ", read off the webcast"); $("where2").textContent = sim().when + (sim().world === "Kerbin" ? ", Kerbin" : ", real Earth");
+  $("pickreal").innerHTML = reals().map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(""); $("pickreal").value = r.id; $("who0").textContent = $("keyreal").textContent = r.name; $("threal").textContent = short(r).replace(/^t/, "T"); $("where0").textContent = r.when + (r.band ? ". Shaded: likely range" : r.live ? ", SpaceX's own tracker" : ", read off the webcast"); $("where2").textContent = sim().when + (sim().world === "Kerbin" ? ", Kerbin" : ", real Earth");
   $("who").textContent = "Your flight"; $("where").textContent = f.name + (f.world === "Kerbin" ? ", KSP" : ", KSP with the real Earth"); $("find").textContent = finding(); $("note").textContent = f.note; Object.assign($("time"), { min: a, max: b, step: 1 });
   sky(0); sky(1); sky(2); charts(); drags(); moments(); frame();
 }
