@@ -2,7 +2,7 @@
 
 Flies a Starship from a low orbit to the Moon and into a low orbit there, and flies it home again. It fills the gap between refueling and the automatic landing.
 
-**State:** simulated only. Compiled against KSP 1.12.4 without errors or warnings. Not flown in KSP. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
+**State:** one flyby of the Mun flown in KSP, on 2027-01-01, and it came home ([how it went](#the-first-flight-in-ksp)). Everything else, such as stopping at the Mun or going to the real Moon, is simulated only. Compiled against KSP 1.12.4 without errors or warnings. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
 Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
@@ -139,7 +139,28 @@ Our test flights with all three changes against the same flights before them, en
 - A burn on the vacuum engines takes about twice as long: 7.4 minutes instead of 3.8 on the real Earth with full tanks.
 - The tables above were flown before these changes, on every engine.
 - `burns/burns.py` works out what a burn costs by when it starts, how it points and how often it is split, apart from the autopilot's code. It finds the cheapest nose turning .71 times as fast as the path. The autopilot's .7 (`Behind` in `Guide.cs`) is a different measure, picked from test flights: .6 and .75 do as well, .5 and 1 worse.
-- Only simulated, not flown.
+- Only simulated, not flown: the flight below was with the build before.
+
+## The first flight in KSP
+Starship V3 Refuelable from a 100 km orbit round Kerbin with 428 t of fuel, past the Mun and home by dips, on 2027-01-01 with build trip-5. The prediction was saved before the flight and not changed.
+
+| | Predicted | Flown |
+|---|---|---|
+| Fuel left in Kerbin orbit | 254.0 ± 0.9 t | 253.9 t |
+| Lowest point over the Mun | 100.0 ± 0.8 km | 99.0 km |
+| Orbit at home | 80.1 ± 0.4 by 94.5 ± 5.2 km | 80 by 96 km |
+| Burns planned | 1,154 ± 6 m/s | 1,153 m/s |
+| Burnt above the plan | -1.8 ± 0.6 % | -2.2 % |
+| Corrections | 1 or 2 | 1 |
+| Dips, minutes in the air | 3.8 ± 0.9, 27 ± 6 | 5, 34 |
+| Most heat on the belly, worked out from speed and air pressure | 6.0 ± 0.4 W/cm² | 6.1 W/cm² |
+| Most the crew would feel from the air | 0.44 ± 0.08 g | 0.34 g |
+| Time after the wait | 0.65 ± 0.02 days | 0.68 days |
+
+- **Accuracy:** every figure within 1.4 standard deviations. **Precision:** one flight can't tell; the ± is the simulator's. **Error growth:** 1 m/s too much in the burn out moves the lowest point at home by 242 km, simulated and not measured here.
+- KSP's air braked the ship 7 to 9 % less than our drag figures in the first four dips. That fits the extra dip.
+- The pilot took over once on the way out and pressed "Carry on", and it stayed a flyby.
+- What went wrong: the trip ended with "Fly home can take it from here", but Fly home lands a ship with 225 t of fuel at most, and refused. The pilot burnt fuel by hand. Until the panel checks this, switch "Brake in the air at home" off when the plan leaves more than 225 t.
 
 ## Rust and GMAT listen along
 From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.
