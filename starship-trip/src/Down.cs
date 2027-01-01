@@ -55,12 +55,16 @@ namespace StarshipTrip
     {
         const double Turn = 150; // s to turn the ship before something happens
         const double Level = .1; // rad from where it should point: then time may run up to 4 times as fast in the air
+        const double Right = .05; // rad from where it should point that counts as turned
         readonly Belly b;
         readonly Dips d;
         public double next, high, low; // s, game time of what comes next. m, heights of the orbit's ends
         public double hot; // share of its limit, the hottest part
         public double hottest, hardest; // the same, and m/s2, the most so far
         public bool inAir;
+        readonly Turned turned = new Turned();
+        Dip was;
+        bool near; // time has run to shortly before the next step
 
         public Down(Belly b, Reading a)
         {
@@ -134,8 +138,24 @@ namespace StarshipTrip
             Order q = new Order { point = true, aim = From(o.nose), belly = From(o.belly), push = o.push / a.mass };
             next = Next(a);
             q.brisk = inAir && d.phase == Dip.In && !d.climb && a.nose.Angle(q.aim) < Level && a.belly.Angle(q.belly) < Level;
-            q.free = d.phase != Dip.Trim && d.phase != Dip.Raise && !inAir && next - Turn > a.s.t ? next - Turn : 0;
+            q.free = d.phase != Dip.Trim && d.phase != Dip.Raise && !inAir ? Free(a, q) : 0;
             return q;
+        }
+
+        /// Until when time may run fast. Where the ship has to point changes along the orbit, so it first stops in time to turn, and then,
+        /// pointing right, shortly before the next step.
+        double Free(Reading a, Order q)
+        {
+            if (d.phase != was)
+            {
+                was = d.phase;
+                near = false;
+                turned.Again();
+            }
+            near |= a.s.t >= next - Turn;
+            if (!near)
+                return next - Turn;
+            return turned.Free(a, Math.Max(a.nose.Angle(q.aim), q.belly.Mag > .5 ? a.belly.Angle(q.belly) : 0), Right, next);
         }
 
         /// When the next thing happens: the braking, the far end, the top of the air, or the end of this dip.
@@ -144,7 +164,7 @@ namespace StarshipTrip
             V3 r = a.s.r, v = a.s.v;
             double mu = b.sky.mu, low = Conic.ToLow(mu, r, v), half = Conic.Half(mu, r, v);
             if (d.phase == Dip.Arrive)
-                return a.s.t + low - Guide.Long(a, b.Cost(b.sky.radius + b.park, Conic.Fast(mu, b.sky.radius + b.park, -mu / half))) / 2;
+                return a.s.t + low - Guide.Ahead(a, b.Cost(b.sky.radius + b.park, Conic.Fast(mu, b.sky.radius + b.park, -mu / half)));
             if (half <= 0 || d.phase != Dip.Out && d.phase != Dip.In)
                 return a.s.t;
             double turn = 2 * Math.PI * Math.Sqrt(half * half * half / mu);

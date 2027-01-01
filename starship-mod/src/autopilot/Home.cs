@@ -397,7 +397,9 @@ namespace StarshipAutopilot
             nextLook = 0;
             hasOld = flat = false;
             lastMiss = 1e99;
-            waited = 0;
+            waited = hung = 0;
+            lastTime = -1;
+            tower = drift = new V3(0, 0, 0);
         }
 
         /// The air pushes harder on a longer ship. The figures above are V3's, so what was learned grows with it.
@@ -713,33 +715,114 @@ namespace StarshipAutopilot
             bank = Clamp(bank + .7 * dB, -1.05, 1.05);
         }
 
-        // near the ground but not over the spot yet: wait at 25 m (50 m above a tower's arms) while there's fuel for it
-        double waited;
+        // Near the ground but not over the spot yet: wait at 25 m, or just above a tower's arms, while there's fuel for it.
+        // All our own choices, in seconds and metres
+        const double Fussy = 20, // after this it takes a little more drift into the arms with it
+            Patience = 60, // and after this it stops waiting above them
+            Hanging = 9, // so long between arms that don't take it
+            Opening = 4, // for the arms to open again before it moves
+            Out = 80, // so far in front of the tower it lands then
+            Little = 14, // t: too little to choose where it lands
+            Clear = 35; // and from here on nothing of the tower is under it
+        double waited,
+            hung,
+            step = .02,
+            lastTime = -1,
+            leftAt;
+        V3 tower; // the arms it gave up on
+
+        /// Once every moment of the landing burn. Game time may run up to four times as fast, in steps that much longer.
+        public void Tick(double time)
+        {
+            step = lastTime < 0 ? .02 : Clamp(time - lastTime, 0, .2);
+            lastTime = time;
+        }
 
         public bool Early(Flight s)
         {
             V3 u = goal.Unit;
-            double off = (s.r - goal).Off(u).Mag;
-            if (
-                s.prop < (arms ? 6 : 12) && off < 150
-                || !arms && (waited > 30 || off > 150)
-                || off < (arms ? 1.2 : 5) && s.v.Off(u).Mag < (arms ? 1 : 2)
-            )
+            double off = (s.r - goal).Off(u).Mag,
+                speed = s.v.Off(u).Mag;
+            if (s.prop < (arms ? 6 : 12) && off < 150 || (arms ? InReach(s, off, speed) : waited > 30 || off > 150 || off < 5 && speed < 2))
                 return false;
-            waited += .02;
+            waited += step;
             return true;
         }
 
-        // the last 100 m: gently, so it ends upright. Further off it crosses faster, up to 25 m/s, because hovering
-        // costs more than a tonne a second
-        public V3 Settle(V3 r, V3 v)
+        /// Still enough to go down between the arms.
+        bool InReach(Flight s, double off, double speed)
         {
+            bool fussy = waited < Fussy;
+            if (off < (fussy ? 1.2 : 2) && speed < (fussy ? 1 : 1.5))
+                return true;
+            // no fuel for another place: into the arms as it is
+            return waited > Patience && off < 60 && !Leave(s) && off < 3;
+        }
+
+        /// It hangs where the arms should have it by now.
+        public void Hang(Flight s)
+        {
+            hung += step;
+            if (hung > Hanging)
+                Leave(s);
+        }
+
+        /// Hovering until the tanks are dry ends in a crash. So with enough fuel it goes straight out between the arms and
+        /// lands on the ground in front of the tower. False: not enough for that.
+        bool Leave(Flight s)
+        {
+            const double Needs = 26; // seconds of hovering it takes, simulated
+            if (lost || s.prop < 1.5 + Needs * s.mass * G(s) / Math.Max(1, s.ve3))
+                return false;
+            lost = true;
+            tower = goal;
+            leftAt = s.time;
+            waited = 0;
+            falls = goal + away * Out;
+            why = "The arms couldn't take it: landing on the ground in front of the tower.";
+            return true;
+        }
+
+        double G(Flight s)
+        {
+            return w.mu / V3.Dot(s.r, s.r);
+        }
+
+        /// Where to steer now. Leaving the arms: first stay, until they are open again. With little fuel left it only
+        /// gets clear of them and comes down there, without drifting.
+        public V3 Toward(V3 spot, Flight s)
+        {
+            if (tower.Mag < 1)
+                return spot;
+            return s.time - leftAt < Opening ? tower
+                : s.prop < Little && !OverArms(s.r) ? s.r
+                : spot;
+        }
+
+        /// No lower yet: still over the arms it is leaving, or stopping just past them with little fuel.
+        public bool Level(Flight s)
+        {
+            return OverArms(s.r) || tower.Mag > 1 && s.prop < Little && s.prop > 3 && s.v.Off(s.r.Unit).Mag > 1.5;
+        }
+
+        bool OverArms(V3 r)
+        {
+            return tower.Mag > 1 && (r - tower).Off(r.Unit).Mag < Clear;
+        }
+
+        // the last 100 m: gently, so it ends upright. Further off it crosses faster, up to 25 m/s, because hovering
+        // costs more than a tonne a second.
+        // high and turning: from the centre of mass to the point that is steered, and how fast that swings round it
+        public V3 Settle(V3 r, V3 v, V3 high, V3 turning)
+        {
+            const double Near = .22, // speed towards the spot for each metre it is off, 1/s
+                Calm = .55; // sideways push for each m/s the speed is off, 1/s
             V3 u = goal.Unit,
                 off = (r - goal).Off(u);
             miss = off.Mag;
             if (off.Mag < 6)
-                drift = (drift + off * .02).Cap(60); // called 50 times a second
-            return ((off * -.22 - drift * .04).Cap(Cross(off.Mag)) - v.Off(u)) * .55;
+                drift = (drift + off * step).Cap(60);
+            return (((off + high) * -Near - drift * .04).Cap(Cross(off.Mag)) - v.Off(u) - turning) * Calm;
         }
 
         V3 drift; // steady error while settling, m s: a dead engine pushes the ship off to one side

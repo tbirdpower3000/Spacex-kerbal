@@ -45,7 +45,7 @@ namespace StarshipRefuel
         public static double Low(double mu, V3 r, V3 v) { V3 h = V3.Cross(r, v), e = V3.Cross(v, h) * (1 / mu) - r.Unit; return V3.Dot(h, h) / mu / (1 + e.Mag); }
     }
     public enum Way { Start, Plane, Plan, Wait, Burn, Coast, Fix, Brake, There, Cannot }
-    public class Order { public V3 aim, slide; public bool point; public double push; public double warpTo = -1; }        // aim: which way to point the nose; push: main engines, m/s2; slide: thrusters, m/s2
+    public class Order { public V3 aim, slide; public bool point; public double push; public double warpTo = -1, burn = -1; }        // aim: which way to point the nose; push: main engines, m/s2; slide: thrusters, m/s2; burn: when the engines start, s
     public class Meet
     {
         public Way way = Way.Start; public double mu, floor, t1, t2, dv1, dv2, main = 10, small = .1; public int turns; public bool big; public string why = ""; public double next, spent, need, budget = 1e9, planeAngle; double planeAt; bool fired;
@@ -152,7 +152,7 @@ namespace StarshipRefuel
         // point, wait for the moment, burn; returns false when done
         bool Fire(Order o, double now, double at, V3 d, double error, double soft)
         {
-            left = d; if (d.Mag < .06) return false; bool fine = d.Mag <= 4 && (error > .05 || d.Mag < .4); o.point = !fine || now < at; o.aim = d.Unit; if (now < at - 110) { o.warpTo = at - 105; return true; } if (now < at) { if (now < at - 35 && error < .04) o.warpTo = at - 20; return true; }      // already pointing the right way: skip the rest of the wait too
+            left = d; if (d.Mag < .06) return false; bool fine = d.Mag <= 4 && (error > .05 || d.Mag < .4); o.point = !fine || now < at; o.aim = d.Unit; if (now < at && !fine) o.burn = at; if (now < at - 110) { o.warpTo = at - 105; return true; } if (now < at) { if (now < at - 50 && error < .04) o.warpTo = at - 45; return true; }      // already pointing the right way: skip the rest of the wait too
             if (now > at && fine) { o.point = false; o.slide = (d * .5).Max(small); return true; }
             if (error < .05) o.push = Math.Min(main, d.Mag / soft); return true;
         }

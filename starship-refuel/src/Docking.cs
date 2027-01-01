@@ -1,7 +1,7 @@
 // Automatic rendezvous and docking in KSP. Meet.cs and Dock.cs decide; this file reads the game and works the controls.
 // It moves the ship only with its engines and steering thrusters, which burn fuel as usual, and turns it with the reaction wheels.
 // The Starship HUD looks up the static members of Docking by name: Offer, Begin, Stop, On, Title, Detail.
-using System; using System.Collections.Generic; using UnityEngine;
+using System; using System.Collections.Generic; using StarshipHelm; using UnityEngine;
 namespace StarshipRefuel
 {
     public static partial class Docking
@@ -12,18 +12,14 @@ namespace StarshipRefuel
         public static string Detail { get { return On ? me.Detail() : ""; } }
         public static string Offer() { if (On || me == null) return null; if (Time.realtimeSinceStartup - asked > 1f || Time.realtimeSinceStartup < asked) { asked = Time.realtimeSinceStartup; found = null; try { found = Docker.Find(FlightGlobals.ActiveVessel); } catch (Exception e) { Debug.LogWarning("[StarshipRefuel] docking: looking for ships failed: " + e.Message); } offer = found == null ? null : "Dock with " + found.GetDisplayName(); } return offer; }
         public static void Begin() { if (On || me == null) return; asked = -9; Offer(); if (found != null) me.Begin(FlightGlobals.ActiveVessel, found); else ScreenMessages.PostScreenMessage("Docking: no other ship with a matching free port here.", 5f); }
-        internal static bool Waiting { get { return On && me.Waiting; } } internal static void Skip() { if (On) me.skip = true; }
-        // The HUD's "Auto time warp" switch. Without the HUD, docking skips its waits by itself.
-        static System.Reflection.MemberInfo sw; static bool looked;
-        internal static bool AutoWarp { get { try { if (!looked) { looked = true; foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType("StarshipAutopilot.Hud"); if (t == null) continue; const System.Reflection.BindingFlags f = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static; sw = (System.Reflection.MemberInfo)t.GetField("AutoWarp", f) ?? t.GetProperty("AutoWarp", f); break; } }
-            var x = sw as System.Reflection.FieldInfo; if (x != null) return (bool)x.GetValue(null); var y = sw as System.Reflection.PropertyInfo; if (y != null) return (bool)y.GetValue(null, null); } catch (Exception) { } return true; } }
+        internal static bool Waiting { get { return On && me.Skippable; } } internal static void Skip() { if (On) me.waits.Press(); }
         public static void Stop() { if (On) me.End("Docking stopped. The ship is yours."); }
     }
 
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public partial class Docker : MonoBehaviour
     {
-        const string Kind = "StarshipRefuel"; internal bool on, skip; Vessel v, it; Meet meet; Dock dock; ModuleDockingNode mine, theirs; Order order; V3 slide; float since; string said = ""; float set = 0, sasAt = 0; double warped = -1; double sizeMe, sizeIt, spent, allow; int plans; bool rcsWas;
+        const string Kind = "StarshipRefuel"; internal bool on; Vessel v, it; Meet meet; Dock dock; ModuleDockingNode mine, theirs; Order order; V3 slide; float since; string said = ""; float set = 0, sasAt = 0; double sizeMe, sizeIt, spent, allow; int plans; bool rcsWas;
         struct Kept { public float limit; public bool p, y, r; } readonly Dictionary<ModuleRCS, Kept> kept = new Dictionary<ModuleRCS, Kept>(); readonly Dictionary<ModuleDockingNode, Vector2> pull = new Dictionary<ModuleDockingNode, Vector2>();
         static void Log(string s) { Debug.Log("[StarshipRefuel] docking: " + s); }
         static V3 V(Vector3d a) { return new V3(a.x, a.y, a.z); } static Vector3 F(V3 a) { return new Vector3((float)a.x, (float)a.y, (float)a.z); }
@@ -84,7 +80,8 @@ namespace StarshipRefuel
         // ---- start and end
         internal void Begin(Vessel a, Vessel b)
         {
-            v = a; it = b; on = true; since = Time.time; meet = null; dock = null; mine = theirs = null; order = null; slide = new V3(0, 0, 0); said = ""; warped = -1; skip = false; spent = allow = 0; plans = 0; set = 0; FlightInputHandler.state.mainThrottle = 0; rcsWas = v.ActionGroups[KSPActionGroup.RCS];
+            if (!Mine(a)) return;
+            v = a; it = b; on = true; since = Time.time; meet = null; dock = null; mine = theirs = null; order = null; slide = new V3(0, 0, 0); said = ""; waits.Clear(); spent = allow = 0; plans = 0; set = 0; FlightInputHandler.state.mainThrottle = 0; rcsWas = v.ActionGroups[KSPActionGroup.RCS];
             FlightGlobals.fetch.SetVesselTarget(it); v.ActionGroups.SetGroup(KSPActionGroup.RCS, true); v.ActionGroups.SetGroup(KSPActionGroup.SAS, false); sizeMe = Size(v); sizeIt = 0;
             foreach (var r in v.FindPartModulesImplementing<ModuleRCS>()) { kept[r] = new Kept { limit = r.thrustPercentage, p = r.enablePitch, y = r.enableYaw, r = r.enableRoll }; r.enablePitch = r.enableYaw = r.enableRoll = false; }      // thrusters slide, wheels turn
             float own = 100; foreach (var k in kept) own = k.Value.limit; foreach (var q in v.FindPartModulesImplementing<ModuleRefuelPort>()) q.thrusters = own;
@@ -94,10 +91,10 @@ namespace StarshipRefuel
         {
             on = parkMode = leaveMode = false; park = null; leave = null; Hold(false); if (v != null) { v.OnPreAutopilotUpdate -= Touch; v.OnFlyByWire -= Fly; } foreach (var k in kept) if (k.Key != null) { k.Key.thrustPercentage = k.Value.limit; k.Key.enablePitch = k.Value.p; k.Key.enableYaw = k.Value.y; k.Key.enableRoll = k.Value.r; }
             if (v != null) foreach (var q in v.FindPartModulesImplementing<ModuleRefuelPort>()) q.thrusters = -1;
-            foreach (var k in pull) if (k.Key != null) { k.Key.acquireForce = k.Value.x; k.Key.acquireTorque = k.Value.y; } kept.Clear(); pull.Clear(); FlightInputHandler.state.mainThrottle = 0;
+            foreach (var k in pull) if (k.Key != null) { k.Key.acquireForce = k.Value.x; k.Key.acquireTorque = k.Value.y; } kept.Clear(); pull.Clear(); FlightInputHandler.state.mainThrottle = 0; if (v != null) v.ctrlState.mainThrottle = 0; Relight(); Helm.Leave(Me);
             var w = FlightGlobals.ActiveVessel; if (w != null) { w.ActionGroups.SetGroup(KSPActionGroup.SAS, true); w.ActionGroups.SetGroup(KSPActionGroup.RCS, rcsWas); }
         }
-        internal void End(string why) { why = why.Replace("Docking", Task); Release(); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); Log("end: " + why); ScreenMessages.PostScreenMessage(why, 6f); }
+        internal void End(string why) { why = why.Replace("Docking", Task); Release(); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); Log("end: " + why); Note(why); ScreenMessages.PostScreenMessage(why, 6f); }
         double Far() { return (it.GetWorldPos3D() - v.GetWorldPos3D()).magnitude; }
         static double Size(Vessel w) { double m = 5; Vector3 c = w.CoM; foreach (Part p in w.parts) foreach (Collider k in p.GetComponentsInChildren<Collider>()) if (!k.isTrigger) m = Math.Max(m, (k.bounds.center - c).magnitude + k.bounds.extents.magnitude); return Math.Min(m, 300); }      // the wheel station reaches 223 m
         // How far both ships reach from their centres, added up; 0 until KSP has loaded the other ship
@@ -126,7 +123,7 @@ namespace StarshipRefuel
         float mended; public void Update()
         {
             if (Time.time - mended < 1 && Time.time >= mended) return; mended = Time.time; Prepare();
-            if (on) return; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } if (own < 0) { MendParked(w); return; }
+            if (on) return; var w = FlightGlobals.ActiveVessel; if (w == null || !w.loaded) return; float own = -1; var ports = w.FindPartModulesImplementing<ModuleRefuelPort>(); foreach (var q in ports) if (q.thrusters >= 0) { own = q.thrusters; q.thrusters = -1; } Relight(w, ports); if (own < 0) { MendParked(w); return; }
             foreach (var r in w.FindPartModulesImplementing<ModuleRCS>()) { r.thrustPercentage = own; r.enablePitch = r.enableYaw = r.enableRoll = true; } Log("thrusters put back to " + own.ToString("F0") + " % after loading");
         }
 
@@ -135,7 +132,7 @@ namespace StarshipRefuel
         {
             if (!on) { Parted(); return; } if (mine != null && theirs != null && mine.vessel != null && mine.vessel == theirs.vessel) { End("Docked."); return; }
             if (v == null || it == null || v != FlightGlobals.ActiveVessel || !v.loaded) { End("Docking stopped."); return; } if (it.mainBody != v.mainBody) { End("Docking stopped: the ships are at different worlds."); return; }
-            double now = Planetarium.GetUniversalTime(); V3 zero = new V3(0, 0, 0);
+            double now = Planetarium.GetUniversalTime(); V3 zero = new V3(0, 0, 0); Tell(now);
             if (Beside()) { }
             else if (dock == null)
             {
@@ -145,7 +142,7 @@ namespace StarshipRefuel
                 // a brake of our own: never burn much more than planned, whatever went wrong
                 if (meet.way != was && (meet.way == Way.Plane || meet.way == Way.Plan)) { spent = allow = 0; if (++plans > 12) { End("Docking stopped: it keeps missing the other ship. The ship is yours."); return; } } allow = Math.Max(allow, meet.need * 1.5 + 60); if (set > 0 && !v.packed) spent += Math.Min(meet.main, set * thrust / v.totalMass) * TimeWarp.fixedDeltaTime;
                 if (spent > allow) { End("Docking stopped to save fuel: it used more than planned. The ship is yours."); return; }
-                if (meet.way != was) Log(meet.way + ", " + (Far() / 1000).ToString("F2") + " km, " + (W - u).Mag.ToString("F1") + " m/s apart, plan " + meet.need.ToString("F1") + " m/s");
+                if (meet.way != was) { Explain(now); Log(meet.way + ", " + (Far() / 1000).ToString("F2") + " km, " + (W - u).Mag.ToString("F1") + " m/s apart, plan " + meet.need.ToString("F1") + " m/s"); }
                 if (meet.way == Way.Cannot) { End("Docking: " + meet.why); return; } slide = order.slide; Warp(now);
                 if (meet.way == Way.There && it.loaded) Arrive();
             }
@@ -168,17 +165,18 @@ namespace StarshipRefuel
         }
         void Announce()
         {
-            string s = Title(); if (s == said) return; said = s;
+            string s = Title(); if (s == said) return; said = s; if (meet == null || dock != null) Note(s + ".");
             ScreenMessages.PostScreenMessage((leaveMode ? "" : Task + ": ") + s, 5f, ScreenMessageStyle.UPPER_LEFT);
         }
         // Time warp jumps the ship along its orbit without thrust, so it stays locked while the ship is steering or burning.
         const string Lock = "StarshipRefuelDocking"; bool held; void Hold(bool to) { if (to == held) return; held = to; if (to) InputLockManager.SetControlLock(ControlTypes.TIMEWARP, Lock); else InputLockManager.RemoveControlLock(Lock); }
         void Warp(double now)
         {
+            if (order.push > 0) waits.Burning();
             Hold(order.push > 0 || order.slide.Mag > 0 || order.point && order.warpTo < 0 || meet.way == Way.Brake || meet.way == Way.Fix);
             if (order.push > 0 || order.slide.Mag > 0 || order.point && order.warpTo < 0) { if (v.packed) TimeWarp.SetRate(0, false); return; }
             if (order.warpTo > now && v.packed && TimeWarp.CurrentRateIndex > 0 && order.warpTo - now < TimeWarp.CurrentRate * .25) { TimeWarp.SetRate(TimeWarp.CurrentRateIndex - 1, true, false); return; }      // slow down before a burn, also when the person warps
-            if (order.warpTo < now + 12 || TimeWarp.CurrentRateIndex > 0) return; if (!skip && (!Docking.AutoWarp || Math.Abs(order.warpTo - warped) < 60)) return; skip = false; warped = order.warpTo; TimeWarp.fetch.WarpTo(order.warpTo);      // once for each wait, so the person can stop it
+            if (waits.Go(now, order.warpTo, Time.realtimeSinceStartup, TimeWarp.CurrentRateIndex, AutoWarp.On)) TimeWarp.fetch.WarpTo(order.warpTo);
         }
         static Port P(ModuleDockingNode n, Vessel w, double size, bool close)
         {
@@ -199,7 +197,7 @@ namespace StarshipRefuel
         {   // the most efficient engines that can still burn
             main.Clear(); double isp = 0; string kind = ""; var all = v.FindPartModulesImplementing<ModuleEngines>(); foreach (var e in all) { double i = e.atmosphereCurve.Evaluate(0); if (!e.flameout && e.isEnabled && e.maxThrust > 0 && i > isp) { isp = i; kind = e.part.partInfo.name; } }
             thrust = 0; foreach (var e in all) if (e.part.partInfo.name == kind && Math.Abs(e.atmosphereCurve.Evaluate(0) - isp) < .1) { main.Add(e); thrust += e.maxThrust * e.thrustPercentage / 100; } if (isp > 0) exhaust = isp * 9.80665;
-            foreach (var e in all) if (main.Contains(e)) { if (!e.EngineIgnited) e.Activate(); } else if (e.EngineIgnited) e.Shutdown();
+            Remember(all); foreach (var e in all) if (main.Contains(e)) { if (!e.EngineIgnited) e.Activate(); } else if (e.EngineIgnited) e.Shutdown();
         }
         void Quiet() { foreach (var e in main) if (e != null && e.EngineIgnited) e.Shutdown(); }
         Vector3d Nose() { Vector3 d = Vector3.zero; foreach (var e in main) if (e != null) foreach (var t in e.thrustTransforms) d -= t.forward; return d.sqrMagnitude > 0 ? (Vector3d)d.normalized : (Vector3d)v.ReferenceTransform.up; }

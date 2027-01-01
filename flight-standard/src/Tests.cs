@@ -55,6 +55,8 @@ static partial class Tests
         Balanced();
         NoJump();
         Systems();
+        Release();
+        Hover();
         Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");
         return failed == 0 ? 0 : 1;
     }
@@ -124,7 +126,7 @@ static partial class Tests
             "FS-10",
             "braking burn against the rocket equation, speed left in m/s (0.5 % of the 986 m/s it takes off)",
             vEnd,
-            Math.Sqrt(2.7 * 2.7 + 2 * g.slowRate * (g.slowFrom - 8)),
+            Math.Sqrt(3.5 * 3.5 + 2 * g.SlowRate * (g.slowFrom - 8)),
             5
         );
     }
@@ -318,7 +320,7 @@ static partial class Tests
             unseen = 0;
         string which = "";
         foreach (var kind in Faults)
-        foreach (double at in new[] { 0.0, 5, 100, 200, 230, 260 })
+        foreach (double at in new[] { 0.0, 5, 100, 200, 230, 250 })
         {
             Flown f = Fly((t, s) => t >= at - 1e-6 && t < at + .24 ? kind.Value(s) : s);
             tried++;

@@ -67,6 +67,9 @@ namespace StarshipTrip
             return new World { mu = Pull, radius = 6e5, park = 101500, floor = 75000, tilt = .096, moon = m };
         }
 
+        const double Lands = 225; // t of fuel Fly home took at most on the first flyby in KSP; in the game it is read from the autopilot
+        static double full; // t left after the flyby in the picture
+
         /// A Mun trip: the offer and the plan.
         static void Out(bool past)
         {
@@ -81,6 +84,9 @@ namespace StarshipTrip
             b.past = past;
             b.turnPast = () => { };
             b.Planned(route.best, s.t, mass, fuel, exhaust);
+            full = b.left;
+            if (past)
+                b.Full(Words.Ahead(full - Lands));
             b.Key("Go", true, null);
             b.Key("Plan again", false, null);
             Panel(b);
@@ -138,6 +144,17 @@ namespace StarshipTrip
             Panel(b);
         }
 
+        /// Home from the flyby with more fuel than it can land with.
+        static void Full()
+        {
+            Board b = New("Kerbin", "the Mun", true);
+            b.turnAir = () => { };
+            b.Said(string.Format("In orbit round Kerbin, 80 by 96 km, with {0:F0} t of fuel left.", full), true, false);
+            b.note += " " + Words.Burn(full - Lands);
+            b.Key("Plan the trip", false, null);
+            Panel(b);
+        }
+
         /// A Mun flyby: on the way out, near the Mun and on the way back.
         static void Pass(Guide g, State s, double fuel)
         {
@@ -160,6 +177,8 @@ namespace StarshipTrip
             Out(past);
             TripSim.Watch = past ? (Action<Guide, State, double>)Pass : Watch;
             TripSim.One(past ? "MunDipsPast" : "MoonDips", 4);
+            if (past)
+                Full();
             const string Css = "body{margin:0;background:#4c5b6b;display:flex;gap:22px;padding:20px;align-items:flex-start;font-family:Arial,Liberation Sans}"
                 + "div{position:relative;width:310px}i{position:absolute;font-style:normal;overflow:hidden}";
             File.WriteAllText(a[0], "<meta charset=utf-8><style>" + Css + "</style>" + page);

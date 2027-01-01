@@ -12,7 +12,7 @@ R=../starship-refuel/src
 A=../starship-mod/src/autopilot
 X=../starship-trip/src
 # Sky.cs knows the dips through the air (Down.cs), and those need the guidance and the autopilot's own sums.
-OLD="$R/Dock.cs $R/Meet.cs $X/Sky.cs $X/Route.cs $X/Guide.cs $X/Down.cs $A/Core.cs $A/Climb.cs $A/Guard.cs $A/Home.cs $A/Ship.cs $A/Dips.cs"
+OLD="$R/Dock.cs $R/Meet.cs $X/Sky.cs $X/Route.cs $X/Words.cs $X/Guide.cs $X/Down.cs $A/Core.cs $A/Climb.cs $A/Guard.cs $A/Home.cs $A/Ship.cs $A/Dips.cs"
 # Meet.cs is older than the rules and has two unused variables (219).
 mcs -warn:4 -warnaserror -nowarn:219 -optimize+ -out:out/test/tests.exe cs/FlightCore.cs cs/Tests.cs $OLD &
 mcs -warn:4 -warnaserror -nowarn:219 -optimize+ -out:out/test/bridge.exe cs/FlightCore.cs cs/Gmat.cs cs/Desk.cs cs/Listener.cs cs/BridgeTests.cs $OLD

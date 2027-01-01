@@ -75,9 +75,22 @@ namespace StarshipTrip
             get { return tanks.Effort() <= Balance.Most; }
         }
 
-        public void Pump(double seconds)
+        /// True while there is still fuel to move.
+        public bool Pump(double seconds)
         {
+            double was = Spread();
             tanks.Pump(seconds);
+            return Math.Abs(Spread() - was) > 1e-6;
+        }
+
+        /// Changes when fuel goes from one tank to another.
+        double Spread()
+        {
+            double sum = 0;
+            for (int i = 0; i < v.parts.Count; i++)
+                foreach (PartResource r in v.parts[i].Resources)
+                    sum += (i + 1) * r.amount;
+            return sum;
         }
 
         /// The hottest part, as a share of what it can take, and its skin in K.

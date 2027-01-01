@@ -4,6 +4,25 @@ using System.Globalization;
 
 namespace StarshipTrip
 {
+    /// The ship whose trip home ended in orbit, and when. If it falls into the air after that it is landing, not between two dips. A game
+    /// loaded from before that moment doesn't count.
+    public struct Done
+    {
+        readonly Guid ship;
+        readonly double at; // s, game time
+
+        public Done(Guid ship, double at)
+        {
+            this.ship = ship;
+            this.at = at;
+        }
+
+        public bool Is(Guid which, double now)
+        {
+            return ship != Guid.Empty && ship == which && now >= at;
+        }
+    }
+
     public static class Words
     {
         public static string Num(double x, string form)
@@ -40,6 +59,27 @@ namespace StarshipTrip
                     return "Lifting the orbit out of the air";
                 default:
                     return d.Climbing ? n + ": climbing out on the engines" : d.inAir ? n + ": braking in the air" : n + ": falling to the air";
+            }
+        }
+
+        /// One line for the player when a part of a dip begins: what, why and the numbers.
+        public static string Dipping(Down d)
+        {
+            string n = "Dip " + (d.Count + 1), far = Num(d.high / 1000, "N0") + " km";
+            switch (d.Phase)
+            {
+                case StarshipAutopilot.Dip.Arrive:
+                    return "Turning round: the engines first slow it enough to stay, then the air does the rest.";
+                case StarshipAutopilot.Dip.Brake:
+                    return "Engines on to stay in orbit: " + Num(d.Left, "F0") + " m/s.";
+                case StarshipAutopilot.Dip.Out:
+                    return "The air has taken " + Num(d.Taken, "N0") + " m/s so far. The far end of the orbit is at " + far + ".";
+                case StarshipAutopilot.Dip.Trim:
+                    return n + ": a small burn at the far end sets how deep it goes, for at most " + Num(d.Heat, "F0") + " W/cm2 of heat.";
+                case StarshipAutopilot.Dip.Raise:
+                    return "Slow enough. Lifting the low end of the orbit out of the air.";
+                default:
+                    return n + ": tiles to the wind. The low point is " + Num(d.low / 1000, "F0") + " km up.";
             }
         }
 
@@ -114,5 +154,32 @@ namespace StarshipTrip
         }
 
         public const string Help = "Flies from a low orbit to the moon and brakes into a low orbit there, or flies home the same way.";
+
+        /// Whether the Starship autopilot, at this step of its own, is bringing a ship down.
+        public static bool Landing(string step)
+        {
+            return step == "Entry" || step == "Flop" || step == "Flip" || step == "Burn";
+        }
+
+        /// t of fuel too much to land with, for six engines that push this many kN at the ground: Fly home wants 1.3 times the weight.
+        public static double TooHeavy(double push, double gravity, double dry, double left)
+        {
+            double most = Math.Max(0, push / (1.3 * gravity) - dry);
+            return push > 0 && left > most ? left - most : 0;
+        }
+
+        /// What to do about that, in orbit at home. Empty: nothing.
+        public static string Burn(double tooHeavy)
+        {
+            return tooHeavy <= 0 ? ""
+                : "It is " + Num(Math.Ceiling(tooHeavy), "F0") + " t too heavy for Fly home. Burn that much first and keep the low point above the air.";
+        }
+
+        /// The same before the trip. Empty: nothing.
+        public static string Ahead(double tooHeavy)
+        {
+            return tooHeavy <= 0 ? ""
+                : "It will come home about " + Num(Math.Ceiling(tooHeavy), "F0") + " t too heavy for Fly home. That can be burnt off in orbit.";
+        }
     }
 }
