@@ -2,7 +2,7 @@
 
 Two small helpers in one plugin, for Starship, the tanker, the depot and the Moon lander in KSP 1.12. Unofficial, fan-made, needs no other mods. It never touches the ship: it only reads, draws and saves.
 
-**State, 2026-12-31:** one flight on Kerbin. It made all four kinds of save, in about 0.02 s each by KSP's log, and ran without errors. Not tried yet: loading such a save back. The gauge's figures are checked outside the game only.
+**State, 2027-01-01:** flown on Kerbin and on the real Earth. It made all four kinds of save, in about 0.02 s each by KSP's log. Loading one back failed: the time in the name had a dot ("06.38"), and KSP's load window cuts a name at the last dot. New names say "06h38", and older saves are renamed when the game starts. That fix hasn't run in the game yet. The gauge's figures are checked outside the game only.
 
 ## Can I make it?
 
@@ -48,7 +48,7 @@ It saves once before each risky step, and says so on the screen:
 
 - To go back to one: Alt+F9, then pick a name starting "Auto before". You're back in the ship at that moment, with the autopilot off. Press Dock or Fly home again, or fly it by hand.
 - A save made after the braking burn can't restart Fly home, because that button only works in orbit. Use "before coming home" for that.
-- It keeps the last 3 of each kind in each saved game and clears away older ones. It only deletes files on its own list (`PluginData/autosaves.txt`), and not even those if you saved over them. Your own saves and quicksave are never written to.
+- It keeps the last 3 of each kind for each ship, in each saved game, and clears away older ones. Older saves it had to rename are never cleared away. Fly home pressed again within 5 minutes of game time makes no second save, so trying again from a loaded save doesn't push out older ones. It only deletes files on its own list (`PluginData/autosaves.txt`), and not even those if you saved over them. Your own saves and quicksave are never written to.
 - It doesn't save while Super Heavy is flying home nearby, when KSP forbids quicksaves, or when KSP says a crash is near.
 - The Autosave button on the card turns it off, and it stays off until you turn it on.
 
