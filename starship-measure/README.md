@@ -26,12 +26,12 @@ The owner's rule: every prediction and every comparison carries all three. [MEAS
 | Simulator at full throttle against Flight 16, speed after 2 minutes | +517 km/h (+10.7 %) | n/a, it always gives the same answer | ± 407 km/h | within the uncertainty |
 | Simulator at full throttle against Flight 16, height after 1 minute | +2.4 km (+30 %) | n/a | ± 1.0 km | a real difference |
 | Simulator against KSP, fuel left in orbit of the real Earth | +6.5 t (+3.6 %) | n/a | ± 16 t | within the uncertainty |
-| KSP, refuelable Starship against Flight 16, speed after 2 minutes | -270 km/h (-5.6 %) | not enough flights (2 of 3) | not worked out | not sure yet |
+| KSP, refuelable Starship against Flight 16, speed after 2 minutes | -154 km/h (-3.2 %) | not enough flights (1 of 3) | not worked out | not sure yet |
 | KSP, tanker against Flight 16, speed after 2 minutes | -386 km/h (-8.0 %) | not enough flights (1 of 3) | not worked out | not sure yet |
 | Three similar climbs from Kerbin in KSP, speed after 1 minute | no real flight to compare with | 1.7 km/h, 3 flights | not worked out | repeats are very alike |
 | Super Heavy caught by the tower on Kerbin | 0.45 m off | not enough flights (2 of 3) | not worked out | not sure yet |
 
-The biggest gap is repeats on the real Earth: a third launch of the refuelable Starship on autopilot, without cargo, gives the first precision there.
+The biggest gap is repeats on the real Earth: two more launches of the refuelable Starship on autopilot, without cargo, would give the first precision there.
 
 ## The conditions of every flight
 

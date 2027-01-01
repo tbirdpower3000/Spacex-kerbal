@@ -212,8 +212,8 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 ### Accuracy and precision: `starship-measure`
 
-- Every prediction and every comparison carries accuracy (how far off), precision (how alike repeats are, at least three, with their number) and propagated error (how sure the result can be). Where there are too few flights, say so. **[owner]** Definitions and formulas: `starship-measure/MEASURES.md`.
-- Every flight's conditions are kept in one table with the same columns for real, KSP and simulated flights, `library/conditions.csv`. **[owner]** What wasn't noted is marked unknown, never guessed. The next recorder saves them by itself; it has not run in KSP yet.
+- Rules 12 and 13 in numbers: the definitions and formulas are in `starship-measure/MEASURES.md`, all comparisons so far in `library/measures.csv`. Precision needs at least three similar flights. **[ours]**
+- `library/conditions.csv` is the one table of flights, with the same columns for real, KSP and simulated ones. What wasn't noted is marked unknown. The next recorder saves the conditions by itself; it has not run in KSP yet.
 - A recorder plugin saves every flight and landing, and only watches. **[ours]**
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb partly flown by hand, and 5.4 and 11.2 % off in two climbs on autopilot (refuelable Starship and tanker), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
