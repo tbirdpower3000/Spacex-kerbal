@@ -33,6 +33,7 @@ namespace StarshipTrip
         double zero; // s, game time the axes are laid out for
         Shield shield; // null: no tiles, so it brakes on its engines
         static bool dips = true; // the player's switch for braking in the air
+        static Ear ear; // the Rust sums and GMAT listening along; null: switched off, or nothing planned yet
         bool heavy; // the nose is too heavy for the flaps
         double skin; // K, of the hottest part
         bool go, warp, asked, locked, rcsWas, hidden, arrived, landing;
@@ -45,6 +46,34 @@ namespace StarshipTrip
         static void Log(string s)
         {
             UnityEngine.Debug.Log("[StarshipTrip] " + s);
+        }
+
+        /// Settings in GameData/StarshipTrip/PluginData/listen.cfg, which needn't be there: listen = false, gmat = <its console program>.
+        static Ear Listen()
+        {
+            string data = KSPUtil.ApplicationRootPath + "GameData/", mine = data + "StarshipTrip/PluginData/", gmat = "";
+            bool listen = true;
+            ConfigNode c = System.IO.File.Exists(mine + "listen.cfg") ? ConfigNode.Load(mine + "listen.cfg") : null;
+            if (c != null)
+            {
+                c.TryGetValue("listen", ref listen);
+                c.TryGetValue("gmat", ref gmat);
+            }
+            return listen ? new Ear(data + "StarshipCore/PluginData/flight_core.native", gmat, mine + "gmat") : null;
+        }
+
+        void Tell(Route done)
+        {
+            ear = ear ?? Listen();
+            if (ear != null)
+                ear.Hear(world, done.From, done.best, Offer(way));
+        }
+
+        void Hears()
+        {
+            string s = ear != null ? ear.Say() : null;
+            if (s != null)
+                UnityEngine.Debug.Log(s);
         }
 
         static Vector3 F(V3 a)
@@ -288,6 +317,7 @@ namespace StarshipTrip
                 asked = true;
                 warp = Others.AutoWarp;
             }
+            Hears();
             if (route != null)
                 Plans();
             else if (!on && (Time.realtimeSinceStartup > looked + 1 || Time.realtimeSinceStartup < looked))
@@ -316,6 +346,8 @@ namespace StarshipTrip
             if (!route.done)
                 return;
             plan = route.best;
+            if (plan != null)
+                Tell(route);
             note = plan == null ? route.why + "." : "";
             route = null;
             if (plan == null)

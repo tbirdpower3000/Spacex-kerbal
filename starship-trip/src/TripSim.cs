@@ -7,7 +7,9 @@
 // Metres, seconds, tonnes, kN, radians.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using StarshipRefuel;
 using Vec = StarshipAutopilot.V3;
 
@@ -224,6 +226,26 @@ namespace StarshipTrip
             }
         }
 
+        /// With TRIP_LISTEN=<the Rust library> in the environment the Rust sums listen along, as in the game. The flights must come out the same.
+        static readonly string Library = Environment.GetEnvironmentVariable("TRIP_LISTEN");
+        static readonly Ear Ears = string.IsNullOrEmpty(Library) ? null : new Ear(Library, Environment.GetEnvironmentVariable("TRIP_GMAT"), "gmat-work");
+
+        static void Hears(Place p, Route route, bool home)
+        {
+            if (Ears == null)
+                return;
+            Stopwatch clock = Stopwatch.StartNew();
+            Ears.Hear(p.world, route.From, route.best, home ? "home" : "to the moon");
+            Console.Error.WriteLine("took {0:F2} ms", clock.Elapsed.TotalMilliseconds);
+            for (string s = Ears.Say(); s != null || Ears.Busy; s = Ears.Say())
+                if (s != null)
+                    Console.Error.WriteLine(s);
+                else
+                    Thread.Sleep(1);
+            for (string s = Ears.Say(); s != null; s = Ears.Say())
+                Console.Error.WriteLine(s);
+        }
+
         static Leg Fly(Place p, Ship ship, bool home)
         {
             Leg l = new Leg();
@@ -235,6 +257,7 @@ namespace StarshipTrip
                 l.why = route.why;
                 return l;
             }
+            Hears(p, route, home);
             if (!route.best.Enough(ship.mass, ship.mass - p.dry, p.exhaust))
             {
                 l.refused = true;

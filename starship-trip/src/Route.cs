@@ -63,6 +63,12 @@ namespace StarshipTrip
             at = Soonest;
         }
 
+        /// The ship when the planning began.
+        public State From
+        {
+            get { return ship; }
+        }
+
         /// m/s for the burn and the braking on the textbook path. Real ones cost about this or more.
         static double Cheapest(World w, double r)
         {

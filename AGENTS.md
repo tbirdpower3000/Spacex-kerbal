@@ -14,7 +14,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `ready-to-install/` | The finished mod. Made by `build.sh`, so never edit it by hand |
 | `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
-| `starship-trip/` | Autopilot for the trip to the Moon and back, its own plugin. It compiles `Dock.cs` and `Meet.cs` from `starship-refuel/src`, and `Dips.cs`, `Tanks.cs` and the files they need from the autopilot, in unchanged: rebuild it when those change |
+| `starship-trip/` | Autopilot for the trip to the Moon and back, its own plugin. It compiles `Dock.cs` and `Meet.cs` from `starship-refuel/src`, and `Dips.cs`, `Tanks.cs` and the files they need from the autopilot, and the listener from `flight-core/cs`, in unchanged: rebuild it when those change |
 | `starship-crew/` | Crewed Starship that refuels, with a crew port that slides out for the Moon lander's nose (`src/StarshipCrew.cs`), and the tanker flight sums (`src/tankers.js`). Its docking code is in `starship-refuel/src/Docking.cs` |
 | `starship-gauge/` | The "Can I make it?" fuel gauge and the autosaves. It compiles the autopilot's and docking's sums in unchanged: rebuild its plugin when those change |
 | `starship-failures/` | Failure practice: engines out and jammed flaps, in the game and in our simulator. `src/suggested.patch` holds the changes it suggests for the autopilot |

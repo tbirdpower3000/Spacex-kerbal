@@ -82,8 +82,15 @@ Not simulated: KSP's own engine and steering behavior, time warp's small errors,
 
 Run them: `sh flight-standard/run.sh`, or see the top of `src/TripSim.cs`. Requirements: FS-60 to FS-64, and FS-70 to FS-74 for the dips.
 
+## Rust and GMAT listen along
+From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.
+
+- The Rust sums need `GameData/StarshipCore`. Without it the log says so, and the trip flies as before.
+- Settings go in `GameData/StarshipTrip/PluginData/listen.cfg`, which you make yourself: `gmat = <path of GMAT's console program>`, and `listen = false` to switch both off.
+- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. Not run in KSP, and not tried with the real GMAT from this plugin.
+
 ## For other plugins
 `StarshipTrip.Trip` has static `Offer()`, `Begin()`, `Stop()`, `On`, `Title`, `Detail` and `Ended` (how the last trip ended).
 
 ## Rebuild
-`sh src/make_plugin.sh <KSP Managed folder>`. It compiles the docking's and the autopilot's own sums in, so do it again when `Dock.cs`, `Meet.cs`, `Dips.cs` or `Tanks.cs` change. `sh src/sim.sh <file.exe>` builds the test flights. Log lines in `KSP.log` start with `[StarshipTrip]`.
+`sh src/make_plugin.sh <KSP Managed folder>`. It compiles the docking's and the autopilot's own sums in, so do it again when `Dock.cs`, `Meet.cs`, `Dips.cs`, `Tanks.cs` or `flight-core/cs` change. `sh src/sim.sh <file.exe>` builds the test flights. Log lines in `KSP.log` start with `[StarshipTrip]`.
