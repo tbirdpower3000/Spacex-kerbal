@@ -69,7 +69,7 @@ def radio(wave):
     return wave * fade
 
 
-def main(folder, name="af_heart"):
+def main(folder, name="bf_emma"):
     import onnxruntime
 
     files = package(MODEL)
