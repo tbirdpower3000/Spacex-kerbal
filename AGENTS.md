@@ -23,7 +23,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `flight-forecast/` | Forecasts of SpaceX's next flights, made before they fly, and a scorecard of our simulators against the real flights. Never change a saved forecast |
 | `flight-standard/` | The rules for the flight code, taken from NASA's published ones, with the requirements, tests and checker. Read it before changing guidance |
 | `starship-catch/` | 1,000 simulated booster catches with wind and errors. Fly them again after changing the booster's guidance |
-| `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`) |
+| `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`). `MEASURES.md` defines accuracy, precision and propagated error: every comparison gives all three. `library/conditions.csv` keeps what each flight was flown with |
 | `nasa-check/` | Our orbits, dockings and Moon trips worked out again with NASA's JEOD and GMAT, which are only run, never copied. Run it again after changing `Meet.cs`, `Dock.cs` or the Moon planner's sums. `autopilots/` flies our landing and climb next to Apollo's and the Shuttle's guidance: run it after changing `Descent.cs` or `Climb.cs` |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
 | `flight-replay/` | Web page with real flights, KSP flights and our simulator side by side. `build.py` makes `flights.js`, `node check.js` tests it, `live.py` records a real flight from SpaceX's tracker. Run `starship-measure/src/simflight.py` and `build.py` after changing the autopilot |
