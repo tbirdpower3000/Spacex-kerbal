@@ -101,7 +101,23 @@ NASA compared Perseverance's landing on Mars with 8,001 simulated ones and looke
 
 What falls outside shows which part of the model to look at. With a good model about 1 figure in 20 is outside by chance, but the figures hang together, so one wrong input can push several out at once. The spreads in `plan.json` are our own judgement.
 
-First prediction: `v4-fly-home-hud-22`, saved 2027-01-01 00:47 UTC, before the flight. All 300 were caught, with 192 to 203 t of fuel left. It isn't flown yet. Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside on every figure, and the twelfth, with unusual drag and lift, on 13 of 24. V4's crash with the older autopilot is inside on only 8 of 22, and wrong from 60 km down.
+Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside on every figure, and the twelfth, with unusual drag and lift, on 13 of 24. V4's crash with the older autopilot is inside on only 8 of 22, and wrong from 60 km down.
+
+**First prediction scored:** `v4-fly-home-hud-22`, saved 2027-01-01 00:47 UTC. The flight (`ksp-a56aa998`) lifted off at 00:50 UTC and its way home began about half an hour later. The saved game couldn't be loaded, so the ship was launched again. It came home from the same orbit within about 1 km, with the same fuel. 11 of 24 figures were inside (one flight, so this says nothing about precision).
+
+| Part of the flight | Predicted, 95 % range | Flown | |
+|---|---|---|---|
+| Speed at 100, 90, 80 and 70 km | 7,246 m/s at 70 km (7,229 to 7,262) | 7,262 m/s | inside, all four |
+| Speed at 60 km | 5,970 m/s (5,920 to 6,021) | 6,024 m/s | just outside |
+| Speed at 40 km | 2,676 m/s (2,604 to 2,747) | 2,883 m/s | beyond all 300, as at 50, 30, 20 and 10 km |
+| Hardest air | 17.6 kPa (16.4 to 18.8) | 21.9 kPa | beyond all 300 |
+| Landing burn starts | 2,924 m (2,637 to 3,205) | 2,863 m | inside |
+| Caught by the tower | 300 of 300 | no, lost | **missed** |
+| Fuel left | 194 t (192 to 203) | 36 t, after two minutes of hovering | beyond all 300 |
+
+- **The speeds:** KSP's air braked the ship about 10 % less than `plan.json` says, and lifted it 10 to 50 % less. Those figures came from V4's crash, where the ship flew very differently. With this flight's own air figures the same simulator gives every speed within 2 %, and the hardest air within 3 %. That run was made after the flight, so it explains the miss but isn't a prediction.
+- **The catch:** the simulator can't touch the tower. V4's longer tail hung between the arms while it waited, and KSP took the contact for a landing. All 300 catches were therefore worth less than they looked.
+- **Not explained:** 60 to 20 km took 380 s, not 400, and the ship was 18 km closer to the tower at 80 km. The flown air figures don't change either.
 
 Limits: the simulator has no tower contact, no flaps that reach their stops, no heating and no wind. Only the way home from orbit is covered. Inside the range means the simulator matches KSP, not the real Starship.
 

@@ -1,0 +1,25 @@
+flight,prediction,before_flight,what,unit,predicted,u,low_95,high_95,flown,error,times_u,verdict
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_100km_ms,ms,7422.4,0.1097,7422.2,7422.6,7422.1,0.257,0.1283,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_90km_ms,ms,7425.7,0.4733,7424.8,7426.6,7425.4,0.2766,0.1346,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_80km_ms,ms,7402.7,1.559,7399.8,7405.6,7404.0,-1.266,-0.4993,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_70km_ms,ms,7245.9,8.626,7229.1,7261.7,7261.8,-15.95,-1.801,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_60km_ms,ms,5969.5,27.08,5920.2,6021.4,6024.5,-54.98,-2.025,outside
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_50km_ms,ms,4666.0,60.77,4549.3,4772.0,4875.9,-209.9,-3.453,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_40km_ms,ms,2676.4,38.65,2604.5,2746.6,2883.1,-206.7,-5.342,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_30km_ms,ms,1366.3,31.23,1308.3,1423.4,1544.8,-178.5,-5.705,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_20km_ms,ms,592.5,11.02,570.7,612.4,637.2,-44.69,-3.99,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,speed_10km_ms,ms,236.8,2.357,232.3,241.2,247.4,-10.62,-3.434,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,to_go_80km_km,km,3889.0,2.308,3884.7,3893.3,3870.7,18.29,7.27,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,to_go_60km_km,km,1359.1,16.69,1329.5,1391.9,1356.4,2.711,0.1622,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,to_go_40km_km,km,250.3,5.499,240.1,260.3,258,-7.655,-1.37,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,to_go_20km_km,km,12.24,0.4962,11.27,13.14,13.97,-1.732,-1.552,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,time_100_to_60km_s,s,542,3.187,535.8,547.8,536.3,5.699,1.706,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,time_60_to_20km_s,s,400.3,1.537,398,403.8,379.9,20.38,11.11,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,time_20_to_1km_s,s,91.57,0.8993,90,93.42,91.39,0.1826,0.1358,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,hardest_air_kpa,kpa,17.56,0.6591,16.37,18.8,21.92,-4.36,-6.54,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,hardest_g,g,2.129,0.00369,2.121,2.135,2.24,-0.111,-2.214,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,burn_starts_m,m,2923.5,152.3,2637.0,3204.8,2862.6,60.9,0.3965,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,fuel_before_burn_t,t,268.5,0.5056,267.6,269.5,267.1,1.4,1.969,inside
+ksp-a56aa998,v4-fly-home-hud-22,yes,fuel_left_t,t,194.2,2.412,191.7,202.6,36.3,157.9,64.1,beyond every simulated flight
+ksp-a56aa998,v4-fly-home-hud-22,yes,miss_m,m,0.79,0.408,0,1,,,,never got there
+ksp-a56aa998,v4-fly-home-hud-22,yes,down_ms,ms,1.398,0.1332,1.1,1.652,,,,never got there
