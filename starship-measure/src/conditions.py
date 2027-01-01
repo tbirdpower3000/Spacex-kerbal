@@ -73,7 +73,7 @@ COLUMNS = dict(
     g_max=(NUMBER, "g", "greatest load"),
     air_max_kpa=(NUMBER, "kPa", "greatest air pressure from speed"),
     hottest_pct=(NUMBER, "%", "hottest part, as a share of what it can take"),
-    end=(TEXT, "", "how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, still flying"),
+    end=(TEXT, "", "how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, in space, still flying"),
     booster_end=(TEXT, "", "how it ended for the booster of a climb"),
     end_fuel_t=(NUMBER, "t", "main engine fuel aboard when the recording stops"),
     orbit_high_km=(NUMBER, "km", "highest point of the orbit it reached"),
@@ -202,6 +202,8 @@ def liftoff(rows, o):
 
 def resting(z):
     """how it stands when the recording stops, if no landing was counted"""
+    if z["world"] not in AIR_TOP:  # a moon without air
+        return "in space"
     fast = dict(Kerbin=1900, Earth=7000)[z["world"]]
     return "in orbit" if float(z["altitude_m"]) > AIR_TOP[z["world"]] and float(z["speed_ms"]) > fast else "still flying"
 
@@ -275,20 +277,25 @@ def wind(row):
 
 
 def still_up(r):
-    """a lost ship with every part still on it at that moment hadn't come down yet, whatever KSP said: its place is no landing miss"""
-    return r["end"] == "lost" and r["parts_lost"] == "0"
+    """a ship counted as lost with every part still on it, and hardly sinking, hadn't come down yet: its place is no landing miss"""
+    return r["end"] == "lost" and r["parts_lost"] == "0" and abs(float(r["down_ms"])) < 5
 
 
 def landing(flight, rows, landings):
-    """the landing of this recording: same craft and planet, counted when the recording stopped"""
-    last = float(rows[-1]["t_s"])
+    """the landing of this recording: same craft, planet and day, at the same second and place as one of its rows"""
     for r in landings:
         if r["craft"] == flight["craft"] and r["world"] == flight["world"] and r["when"] >= flight["when"] and r["t_s"]:
-            if abs(float(r["t_s"]) - last) < 20 and r["when"][:10] == flight["when"][:10]:
+            if r["when"][:10] == flight["when"][:10] and same_place(r, min(rows, key=lambda x: abs(float(x["t_s"]) - float(r["t_s"])))):
                 if still_up(r):
                     return dict(end=r["end"], miss_m=NA, down_ms=NA)
                 return dict(end=r["end"], miss_m=r["miss_m"] or NA, down_ms=r["down_ms"], parts_lost=r["parts_lost"])
     return dict(miss_m=NA, down_ms=NA, parts_lost=NA)
+
+
+def same_place(land, row):
+    """two ships can fly on one day, and a recording can go on for minutes after the landing"""
+    near = all(abs(float(land[k]) - float(row[k])) < 0.05 for k in ("lat", "lon") if land.get(k) and row.get(k))
+    return near and abs(float(land["t_s"]) - float(row["t_s"])) < 20
 
 
 def real_rows():
@@ -369,7 +376,7 @@ def noted_by_hand(rows):
     R = {r["id"]: r for r in rows}
     for k in table(H / "data/known.csv"):
         r = R.get(k["id"])
-        if r and r[k["column"]] in (UNKNOWN, ""):
+        if r:  # a person's reading of the log wins: the recorder knows neither a breakup nor the Moon trip autopilot
             r[k["column"]] = k["value"]
     return rows
 
@@ -418,7 +425,14 @@ def test():
     assert merge(r, {**r, "crew": "9", "reentry_heat": "1"}) == {**r, "reentry_heat": "1"}, "only unknowns are filled in"
     early = dict(craft="Starship", world="Earth", when="2027-01-02 11:00:00", t_s="900", end="lost", parts_lost="0", miss_m="3", down_ms="0")
     lost = landing(dict(craft="Starship", world="Earth", when="2027-01-02 10:00:00"), [dict(t_s="905")], [early])
+    down = {**early, "end": "landed", "parts_lost": "0", "lat": "26", "lon": "-97"}
+    later = [dict(t_s="900", lat="26.001", lon="-97"), dict(t_s="1100", lat="26.001", lon="-97")]
+    ship = dict(craft="Starship", world="Earth", when="2027-01-02 10:00:00")
+    assert landing(ship, later, [down])["end"] == "landed", "recorded for minutes after landing"
+    assert "end" not in landing(ship, [dict(t_s="900", lat="-20", lon="40")], [down]), "another ship's landing"
     assert lost == dict(end="lost", miss_m=NA, down_ms=NA), "a false landing in the air is no miss"
+    assert landing(ship, [dict(t_s="905")], [{**early, "down_ms": "134"}])["down_ms"] == "134", "a hard crash, parts not counted yet"
+    assert resting(dict(world="Mun", altitude_m="9e5", speed_ms="470")) == "in space"
     shutil.rmtree(T)
     print("ALL AS EXPECTED")
 

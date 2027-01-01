@@ -1,0 +1,42 @@
+t_s,ut,what,value
+85347.58,646950.21,version,V4
+85347.58,646950.21,start_mass_t,427.4
+85347.58,646950.21,booster_fuel_t,0.0
+85347.58,646950.21,ship_fuel_t,295.6
+85347.58,646950.21,engine_limit_pct,100
+85347.58,646950.21,crew,0
+85347.58,646950.21,other_ship,none
+85347.58,646950.21,cheats,none
+85347.58,646950.21,reentry_heat,1
+85347.58,646950.21,drag_setting,8
+85347.58,646950.21,game_mode,sandbox
+85347.58,646950.21,ksp_version,1.12.4
+85347.58,646950.21,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; RealSolarSystem; RSS-Textures
+85347.58,646950.21,build StarbaseJSC.dll,9b973ebfaa90
+85347.58,646950.21,build Starlab.dll,ebbdbd79e874
+85347.58,646950.21,build StarshipCabin.dll,30c6f4b80798
+85347.58,646950.21,build StarshipCrew.dll,647e670bfa65
+85347.58,646950.21,build StarshipFailures.dll,ca6892651f12
+85347.58,646950.21,build StarshipGauge.dll,db6c6db6e823
+85347.58,646950.21,build StarshipMeasure.dll,6f033926c6ef
+85347.58,646950.21,build StarshipMissions.dll,4d24d740cc69
+85347.58,646950.21,build StarshipMoon.dll,13656d5ffe7a
+85347.58,646950.21,build StarshipRefuel.dll,88f01eaa217b
+85347.58,646950.21,build StarshipTrip.dll,6316b164541b
+85347.58,646950.21,build StarshipAutopilot.dll,8a4509258f62
+85347.58,646950.21,build StarshipV3.dll,070f592c24f5
+85347.58,646950.21,build StationBuild.dll,8fcb517a7010
+85347.58,646950.21,build StationInside.dll,473803e4eaaf
+85347.58,646950.21,build StationRobots.dll,6faaf8492981
+85347.58,646950.21,build WheelStation.dll,92c2bd054099
+85347.58,646950.21,site,LaunchPad
+85347.58,646950.21,engines,Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4
+85347.60,646950.23,situation,orbiting
+85347.60,646950.23,orbit_high_km,202.9
+85347.60,646950.23,orbit_low_km,202.2
+86297.97,647901.97,warp,1000
+94098.68,655701.31,situation,sub_orbital
+94113.37,655716.47,warp,100
+95088.16,656690.81,situation,flying
+95093.51,656696.14,physics warp,4
+96424.90,658027.50,situation,landed

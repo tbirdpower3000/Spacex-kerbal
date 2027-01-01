@@ -132,8 +132,9 @@ def aim():
 
 def builds():
     """our plugins' fingerprints -> the name of the build, where that build was kept"""
-    kept = sorted(S.glob("*/release/*/GameData/*/Plugins/*.dll"), key=lambda p: ("starship-mod" in p.parts, p))
-    return {hashlib.sha256(p.read_bytes()).hexdigest()[:12]: p.parts[-5] for p in kept}
+    of = lambda p: "starship-measure" if p.name == "StarshipMeasure.dll" else "starship-mod"  # where each plugin is made
+    kept = sorted(S.glob("*/release/**/*.dll"), key=lambda p: (of(p) in p.parts, p))
+    return {hashlib.sha256(p.read_bytes()).hexdigest()[:12]: p.parts[p.parts.index("release") + 1] for p in kept}
 
 
 def flew(B, when, known):

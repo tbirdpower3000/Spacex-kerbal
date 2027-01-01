@@ -55,7 +55,7 @@ speed_max_ms,number,m/s,greatest speed over the ground
 g_max,number,g,greatest load
 air_max_kpa,number,kPa,greatest air pressure from speed
 hottest_pct,number,%,"hottest part, as a share of what it can take"
-end,text,,"how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, still flying"
+end,text,,"how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, in space, still flying"
 booster_end,text,,how it ended for the booster of a climb
 end_fuel_t,number,t,main engine fuel aboard when the recording stops
 orbit_high_km,number,km,highest point of the orbit it reached

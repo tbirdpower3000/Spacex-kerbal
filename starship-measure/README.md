@@ -40,7 +40,7 @@ The biggest gap is repeats on the real Earth: two more launches of the refuelabl
 
 - "unknown" means it happened but nobody noted it. "n/a" means it doesn't apply. Nothing is guessed.
 - A value that is there is never changed by the script, and no row is removed.
-- The recorder didn't save most conditions during the flights of 31 December 2026, so those rows have gaps that can't be filled. The next recorder saves them by itself, in `PluginData/notes`. It compiles and its text is tested outside the game; it has not run in KSP yet.
+- The recorder didn't save most conditions during the flights of 31 December 2026, so those rows have gaps that can't be filled. The recorder saves them by itself since that evening, in `PluginData/notes`: the thirteen flights from 22:06 on have them. It only knows Starship's own autopilot, so burns by the docking or Moon trip autopilot count as flown by hand unless `data/known.csv` says otherwise.
 - `library/recordings` has the recordings of the KSP flights in full, and `library/notes` what the recorder noted beside them. Craft names and the titles of saves are left out.
 - Real flights come from Wikipedia's list of Starship launches, except speed and height, which are webcast readings. SpaceX doesn't publish fuel or weights, so they are unknown.
 
