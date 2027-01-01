@@ -20,6 +20,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-failures/` | Failure practice: engines out and jammed flaps, in the game and in our simulator. `src/suggested.patch` holds the changes it suggests for the autopilot |
 | `starship-missions/` | The mission bot: launches, docks, refuels and brings home tanker after tanker, every ship really flown. Looks up the autopilot's names in `src/Link.cs`; `src/check.sh` flies missions on a pretend game |
 | `mission-planner/` | Web page that plans Moon trips step by step. Copies its weights from `stats.py`, `figures.py` and `v4.py`; `node check.js` fails when they differ |
+| `starship-vr/` | The inside of the crewed Starship (`cabin/`: model and plugin) and the hand panel for a headset (`station-vr/`). The model's scripts need the space station's kits, which aren't in this repository yet, so `build.sh` doesn't make it |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
 | `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot. |
 | `flight-forecast/` | Forecasts of SpaceX's next flights, made before they fly, and a scorecard of our simulators against the real flights. Never change a saved forecast |

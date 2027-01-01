@@ -186,6 +186,12 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Coming back from the real Moon it must brake into low orbit on its engines before Fly home. Our heat sums give about 7,350 K for a straight return, and the steel takes 3,000 K. **[ours]**
 - Elon Musk's "6 to 8" refueling flights for a landing is the target. **[owner]** Our sums reach it with V4 tankers: 6 to land and climb back to low Moon orbit, against 12 with V3. That counts on SpaceX's planned 200 t a flight. Bringing the crew home in this ship takes 7 more (14 with V3). Topping up in a higher orbit saves none. `starship-crew/src/tankers.js` does the sums.
 
+### Starship's cabin and VR: `starship-vr`
+
+- The inside of the crewed Starship: crew deck with 12 seats, 12 beds, galley and washroom, flight deck above with 4 seats, 3 touchscreens and 11 windows. Based on Crew Dragon where nothing real is published. **[owner]** The decks, numbers and screens are our design. **[ours]**
+- It replaces the stock view inside the crewed Starships while you play. Only the camera walks around; the crew, the ship and the orbit are not touched. **[ours]**
+- With the KerbalVR mod you press the screens with a fingertip and walk with the sticks. Without it everything works with mouse and keyboard. Not tried in KSP or a headset yet.
+
 ### Moon return by dips: `moon-return`
 
 - Instead of braking into low orbit on the engines alone, the ship brakes a third of the way and the air does the rest, in many small dips. **[owner]** chose it from our list of tests; the design is ours. **[ours]** SpaceX has published no such plan.
