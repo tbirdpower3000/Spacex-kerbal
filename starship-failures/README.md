@@ -9,6 +9,7 @@ Switch off an engine or jam a flap in flight, and see whether the autopilot cope
 A toolbar button in flight (a flame with a red bar) opens a small window. Nothing can break until its switch is on, and the switch is off again at every flight.
 
 - **Break:** any of Starship's six engines, any flap, or one more of Super Heavy's 33 engines from the center, middle or outer ring. Press a broken engine or flap again to mend it.
+- **Won't light for landing:** choose 0 to 8 of Super Heavy's 13 landing engines. They work until then and fail in the moment the landing burn lights, which ones is left to chance. The choice is kept in saves made while it is set. Mending everything or switching off clears it.
 - **A flap sticks** where it is, open, or folded.
 - **Surprise me:** something fails after 5 to 60 seconds of use. You aren't told what or when. An engine only fails while it burns, a flap only while falling through air.
 - **Undo:** "Mend everything", or turn the switch off. Turning it on also saves the game first as "Before failure practice" (Alt+F9), unless KSP forbids saving at that moment. That save is written over each time.
@@ -39,6 +40,7 @@ These results rest on our own model of the ship (`ShipBody.cs`: a stiff body, si
 ## Files
 
 - `src/Rules.cs`: what is broken, when a surprise comes, how it ended. `Breaker.cs`: breaks and mends KSP parts. `Records.cs`: keeps it in the save. `Practice.cs`: button and window.
+- `landings/`: the test with landing engines that don't light: how to fly it, and the prediction made before the first flight.
 - `src/Flights.cs`, `ShipFlight.cs`, `BoosterFlight.cs`, `ClimbFlight.cs`, `ShipBody.cs`, `Fault.cs`, `Worlds.cs`: the practice flights outside the game. They fly the autopilot's own source, unchanged.
 - `sh src/check.sh`: the rules and 8 flights, half a minute. `full`: all 132. `fixes`: all 132 with the suggested changes.
 - `sh src/make_plugin.sh <copy of KSP_x64_Data/Managed>`: builds the plugin.
