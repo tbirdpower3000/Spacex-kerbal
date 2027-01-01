@@ -191,7 +191,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - A card in flight answers "Can I make it?" for docking, landing and coming home, in tonnes, before the pilot commits. **[owner]**
 - The fuel to come home is the autopilot's own figure, and the way to another ship comes from the docking plugin's own search, so they agree. Built with the autopilot's build hud-18, which counts the vacuum engines' waste near the ground: landing 230 t (50 t of cargo) in the arms on Kerbin is green from about 108 t, and ran dry in our simulator below 95 t.
 - A plain yes needs a fifth more than the trip takes, as Fly home does. For docking it needs one and a half times the plan and 60 m/s more, where the docking autopilot would stop itself. **[ours]**
-- It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each under names starting "Auto before", and never writes over or deletes any other save. **[ours]**
+- It saves the game before docking, before coming home, before entry and before landing. **[owner]** It keeps the last 3 of each for each ship, under names starting "Auto before", and never writes over or deletes any other save. **[ours]** No dots in a save's name: KSP's load window cuts a name at the last one and then finds no file.
 
 ### Failure practice: `starship-failures`
 
@@ -277,7 +277,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Automatic parking beside another ship | Simulated only |
 | Autopilot for the trip to the Moon and back | Simulated only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
-| Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. No such save has been loaded back yet |
+| Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
 | Failure practice, Moon trip plan | Checked outside the game only |
