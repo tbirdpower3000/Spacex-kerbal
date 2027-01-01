@@ -1,5 +1,6 @@
 // The trip to the Moon and back in KSP. Route.cs plans and Guide.cs flies; this file reads the game, works the controls and draws
 // the panel. It moves the ship only with its engines, which burn fuel as usual. Any flight key hands the ship back.
+// Who has the ship is written down in the shared notice, starship-helm/src/Helm.cs: another autopilot that flies it lets go first.
 // Other plugins can find the static members of Trip by name: Offer, Begin, Stop, On, Title, Detail, Ended.
 using System;
 using System.Collections.Generic;
@@ -303,12 +304,6 @@ namespace StarshipTrip
             if (Is("StarshipRefuel.Docking", "On", false))
                 return "Docking";
             return Is("StarshipMoon.Landing", "On", false) ? "The automatic landing" : null;
-        }
-
-        /// The Starship display's "Auto time warp" switch. Without the display the waits are skipped.
-        public static bool AutoWarp
-        {
-            get { return Is("StarshipAutopilot.Hud", "AutoWarp", true); }
         }
     }
 }

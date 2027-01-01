@@ -28,7 +28,6 @@ namespace StarshipMoon
         const double Most = 20; // m/s2, about 2 g
         const double Rising = 2; // m/s, the least climb when the engines stop
         const double Ease = .4; // 1/s: burns fade out over the last few m/s
-        const double Early = 60; // s before a burn to be pointing the right way
         const double Ready = .2; // rad from the wanted direction where the engines push fully
         const double Safe = 150; // m of air the path worked out ahead must keep
         const double Aside = 50, Sideways = .1; // m/s out of the plane wanted that lean it back into it by 1 rad, and the most it does
@@ -52,6 +51,7 @@ namespace StarshipMoon
         double again; // s, when the way chosen is looked at again
         int tried;
         bool raptors;
+        readonly Turned turned = new Turned();
 
         /// plane: across the orbit the ship came from, so that it goes back the way it was going.
         /// meter: what the landing has learned about the engines.
@@ -270,7 +270,7 @@ namespace StarshipMoon
             if (left <= 0 || low >= goal - w.radius || V3.Dot(s.v, up) < 0)
                 way = Way.Round;
             V3 there = V3.Cross(plane, r.Unit).Unit;
-            return new Order { nose = there, wait = Math.Max(0, left - Early) };
+            return turned.Wait(s, there, left);
         }
 
         Order Rounding(Ship s)

@@ -22,7 +22,7 @@ Unofficial, fan-made, our own models. Based on what is published about SpaceX's 
 1. Fly the lander alone into a low orbit round a world without air, such as the Mun. Its high point must be lower than the world's own radius. The "Automatic landing" panel appears.
 2. Press "Find a landing spot". It shows the slope, the time, the fuel it takes, and whether enough is left to climb back to orbit. To come down near a ship that already stands there, set that ship as your target first. Your orbit must pass over it.
 3. Press "Land there". It does the burns, lowers the legs and changes to the landing engines.
-4. "Skip the waits with time warp" is off until you turn it on. "Skip ahead" skips one wait.
+4. "Skip the waits with time warp" is the same switch as "Auto time warp" on the flight display. "Skip to the burn" skips one wait, up to 45 s before the engines start.
 5. "Abort: back to orbit", or KSP's abort key (Backspace), stops the landing and flies the ship back to a low orbit. The button shows the fuel that takes, with a fifth to spare, and is off when there isn't enough.
 6. A green ring shows where it will come down. To land somewhere else, press I, J, K or L (away from you, left, closer, right, as you look at it) or tick "Pick it with the mouse" and click on the ground. One press is 20 m near the ground and up to 1 km high up. The new spot turns from yellow to green when the ship goes there, and the panel says what the move costs in fuel. It stays where it was, and the new spot turns red, if the ground is too steep (over 6 degrees), out of reach, or too dear, or if something stands there. Moving ends about 100 m above the ground; the panel counts down to it.
 7. Any flight key, or "Stop", gives you the ship.

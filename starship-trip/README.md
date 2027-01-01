@@ -2,7 +2,7 @@
 
 Flies a Starship from a low orbit to the Moon and into a low orbit there, and flies it home again. It fills the gap between refueling and the automatic landing.
 
-**State:** simulated only. Compiled against KSP 1.12.4 without errors or warnings. Not flown in KSP. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
+**State:** build trip-5 flew its first flyby of the Mun in KSP on 2027-01-01. By the game's log the burn out, the correction, the braking at home and the first dips worked; how it ended wasn't known yet when this was written. Time warp stuttered between the dips. Trip-6 should fix that and is simulated only. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
 Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
@@ -17,7 +17,8 @@ The picture is drawn outside the game by the panel's own code (`Board.cs`), with
 3. Press "Go". It waits, burns, corrects its course and brakes into a 20 km orbit (100 km at the real Moon). Then use the automatic landing.
 4. In a low orbit of the Moon the panel offers the way home. A Starship with tiles and flaps brakes in the air, dip by dip, and ends in an orbit about 80 km up at Kerbin or 200 km at the real Earth. Then the panel offers Fly home. The Moon lander has no tiles, so it brakes on its engines into a 101 km or 203 km orbit.
 5. "Brake in the air at home" switches the dips off. Then every ship brakes on its engines, which takes more fuel but less time.
-6. Any flight key, or "Stop", gives you the ship. "Carry on" takes the trip up again, also after loading a saved game.
+6. Long waits run in fast time when the flight display's "Auto time warp" is on, up to 45 s before the engines start. The ship turns to the burn first. Stop the warp to look around, and "Skip to the burn" takes you on.
+7. Any flight key, or "Stop", gives you the ship. "Carry on" takes the trip up again, also after loading a saved game.
 
 On the real Earth the cheapest start can be days away: 4.6 days on average in our simulator, 13 at most. In a low orbit KSP limits how fast time can go, so that wait takes a while.
 

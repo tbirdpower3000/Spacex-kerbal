@@ -53,6 +53,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships beside V3](starship-v4/README.md), not tried in the game yet |
 | `flight-forecast` | [Forecasts of SpaceX's Flight 17 and first V4 flight](flight-forecast/README.md), a page to put the real numbers next to them, and how our simulators do against real flights |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
+| `starship-helm` | [How the autopilots hand over to each other and share their waits](starship-helm/README.md), not tried in the game yet |
 | `starship-trip` | [Autopilot for the trip to the Moon and back](starship-trip/README.md), not tried in the game yet |
 | `starship-crew` | [Crewed Starship that can be refueled and docks with the Moon lander](starship-crew/README.md), not tried in the game yet |
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |

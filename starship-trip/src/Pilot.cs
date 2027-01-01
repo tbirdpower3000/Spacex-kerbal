@@ -1,6 +1,7 @@
 // The part of the trip's autopilot that runs in KSP at every step: who may fly, start and end, time warp, steering and the panel.
 using System;
 using System.Diagnostics;
+using StarshipHelm;
 using StarshipRefuel;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace StarshipTrip
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class Pilot : MonoBehaviour
     {
-        const string Lock = "StarshipTrip";
+        const string Lock = "StarshipTrip", Me = "Moon trip";
         const float KeyPush = .15f; // of full stick: more than this is the player taking over
         const long Slice = 6; // ms of planning in each picture
         internal bool on;
@@ -38,9 +39,9 @@ namespace StarshipTrip
         static Ear ear; // the Rust sums and GMAT listening along; null: switched off, or nothing planned yet
         bool heavy; // the nose is too heavy for the flaps
         double skin; // K, of the hottest part
-        bool go, warp, asked, locked, rcsWas, hidden, arrived, landing;
+        bool go, locked, rcsWas, hidden, arrived, landing;
         float since, set, looked = -9;
-        double warped = -1;
+        readonly Waits waits = new Waits();
         string note = "";
         Way way;
         Stage was;
@@ -91,6 +92,8 @@ namespace StarshipTrip
         public void Awake()
         {
             Trip.me = this;
+            Helm.Clock = () => Time.time;
+            Helm.Log = Log;
             GameEvents.onHideUI.Add(Hide);
             GameEvents.onShowUI.Add(Show);
         }
@@ -367,11 +370,6 @@ namespace StarshipTrip
 
         public void Update()
         {
-            if (!asked)
-            {
-                asked = true;
-                warp = Others.AutoWarp;
-            }
             Hears();
             if (route != null)
                 Plans();
@@ -412,6 +410,8 @@ namespace StarshipTrip
             }
             Log(string.Format("plan: burn {0:F1} m/s in {1:F0} s, brake {2:F1} m/s, there in {3:F0} s, fuel {4:F0} t",
                 plan.burn, plan.at - Planetarium.GetUniversalTime(), plan.brake, plan.arrive - Planetarium.GetUniversalTime(), rig.Fuel()));
+            Note(string.Format("Planned the burn: {0:F0} m/s, in {1}. It is the cheapest way found.", plan.burn,
+                Words.Long(plan.at - Planetarium.GetUniversalTime())));
             if (plan.swing)
                 Log(string.Format("flyby: past the moon in {0:F0} s at {1:F0} m", plan.pass - Planetarium.GetUniversalTime(), plan.passHeight));
             if (go)
@@ -444,8 +444,57 @@ namespace StarshipTrip
         }
 
         // ---- start and end
+        static void Note(string text)
+        {
+            Helm.Say(Me, Planetarium.GetUniversalTime(), text);
+        }
+
+        void Lose(string why)
+        {
+            End("Trip stopped: " + why);
+        }
+
+        /// The next thing it waits for is an engine burn.
+        bool BurnNext
+        {
+            get
+            {
+                if (guide.stage == Stage.Dips)
+                    return guide.down != null && (guide.down.Phase == StarshipAutopilot.Dip.Arrive || guide.down.Phase == StarshipAutopilot.Dip.Out);
+                return guide.stage == Stage.Wait || guide.stage == Stage.Fix || guide.stage == Stage.Brake;
+            }
+        }
+
+        bool Skippable
+        {
+            get
+            {
+                double now = Planetarium.GetUniversalTime(), until = BurnNext ? guide.next - Helm.Early : order.free;
+                return on && order.push <= 0 && until > now + 15 && TimeWarp.CurrentRateIndex == 0 && !waits.pressed;
+            }
+        }
+
+        /// What the display and the other autopilots are told at every step.
+        void Tell(double now)
+        {
+            bool waiting = order.push <= 0 && guide.next > now && guide.next < 1e98;
+            Notice n = new Notice { name = Me, ship = rig.v.id, doing = Title(), detail = Detail(), stop = Lose };
+            n.next = waiting ? guide.next : -1;
+            n.burn = waiting && BurnNext;
+            if (Skippable)
+                n.skip = waits.Press;
+            Helm.Tell(n);
+        }
+
         void Begin(Guide g)
         {
+            string no = Helm.Take(new Notice { name = Me, ship = rig.v.id, doing = "Getting ready", stop = Lose });
+            if (no != null)
+            {
+                note = no;
+                return;
+            }
+            g.Say = Note;
             guide = g;
             plan = null;
             swung = !g.swing;
@@ -455,7 +504,7 @@ namespace StarshipTrip
             order = new Order();
             since = Time.time;
             was = g.stage;
-            warped = -1;
+            waits.Clear();
             note = "";
             set = 0;
             Trip.Ended = "";
@@ -470,8 +519,9 @@ namespace StarshipTrip
 
         void Release()
         {
-            on = false;
+            on = resting = false;
             Hold(false);
+            Helm.Leave(Me);
             FlightInputHandler.state.mainThrottle = 0;
             if (rig.v == null)
                 return;
@@ -497,6 +547,7 @@ namespace StarshipTrip
             note = why;
             looked = Time.realtimeSinceStartup;
             Finish(why);
+            Note(why);
             ScreenMessages.PostScreenMessage(why, 6f);
         }
 
@@ -519,6 +570,8 @@ namespace StarshipTrip
         Reading Read()
         {
             Reading a = new Reading { s = Where(rig.v), nose = Nose(), mass = rig.v.totalMass, fuel = rig.Fuel(), thrust = rig.thrust, exhaust = rig.exhaust };
+            a.spins = Planetarium.FrameIsRotating();
+            a.rails = rig.v.packed;
             if (shield == null)
                 return a;
             a.belly = new Axes(moon, zero).In(shield.Belly);
@@ -594,6 +647,8 @@ namespace StarshipTrip
             Down d = guide.down;
             if (guide.stage != Stage.Dips || d == null || rig.v.packed || d.Phase == step && (!d.inAir || a.s.t < told))
                 return;
+            if (d.Phase != step)
+                Note(Words.Dipping(d));
             step = d.Phase;
             told = a.s.t + 10;
             Log(string.Format("dip {0} {1}{2}: height {3:F0} m, far end {4:F0}, near end {5:F0}, feels {6:F2} m/s2, drag x{7:F2}, heat plan {8:F1}, "
@@ -616,6 +671,9 @@ namespace StarshipTrip
 
         void Wait(double now)
         {
+            Tell(now);
+            if (order.push > 0)
+                waits.Burning();
             if (order.brisk || fast)
             {
                 Brisk(order.brisk);
@@ -627,15 +685,56 @@ namespace StarshipTrip
             int rate = TimeWarp.CurrentRateIndex;
             if (busy)
             {
-                if (rate > 0)
-                    TimeWarp.SetRate(0, rig.v.packed);
+                Stay(now, rate);
                 return;
             }
+            ending = order.free;
+            Settle(rate);
             // slow down in time, also when the player warps
             if (rate > 0 && left < TimeWarp.CurrentRate * .5)
                 TimeWarp.SetRate(rate - 1, true, false);
-            else if (warp && rate == 0 && left > 15 && Math.Abs(order.free - warped) > 60)
-                Skip();
+            else if (Calm && waits.Go(now, order.free, Time.realtimeSinceStartup, rate, AutoWarp.On))
+            {
+                resting = true;
+                slowly = Time.time;
+                TimeWarp.fetch.WarpTo(order.free);
+            }
+        }
+
+        /// There is work to do: normal time.
+        void Stay(double now, int rate)
+        {
+            resting = false;
+            if (rate > 0)
+            {
+                Log(string.Format("out of time warp: {0}, {1:F0} s {2} its end, refused {3} readings so far", was, Math.Abs(ending - now),
+                    now > ending ? "after" : "before", guide.refused));
+                TimeWarp.SetRate(0, rig.v.packed);
+            }
+        }
+
+        // KSP doesn't run time fast for a ship that feels a push, and its own steering and pumping count as one. So the ship comes to rest
+        // first, and is left alone while time speeds up.
+        const float Still = 1, Enough = 30; // s it has to be at rest, and the longest it waits for that
+        bool resting; // no steering and no pumping
+        double ending; // s, when the last wait was to end
+        float moved = -9, restless = -9, slowly;
+
+        bool Calm
+        {
+            get { return rig.v.packed || Time.time > moved + Still || Time.time > restless + Enough; }
+        }
+
+        void Settle(int rate)
+        {
+            if (rig.v.packed || rate > 0)
+                slowly = Time.time;
+            else if (rig.v.geeForce > .05 || rig.v.angularVelocity.magnitude > .01f)
+                moved = Time.time;
+            if (rig.v.packed || Time.time > moved + Still)
+                restless = Time.time;
+            if (Time.time > slowly + 4) // the player has stopped it, or KSP wouldn't: hold the ship again
+                resting = false;
         }
 
         bool fast; // the quick time in the air was our doing
@@ -645,6 +744,7 @@ namespace StarshipTrip
         void Brisk(bool quick)
         {
             const int Fastest = 3; // the last of KSP's four speeds in the air
+            bool warp = AutoWarp.On || waits.pressed;
             if (!warp && !fast)
             {
                 Hold(false); // the player's own choice then
@@ -660,16 +760,25 @@ namespace StarshipTrip
             TimeWarp.SetRate(want, !quick, false);
         }
 
-        void Skip()
+        /// The switch, which is the flight display's too. Turned on in the middle of a wait it skips the rest of it.
+        void TurnSkip()
         {
-            warped = order.free;
-            TimeWarp.fetch.WarpTo(warped);
+            AutoWarp.On = !AutoWarp.On;
+            waits.Clear();
         }
 
         void Fly(FlightCtrlState c)
         {
             if (!on || rig.v == null || rig.v.packed || rig.v != FlightGlobals.ActiveVessel)
                 return;
+            if (resting)
+                FlightInputHandler.state.mainThrottle = c.mainThrottle = set = 0;
+            else
+                Steer(c);
+        }
+
+        void Steer(FlightCtrlState c)
+        {
             Transform t = rig.v.ReferenceTransform;
             V3 turn = new V3(0, 0, 0);
             if (order.point && order.belly.Mag > .5 && shield != null)
@@ -700,8 +809,8 @@ namespace StarshipTrip
             Axes a = new Axes(moon, zero);
             V3 nose = Axes.V(shield.Nose), belly = Axes.V(shield.Belly), aim = a.Out(order.aim), face = a.Out(order.belly);
             shield.Thrusters(guide.down != null && guide.down.inAir ? nose.Angle(aim) : 0);
-            if (order.push <= 0)
-                shield.Pump(TimeWarp.fixedDeltaTime);
+            if (order.push <= 0 && shield.Pump(TimeWarp.fixedDeltaTime))
+                moved = Time.time;
             return Dock.Error(nose, belly, aim, face);
         }
 
@@ -744,7 +853,7 @@ namespace StarshipTrip
 
         Board Fill()
         {
-            Board b = new Board { skip = warp, small = small, turnSkip = () => warp = !warp, fold = () => small = !small };
+            Board b = new Board { skip = AutoWarp.On, small = small, turnSkip = TurnSkip, fold = () => small = !small };
             bool home = Homeward;
             b.Ends(Name(moon.referenceBody), Name(moon), home);
             b.title = Title();
@@ -779,8 +888,8 @@ namespace StarshipTrip
                 b.note = "This takes a few seconds.";
             else
                 b.Flying(guide, Where(rig.v), skin);
-            if (on && !warp && order.free - Planetarium.GetUniversalTime() > 15 && TimeWarp.CurrentRateIndex == 0)
-                b.Key("Skip ahead", false, Skip);
+            if (Skippable)
+                b.Key(BurnNext ? "Skip to the burn" : "Skip ahead", false, waits.Press);
             b.Key("Stop", false, () => End("Trip stopped. The ship is yours."));
         }
 

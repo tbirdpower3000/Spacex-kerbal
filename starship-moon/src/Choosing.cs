@@ -123,6 +123,7 @@ namespace StarshipMoon
         {
             said = text;
             saidAt = Time.time;
+            Note(text.TrimEnd('.') + ".");
         }
 
         // ---- can it get there?

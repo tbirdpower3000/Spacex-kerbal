@@ -10,7 +10,7 @@ namespace StarshipMoon
     {
         const double Spare = 1.1; // times the fuel worked out must be aboard
         const float Fresh = 20; // s after which the fuel is worked out again
-        const double Lead = 30; // s before the place passes under the target's orbit where the wait ends
+        const double Lead = StarshipHelm.Helm.Early; // s before the place passes under the target's orbit where the wait ends
         const double Good = .01; // rad from that plane that isn't worth a wait
 
         Liftoff lift; // being worked out, or done
@@ -80,6 +80,8 @@ namespace StarshipMoon
         internal void Rise()
         {
             if (on || !Ready || !rig.Whole || !Stands(rig.v) || rig.v.packed)
+                return;
+            if (!Mine())
                 return;
             Moon m = Mapped(rig.v.mainBody);
             V3 across = Across(m, V(rig.v.CoMD - rig.v.mainBody.position).Unit);

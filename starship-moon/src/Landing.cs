@@ -1,10 +1,12 @@
 // Automatic Moon landing in KSP. Planner.cs picks the spot and Descent.cs flies; this file reads the game, works the
 // controls and draws the small panel. It moves the ship only with its engines, which burn fuel as usual, and turns it with
 // the reaction wheels and the engines' own swing. Any flight key hands the ship back.
+// Who has the ship is written down in the shared notice, starship-helm/src/Helm.cs: another autopilot that flies it lets go first.
 // A HUD can find the static members of Landing by name, as with StarshipRefuel.Docking: Offer, Begin, Stop, On, Title, Detail.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using StarshipHelm;
 using UnityEngine;
 
 namespace StarshipMoon
@@ -201,7 +203,7 @@ namespace StarshipMoon
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public partial class Pilot : MonoBehaviour
     {
-        const string Lock = "StarshipMoonLanding";
+        const string Lock = "StarshipMoonLanding", Me = "Moon landing";
         const float KeyPush = .15f; // of full stick: more than this is the player taking over
         const long Slice = 6; // ms of planning in each picture
         internal bool on;
@@ -215,10 +217,10 @@ namespace StarshipMoon
         Order order;
         double lat, lon; // degrees, of the spot
         V3 north, zero, east; // the world's own axes when the search began
-        bool go, warp, locked, rcsWas, hidden;
+        bool go, locked, rcsWas, hidden;
         double began; // s, game time when the search began
         float since, set;
-        double warped = -1;
+        readonly Waits waits = new Waits();
         string note = "";
         Stage was;
 
@@ -245,6 +247,8 @@ namespace StarshipMoon
         public void Awake()
         {
             Landing.me = this;
+            Helm.Clock = () => Time.time;
+            Helm.Log = Log;
             GameEvents.onHideUI.Add(Hide);
             GameEvents.onShowUI.Add(Show);
         }
@@ -420,11 +424,50 @@ namespace StarshipMoon
                 Look(true);
                 return;
             }
+            if (!Mine())
+                return;
             guide = new Guide(World(rig.v.mainBody), plan.burnAt, plan.low);
             climb = null;
             plane = V3.Cross(V(rig.v.CoMD - rig.v.mainBody.position), V(rig.v.obt_velocity));
             Take();
             Log("start");
+            string spot = "Landing: the spot has a slope of {0:F0} degrees. It should take {1:F0} t of the {2:F0} t of fuel.";
+            Note(string.Format(spot, plan.slope * 57.3, plan.fuel, rig.Fuel()));
+            Note("Turning against the way it flies, so the engines can lower the orbit in " + Long(left) + ".");
+        }
+
+        /// Asks for the ship. Whatever autopilot had it lets go now.
+        bool Mine()
+        {
+            string no = Helm.Take(new Notice { name = Me, ship = rig.v.id, doing = "Getting ready", stop = Lose });
+            note = no ?? note;
+            return no == null;
+        }
+
+        static void Note(string text)
+        {
+            Helm.Say(Me, Planetarium.GetUniversalTime(), text);
+        }
+
+        void Lose(string why)
+        {
+            End("Landing stopped: " + why);
+        }
+
+        bool Skippable
+        {
+            get { return on && order.burn > Helm.Early + 15 && TimeWarp.CurrentRateIndex == 0 && !waits.pressed; }
+        }
+
+        /// What the display and the other autopilots are told at every step.
+        void Tell(Ship s)
+        {
+            bool firm = climb != null ? climb.way != Way.Coast : guide.stage > Stage.Coast;
+            double next = order.burn > 0 ? s.time + order.burn : -1;
+            Notice n = new Notice { name = Me, ship = rig.v.id, doing = Title(), detail = Detail(), next = next, burn = next > 0, firm = firm, stop = Lose };
+            if (Skippable)
+                n.skip = waits.Press;
+            Helm.Tell(n);
         }
 
         /// From here on this flies the ship.
@@ -435,7 +478,7 @@ namespace StarshipMoon
             on = true;
             since = Time.time;
             was = Stage.Wait;
-            warped = -1;
+            waits.Clear();
             note = "";
             set = 0;
             FlightInputHandler.state.mainThrottle = 0;
@@ -480,6 +523,7 @@ namespace StarshipMoon
             }
             Moon m = Mapped(rig.v.mainBody);
             climb = new Ascent(m, plane, guide.meter, guide.weak);
+            Note(string.Format("Going back to orbit: about {0:F0} t of the {1:F0} t of fuel.", need, s.fuel));
             Log(string.Format("abort in {0}: {1:F0} m up, {2:F1} m/s down, {3:F1} along, fuel {4:F0} t, needs up to {5:F0} t, highest ground {6:F0} m",
                 guide.stage, guide.high, guide.down, guide.along, s.fuel, need, m.top));
         }
@@ -494,6 +538,10 @@ namespace StarshipMoon
             {
                 string text = "back up, {0}: {1:F0} m over the ground, orbit {2:F0} by {3:F0} m, fuel {4:F0} t, refused {5} readings";
                 Log(string.Format(text, climb.way, s.above, climb.low, climb.high, s.fuel, climb.refused));
+                if (climb.way == Way.Coast)
+                    Note("High enough: the path tops out at " + Far(climb.high) + ". Engines off until the top.");
+                else if (climb.way == Way.Round)
+                    Note("At the top: burning sideways to make the orbit round, or it would fall back.");
             }
             if (climb.way == Way.Orbit)
                 End("Back in orbit, " + Far(climb.low) + " by " + Far(climb.high) + ", with " + s.fuel.ToString("F0") + " t of fuel left.");
@@ -511,6 +559,7 @@ namespace StarshipMoon
             plan = null;
             Forget();
             Hold(false);
+            Helm.Leave(Me);
             FlightInputHandler.state.mainThrottle = 0;
             if (rig.v == null)
                 return;
@@ -530,6 +579,7 @@ namespace StarshipMoon
                 TimeWarp.SetRate(0, false);
             note = why;
             Log("end: " + why);
+            Note(why);
             ScreenMessages.PostScreenMessage(why, 6f);
         }
 
@@ -601,9 +651,34 @@ namespace StarshipMoon
                 Wait(s);
         }
 
+        /// What begins now and why, for the list the player can open.
+        string Reason()
+        {
+            string where = Far(guide.high) + " up, " + Far(guide.off) + " to go";
+            switch (guide.stage)
+            {
+                case Stage.Lower:
+                    return "Burning to lower the orbit, so that it passes close over the ground near the spot.";
+                case Stage.Coast:
+                    return "The orbit is low enough. Coasting down and turning to brake.";
+                case Stage.Brake:
+                    return "Braking now: " + where + " at " + guide.along.ToString("F0") + " m/s. That is the distance the engines need.";
+                case Stage.Descend:
+                    return "Slow enough to come down upright: " + where + ", " + guide.down.ToString("F0") + " m/s down.";
+                case Stage.Final:
+                    return guide.weak ? "The landing engines push too little, so the Raptors land it."
+                        : "Changing to the landing engines, " + Far(guide.high) + " up, so the Raptors don't blow up dust and rocks.";
+                default:
+                    return "";
+            }
+        }
+
         void Changed(Ship s)
         {
             was = guide.stage;
+            string reason = Reason();
+            if (reason.Length > 0)
+                Note(reason);
             string text = "{0}: {1:F0} m up, {2:F0} m to go, {3:F1} m/s down, {4:F1} along, {5:F0} t, fuel {6:F0} t, refused {7} bad readings and {8} heights";
             Log(string.Format(text, was,
                 guide.high, guide.off, guide.down, guide.along, s.mass, s.fuel, guide.refused, guide.jumps));
@@ -623,6 +698,9 @@ namespace StarshipMoon
 
         void Wait(Ship s)
         {
+            Tell(s);
+            if (order.engines != 0)
+                waits.Burning();
             bool busy = order.wait <= 0;
             Hold(busy);
             int rate = TimeWarp.CurrentRateIndex;
@@ -634,14 +712,8 @@ namespace StarshipMoon
             // slow down in time, also when the player warps
             if (rate > 0 && order.wait < TimeWarp.CurrentRate * .5)
                 TimeWarp.SetRate(rate - 1, true, false);
-            else if (warp && rate == 0 && order.wait > 15 && Math.Abs(s.time + order.wait - warped) > 60)
-                Skip(s.time);
-        }
-
-        void Skip(double now)
-        {
-            warped = now + order.wait;
-            TimeWarp.fetch.WarpTo(warped);
+            else if (waits.Go(s.time, s.time + order.wait, Time.realtimeSinceStartup, rate, AutoWarp.On))
+                TimeWarp.fetch.WarpTo(s.time + order.wait);
         }
 
         void Fly(FlightCtrlState c)
@@ -701,11 +773,16 @@ namespace StarshipMoon
                 return plan != null ? Offered() : note;
             if (climb != null)
                 return Upward() + "Any flight key gives you the ship.";
-            string s = guide.stage == Stage.Wait || guide.stage == Stage.Coast ? Long(order.wait) + " until there is something to do. " : "";
+            string s = guide.stage == Stage.Wait || guide.stage == Stage.Coast ? Until() : "";
             if (guide.stage != Stage.Wait && guide.stage != Stage.Lower)
                 s += Far(guide.high) + " up, " + Far(guide.off) + " to go, "
                     + guide.down.ToString("F1") + " m/s down, " + guide.along.ToString("F0") + " m/s along. ";
             return s + Pushing() + "Any flight key gives you the ship.";
+        }
+
+        string Until()
+        {
+            return (order.wait <= 0 && order.burn > Helm.Early ? "Turning for the burn first. " : "") + Long(order.burn) + " until the engines start. ";
         }
 
         /// Said only when the engines push clearly less than they should.
@@ -717,7 +794,7 @@ namespace StarshipMoon
 
         string Upward()
         {
-            string s = climb.way == Way.Coast ? Long(order.wait) + " until there is something to do. " : "";
+            string s = climb.way == Way.Coast ? Until() : "";
             return s + (climb.high > 0 ? "The path now tops out at " + Far(climb.high) + ". " : "");
         }
 
@@ -797,13 +874,20 @@ namespace StarshipMoon
             GUI.enabled = true;
         }
 
+        /// The switch, which is the flight display's too. Turned on in the middle of a wait it skips the rest of it.
+        void Turn(bool to)
+        {
+            AutoWarp.On = to;
+            waits.Clear();
+        }
+
         void Keys()
         {
-            bool to = GUILayout.Toggle(warp, " Skip the waits with time warp");
-            if (to != warp)
-                warp = to;
-            if (on && order.wait > 15 && !warp && TimeWarp.CurrentRateIndex == 0 && GUILayout.Button("Skip ahead"))
-                Skip(Planetarium.GetUniversalTime());
+            bool auto = AutoWarp.On, to = GUILayout.Toggle(auto, " Skip the waits with time warp");
+            if (to != auto)
+                Turn(to);
+            if (Skippable && GUILayout.Button("Skip to the burn"))
+                waits.Press();
             if (on || planner != null)
             {
                 Abort();

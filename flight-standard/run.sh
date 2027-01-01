@@ -10,6 +10,7 @@ trap 'rm -rf "$T"' EXIT
 
 python3 flight-standard/codecheck.py
 python3 flight-standard/trace.py
+sh starship-helm/src/check.sh | tail -1
 
 # Every compiler warning counts as an error for the guidance and its tests.
 SYSTEMS="$A/Frame.cs $A/Inertia.cs $A/Navigator.cs $A/Health.cs $A/DragWatch.cs $A/Background.cs $A/FlightComputer.cs $A/Globe.cs"

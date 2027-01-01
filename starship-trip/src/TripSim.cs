@@ -346,8 +346,11 @@ namespace StarshipTrip
                     near = near > 0 ? near : ship.s.t;
                     ship.day = Math.Max(.5, 1 + .15 * ship.Normal());
                 }
-                if (o.free > ship.s.t + 20)
-                    ship.Warp(o.free - 5);
+                if (o.free > ship.s.t + 15)
+                {
+                    Dropped += Keeps(g, ship) ? 0 : 1;
+                    ship.Warp(o.free); // the ship doesn't turn meanwhile
+                }
                 else
                     ship.Move(o, o.brisk ? 2 * Dt : Dt); // KSP's fastest in the air: steps of .08 s
             }
@@ -356,6 +359,20 @@ namespace StarshipTrip
             Felt(ship, g, l);
             l.there = g.stage == Stage.There;
             l.why = g.why;
+        }
+
+        /// Time warp starts: KSP now measures the place in another way, one step of travel off, and two readings are nonsense. The guidance
+        /// must not end the wait for that, or time jumps in and out of warp, as on the first flyby in KSP.
+        static bool Keeps(Guide g, Ship ship)
+        {
+            Stage was = g.stage;
+            Reading a = ship.Read(true);
+            a.rails = true;
+            a.s.r = a.s.r + a.s.v * Dt;
+            bool kept = g.Step(a, Dt).free > a.s.t;
+            a.mass = 0;
+            kept = kept & g.Step(a, Dt).free > a.s.t & g.Step(a, Dt).free > a.s.t;
+            return kept || g.stage != was || g.next <= a.s.t + 1; // it had something else to do, or the wait was over
         }
 
         /// Where a flyby ends when nothing is corrected after the burn.
@@ -604,6 +621,8 @@ namespace StarshipTrip
             return -1;
         }
 
+        static int Dropped; // waits it broke off for nothing
+
         static int Main(string[] a)
         {
             int n = a.Length > 0 ? int.Parse(a[0]) : 20, seed = a.Length > 2 ? int.Parse(a[2]) : 1, from = a.Length > 3 ? int.Parse(a[3]) : 0;
@@ -620,7 +639,9 @@ namespace StarshipTrip
             Console.WriteLine("  never braking, back at the planet at km {0}", Spread(outs.Select(x => x.back / 1000).Where(x => !double.IsNaN(x)), "F0"));
             Console.WriteLine("lowest point, worked out step by step instead, is at most {0:F0} m from the plan's ({1} plans)", worst, Checked.Count);
             Console.WriteLine("{0}: {1} of {2} there and back, {3} refused for too little fuel, {4} lost", p.name, count[2], n, count[1], count[0]);
-            return count[0] > 0 || worst > (p.past ? 5000 : 300) ? 1 : 0; // a flyby lets every rounding grow at the moon
+            if (Dropped > 0)
+                Console.WriteLine("{0} waits broken off for a reading or two that made no sense", Dropped);
+            return Dropped > 0 || count[0] > 0 || worst > (p.past ? 5000 : 300) ? 1 : 0; // a flyby lets every rounding grow at the moon
         }
     }
 }

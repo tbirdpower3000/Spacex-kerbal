@@ -299,16 +299,23 @@ namespace StarshipMoon
                     return o;
                 }
                 legs += order.legs ? Dt : 0;
-                if (order.wait > 90)
-                {
-                    Orbit.Later(w.moon.mu, ref c.s.r, ref c.s.v, 30);
-                    c.s.time += 30;
+                if (Warp(w, c, order.wait))
                     continue;
-                }
                 Fly(w, c, order, e);
             }
             o.why = "never came down";
             return o;
+        }
+
+        /// Time warp as in the game: to the very end of the wait, with the ship pointing where it pointed before.
+        static bool Warp(World w, Craft c, double wait)
+        {
+            if (wait < 2)
+                return false;
+            double t = Math.Min(30, wait);
+            Orbit.Later(w.moon.mu, ref c.s.r, ref c.s.v, t);
+            c.s.time += t;
+            return true;
         }
 
         /// A landing stopped after so many seconds, and the way back up.
@@ -370,12 +377,8 @@ namespace StarshipMoon
                     if (a.way >= Way.Orbit)
                         return o;
                 }
-                if (order.wait > 90)
-                {
-                    Orbit.Later(w.moon.mu, ref c.s.r, ref c.s.v, 30);
-                    c.s.time += 30;
+                if (Warp(w, c, order.wait))
                     continue;
-                }
                 Fly(w, c, order, e);
             }
             o.why = "never got there";
@@ -561,12 +564,8 @@ namespace StarshipMoon
                 }
                 if (a.way == Way.Orbit)
                     break;
-                if (order.wait > 90)
-                {
-                    Orbit.Later(w.moon.mu, ref c.s.r, ref c.s.v, 30);
-                    c.s.time += 30;
+                if (Warp(w, c, order.wait))
                     continue;
-                }
                 Fly(w, c, order, e);
             }
             sum.up++;

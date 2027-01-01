@@ -43,6 +43,27 @@ namespace StarshipTrip
             }
         }
 
+        /// One line for the player when a part of a dip begins: what, why and the numbers.
+        public static string Dipping(Down d)
+        {
+            string n = "Dip " + (d.Count + 1), far = Num(d.high / 1000, "N0") + " km";
+            switch (d.Phase)
+            {
+                case StarshipAutopilot.Dip.Arrive:
+                    return "Turning round: the engines first slow it enough to stay, then the air does the rest.";
+                case StarshipAutopilot.Dip.Brake:
+                    return "Engines on to stay in orbit: " + Num(d.Left, "F0") + " m/s.";
+                case StarshipAutopilot.Dip.Out:
+                    return "The air has taken " + Num(d.Taken, "N0") + " m/s so far. The far end of the orbit is at " + far + ".";
+                case StarshipAutopilot.Dip.Trim:
+                    return n + ": a small burn at the far end sets how deep it goes, for at most " + Num(d.Heat, "F0") + " W/cm2 of heat.";
+                case StarshipAutopilot.Dip.Raise:
+                    return "Slow enough. Lifting the low end of the orbit out of the air.";
+                default:
+                    return n + ": tiles to the wind. The low point is " + Num(d.low / 1000, "F0") + " km up.";
+            }
+        }
+
         public static string Title(Guide g, string place)
         {
             switch (g.stage)

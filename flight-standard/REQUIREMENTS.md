@@ -65,7 +65,7 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-59 | Landing burns run at normal time speed. | the same crash | reading | in the code, can only be tested in KSP, not yet flown |
 | FS-60 | On its own, a Starship flies from a low orbit to a low orbit of the moon and back to one round the planet, by burning fuel only. With the push 7 % weak to 5 % strong or half the engines out, late and crooked thrust, and slow turning, both orbits end within 10 % of the height asked for. | owner | flights | met in simulation, not yet flown |
 | FS-61 | It offers a trip only when the fuel covers it with 3 % and 20 m/s to spare, and says what is left for the way back. | ours | flights, reading | met in simulation, not yet flown |
-| FS-62 | On the trip, a reading that cannot be true holds the last order and stops time warp, and after 0.5 s the engines are cut. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
+| FS-62 | On the trip, a reading that cannot be true holds the last order, after 0.5 s the engines are cut, and after 25 in a row time warp stops. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
 | FS-63 | A trip that was interrupted, by the pilot or by loading a saved game, can be taken up again from where the ship is. | ours | flights | met in simulation while coasting, not yet flown |
 | FS-64 | A burn that takes clearly more than planned is stopped. | NASA h | reading | written, not seen to be needed |
 | FS-65 | On a flyby the ship swings past the moon without stopping, at least half as high as planned, and reaches a low orbit at home, with the errors of FS-60. | owner | flights | met in simulation, not yet flown |
@@ -85,9 +85,12 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-83 | The game never waits for GMAT. | owner | flight-core | met outside the game |
 | FS-84 | A GMAT plan is used only if our own sums fly it to its goal, its burn is still ahead and the ship is still on the path it was made for. Three bad answers in a row and GMAT is left alone. | NASA g, h | flight-core | met outside the game |
 | FS-85 | While listening only, the flight core and GMAT give nothing to the autopilot, and no fault of theirs gets out. | owner | flight-core | met outside the game |
+| FS-86 | One autopilot has the controls at a time. Another one starts only after the first has let go, and one that is landing or climbing on its engines lets go only for the pilot or an abort. | owner, 2027-01-01 | starship-helm | met outside the game |
+| FS-87 | Every wait that runs in fast time, by the switch or the button, ends 45 s before the engines start. A ship that couldn't turn to the burn first gets 150 s. | owner, 2027-01-01 | starship-helm, flights | met in simulation, not yet flown |
+| FS-88 | One or two readings that make no sense, or the jump in place when time warp starts, don't end a wait. Before time runs fast the ship comes to rest, and then it isn't steered or pumped. | the first flyby in KSP, 2027-01-01 | flights, reading | met in simulation, not yet flown |
 
 The numbers FS-30 to FS-39 and FS-77 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `Redirect.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
-The numbers FS-60 to FS-67, FS-75 and FS-76 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 to FS-74 are the Moon return's by dips: `Dips.cs`, `Down.cs` and `Shield.cs`, flown by `moon-return/DipSim.cs`, `moon-return/HoldSim.cs`, `moon-return/heat.py` and `TripSim.cs`. FS-80 to FS-85 are checked by `flight-core/run.sh`.
+The numbers FS-60 to FS-67, FS-75 and FS-76 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 to FS-74 are the Moon return's by dips: `Dips.cs`, `Down.cs` and `Shield.cs`, flown by `moon-return/DipSim.cs`, `moon-return/HoldSim.cs`, `moon-return/heat.py` and `TripSim.cs`. FS-80 to FS-85 are checked by `flight-core/run.sh`. FS-86 to FS-88 are about the autopilots together: `starship-helm/src/check.sh` checks the shared notice, `TripSim.cs`, `LandSim.cs` and `MeetSim.cs` fly the waits.
 
 ## The guard
 
