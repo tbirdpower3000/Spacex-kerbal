@@ -21,13 +21,14 @@ const W = {
     v4: { boost: 1650, prop: 720, back: 465, keep: 66, sl: { sl: 1560, isp: [330, 300], mass: 2.5 }, vac: { vac: 1800, isp: [355, 100], mass: 3.5 }, boostDry: 314.523, shipDry: 234.246 } },
   earth: {
     planet: "Earth", moon: "the Moon", Moon: "The Moon", mu: 3.986004418e14, r: 6.371e6, park: 2.03e5, day: 86164.0905, clockDay: 86400, lat: 25.9966 * RAD, lon: -97.1542 * RAD,
-    mm: 4.9048695e12, mr: 1.7374e6, a: 3.844e8, soi: 6.61e7, low: 1e5, lag: 19 * RAD, j2: 1.08263e-3,
+    mm: 4.9048695e12, mr: 1.7374e6, a: 3.844e8, soi: 6.61e7, low: 1e5, lag: 19 * RAD, j2: 1.08263e-3, edge: false,      // edge: KSP's moon stops pulling at a fixed distance, the real one doesn't
     boost: 3650, prop: 1600, need: 9400, back: 530, keep: 40, header: 12, climb: 500, hold: 26, boil: .62,
     sl: { sl: 250 * G0, isp: [350, 333], mass: 1.72 }, vac: { vac: 275 * G0, isp: [380, 120], mass: 2.5 }, boostDry: 275.2, shipDry: 100, lander: { nose: 14.5, cabin: 22, ring: 9, tank: 30, engine: 10.5, leg: 2 },
     horizon: 1.3e6, meet: 110,
     // gives: t handed over, counted from SpaceX's plan and not from our sums: 200 t to orbit against V3's 100 t, so twice what our V3 tanker gives (as starship-crew/src/tankers.js).
     // These sums alone give 173 t; the mod's autopilot in our simulator delivers 250 t (starship-v4/README.md)
     v4: { boost: 4050, prop: 2560, back: 560, keep: 52, sl: { sl: 300 * G0, isp: [350, 333], mass: 1.72 }, vac: { vac: 300 * G0, isp: [380, 120], mass: 2.5 }, boostDry: 289.572, shipDry: 131.086, gives: 192.3 } } };
+W.rss = { ...W.earth, j2: 0, edge: true, boil: 0 };                          // the same ships in KSP with Real Solar System: a round Earth, KSP's moon edge, nothing boils off in the lander
 const CARGO4 = 200;                                                          // propellant in the V4 tanker's cargo section, t
 /** the tankers' own figures: the world's, or V4's in their place */
 const tankerWorld = (w, v4) => v4 ? { ...w, ...w.v4, vacN: 6 } : w;
@@ -53,9 +54,10 @@ function moonAt(k, t) {
 }
 const spin = (k, t) => k === "kerbin" ? W.kerbin.spin0 + 2 * PI * t / W.kerbin.day : (280.46061837 + 360.98564736629 * (t / 86400 + 2440587.5 - 2451545)) * RAD;
 function padAt(k, t) { const w = W[k], q = spin(k, t) + w.lon; return mul([cos(w.lat) * cos(q), cos(w.lat) * sin(q), sin(w.lat)], w.r); }
-/** a round orbit: r, normal h and direction a at time t0. The real Earth's bulge turns the plane; KSP has no bulge. */
-function orbit(w, r, h, a, t0) { const n = sqrt(w.mu / r ** 3), ci = h[2], q = (w.r / r) ** 2; return { r, h, a, t0, n: n * (1 + 1.5 * w.j2 * q * (4 * ci * ci - 1)), node: -1.5 * n * w.j2 * q * ci }; }
-function at(o, t) { const s = t - o.t0, z = [0, 0, 1], h = turn(o.h, z, o.node * s), p = turn(turn(o.a, z, o.node * s), h, o.n * s); return [mul(p, o.r), mul(cross(h, p), o.r * o.n)]; }
+/** a ship put at height r with the speed of a round orbit: normal h and direction a at time t0. KSP's planets are round. The real Earth's bulge turns the plane (node)
+    and changes how fast the ship goes round (Brouwer's first-order terms; the last one is there because the ship's speed is set where it arrives, not averaged over the orbit) */
+function orbit(w, r, h, a, t0) { const n = sqrt(w.mu / r ** 3), ci = h[2], q = (w.r / r) ** 2; return { r, h, a, t0, v: sqrt(w.mu / r), n: n * (1 + 1.5 * w.j2 * q * (4 * ci * ci - 1) + 2.25 * w.j2 * q * (1 - ci * ci - 2 * a[2] * a[2])), node: -1.5 * n * w.j2 * q * ci }; }
+function at(o, t) { const s = t - o.t0, z = [0, 0, 1], h = turn(o.h, z, o.node * s), p = turn(turn(o.a, z, o.node * s), h, o.n * s); return [mul(p, o.r), mul(cross(h, p), o.v)]; }
 const period = o => 2 * PI / o.n;
 
 // ---- when to launch towards a ship in orbit (Launch.cs)
@@ -90,7 +92,7 @@ function lambert(mu, r1, r2, T, h) {
   const Y = y((lo + hi) / 2), g = A * sqrt(Y / mu); return [mul(sub(r2, mul(r1, 1 - Y / a)), 1 / g), mul(sub(mul(r2, 1 - Y / b), r1), 1 / g)];
 }
 /** speed change between flying past the moon at vinf and a round low orbit round it */
-function capture(w, vinf) { const q = w.mr + w.low; return sqrt(vinf * vinf + 2 * w.mm / q - 2 * w.mm / w.soi) - sqrt(w.mm / q); }
+function capture(w, vinf) { const q = w.mr + w.low; return sqrt(vinf * vinf + 2 * w.mm / q - (w.edge === false ? 0 : 2 * w.mm / w.soi)) - sqrt(w.mm / q); }
 function transfer(k, o, t, T) {
   const w = W[k], [r1, v1] = at(o, t), [r2, vm] = moonAt(k, t + T), h = cross(r1, v1), s = lambert(w.mu, r1, r2, T, h); if (!s) return null;
   const out = len(sub(s[0], v1)), vinf = len(sub(s[1], vm)), into = capture(w, vinf), m = moonAt(k, t)[0], u = unit(h), q = unit(off(m, u)), p = unit(r1); return { t, T, out, into, vinf, total: out + into, lead: mod(atan2(dot(cross(p, q), u), dot(p, q)) / RAD, 360), v1: s[0], r1, r2 };
@@ -129,7 +131,7 @@ function homeward(k, t) {
 
 // ---- the whole plan
 const FLOWN = "flown by Starship, not the lander", DONE = "flown with another Starship", SIM = "simulated", PAPER = "on paper";
-/** in: { world, start, tanker: "v3" (default) or "v4", goal: "home" | "orbit" | "oneway", tankers: null or a number, cargo, stay (s), pad (s between launches), margin (share), reserve (t), real: { stepId: { fuel (t really left), late (h later than planned) } } } */
+/** in: { world, sky: "ksp" for KSP with Real Solar System in place of the real sky (earth only), start, tanker: "v3" (default) or "v4", goal: "home" | "orbit" | "oneway", tankers: null or a number, cargo, stay (s), pad (s between launches), margin (share), reserve (t), real: { stepId: { fuel (t really left), late (h later than planned) } } } */
 function plan(q) {
   if (q.tankers != null) return run(q, q.tankers, q.tankers); let r, prev = null, n = 0, c = 0;
   for (let tries = 0; tries < 30; tries++) {
@@ -140,14 +142,14 @@ function plan(q) {
   return r;
 }
 function run(q, nLander, nCrew) {
-  const k = q.world, w = W[k], R = raptors(w), k1 = 1 + q.margin, real = q.real || {}, steps = [], ships = {}, two = k === "earth" && q.goal === "home"; let t = q.start;
+  const k = q.world === "earth" && q.sky === "ksp" ? "rss" : q.world, w = W[k], R = raptors(w), k1 = 1 + q.margin, real = q.real || {}, steps = [], ships = {}, two = k !== "kerbin" && q.goal === "home"; let t = q.start;
   const make = (id, name, kind, cargo) => ships[id] = { id, name, kind, dry: dry(w, kind) + cargo, cap: w.prop, fuel: w.prop, low: 1e9, full: false };
   function step(s, o) {      // o: id, title, start, end, dv, use, state, how, group
     const before = s.fuel; s.fuel = max(-s.dry * .9, s.fuel - (o.use || 0)); let end = o.end; const got = real[o.id]; if (got) { if (got.fuel != null) { s.fuel = got.fuel; s.low = 1e9; } if (got.late) end = max(o.start, end + got.late * 3600); }
     if (o.count !== false) s.low = min(s.low, s.fuel); steps.push({ ...o, end, ship: s.name, shipId: s.id, before, left: s.fuel, cap: s.cap, real: !!got }); return t = end;
   }
   const burn = (s, dv) => s.fuel <= -s.dry * .5 ? 0 : burnt(s.dry + s.fuel, dv * k1, R.isp);
-  const boil = (s, secs) => k === "earth" ? w.boil * secs / 86400 : 0;
+  const boil = (s, secs) => w.boil * secs / 86400;
   function prep(s, tankers, tag) {
     const at0 = t, up = s.dry + s.cap; s.orbit = climbInto(k, at0); const left = toOrbit(w, up) - s.dry - w.hold;
     step(s, { id: tag + "launch", act: "climb", title: `Launch the ${s.name}`, start: at0, end: at0 + w.climb, use: s.cap - left, dv: w.need, state: s.kind === "lander" ? FLOWN : PAPER, count: tankers === 0, heading: heading(k, s.orbit.h, at0) });
