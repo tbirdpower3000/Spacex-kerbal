@@ -50,7 +50,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-mod` | Starship and Super Heavy: models, part settings, flaps, heat shield, [autopilot and flight display](starship-mod/src/autopilot/README.md). [Parts list](starship-mod/PARTS.md) |
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
-| `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships beside V3](starship-v4/README.md), not tried in the game yet |
+| `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships, a Moon lander and a depot beside V3](starship-v4/README.md). Only the crewed one has flown in the game |
 | `flight-forecast` | [Forecasts of SpaceX's Flight 17 and first V4 flight](flight-forecast/README.md), a page to put the real numbers next to them, and how our simulators do against real flights |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `starship-trip` | [Autopilot for the trip to the Moon and back](starship-trip/README.md), not tried in the game yet |

@@ -1,0 +1,45 @@
+{
+ "note": "Our simulator, not KSP. Guidance as in starship-moon/src.",
+ "cases": [
+  {
+   "world": "Mun",
+   "cargo_t": 0,
+   "landed": 300,
+   "flown": 300,
+   "refused": 0,
+   "aborts_back": 300,
+   "aborts_ran_dry": 0,
+   "aborts_lost": 0
+  },
+  {
+   "world": "Minmus",
+   "cargo_t": 0,
+   "landed": 300,
+   "flown": 300,
+   "refused": 0,
+   "aborts_back": 300,
+   "aborts_ran_dry": 0,
+   "aborts_lost": 0
+  },
+  {
+   "world": "Moon",
+   "cargo_t": 0,
+   "landed": 300,
+   "flown": 300,
+   "refused": 0,
+   "aborts_back": 299,
+   "aborts_ran_dry": 0,
+   "aborts_lost": 0
+  },
+  {
+   "world": "Moon",
+   "cargo_t": 200,
+   "landed": 300,
+   "flown": 300,
+   "refused": 0,
+   "aborts_back": 257,
+   "aborts_ran_dry": 42,
+   "aborts_lost": 0
+  }
+ ]
+}

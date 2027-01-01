@@ -92,6 +92,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-24).
+- A V4 Moon lander and a V4 depot. **[owner]** Nobody has published either, so they are our own design: V3's, with V4's tanks and nine engines, and legs a quarter larger. Empty on the real Earth 142 t and 117 t, on Kerbin 237 t and 205 t. **[ours]** Checked outside the game only.
+- On the real Moon the V4 lander saves no launches without cargo: 8 to land and get back to Moon orbit, against 7 with V3's, because it is heavier. It can land 100 t and come back up in 11 launches, which V3's can't. On the Mun it saves one launch. A depot filled first saves one or none. `starship-v4/src/moontrip.js` does the sums.
 
 ### Testing ground against SpaceX's flights: `flight-forecast`
 
@@ -219,7 +221,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
 - Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
-- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. With V4's Moon lander as well: 1, 7, and 14 or 15, and it can carry 100 t of cargo. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
 ### F-104 Starfighter: `f104`
@@ -295,7 +297,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
-| Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
+| Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker, cargo ship, Moon lander and depot are checked outside the game only |
 | Moon return by dips into the air | Simulated only, not in the game |
 | Failure practice, Moon trip plan, mission bot | Checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |

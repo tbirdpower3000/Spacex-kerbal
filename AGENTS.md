@@ -21,7 +21,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-missions/` | The mission bot: launches, docks, refuels and brings home tanker after tanker, every ship really flown. Looks up the autopilot's names in `src/Link.cs`; `src/check.sh` flies missions on a pretend game |
 | `mission-planner/` | Web page that plans Moon trips step by step. Copies its weights from `stats.py`, `figures.py` and `v4.py`; `node check.js` fails when they differ |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
-| `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot. |
+| `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot. `src/moon4.py` does the same for the Moon lander and depot: fly `landsim4.py` after changing the landing, `docksim4.py` after changing the docking |
 | `flight-forecast/` | Forecasts of SpaceX's next flights, made before they fly, and a scorecard of our simulators against the real flights. Never change a saved forecast |
 | `moon-return/` | Test flights for the Moon return by dips into the air. The guidance is `starship-mod/src/autopilot/Dips.cs`; nothing in the game calls it yet |
 | `flight-standard/` | The rules for the flight code, taken from NASA's published ones, with the requirements, tests and checker. Read it before changing guidance |
