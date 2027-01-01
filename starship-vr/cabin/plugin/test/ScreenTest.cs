@@ -1,3 +1,4 @@
+// mcs -langversion:5 -out:screentest.exe -main:ScreenTest test/Fake.cs test/ScreenTest.cs test/KspNames.cs Stroll.cs Plan.cs Screens.cs Ship.cs && mono screentest.exe <folder>
 // Runs the three screens on a made-up flight and writes every shape and word to <folder>/<page>.txt; screenpic.py paints them. Also checks that the screens face the crew and aren't mirrored.
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using UnityEngine; using StarshipCabin;
 namespace StarshipAutopilot { public class Panel { public string phase = "Waiting", big = "Fly home burn in 12 min", small = ""; } public class Hud : UnityEngine.MonoBehaviour { public static bool ShipAuto = true; readonly Panel p = new Panel(); void SetShip(bool a) { ShipAuto = a; } public Panel P { get { return p; } } } }

@@ -39,7 +39,7 @@ namespace StarshipCabin
             if (any && decks == null && Look.Able) { decks = new[] { new DeckFile("deck1"), new DeckFile("deck2") }; screens = new Screens(); quad = Plan.Quad(); shown = new Material[3]; for (int i = 0; i < 3; i++) shown[i] = Look.Solid(screens.boards[i].picture); Look.Log("loading the cabin"); }
             foreach (InternalModel m in new List<InternalModel>(seen.Keys)) if (m == null) { seen.Remove(m); fitted.Remove(m); }
         }
-        static bool Crew(Component c) { return c.GetComponentInParent<Kerbal>() != null; }
+        static bool Crew(Component c) { for (Transform t = c.transform; t != null; t = t.parent) if (t.GetComponent<Kerbal>() != null) return true; return false; }          // GetComponentInParent misses what is switched off, such as a spare helmet
         void Fit(Part p, InternalModel m)
         {
             fitted[m] = null; bool on = false; foreach (Renderer r in m.GetComponentsInChildren<Renderer>(true)) if (!Crew(r)) { on |= r.enabled; Destroy(r); } foreach (Collider c in m.GetComponentsInChildren<Collider>(true)) if (!Crew(c)) Destroy(c); foreach (Light l in m.GetComponentsInChildren<Light>(true)) if (!Crew(l)) Destroy(l);          // KSP's crew cabin goes, its seats and its crew stay

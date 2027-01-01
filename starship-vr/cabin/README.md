@@ -7,6 +7,11 @@ Our own design in the manner of Crew Dragon, built by code inside the cabin sect
 - Everybody faces the window side with their back to the heat shield. The seats lean back a quarter turn for launch and landing burns, because engines push along the ship; upright for the glide, when air pushes on the belly.
 - Windows, hatch and port sit where our ship's hull already has them.
 
+![From the seat](pictures/game_seat.jpg)
+![Crew deck](pictures/game_crew.jpg)
+
+The pictures show the baked cabin as the game gets it, with the screens from the test flight. They are not from KSP.
+
 ## Real and ours
 Real (SpaceX and NASA, lunar lander): white padded walls, wood-toned ceiling panel, strapped padded bed, row of windows, light strips, seen in NASA's pictures of "Cabin 1" of 23 October 2026, as described by https://teslanorth.com/2026/10/23/starship-moon-lander-cabin-nasa/ (the pictures themselves could not be opened from here). Crew Dragon: slim seats, three touchscreens, lever in the middle: https://www.space.com/41494-spacex-crew-dragon-spaceship-inside-look.html
 Ours: the two decks, the numbers of seats and beds, the turning seats, the desk, all screen contents. No published layout of a Starship flight deck was found.

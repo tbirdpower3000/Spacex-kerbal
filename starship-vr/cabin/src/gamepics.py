@@ -16,7 +16,7 @@ if __name__ == "__main__":
     import numpy as np
     for v in sys.argv[2:]:
         S.reset((-.25, -.6, .75), 4.2, .01); S.earth((-1, .25, -.62), seed=.3)
-        for k in ("deck1", "deck2"):
+        for k in [q for q in ("deck1", "deck2") if os.path.exists(os.path.join(A, q + ".jpg"))]:
             d = np.load(os.path.join(A, k + ".npz"))
             for g in {q[:-2] for q in d.files}:
                 if len(d[g + "_I"]): mesh(d[g + "_P"], d[g + "_U"], d[g + "_I"], lit(os.path.join(A, k + ".jpg") if g == "solid" else next(p for p in (os.path.join(HERE, "..", "out", "screens", g[4:] + ".png"), os.path.join(ROOT, "station-interior", "out", "screens", g[4:] + ".png")) if os.path.exists(p))))

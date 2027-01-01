@@ -2,7 +2,7 @@
 import os, sys, struct, glob, shutil
 import numpy as np
 from gamebake import load, CUT, D2, C2, HERE, hypot
-K = load("pack"); K.W = os.path.join(HERE, "..", "out", "walk"); K.OUT = OUT = os.path.join(HERE, "..", "out", "StarshipCabin", "PluginData"); os.makedirs(OUT, exist_ok=True); K.HALFX = K.YM = 4.3
+K = load("pack"); K.W = os.path.join(HERE, "..", "out", "walk"); K.OUT = OUT = os.path.join(HERE, "..", "out", "StarshipCabin", "PluginData"); os.makedirs(OUT, exist_ok=True); K.HALFX = K.YM = 4.325
 SEED = dict(deck1=(-2.9, 0.), deck2=(1.35, 0.)); R = .20
 class Lowered(dict):
     """the same shapes with this deck's floor at 0, for the walking map"""
