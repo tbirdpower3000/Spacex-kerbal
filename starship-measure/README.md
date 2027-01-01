@@ -153,6 +153,8 @@ Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside o
 
 **Waiting for its flight:** `v4-fly-home-hud-26`, saved 2027-01-01 02:08 UTC from that build's own code, before it was in the repository. It starts from the same orbit and uses the air measured on the flight above. All 300 were caught, with 183 to 201 t left, and pass 40 km at 2,812 to 3,053 m/s. Those catches still don't count contact with the tower.
 
+**Also waiting:** `v4-empty-fly-home-hud-26`, for a V4 without crew or cargo, saved 2027-01-01 03:28 UTC while that ship was still climbing to orbit. To be in time it has 120 simulated flights instead of 300, and its fuel in orbit (278 t, give or take 2 t) is an estimate from the climb. All 120 were caught, with 183 to 204 t left.
+
 **Compared afterwards, not a prediction:** the V3 Tanker came home with hud-26 on 2026-12-31 (22:18 on the game PC's clock) and was caught. No range had been saved for that ship, so it isn't in `range_scores.csv`. Flown again in the simulator from its saved orbit with 40 t of fuel and the autopilot's own air figures, it was caught in 31 of 31.
 
 - Speed is about 1 % off down to 40 km, then 5 % at 30 km and 12 % at 20 and 10 km.

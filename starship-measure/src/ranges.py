@@ -141,7 +141,7 @@ def fly(exe, plan, seed, folder):
     env.update(PUSH=repr(d["push"]), LON=repr(plan["tower"]["lon"]), BOOK=str(book), AIR_M=row(x[0] for x in plan["drag"]))
     env["AIR_D"] = row(x[1] for x in plan["drag"])
     env["AIR_L"] = row(at([x[0] for x in plan["lift"]], [x[1] for x in plan["lift"]], m[0]) for m in plan["drag"])
-    args = ["home", "earms", f"{a['altitude_m'] / 1e3}", "0", repr(d["drag"]), repr(d["lift"]), repr(d["fuel_t"]), repr(d["side"])]
+    args = ["home", "earms", f"{a['altitude_m'] / 1e3}", repr(a.get("cargo_t", 0)), repr(d["drag"]), repr(d["lift"]), repr(d["fuel_t"]), repr(d["side"])]
     out = subprocess.run(["mono", str(exe), *args], capture_output=True, text=True, env={**os.environ, **env}).stdout
     said = next((x for x in reversed(out.splitlines()) if x.startswith("return")), "")
     got = dict(flight=seed, **{k: round(d[k], 5) for k in DRAWN}, end="caught" if "CAUGHT" in said else "not caught")
