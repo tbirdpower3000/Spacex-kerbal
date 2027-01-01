@@ -2,7 +2,7 @@
 
 Flies a Starship from a low orbit to the Moon and into a low orbit there, and flies it home again. It fills the gap between refueling and the automatic landing.
 
-**State:** simulated only. Not flown in KSP, and the plugin file isn't built yet: compiling it needs KSP's own code files. Until then `ready-to-install/` comes without it.
+**State:** simulated only. Compiled against KSP 1.12.4 without errors or warnings. Not flown in KSP.
 
 ## Install (KSP closed)
 Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.

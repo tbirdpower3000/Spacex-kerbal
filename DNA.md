@@ -164,7 +164,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Real burns only, and any flight key gives the ship back. **[owner]** Waits are skipped with fast time warp, which can be switched off.
 - It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]**
 - It weighs waiting against fuel: 25 minutes may cost 1 m/s, as for docking. **[ours]**
-- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Not compiled against KSP yet and not flown.
+- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4, not flown.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
