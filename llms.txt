@@ -41,6 +41,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [README](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/README.md): what is in the mod, how to install it and how to rebuild it
 - [Project DNA](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/DNA.md): the rules, the real numbers behind each system, and what has been flown
 - [Model guide](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/MODEL_GUIDE.md): how to make a model in code and get it working in KSP
+- [Real flights](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/REAL_FLIGHTS.md): predicting SpaceX's flights before they launch, and the scorecard
 - [Instructions for AI agents](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/AGENTS.md): where the code is, how to build it, and the rules for changing it
 
 ## Parts of the mod
