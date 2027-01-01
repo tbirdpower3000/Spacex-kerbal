@@ -23,9 +23,9 @@ with tempfile.TemporaryDirectory() as T:
     assert R[600][1] is None and all(abs(R[t][1] - v) < 10 for t in (630, 660, 690)), R        # no speed over a long gap; m/s, km/h and none at all
     assert len(f["booster"]) == 1 and f["ends"]["ship"][:2] == [80000, "down"] and f["name"].startswith("Starship, 20"), f
     K.take({"ship44": fix(5, 90, 0.0, zero=1.46e9)}); assert len(live.flights(F)) == 2, "another day is another flight"
-    # the whole chain: tracker, recorder, page
+    # the whole chain: tracker (its first address is dead), recorder, page
     fake = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake); threading.Thread(target=fake.serve_forever, daemon=True).start()
-    server, stop = live.serve(pathlib.Path(T) / "two", f"http://127.0.0.1:{fake.server_port}/", 0, .05); threading.Thread(target=server.serve_forever, daemon=True).start()
+    server, stop = live.serve(pathlib.Path(T) / "two", ("http://127.0.0.1:9/", f"http://127.0.0.1:{fake.server_port}/"), 0, .05); threading.Thread(target=server.serve_forever, daemon=True).start()
     get = lambda p: urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}{p}").read()
     assert get("/live.json") == b"[]" and b"Starship telemetry" in get("/index.html"); NOW["feed"] = {"ship44": fix(10, 500, 0.0, 50)}; end = time.time() + 5
     while get("/live.json") == b"[]": assert time.time() < end, "the reading never reached the page"; time.sleep(.05)

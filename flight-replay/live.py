@@ -21,7 +21,10 @@ import time
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
-FEED = "https://content.spacex.com/cms-assets/starship_tracker_public.json"
+# Two public addresses of the same file. Other trackers used the first during Flights 14 to 16; on 1 January 2027 it didn't answer us. The second
+# was empty then, and unchanged since 26 July 2026, just after Flight 13. The storage behind them is closed to the public, so it isn't used.
+FILE = "cms-assets/starship_tracker_public.json"
+FEEDS = tuple(f"https://{host}/{FILE}" for host in ("sxcontent9668.azureedge.us", "content.spacex.com"))
 COLUMNS = ("t_s", "gps_s", "altitude_m", "lat", "lon", "speed_ms", "speed_raw")
 GPS0 = 315964800 - 18  # GPS time 0 in Unix time, with today's 18 leap seconds
 EARTH, FLAT = 6378137.0, 6.69437999014e-3  # WGS84
@@ -124,15 +127,32 @@ def flights(folder):
 
 
 def ask(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "flight-replay"}), timeout=10) as r:
+    """the file as it is now: the changing end of the address keeps an old stored copy from being sent"""
+    with urllib.request.urlopen(urllib.request.Request(f"{url}?t={int(time.time())}", headers={"User-Agent": "flight-replay"}), timeout=10) as r:
         return json.loads(r.read(20_000_000))
 
 
-def follow(keeper, url, every, stop):
+def newest(urls):
+    """the first address with something in it; an error only when none of them answers"""
+    wrong, answered = None, False
+    for url in urls:
+        try:
+            feed = ask(url)
+            answered = True
+            if readings(feed):
+                return feed
+        except (OSError, ValueError) as e:
+            wrong = e
+    if not answered:
+        raise wrong
+    return {}
+
+
+def follow(keeper, urls, every, stop):
     told = None
     while not stop.is_set():
         try:
-            n = keeper.take(ask(url))
+            n = keeper.take(newest(urls))
             say = "Recording." if n else told if told == "Recording." and keeper.last else "SpaceX's tracker is empty now. Still checking."
         except (OSError, ValueError) as e:
             say = f"Can't read SpaceX's tracker ({type(e).__name__}). Trying again."
@@ -159,19 +179,19 @@ class Page(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def serve(folder, url=FEED, port=8016, every=5):
+def serve(folder, urls=FEEDS, port=8016, every=5):
     """starts both halves; returns the server and the switch that stops the recording"""
     keeper, stop = Keeper(folder), threading.Event()
     handler = functools.partial(type("Here", (Page,), {"keeper": keeper}), directory=str(HERE))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
-    threading.Thread(target=follow, args=(keeper, url, every, stop), daemon=True).start()
+    threading.Thread(target=follow, args=(keeper, urls, every, stop), daemon=True).start()
     return server, stop
 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--port", type=int, default=8016)
-    a.add_argument("--feed", default=FEED, help="another address, for testing")
+    a.add_argument("--feed", nargs="+", default=FEEDS, help="another address, for testing")
     a = a.parse_args()
     server, stop = serve(HERE / "real-flights", a.feed, a.port)
     print(f"Open http://localhost:{a.port} in your browser. Ctrl+C stops.")

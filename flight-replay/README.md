@@ -16,8 +16,8 @@ python live.py      # then open http://localhost:8016
 
 - It asks for the public file behind SpaceX's own tracker page (spacex.com/vehicle-tracker) every 5 seconds, saves each new reading in `real-flights/`, and the page shows the flight as it goes. It needs only Python, and only works while it runs.
 - **What it gives:** time, place, height and speed of the ship, as SpaceX sends them. Speed is checked against the distance flown, because the file doesn't say its unit.
-- **What can go wrong:** the file is undocumented, and SpaceX decides when it is filled. Other trackers recorded Ship 42's flight (Flight 15) from it, about one reading every 30 seconds. A copy saved on 21 December 2026 at 23:28 UTC, in the hour after Flight 16's launch, was empty. It may hold no booster.
-- **Tested** with a made-up tracker (`python livecheck.py`), not yet with a real flight.
+- **What can go wrong:** the file is undocumented, and SpaceX decides when it is filled. Other trackers recorded Ship 42's flight (Flight 15) from it, about one reading every 30 seconds. It has two public addresses, and `live.py` tries both. On 1 January 2027 one didn't answer and the one on content.spacex.com was empty, unchanged since 26 July 2026. So live tracking of the next flight depends on SpaceX filling the file again. The file may hold no booster.
+- **Tested** with a made-up tracker (`python livecheck.py`), and it reads SpaceX's real file, but that was empty. Not yet used in a real flight.
 - The file has no stated licence, so recordings stay on your computer. `.gitignore` leaves them out.
 - Afterwards, Flight Replay usually publishes webcast readings (Flight 16's within days). Those are MIT licensed: put the file in `starship-sim/data`, add a line to `build.py`.
 
