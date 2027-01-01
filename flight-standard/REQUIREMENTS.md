@@ -36,7 +36,13 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-30 | On its own, the Moon lander stands upright on flat ground: under 2.5 m/s down, 1 m/s aside and 4 degrees of lean, with the push up to 7 % weak, late engines, weak controls and the ground 8 m from where it was thought to be. | owner | flights | met in simulation, not yet flown |
 | FS-31 | It offers a Moon landing only after flying it ahead to the ground with 10 % of the fuel to spare, and says why when it refuses. | ours | flights | met in simulation, not yet flown |
 | FS-32 | In the Moon landing, a reading that cannot be true holds the last good order and stops time warp. Above the last kilometre the engines are cut after 0.5 s; below it they never are. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
+| FS-60 | On its own, a Starship flies from a low orbit to a low orbit of the moon and back to one round the planet, by burning fuel only. With the push 7 % weak to 5 % strong or half the engines out, late and crooked thrust, and slow turning, both orbits end within 10 % of the height asked for. | owner | flights | met in simulation, not yet flown |
+| FS-61 | It offers a trip only when the fuel covers it with 3 % and 20 m/s to spare, and says what is left for the way back. | ours | flights, reading | met in simulation, not yet flown |
+| FS-62 | On the trip, a reading that cannot be true holds the last order and stops time warp, and after 0.5 s the engines are cut. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
+| FS-63 | A trip that was interrupted, by the pilot or by loading a saved game, can be taken up again from where the ship is. | ours | flights | met in simulation while coasting, not yet flown |
+| FS-64 | A burn that takes clearly more than planned is stopped. | NASA h | reading | written, not seen to be needed |
 
+The numbers from FS-60 on are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`).
 The numbers from FS-30 on are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`).
 
 ## The guard
