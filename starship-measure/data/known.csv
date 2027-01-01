@@ -54,3 +54,9 @@ ksp-kerbin-booster-1,down_ms,0.7,the game's log
 ksp-kerbin-booster-1,parts_lost,0,the game's log
 ksp-kerbin-booster-1,end_fuel_t,40.2,the game's log
 ksp-e7f89726,cargo,space station test,its name
+ksp-a56aa998,crew,3,the crash report of that evening
+ksp-a56aa998,started_from,launch,the game's log
+ksp-a56aa998,failures,none,the game's log has no failure
+ksp-a56aa998,booster_end,home by calculation,the game's log
+ksp-a56aa998,ksp_version,1.12.4,the game's log
+ksp-a56aa998,parts_lost,12,the game's log

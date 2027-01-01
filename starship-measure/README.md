@@ -79,7 +79,9 @@ On 31 December 2026 three Starships flew home from orbit of the real Earth on au
 - The table was fitted to Kerbin, where the ship comes in about three times slower. The autopilot corrects itself in flight, and its correction agrees with ours to within a few percent, but the ship had already fallen short.
 - Below 25 km the tanker no longer flew belly first, because its flaps couldn't hold the nose of a nearly empty ship, so its comparison stops there.
 - The V4's figures count its longer body (1.34 times V3's). Its climb isn't scored against Flight 16, which was a V3.
-- Autopilot build hud-22 has corrected figures, simulated only and not flown yet. `drag.py` still holds the older table, which is what these three flights used.
+- Autopilot build hud-22 has corrected figures. The crewed V4 flew home with them the same evening (`ksp-a56aa998`): the air braked it 1.16 times as hard as expected at 80 km, 1.08 at 70 and 60 km, 1.05 at 50 km, 1.04 at 40 km and 1.02 at 30 km.
+- **Accuracy** of hud-22's table between 70 and 50 km: 7 % too low, where the old table was 42 % too low on the same craft. **Precision:** not enough flights (1 of 3). **Propagated error:** not worked out.
+- That flight reached the second tower but wasn't caught: its tail touched the arms while it waited, KSP took the contact for a landing, and the engines were cut 152 m up. The recorder noted "3 m from the target" at that moment. The ship hadn't come down yet, so `landings.csv` keeps the line but it counts as no landing miss.
 
 ### Error against real Flight 16, first two minutes
 

@@ -104,11 +104,12 @@ def place(r):
 
 
 def aim():
-    """misses grouped by craft, planet and autopilot build. Crashes stay in: they show where the aim went wrong."""
+    """misses grouped by craft, planet and autopilot build. Crashes stay in: they show where the aim went wrong.
+    A ship that was lost after a false landing in the air is left out: nobody saw where it would have come down."""
     G = {}
     m = lambda x: round(sum(x) / len(x), 2)
     for r in table(L / "landings.csv"):
-        if r["role"] != "piece" and r["target"]:
+        if r["role"] != "piece" and r["target"] and not conditions.still_up(r):
             G.setdefault((r["craft"], r["world"], r["autopilot"]), []).append(r)
     O = [
         dict(

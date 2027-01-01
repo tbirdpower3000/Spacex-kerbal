@@ -274,12 +274,19 @@ def wind(row):
 # ---- putting rows together
 
 
+def still_up(r):
+    """a lost ship with every part still on it at that moment hadn't come down yet, whatever KSP said: its place is no landing miss"""
+    return r["end"] == "lost" and r["parts_lost"] == "0"
+
+
 def landing(flight, rows, landings):
     """the landing of this recording: same craft and planet, counted when the recording stopped"""
     last = float(rows[-1]["t_s"])
     for r in landings:
         if r["craft"] == flight["craft"] and r["world"] == flight["world"] and r["when"] >= flight["when"] and r["t_s"]:
             if abs(float(r["t_s"]) - last) < 20 and r["when"][:10] == flight["when"][:10]:
+                if still_up(r):
+                    return dict(end=r["end"], miss_m=NA, down_ms=NA)
                 return dict(end=r["end"], miss_m=r["miss_m"] or NA, down_ms=r["down_ms"], parts_lost=r["parts_lost"])
     return dict(miss_m=NA, down_ms=NA, parts_lost=NA)
 
@@ -409,6 +416,9 @@ def test():
     assert "Somebody" not in "".join(q.read_text() for q in L.rglob("*.csv")), "a private name got in"
     assert next(x for x in fill() if x["id"] == "ksp-a") == r, "a second time changes nothing"
     assert merge(r, {**r, "crew": "9", "reentry_heat": "1"}) == {**r, "reentry_heat": "1"}, "only unknowns are filled in"
+    early = dict(craft="Starship", world="Earth", when="2027-01-02 11:00:00", t_s="900", end="lost", parts_lost="0", miss_m="3", down_ms="0")
+    lost = landing(dict(craft="Starship", world="Earth", when="2027-01-02 10:00:00"), [dict(t_s="905")], [early])
+    assert lost == dict(end="lost", miss_m=NA, down_ms=NA), "a false landing in the air is no miss"
     shutil.rmtree(T)
     print("ALL AS EXPECTED")
 
