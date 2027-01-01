@@ -78,6 +78,13 @@ namespace StarshipTrip
                 : " That is NOT enough to come back to " + from + ".");
         }
 
+        /// With a capital first: "the Mun" stands as "Mun" by itself.
+        public static string Big(string s)
+        {
+            s = s.StartsWith("the ", StringComparison.Ordinal) ? s.Substring(4) : s;
+            return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+        }
+
         public const string Help = "Flies from a low orbit to the moon and brakes into a low orbit there, or flies home the same way.";
     }
 }

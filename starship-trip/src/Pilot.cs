@@ -30,7 +30,7 @@ namespace StarshipTrip
         World world;
         CelestialBody moon;
         double zero; // s, game time the axes are laid out for
-        bool go, warp, asked, locked, rcsWas, hidden;
+        bool go, warp, asked, locked, rcsWas, hidden, arrived;
         float since, set, looked = -9;
         double warped = -1;
         string note = "";
@@ -217,6 +217,7 @@ namespace StarshipTrip
             Sort(v);
             plan = null;
             note = "";
+            arrived = false;
             go = fly;
             if (way == Way.None)
                 return;
@@ -359,6 +360,7 @@ namespace StarshipTrip
             Release();
             if (TimeWarp.CurrentRateIndex > 0)
                 TimeWarp.SetRate(0, false);
+            Sort(FlightGlobals.ActiveVessel); // now, or the next look would find a new way and wipe the note
             note = why;
             looked = Time.realtimeSinceStartup;
             Finish(why);
@@ -409,8 +411,11 @@ namespace StarshipTrip
             if (guide.stage == Stage.Failed)
                 End("Trip stopped: " + guide.why + ". The ship is yours.");
             else if (guide.stage == Stage.There)
+            {
+                arrived = true;
                 End(string.Format("In orbit round {0}, {1:F0} by {2:F0} km, with {3:F0} t of fuel left.",
                     Name(rig.v.mainBody), rig.v.orbit.PeA / 1000, rig.v.orbit.ApA / 1000, a.fuel));
+            }
             else if (a.fuel < .1)
                 End("Out of fuel. The ship is yours.");
             else
@@ -508,62 +513,58 @@ namespace StarshipTrip
             return Words.Offer(plan, now, rig.v.totalMass, rig.Fuel(), rig.exhaust, there, planet);
         }
 
-        Rect box = new Rect(-1, 0, 330, 0);
+        readonly Desk desk = new Desk();
+        bool small;
 
         public void OnGUI()
         {
-            if (hidden || !on && route == null && plan == null && way == Way.None)
-                return;
-            GUI.skin = HighLogic.Skin;
-            if (box.x < 0)
-                box = new Rect(Screen.width - 420, Screen.height * .55f, 330, 0);
-            box = GUILayout.Window(0x54524950, box, Draw, "Moon trip");
-            box.x = Mathf.Clamp(box.x, 0, Screen.width - box.width);
-            box.y = Mathf.Clamp(box.y, 0, Screen.height - 60);
+            if (!hidden && (on || route != null || plan != null || way != Way.None) && moon != null)
+                desk.Show(Fill());
         }
 
-        void Draw(int id)
+        Board Fill()
         {
-            string title = Title(), detail = Detail();
-            if (title.Length > 0)
-                GUILayout.Label("<b>" + title + "</b>");
-            GUILayout.Label(detail.Length > 0 ? detail : Words.Help);
-            warp = GUILayout.Toggle(warp, " Skip the waits with time warp");
-            Keys();
-            GUI.DragWindow();
-        }
-
-        void Keys()
-        {
-            if (on && !warp && order.free > Planetarium.GetUniversalTime() + 15 && TimeWarp.CurrentRateIndex == 0 && GUILayout.Button("Skip ahead"))
-                Skip();
+            Board b = new Board { skip = warp, small = small, turnSkip = () => warp = !warp, fold = () => small = !small };
+            bool home = on ? guide.home : plan != null ? plan.home : way == Way.Home || way == Way.OnHome;
+            b.Ends(Name(moon.referenceBody), Name(moon), home);
+            b.title = Title();
+            if (on)
+            {
+                b.Flying(guide, Where(rig.v));
+                double left = order.free - Planetarium.GetUniversalTime();
+                if (!warp && left > 15 && TimeWarp.CurrentRateIndex == 0)
+                    b.Key("Skip ahead", false, Skip);
+            }
             if (on || route != null)
             {
-                if (GUILayout.Button("Stop"))
-                    End("Trip stopped. The ship is yours.");
-                return;
+                if (route != null)
+                    b.note = "This takes a few seconds.";
+                b.Key("Stop", false, () => End("Trip stopped. The ship is yours."));
+                return b;
             }
-            if (plan != null)
+            if (plan != null && rig.v != null)
             {
-                if (GUILayout.Button("Go"))
-                    Go();
-                if (GUILayout.Button("Plan again"))
-                    Look(false);
-                return;
+                if (b.Planned(plan, Planetarium.GetUniversalTime(), rig.v.totalMass, rig.Fuel(), rig.exhaust))
+                    b.Key("Go", true, Go);
+                b.Key("Plan again", false, () => Look(false));
+                return b;
             }
-            Ask();
+            Idle(b, Name(home ? moon.referenceBody : moon));
+            return b;
         }
 
-        void Ask()
+        /// Nothing is planned or flying: what it can do, and how the last trip ended.
+        void Idle(Board b, string place)
         {
-            string offer = Offered();
-            if (offer != null && GUILayout.Button(way == Way.Out || way == Way.Home ? "Plan: " + Small(offer) : offer))
-                Look(false);
-        }
-
-        static string Small(string s)
-        {
-            return char.ToLowerInvariant(s[0]) + s.Substring(1);
+            bool again = way == Way.OnOut || way == Way.OnHome;
+            b.title = Offered() ?? "";
+            b.note = again ? "Takes over from where the ship is now." : "Flies into a low orbit of " + place + ". Plan first, then decide.";
+            if (again)
+                b.along = Board.Along(world, Where(FlightGlobals.ActiveVessel), way == Way.OnHome);
+            if (note.Length > 0)
+                b.Said(note, arrived, again);
+            if (Offered() != null)
+                b.Key(again ? "Carry on" : "Plan the trip", true, () => Look(false));
         }
     }
 }

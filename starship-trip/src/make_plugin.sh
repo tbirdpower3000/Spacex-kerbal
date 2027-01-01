@@ -9,4 +9,4 @@ for d in mscorlib System System.Core Assembly-CSharp UnityEngine UnityEngine.Cor
   UnityEngine.TextRenderingModule; do REFS="$REFS|-r:$1/$d.dll"; done
 IFS='|'
 mcs -target:library -optimize+ -warn:4 -warnaserror -nowarn:219 -nostdlib -noconfig -out:../out/plugin/StarshipTrip.dll $REFS \
-  $R/Dock.cs $R/Meet.cs Sky.cs Route.cs Guide.cs Words.cs Trip.cs Pilot.cs
+  $R/Dock.cs $R/Meet.cs Sky.cs Route.cs Guide.cs Words.cs Board.cs Trip.cs Desk.cs Pilot.cs

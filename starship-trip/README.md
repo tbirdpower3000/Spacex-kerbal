@@ -8,12 +8,12 @@ Flies a Starship from a low orbit to the Moon and into a low orbit there, and fl
 Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
 
 ## Fly it
-![The panel in three states](pictures/panel.png)
+![The panel in four states](pictures/panel.png)
 
-The picture is drawn outside the game with the panel's own words. KSP's window style differs a little.
+The picture is drawn outside the game by the panel's own code (`Board.cs`), with the numbers of a simulated Mun trip. The line shows how far the ship is. In the bar, grey is the fuel to get there and teal the fuel to come back. Drag the panel anywhere, and press the dash to fold it.
 
 1. Be in a low orbit with the booster gone and nothing docked. The "Moon trip" panel appears.
-2. Press "Plan". After a few seconds it says when the burn is, what fuel the trip takes, and whether enough is left to come back. For another moon, such as Minmus, set it as your target first.
+2. Press "Plan the trip". After a few seconds it says when the burn is, what fuel the trip takes, and whether enough is left to come back. For another moon, such as Minmus, set it as your target first.
 3. Press "Go". It waits, burns, corrects its course and brakes into a 20 km orbit (100 km at the real Moon). Then use the automatic landing.
 4. In a low orbit of the Moon the panel offers the way home. It ends in orbit, 101 km up at Kerbin or 203 km at the real Earth, where Fly home takes over.
 5. Any flight key, or "Stop", gives you the ship. "Carry on" takes the trip up again, also after loading a saved game.
@@ -21,7 +21,7 @@ The picture is drawn outside the game with the panel's own words. KSP's window s
 On the real Earth the cheapest start can be days away: 4.6 days on average in our simulator, 13 at most. In a low orbit KSP limits how fast time can go, so that wait takes a while.
 
 ## How it works
-- `Sky.cs`: where a coasting ship goes. Like KSP it lets one world pull at a time. `Route.cs`: finds the burn (Lambert's problem on the way out) and aims it exactly. `Guide.cs`: steers. `Trip.cs` and `Pilot.cs` connect them to KSP, and `Words.cs` holds the panel's text.
+- `Sky.cs`: where a coasting ship goes. Like KSP it lets one world pull at a time. `Route.cs`: finds the burn (Lambert's problem on the way out) and aims it exactly. `Guide.cs`: steers. `Trip.cs` and `Pilot.cs` connect them to KSP, `Board.cs` and `Words.cs` are the panel, and `Desk.cs` puts it on the screen.
 - It aims like real Moon missions do: at a point beside the Moon, in the plane across the path (the "B-plane"), with up to three checks on each leg and a small burn when the lowest point has moved too far.
 - During a burn it works out the speed still to be gained, points there and burns until nothing is left. Every two seconds it works out the path again from where it is, so a weak engine corrects itself.
 - Readings that can't be true are refused. A burn that takes over 15 % and 40 m/s more than planned is stopped.
