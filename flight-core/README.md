@@ -60,7 +60,7 @@ GMAT is written in C++ and could also be loaded straight into KSP, as the flight
 | Several at once | as many as there are cores | one: the whole of GMAT shares one engine |
 | Work for us | small text files | our own C++ layer, rebuilt for every GMAT version |
 
-So the one thing gained inside is a tenth of a second, which doesn't matter for a burn minutes away. Not measured yet: GMAT on Windows, where the first start of a day will take longer. GMAT takes about 660 MB of disk and everyone installs it for themselves.
+So the one thing gained inside is a tenth of a second, which doesn't matter for a burn minutes away. On the owner's Windows PC a plan takes 0.4 s (40 burns, twice, 2027-01-01): the answers agree as well as on Linux, and the asking program never waited more than about half a thousandth of a second. That was our test program, not KSP. GMAT takes about 660 MB of disk and everyone installs it for themselves.
 
 ## How a plan travels
 
