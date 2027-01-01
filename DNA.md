@@ -124,7 +124,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - "Fly home" brings Starship back from orbit by real burns, into the arms of the first free tower: Starbase, then the second pad. If neither is free, it lands on the ground nearby. **[ours]**
 - Starship lands on its three sea-level engines when they push more than 1.5 times its weight. A heavier ship starts on six and drops to three once three can finish. Near the ground a vacuum engine burns as much as a sea-level one for a third of the push, which used up nearly all the fuel at the first tower catch. Since build hud-18, tested in the simulator, not yet flown in KSP. **[ours]**
 - Super Heavy's catch in wind: at most 12 degrees of lean near the end of the burn, a wait beside the arms until the drift has stopped, and a correction for steady wind. Since build hud-19, tested in the simulator, not yet flown in KSP. **[ours]**
-- Fly home on the real Earth: three Starships came down 800 to 1,170 km short on 2026-12-31 and crashed (build hud-21), however much fuel they had. Our drag figures came from Kerbin's slower returns, and KSP brakes 1.4 to 1.6 times harder above Mach 10 and up to 3 times harder in very thin air. Build hud-22 plans with KSP's own curves. Flown once: a crewed V4 lit its engines over Starbase 9 m off its aim. It was lost at the tower, see section 5. **[ours]**
+- Fly home on the real Earth: three Starships came down 800 to 1,170 km short on 2026-12-31 and crashed (build hud-21), however much fuel they had. Our drag figures came from Kerbin's slower returns, and KSP brakes 1.4 to 1.6 times harder above Mach 10 and up to 3 times harder in very thin air. Build hud-22 plans with KSP's own curves. Flown once (crewed V4): its expected drag was 7 % too low between 70 and 50 km, where hud-21's was 42 % too low, and the ship lit its engines over Starbase 9 m off its aim. It was lost at the tower, see section 5. **[ours]**
 - Both ships use the measured distance to the ground, not the height above the tower. **[owner]** A ship that can't get back to its place lands softly on the ground below it. Since build hud-22, not yet flown in KSP. **[ours]**
 - Fly home doesn't turn or burn while another ship is close. It backs away first, and holds the braking burn if that would pass within 50 m. Since build hud-22, not yet flown in KSP. **[ours]**
 - Before the fall, Fly home pumps fuel down to the main tank, so that the flaps can hold the nose. A nearly empty Tanker tipped over at 22 km on the real Earth, with its flaps at the end of their travel. Fitted to two falls, since build hud-22, not yet flown in KSP. **[ours]**
@@ -200,6 +200,15 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
 - In our simulator, with build hud-19, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 20 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
 
+### Mission bot: `starship-missions`
+
+- A bot runs the flight computer from the launch plan: launch, dock, refuel, fly home, then the next ship. **[owner]**
+- Every ship is really flown by KSP, one after another. None is calculated. **[owner]**
+- It looks like a time lapse, refueling included. **[owner]** Burns and flying through air run at 2x by default (up to 4x), refueling at up to 100x, and lift-off, docking and landing at normal speed. **[ours]**
+- Starbase and Johnson take turns. **[ours]** The owner asked for both at the same time, but KSP deletes a ship in the air that is too far from the one being flown. A ship in orbit is safe, so the next one climbs while the first waits there.
+- Touching a flight key pauses it. It also pauses when a ship is lost, a pad is blocked or a step fails three times. It recovers only its own tankers and used boosters. **[ours]**
+- It can't launch the Moon lander or the depot, which have no climb autopilot.
+
 ### Moon trip planner: `mission-planner`
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
@@ -238,7 +247,8 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 ### Accuracy and precision: `starship-measure`
 
-- Accuracy is how close a flight comes to its target or to a real flight. Precision is how alike repeats are, and needs at least three of them.
+- Rules 12 and 13 in numbers: the definitions and formulas are in `starship-measure/MEASURES.md`, all comparisons so far in `library/measures.csv`. Precision needs at least three similar flights. **[ours]**
+- `library/conditions.csv` is the one table of flights, with the same columns for real, KSP and simulated ones. What wasn't noted is marked unknown. The next recorder saves the conditions by itself; it has not run in KSP yet.
 - A recorder plugin saves every flight and landing, and only watches. **[ours]**
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb partly flown by hand, and 5.4 and 11.2 % off in two climbs on autopilot (refuelable Starship and tanker), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
@@ -280,7 +290,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
-| Failure practice, Moon trip plan | Checked outside the game only |
+| Failure practice, Moon trip plan, mission bot | Checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
 

@@ -213,4 +213,18 @@ public static class Say {
         return !double.IsNaN(lat) && !double.IsNaN(lon) && Math.Abs(lat) <= 90;
     }
 }
+/// The text of the notes, apart from the game so that Check.cs can try it.
+public static class NoteText {
+    public static string Line(double t, double ut, string what, string value) {
+        string clean = value.Replace('"', '\'').Replace('\r', ' ').Replace('\n', ' ');
+        return Landing.N(t, "F2") + "," + Landing.N(ut, "F2") + "," + what + "," + (clean.Contains(",") ? "\"" + clean + "\"" : clean);
+    }
+    public static string Broke(string line) {
+        const string saved = "broken in this save: ";
+        if (line.StartsWith(saved, StringComparison.Ordinal))
+            return line.Substring(saved.Length);
+        int on = line.IndexOf(" on ", StringComparison.Ordinal);
+        return line.StartsWith("broke ", StringComparison.Ordinal) && on > 6 ? line.Substring(6, on - 6) : null;
+    }
+}
 }

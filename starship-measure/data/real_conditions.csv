@@ -1,0 +1,7 @@
+id,liftoff_utc,version,booster_no,ship_no,cargo_t,cargo,site,pad,orbit_aim,booster_end,end,note
+real-11,2025-10-13 23:23:00,V2,15 (second flight),38,16,8 Starlink simulators,Starbase,Pad 1,just under orbit,landed on the water,landed on the water,booster lost one engine on the boostback burn
+real-12,2026-05-22 22:30:00,V3,19,39,37.5,20 Starlink simulators and 2 modified Starlink V3,Starbase,Pad 2,just under orbit,lost,landed on the water,"one booster engine and one ship engine out on the climb; 20 of 33 booster engines relit for boostback, one for the landing"
+real-13,2026-07-24 22:51:00,V3,20,40,34,20 Starlink V3,Starbase,Pad 2,just under orbit,lost,landed on the water,booster lit 10 of 13 engines for the landing and lost five more
+real-14,2026-09-28 12:48,V3,21,41,44,26 Starlink V3,Starbase,Pad 2,low orbit,landed on the water,landed on the water,one ship engine shut down early on the climb; orbit at about 275 km
+real-15,2026-11-13 22:47:36,V3,22,42,44,26 Starlink V3,Starbase,Pad 2,low orbit,landed on the water,caught,booster gave up its catch because boostback was cut short
+real-16,2026-12-21 21:14:56,V3,23,43,40.6,24 Starlink V3,Starbase,Pad 2,low orbit,caught,caught,booster lost a center engine on the landing burn

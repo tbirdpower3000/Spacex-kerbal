@@ -17,7 +17,8 @@ BASELINE = pathlib.Path(__file__).with_name("baseline.json")
 MAX_LINE = 160  # characters
 MAX_FUNCTION = 60  # lines, Power of Ten rule 4
 MAX_COMPLEXITY = 15  # NASA SWE-220
-SOURCES = ("starship-mod/src/autopilot", "starship-refuel/src", "starship-sim", "starship-measure", "starship-moon/src", "starship-trip/src", "flight-standard")
+SOURCES = ("starship-mod/src/autopilot", "starship-refuel/src", "starship-sim", "starship-measure", "starship-moon/src",
+           "starship-missions/src", "starship-trip/src", "flight-standard")
 CS_BRANCH = re.compile(r"\b(?:if|for|foreach|while|case|catch)\b|&&|\|\||\?\?|\?(?![.\[>?])")
 CS_HEAD = re.compile(r"([A-Za-z_]\w*)\s*(?:<[^<>;{}()]*>)?\s*\([^;{}]*\)\s*(?:where[^{;]*|:\s*(?:base|this)\s*\([^{;]*\)\s*)?$")
 CS_NOT_FUNCTION = {"if", "for", "foreach", "while", "switch", "catch", "using", "lock", "fixed", "return", "new"}

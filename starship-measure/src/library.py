@@ -4,6 +4,8 @@ python library.py add-sim <name> <planet> <cargo t> [note]    keeps a run that s
 python library.py score                              works out every score again and prints the table
 python library.py test                               tries it all in a temporary folder
 flights.csv: one line per flight. tracks/: seconds, speed and height of each. scores.csv: error against real Flight 16, with its uncertainty.
+conditions.csv: everything each flight was flown with (conditions.py). recordings/ and notes/: what the recorder saved, whole.
+measures.csv: accuracy, precision and propagated error of every comparison (measures.py).
 landings.csv: where every landing, catch, crash and big loose piece came down.
 python library.py aim                                how the misses add up, for the autopilot (out/aim.json)
 Only numbers and our own craft names go in: the repository is public. Adding the same flight twice changes nothing."""
@@ -17,6 +19,7 @@ import pathlib
 import re
 import shutil
 import sys
+import conditions
 import numpy as np
 
 H = pathlib.Path(__file__).resolve().parent.parent
@@ -101,11 +104,12 @@ def place(r):
 
 
 def aim():
-    """misses grouped by craft, planet and autopilot build. Crashes stay in: they show where the aim went wrong."""
+    """misses grouped by craft, planet and autopilot build. Crashes stay in: they show where the aim went wrong.
+    A ship that was lost after a false landing in the air is left out: nobody saw where it would have come down."""
     G = {}
     m = lambda x: round(sum(x) / len(x), 2)
     for r in table(L / "landings.csv"):
-        if r["role"] != "piece" and r["target"]:
+        if r["role"] != "piece" and r["target"] and not conditions.still_up(r):
             G.setdefault((r["craft"], r["world"], r["autopilot"]), []).append(r)
     O = [
         dict(
@@ -128,9 +132,8 @@ def aim():
 
 def builds():
     """our plugins' fingerprints -> the name of the build, where that build was kept"""
-    return {
-        hashlib.sha256(p.read_bytes()).hexdigest()[:12]: p.parts[-5] for p in sorted((S / "starship-mod/release").glob("*/GameData/StarshipV3/Plugins/*.dll"))
-    }
+    kept = sorted(S.glob("*/release/*/GameData/*/Plugins/*.dll"), key=lambda p: ("starship-mod" in p.parts, p))
+    return {hashlib.sha256(p.read_bytes()).hexdigest()[:12]: p.parts[-5] for p in kept}
 
 
 def flew(B, when, known):
@@ -144,10 +147,14 @@ def add(folder, note=""):
     folder = pathlib.Path(folder)
     B = table(folder / "builds.csv")
     known = builds()
-    return add_flights(folder, B, known, note), add_landings(folder, B, known)
+    conditions.L = L
+    names = {}
+    n = add_flights(folder, B, known, note, names), add_landings(folder, B, known)
+    conditions.fill(names, known)
+    return n
 
 
-def add_flights(folder, B, known, note):
+def add_flights(folder, B, known, note, names):
     n = 0
     for p in sorted((folder / "flights").glob("*.csv")):
         R = [r for r in csv.DictReader(open(p)) if None not in r.values()]
@@ -158,9 +165,12 @@ def add_flights(folder, B, known, note):
         q = flew(B, when, known)
         role = R[0]["role"]
         up = float(R[0]["t_s"]) < 15 and role in ("stack", "ship")
+        key = "ksp-" + hashlib.sha256(p.name.encode()).hexdigest()[:8]
+        names[key] = name
+        conditions.keep(p, key)
         n += put(
             dict(
-                id="ksp-" + hashlib.sha256(p.name.encode()).hexdigest()[:8],
+                id=key,
                 when=when,
                 kind="KSP",
                 world=R[0]["world"],
@@ -357,7 +367,8 @@ def test():
         "2027-01-02 10:07:00,StarshipV3.raptorVac,piece,Earth,fell,,,,,\n"
     )
     (P / "flights/2027-01-02_10-00-00_Somebody_s ship.csv").write_text(
-        "t_s,world,role,pilot,speed_ms,altitude_m\n" + "".join(f"{t},Earth,stack,autopilot,{v},{h}\n" for t, v, h in track(H / "data/ksp-earth-1.csv").T)
+        "t_s,ut,world,role,pilot,speed_ms,altitude_m,lat,lon,mass_t,fuel_t,throttle,g,air_kpa,hottest_pct\n"
+        + "".join(f"{t},{t},Earth,stack,autopilot,{v},{h},26,-97,5600,5200,1,1,1,1\n" for t, v, h in track(H / "data/ksp-earth-1.csv").T)
     )
     assert add(P) == (1, 3) and add(P) == (0, 0), "adding"
     r = table(L / "flights.csv")[-1]

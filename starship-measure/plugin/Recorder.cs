@@ -27,6 +27,7 @@ public class Recorder : MonoBehaviour {
     List<Group> groups = new List<Group>();
     string root;
     StreamWriter file;
+    readonly Conditions conditions = new Conditions();
     Guid fileFor;
     double lastRow;
     float lastReal;
@@ -44,6 +45,7 @@ public class Recorder : MonoBehaviour {
         root = KSPUtil.ApplicationRootPath + "GameData/StarshipMeasure/";
         try {
             Directory.CreateDirectory(root + "PluginData/flights");
+            Directory.CreateDirectory(root + "PluginData/notes");
             if (File.Exists(root + "PluginData/landings.csv"))
                 foreach (var l in File.ReadAllLines(root + "PluginData/landings.csv")) {
                     var x = Landing.Read(l);
@@ -73,16 +75,10 @@ public class Recorder : MonoBehaviour {
     /// Which build of our plugins flew: a line in builds.csv whenever one changes, so a flight's score can be tied to it.
     void Builds() {
         try {
-            var L = new List<string>();
-            using (var h =
-                       System.Security.Cryptography.SHA256.Create()) foreach (string n in new[] { "StarshipV3/Plugins/StarshipV3.dll",
-                                                                                                  "StarshipV3/Plugins/StarshipAutopilot.dll",
-                                                                                                  "StarshipMeasure/Plugins/StarshipMeasure.dll" }) {
-                string f = KSPUtil.ApplicationRootPath + "GameData/" + n;
-                L.Add(File.Exists(f) ? BitConverter.ToString(h.ComputeHash(File.ReadAllBytes(f))).Replace("-", "").Substring(0, 12).ToLowerInvariant()
-                                     : "");
-            }
-            string p = root + "PluginData/builds.csv", now = string.Join(",", L.ToArray());
+            string data = KSPUtil.ApplicationRootPath + "GameData/";
+            conditions.Look(data, Mark);
+            var L = new[] { "StarshipV3/Plugins/StarshipV3.dll", "StarshipV3/Plugins/StarshipAutopilot.dll", "StarshipMeasure/Plugins/StarshipMeasure.dll" };
+            string p = root + "PluginData/builds.csv", now = string.Join(",", L.Select(n => Mark(data + n)).ToArray());
             var old = File.Exists(p) ? File.ReadAllLines(p) : new string[0];
             if (old.Length == 0)
                 File.WriteAllText(p, "when,ship,autopilot,recorder\n");
@@ -91,6 +87,13 @@ public class Recorder : MonoBehaviour {
         } catch (Exception e) {
             Log("can't note the builds: " + e.Message);
         }
+    }
+    /// The fingerprint of a file: the first 12 characters of its SHA-256.
+    static string Mark(string f) {
+        if (!File.Exists(f))
+            return "";
+        using (var h = System.Security.Cryptography.SHA256.Create())
+            return BitConverter.ToString(h.ComputeHash(File.ReadAllBytes(f))).Replace("-", "").Substring(0, 12).ToLowerInvariant();
     }
     void Hide() { hidden = true; }
     void Unhide() { hidden = false; }
@@ -101,6 +104,7 @@ public class Recorder : MonoBehaviour {
             if (e.wait != null)
                 Keep(e);
         eyes.Clear();
+        conditions.Leave();
     }
     void Arrived(GameScenes s) {
         leaving = false;
@@ -127,9 +131,13 @@ public class Recorder : MonoBehaviour {
     }
     // ---- what the autopilot says
     void Heard(string s, string stack, LogType type) {
-        if (s == null || !s.StartsWith("[StarshipAutopilot] ", StringComparison.Ordinal))
+        if (s == null || !s.StartsWith("[Starship", StringComparison.Ordinal))
             return;
         try {
+            if (s.StartsWith("[StarshipFailures] ", StringComparison.Ordinal))
+                conditions.Heard(s.Substring(19), HighLogic.LoadedSceneIsFlight && FlightGlobals.ready ? FlightGlobals.ActiveVessel : null);
+            if (!s.StartsWith("[StarshipAutopilot] ", StringComparison.Ordinal))
+                return;
             string l = s.Substring(20);
             if (!HeardPlace(l))
                 HeardState(l);
@@ -195,16 +203,16 @@ public class Recorder : MonoBehaviour {
     static bool Ours(Vessel v) { return v.totalMass > 1 && v.parts.Any(p => Own(p)); }
     /// A V4 part does the same job as the V3 part of that name.
     static string Plain(Part p) { return p.partInfo == null ? "" : p.partInfo.name.Replace("StarshipV4.", "StarshipV3."); }
-    static bool Own(Part p) {
+    internal static bool Own(Part p) {
         string n = Plain(p);
         return n.StartsWith("StarshipV3.") || n.StartsWith("StarshipRefuel.") || n.StartsWith("StarshipMoon.") || n.StartsWith("F104.");
     }
-    static double Fuel(Vessel v) {
+    static double Fuel(Vessel v) { return v.parts.Sum(p => Fuel(p)); }
+    internal static double Fuel(Part p) {
         double f = 0;
-        foreach (var p in v.parts)
-            foreach (var r in p.Resources)
-                if (r.resourceName == "LiquidFuel" || r.resourceName == "Oxidizer")
-                    f += r.amount * r.info.density;
+        foreach (var r in p.Resources)
+            if (r.resourceName == "LiquidFuel" || r.resourceName == "Oxidizer")
+                f += r.amount * r.info.density;
         return f;
     }
     static double Lean(Vessel v) { return v.rootPart == null ? 0 : Vector3d.Angle(Nose(v), v.upAxis); }
@@ -418,6 +426,7 @@ public class Recorder : MonoBehaviour {
         double now = Planetarium.GetUniversalTime();
         if (file != null && (fileFor != v.id || now < lastRow))
             Close();
+        Note(v);
         if (!Due(v, now))
             return;
         try {
@@ -432,6 +441,15 @@ public class Recorder : MonoBehaviour {
             lastRow = now;
         }
     }
+    /// A fault in the notes must not stop the recording.
+    void Note(Vessel v) {
+        try {
+            conditions.Watch(v);
+        } catch (Exception x) {
+            Log("notes stopped: " + x.Message);
+            conditions.Close();
+        }
+    }
     bool Due(Vessel v, double now) {
         if (v.situation == Vessel.Situations.PRELAUNCH || v.LandedOrSplashed && v.srfSpeed < .5)
             return false;
@@ -442,6 +460,12 @@ public class Recorder : MonoBehaviour {
         string n = new string(v.vesselName.Select(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' ? c : '_').ToArray());
         string when = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
         file = new StreamWriter(root + "PluginData/flights/" + when + "_" + n + ".csv") { AutoFlush = true };
+        try {
+            conditions.Open(root + "PluginData/notes/" + when + "_" + n + ".csv", v);
+        } catch (Exception x) {
+            Log("can't note the conditions: " + x.Message);
+            conditions.Close();
+        }
         fileFor = v.id;
         file.WriteLine("t_s,ut,world,role,pilot,altitude_m,speed_ms,climb_ms,lat,lon,lean_deg,air_kpa,mach,g,mass_t,fuel_t,throttle,hottest_pct,"
                        + "drag_kn,drag_expected_kn,drag_error_pct,path_deg,heading_deg");
@@ -487,6 +511,7 @@ public class Recorder : MonoBehaviour {
         return d != null && d.Length == 3 ? d : null;
     }
     void Close() {
+        conditions.Close();
         if (file == null)
             return;
         try {

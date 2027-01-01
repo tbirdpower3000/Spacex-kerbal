@@ -1,0 +1,68 @@
+column,kind,unit,what
+id,text,,"the flight, same as in flights.csv"
+when,text,local time,when it was flown on the owner's computer
+liftoff_utc,text,UTC,real flights: date and time of liftoff
+kind,text,,"real, KSP or simulator"
+world,text,,Earth or Kerbin
+part,text,,"what was recorded: climb, booster flight, ship flight, jet flight, whole flight"
+craft,text,,"Starship, Super Heavy, F-104 or other"
+version,text,,"V2, V3 or V4"
+variant,text,,"standard, refuelable, tanker, crewed, moon lander, depot, station test"
+booster_no,text,,real flights: booster number
+ship_no,text,,real flights: ship number
+cargo_t,number,t,cargo at liftoff. KSP: weight at liftoff minus fuel minus the design's empty weight
+cargo,text,,what the cargo was
+crew,number,people,people aboard
+start_mass_t,number,t,weight of everything when the recording starts
+start_fuel_t,number,t,main engine fuel aboard when the recording starts
+booster_fuel_t,number,t,"of that, in the booster"
+ship_fuel_t,number,t,"of that, in the ship"
+site,text,,where it lifted off
+pad,text,,which pad
+start_s,number,s,seconds since liftoff when the recording starts
+start_lat,number,degrees,"latitude when the recording starts, north is plus"
+start_lon,number,degrees,"longitude when the recording starts, east is plus"
+start_height_m,number,m,height above sea level when the recording starts
+game_time_s,number,s,KSP's own clock when the recording starts; gives the time of day
+started_from,text,,"launch, same flight, tracking station, or the kind of save it was loaded from"
+orbit_aim,text,,the planned path
+orbit_aim_km,number,km,height of the orbit the autopilot aims for
+other_ship,text,,yes when another ship was set as the target
+pilot,text,,"autopilot, hand or mixed, while engines burn; for a flight from the pad, until it is in space. Autopilot from 95 % up, hand up to 5 %"
+autopilot_share_pct,number,%,share of that time that the autopilot flew
+throttle_limit_pct,number,%,the most push allowed on the climb
+engine_limit_pct,number,%,"lowest thrust limit set on an engine in the editor or in flight, 100 is none"
+throttle_max_pct,number,%,the most push used
+warp_max,number,times,fastest time warp used
+failures,text,,"failures switched on with failure practice, or none. Real flights: see note"
+wind_ms,number,m/s,wind. KSP has none
+cheats,text,,"KSP's cheats that were on, or none"
+reentry_heat,number,times,"KSP's heating setting, 1 is normal"
+drag_setting,number,times,"KSP's drag setting, 8 is normal"
+game_mode,text,,"sandbox, science or career"
+ksp_version,text,,version of KSP
+other_mods,text,,mods that are not ours
+autopilot,text,,"build of the autopilot, or its fingerprint if it isn't one we kept"
+ship_build,text,,build of the ship's plugin
+docking,text,,build of the docking and refueling plugin
+gauge,text,,build of the fuel gauge
+failure_build,text,,build of failure practice
+recorder,text,,fingerprint of the flight recorder
+seconds,number,s,length of the recording
+separation_s,number,s,seconds from liftoff to separation
+height_max_km,number,km,greatest height
+speed_max_ms,number,m/s,greatest speed over the ground
+g_max,number,g,greatest load
+air_max_kpa,number,kPa,greatest air pressure from speed
+hottest_pct,number,%,"hottest part, as a share of what it can take"
+end,text,,"how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, still flying"
+booster_end,text,,how it ended for the booster of a climb
+end_fuel_t,number,t,main engine fuel aboard when the recording stops
+orbit_high_km,number,km,highest point of the orbit it reached
+orbit_low_km,number,km,lowest point of the orbit it reached
+miss_m,number,m,distance from the landing target
+down_ms,number,m/s,speed downwards at touchdown
+parts_lost,number,,parts lost in the landing
+recording,text,,"full recording: recordings/<id>.csv, or n/a"
+source,text,,where this row comes from
+note,text,,anything else
