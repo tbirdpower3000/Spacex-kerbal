@@ -170,6 +170,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
 - In our simulator with wrong push, late engines, weak controls, wrong ground height, false height readings and, in one flight of three, hidden engine losses, 2,995 of the last 3,000 random flights landed (1,000 each on the Mun, Minmus and the real Moon). The other 5 touched down just under 3 m/s after losing engines in the last seconds. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
+### Moon trip autopilot: `starship-trip`
+
+- Flies any Starship from a low orbit to a low orbit of the Moon and back to one round home: the burn to leave, corrections on the way, and the braking. **[owner]** It starts where the docking and refueling end, and ends where the automatic landing starts.
+- Real burns only, and any flight key gives the ship back. **[owner]** Waits are skipped with fast time warp, which can be switched off.
+- It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]**
+- It weighs waiting against fuel: 25 minutes may cost 1 m/s, as for docking. **[ours]**
+- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4, not flown.
+
 ### Crewed Starship for Moon trips: `starship-crew`
 
 - The crewed Starship with the refueling socket and a crew docking port. **[owner]** The port slides 1 m out when a ship with a matching port is within 150 m and pulls in again, out of the way of refueling. **[owner]** It sits on the cabin's bare steel, 34.6 m up and 54 degrees round from the refueling side, so a tanker and the lander can be docked at the same time, 1.5 m apart at the nearest place. The port's place and shape are our choice. **[ours]** SpaceX is to put a docking assembly on a Version 3's nose cone for Artemis III.
@@ -277,6 +285,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch windows | Used once on Kerbin, in that same flight, and once on the real Earth |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic parking beside another ship | Simulated only |
+| Autopilot for the trip to the Moon and back | Simulated only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |

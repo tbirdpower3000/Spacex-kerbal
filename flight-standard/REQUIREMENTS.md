@@ -55,8 +55,14 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-52 | Once Fly home has chosen a pass over the tower, planning again does not skip it. | found in simulation, 2026-12-31 | test | met in simulation, not yet flown |
 | FS-53 | A Starship that comes in on the tower's own side stays above the tower's top until it is past it. | found in simulation, 2026-12-31 | flights | met in simulation, not yet flown |
 | FS-54 | An error inside the guidance itself is treated like a bad reading: the last good order is held for up to 0.5 s, then the engines are cut until it works again. It is logged and shown. Starship also flies on if the onboard checks fail. | NASA j, k, after NASA's Health and Safety app | test, reading | met in the tests, not yet flown |
+| FS-60 | On its own, a Starship flies from a low orbit to a low orbit of the moon and back to one round the planet, by burning fuel only. With the push 7 % weak to 5 % strong or half the engines out, late and crooked thrust, and slow turning, both orbits end within 10 % of the height asked for. | owner | flights | met in simulation, not yet flown |
+| FS-61 | It offers a trip only when the fuel covers it with 3 % and 20 m/s to spare, and says what is left for the way back. | ours | flights, reading | met in simulation, not yet flown |
+| FS-62 | On the trip, a reading that cannot be true holds the last order and stops time warp, and after 0.5 s the engines are cut. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
+| FS-63 | A trip that was interrupted, by the pilot or by loading a saved game, can be taken up again from where the ship is. | ours | flights | met in simulation while coasting, not yet flown |
+| FS-64 | A burn that takes clearly more than planned is stopped. | NASA h | reading | written, not seen to be needed |
 
 The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
+The numbers from FS-60 on are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`).
 
 ## The guard
 
