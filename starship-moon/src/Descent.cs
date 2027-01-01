@@ -271,6 +271,10 @@ namespace StarshipMoon
         const double Hover = 20; // m under the soles where it waits: for the legs, or to get over the spot
         const double TooLate = 5; // m under the soles: lower than that it stays on the engines it has
         const double Near = 35; // m from the spot: close enough for that
+        const double Above = 60; // m over the height of that switch where a ship sent to a new spot waits until it is over it
+        const double Glide = .25; // m it stays higher for each m still to go
+        const double Level = 3; // m/s down: slower than that it counts as staying level
+        const double Settle = 10; // s it is given to begin and end that slide
         const double Early = 60; // s before a burn to be pointing the right way
         const double LeanHigh = .5, LeanLow = .14, LeanLast = .03; // rad the ship may lean: high up, from the last braking on, and in the last 8 m
         const double Late = 1; // s the engines and the turning may lag
@@ -280,7 +284,8 @@ namespace StarshipMoon
         public Stage stage = Stage.Wait;
         public string why = ""; // it failed
         public double high, off, down, along; // for the display: soles above the spot, m to it, m/s down and along
-        public readonly Meter meter; // what the engines really push
+        public Meter meter { get; private set; } // what the engines really push
+        public bool moved; // the player has moved the spot on the way down
         readonly Moon w;
         readonly double burnAt; // time of the middle of the lowering burn
         readonly double low; // m from the centre: the lowest point to aim for
@@ -295,6 +300,14 @@ namespace StarshipMoon
             this.burnAt = burnAt;
             meter = new Meter(w);
             this.low = low;
+        }
+
+        /// The same guide at the same moment, for flying the rest ahead. Its engines do what they should.
+        public Guide Copy()
+        {
+            Guide g = (Guide)MemberwiseClone();
+            g.meter = new Meter(w);
+            return g;
         }
 
         public bool Low
@@ -481,11 +494,16 @@ namespace StarshipMoon
         }
 
         // ---- coming down upright
+        /// 1/s. A ship that turns slowly must also be steered slowly, or it swings from side to side.
+        static double Gain(double quick)
+        {
+            return Steer.Limit(1.1 * Math.Sqrt(quick), .06, .25);
+        }
+
         /// Push along the ground, m/s2: slide to over the spot, then stand still.
         V3 Sideways(double most, bool stay, double quick)
         {
-            // a ship that turns slowly must also be steered slowly, or it swings from side to side
-            double gain = Steer.Limit(1.1 * Math.Sqrt(quick), .06, .25);
+            double gain = Gain(quick);
             double fast = Math.Min(Math.Min(20, off * gain * .35), Math.Sqrt(2 * .3 * most * off));
             V3 want = stay ? new V3(0, 0, 0) : toward.Unit * fast;
             return ((want - flat) * gain).Cap(most);
@@ -498,8 +516,12 @@ namespace StarshipMoon
             double rise = Steer.Limit(g + brake + (down - fall) * .8, 0, e.thrust / s.mass * .95);
             // high up the push may be raised a little just to slide over the spot; low down it may not
             double least = engines == 1 ? .3 * g : Math.Max(rise, .3 * g);
-            double most = engines == 1 ? Math.Max(g * lean, .6) : g * lean;
+            // on the long way to a new spot it may not climb, so it doesn't lean on more push than holds it up
+            bool level = moved && off > Near && (fall < Level || down < fall - 1);
+            double most = engines == 1 && !level ? Math.Max(g * lean, .6) : g * lean;
             V3 side = Sideways(most, stay, s.quick);
+            if (level && down < fall - 1)
+                side = side.Cap(Math.Max(rise, least) * Math.Tan(lean));
             double lift = Math.Max(Math.Max(rise, least), engines == 1 ? side.Mag / Math.Tan(lean) : 0);
             side = side.Cap(lift * Math.Tan(lean));
             Order o = Push(s, side + up * lift, engines);
@@ -551,7 +573,7 @@ namespace StarshipMoon
             double g = Weight(s), h = Height(s);
             double hand = Math.Min(12, Math.Sqrt(2 * Soft(s, g) * SwitchAt * .8));
             double brake = Steer.Limit(.6 * (Pull(w, s) - g), .3, 5);
-            double fall = Falling(h, down, hand, brake);
+            double fall = Math.Min(Falling(h, down, hand, brake), Crossing(s, h));
             if (h < SwitchAt + 15 && down < hand * 1.1)
                 stage = Stage.Final;
             // free fall until the curve is met, then brake along it. Be upright before that
@@ -560,6 +582,15 @@ namespace StarshipMoon
             bool soon = then > Falling(h - (down + then) / 2 * turn, then, hand, brake);
             bool room = h > SwitchAt + 10;
             return Upright(s, fall, down > fall * .97 && room ? brake : 0, soon ? LeanLow : LeanHigh, false, 1);
+        }
+
+        /// After a move: no faster down than leaves the time to get over the new spot while still high.
+        double Crossing(Ship s, double h)
+        {
+            if (!moved || off < Near)
+                return 1e9;
+            double gain = Gain(s.quick), fast = Math.Min(20, Math.Max(along, off * gain * .2));
+            return Math.Max(0, h - SwitchAt - Above - Math.Min(600, off * Glide)) / (off / fast + Settle);
         }
 
         /// The speed to be coming down at, at this height, to reach the switch to the landing engines slowly enough.

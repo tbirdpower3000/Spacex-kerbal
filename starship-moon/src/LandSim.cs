@@ -31,7 +31,7 @@ namespace StarshipMoon
         {
             public bool down;
             public string why = "";
-            public double hit, slide, lean, miss, fuel, planned, slope, minutes;
+            public double hit, slide, lean, miss, fuel, left, planned, slope, minutes;
         }
 
         // sizes and weights: starship-moon/src/figures.py and starship-mod/src/stats.py; planets: mission.py
@@ -214,7 +214,67 @@ namespace StarshipMoon
             return ok ? 0 : 1;
         }
 
-        static Result Land(World w, Ship start, Plan p, Wrong e)
+        /// The player moving the spot at some moments of the flight.
+        class Moves
+        {
+            public Random r;
+            public double next, last; // s on the ship's clock: the next one, and the end of them
+            public readonly int[] answers = new int[6];
+            public int landed, lost;
+            public double hit, miss, over = -99, under = 99; // the worst landings, and t burnt beyond what was said
+            public double most; // m moved at once
+            public double left = -1; // t of fuel that was to be left at the ground after the latest move
+
+            public void Add(Moves m, Result o, bool whole)
+            {
+                for (int i = 0; i < answers.Length; i++)
+                    answers[i] += m.answers[i];
+                most = Math.Max(most, m.most);
+                landed += o.down ? 1 : 0;
+                lost += o.down ? 0 : 1;
+                if (!o.down)
+                    return;
+                hit = Math.Max(hit, o.hit);
+                miss = Math.Max(miss, o.miss);
+                if (!whole || m.left < 0)
+                    return;
+                double off = m.left - o.left;
+                over = Math.Max(over, off);
+                under = Math.Min(under, off);
+            }
+        }
+
+        /// The world with its ground as it lies now.
+        static Moon Now(World w, double time)
+        {
+            V3 turned = w.moon.spin * -time;
+            Moon now = new Moon { mu = w.moon.mu, radius = w.moon.radius, spin = w.moon.spin, top = w.moon.top };
+            now.ground = d => w.moon.ground(d.Turned(turned));
+            return now;
+        }
+
+        /// Somewhere else, up to half as far away as the ship is high. One ask in four is much bolder.
+        static void Ask(World w, Ship s, Guide g, Plan p, Wrong e, Moves m)
+        {
+            if (m == null || s.time < m.next || s.time > m.last || g.stage == Stage.Wait && m.r.Next(3) > 0)
+                return;
+            m.next = s.time + Between(m.r, 2, 60);
+            V3 from = p.site.Turned(w.moon.spin * s.time), side = V3.Cross(from, new V3(.3, .5, .8)).Unit.Turned(from * Between(m.r, 0, 6.28));
+            double far = Math.Max(40, g.high * (m.r.Next(4) == 0 ? 4 : .5)) * m.r.NextDouble();
+            Redirect q = new Redirect(Now(w, s.time), s, g, from, p.siteHeight + e.ground, from + side * (far / w.moon.radius));
+            while (q.answer == Answer.Working)
+                q.Work();
+            m.answers[(int)q.answer]++;
+            if (q.answer != Answer.Yes)
+                return;
+            m.most = Math.Max(m.most, far);
+            m.left = s.fuel - q.now.fuel;
+            p.site = q.site.Turned(w.moon.spin * -s.time);
+            p.siteHeight = q.height;
+            g.moved = true;
+        }
+
+        static Result Land(World w, Ship start, Plan p, Wrong e, Moves m = null)
         {
             Guide g = new Guide(w.moon, p.burnAt, p.low);
             Craft c = new Craft { s = start };
@@ -230,6 +290,7 @@ namespace StarshipMoon
                 c.s.quick = 2000 / (c.s.mass * 52 * 52 / 12);
                 if (over <= 0)
                     return Touched(w, c, g, o, start, legs);
+                Ask(w, c.s, g, p, e, m);
                 Order order = g.Step(Seen(c.s, e, i, upright), Dt);
                 upright += g.Low ? Dt : 0;
                 if (g.stage == Stage.Failed || c.s.fuel <= 0)
@@ -259,7 +320,17 @@ namespace StarshipMoon
             public double fuel, said, least = 1e9, low, high, began, along;
         }
 
-        static Back Up(World w, Ship start, Plan p, Wrong e, double after)
+        static void Note(Back o, Ascent a, double over, double burnt)
+        {
+            o.least = Math.Min(o.least, over);
+            o.fuel = burnt;
+            o.low = a.low;
+            o.high = a.high;
+            o.why = a.why;
+            o.up = a.way == Way.Orbit;
+        }
+
+        static Back Up(World w, Ship start, Plan p, Wrong e, double after, Moves m)
         {
             Guide g = new Guide(w.moon, p.burnAt, p.low);
             Ascent a = null;
@@ -276,31 +347,26 @@ namespace StarshipMoon
                 c.s.quick = 2000 / (c.s.mass * 52 * 52 / 12);
                 if (a == null && c.s.time - start.time > after)
                 {
-                    Moon now = new Moon { mu = w.moon.mu, radius = w.moon.radius, spin = w.moon.spin, top = w.moon.top };
-                    V3 turned = w.moon.spin * -c.s.time;
-                    now.ground = d => w.moon.ground(d.Turned(turned));
+                    Moon now = Now(w, c.s.time);
                     a = new Ascent(now, plane, g.meter, g.weak);
                     o.from = g.stage;
                     o.began = over;
                     o.along = g.along;
                     o.said = Ascent.Need(now, c.s);
                     had = c.s.fuel;
+                    m = null;
                 }
                 if (over <= 0 || c.s.fuel <= 0)
                 {
                     o.why = over > 0 ? "out of fuel" : a == null ? "down already" : "hit the ground, " + a.way;
                     return o;
                 }
+                Ask(w, c.s, g, p, e, m);
                 Order order = a == null ? g.Step(c.s, Dt) : a.Step(Seen(c.s, e, i, -1));
                 legs += order.legs ? Dt : 0;
                 if (a != null)
                 {
-                    o.least = Math.Min(o.least, over);
-                    o.fuel = had - c.s.fuel;
-                    o.low = a.low;
-                    o.high = a.high;
-                    o.why = a.why;
-                    o.up = a.way == Way.Orbit;
+                    Note(o, a, over, had - c.s.fuel);
                     if (a.way >= Way.Orbit)
                         return o;
                 }
@@ -316,7 +382,68 @@ namespace StarshipMoon
             return o;
         }
 
-        static int Aborts(World w, int flights, int seed)
+        static Redirect Answered(Moon w, Ship s, Plan p, V3 to)
+        {
+            Redirect q = new Redirect(w, s, new Guide(w, p.burnAt, p.low), p.site, p.siteHeight, to);
+            while (q.answer == Answer.Working)
+                q.Work();
+            return q;
+        }
+
+        /// The same spot again costs next to nothing. A place far beside the orbit, a steep hill and too little fuel are refused.
+        /// A line of sight finds the spot.
+        static int Refusals(World w)
+        {
+            Ship s = Begin(w, new Random(11));
+            Plan p = Choose(w, s, new V3(0, 0, 0)).best;
+            Redirect same = Answered(w.moon, s, p, p.site), far = Answered(w.moon, s, p, V3.Cross(s.r, s.v));
+            Ship dry = s;
+            dry.fuel = same.now.fuel * 1.05;
+            Moon hill = Now(w, 0);
+            V3 level = V3.Cross(p.site, new V3(.3, .5, .8)).Unit;
+            hill.ground = d => w.moon.ground(d) + .3 * V3.Dot(d - p.site, level) * w.moon.radius;
+            V3 eye = (p.site + level * .01).Unit * (w.moon.radius + 9000), seen, spot = p.site * (w.moon.radius + p.siteHeight);
+            bool found = Sight.Hit(w.moon, eye, (spot - eye).Unit, out seen) && seen.Angle(p.site) * w.moon.radius < 5;
+            bool ok = found && same.answer == Answer.Yes && Math.Abs(same.Extra) < 1 && far.answer != Answer.Yes
+                && Answered(w.moon, dry, p, p.site).answer == Answer.Dry && Answered(hill, s, p, p.site).answer == Answer.Steep;
+            Console.WriteLine(w.name + " moves refused: " + (ok ? "right" : "WRONG " + found + " " + same.answer + " " + same.Extra + " " + far.answer));
+            return ok ? 0 : 1;
+        }
+
+        static Moves Wander(Ship s, Plan p, int seed)
+        {
+            Random r = new Random(seed);
+            return new Moves { r = r, next = s.time + p.takes - 500 * r.NextDouble(), last = s.time + p.takes * 2 };
+        }
+
+        /// Landings in which the spot is moved again and again. Every move the guide agrees to must end in a landing.
+        static int Moved(World w, int flights, int seed)
+        {
+            Random r = new Random(seed);
+            Moves sum = new Moves();
+            for (int i = 0; i < flights; i++)
+            {
+                Ship s = Begin(w, r);
+                Wrong e = Errors(r);
+                Planner p = Choose(w, s, new V3(0, 0, 0));
+                if (p.best == null)
+                    continue;
+                Weaken(r, e, s.time + p.best.takes);
+                Moves m = Wander(s, p.best, seed + i);
+                Result o = Land(w, s, p.best, e, m);
+                sum.Add(m, o, e.raptors + e.ring == 2);
+                if (!o.down)
+                    Console.WriteLine("  " + i + " " + Say(o) + ", engines at " + e.raptors.ToString("F2") + " and " + e.ring.ToString("F2"));
+            }
+            int[] n = sum.answers;
+            string a = "{0} moved: {1} landed, {2} lost. Moves: {3} taken, up to {4:F0} m; {5} out of reach, {6} too steep, {7} too late, {8} too dear.";
+            string b = " Worst: {0:F1} m/s down, {1:F0} m off. Fuel with whole engines {2:F1} to {3:F1} t more than said at the last move";
+            Console.WriteLine(string.Format(a, w.name, sum.landed, sum.lost, n[(int)Answer.Yes], sum.most, n[(int)Answer.Far],
+                n[(int)Answer.Steep], n[(int)Answer.Late], n[(int)Answer.Dry]) + string.Format(b, sum.hit, sum.miss, sum.under, sum.over));
+            return sum.lost;
+        }
+
+        static int Aborts(World w, int flights, int seed, bool moving)
         {
             Random r = new Random(seed);
             int lost = 0, dry = 0, done = 0;
@@ -331,7 +458,7 @@ namespace StarshipMoon
                     continue;
                 Weaken(r, e, s.time + p.best.takes);
                 double first = Math.Max(p.best.burnAt - s.time - 20, p.best.takes - last);
-                Back b = Up(w, s, p.best, e, first + (p.best.takes - first) * share);
+                Back b = Up(w, s, p.best, e, first + (p.best.takes - first) * share, moving ? Wander(s, p.best, seed + i) : null);
                 if (b.why == "down already" || b.began < 1)
                     continue;
                 if (b.why == "out of fuel")
@@ -348,10 +475,108 @@ namespace StarshipMoon
                 more = Math.Max(more, (b.fuel / b.said - 1) * 100);
                 least = b.began > 300 ? Math.Min(least, b.least) : least;
             }
-            string sum = "{0} aborts: {1} back in orbit, {2} ran dry, {3} lost. "
+            string sum = "{0} aborts" + (moving ? " after moving the spot" : "") + ": {1} back in orbit, {2} ran dry, {3} lost. "
                 + "Those begun above 300 m never came closer than {4:F0} m to the ground, {5:F0} % more fuel than said";
             Console.WriteLine(string.Format(sum, w.name, done, dry, lost, least, more));
             return lost;
+        }
+
+        // ---- liftoff from the ground
+        class Rise
+        {
+            public int up, lost;
+            public double tilt, over = -99, under = 99; // rad from the plane wanted; % more fuel than said; m/s sideways at 100 m
+        }
+
+        static Craft Standing(World w, Random r)
+        {
+            double fuel = w.tank * (w.name == "Minmus" ? .1 : .25) * (1 + r.NextDouble());
+            double lat = Math.Asin(Between(r, -.9, .9)), lon = Between(r, 0, 6.28);
+            V3 n = new V3(Math.Cos(lat) * Math.Cos(lon), Math.Cos(lat) * Math.Sin(lon), Math.Sin(lat));
+            Ship s = new Ship { mass = w.dry + fuel, fuel = fuel, feet = 26, standing = true, legsDown = true };
+            s.r = n * (w.moon.radius + w.moon.ground(n) + s.feet);
+            s.v = V3.Cross(w.moon.spin, s.r);
+            s.nose = (n + V3.Cross(n, new V3(.3, .5, .8)).Unit * Between(r, -.1, .1)).Unit;
+            s.raptors = new Engines(w.raptors, w.exhaust);
+            s.small = new Engines(1800, 325 * G0);
+            s.quick = 2000 / (s.mass * 52 * 52 / 12);
+            return new Craft { s = s };
+        }
+
+        /// The ground holds the ship up until the engines do.
+        static void Held(World w, Craft c, double over)
+        {
+            V3 up = c.s.r.Unit, ground = V3.Cross(w.moon.spin, c.s.r);
+            c.s.standing = over <= .01 && V3.Dot(c.s.v, up) <= .01;
+            if (!c.s.standing)
+                return;
+            c.s.v = ground;
+            c.s.r = c.s.r - up * over;
+            c.turning = new V3(0, 0, 0);
+        }
+
+        static int Liftoffs(World w, int flights, int seed)
+        {
+            Random r = new Random(seed);
+            Rise sum = new Rise();
+            for (int i = 0; i < flights; i++)
+            {
+                Craft c = Standing(w, r);
+                Wrong e = Errors(r);
+                Weaken(r, e, 300);
+                V3 up = c.s.r.Unit, side = V3.Cross(up, new V3(.3, .5, .8)).Unit.Turned(up * Between(r, 0, 6.28));
+                // a third go into the plane of another ship's orbit, up to 11 degrees off overhead
+                V3 aim = i % 3 == 0 ? (side + up * Between(r, -.2, .2)).Unit : Liftoff.Against(w.moon, up);
+                Liftoff before = new Liftoff(w.moon, c.s, aim);
+                while (!before.done)
+                    before.Work();
+                if (!Risen(w, c, e, aim, before.fuel, sum))
+                    sum.lost++;
+            }
+            string a = "{0} liftoffs: {1} in orbit, {2} lost. Worst: {3:F1} deg from the nearest plane,"
+                + " fuel with whole engines {4:F0} to {5:F0} % more than said";
+            Console.WriteLine(string.Format(a, w.name, sum.up, sum.lost, sum.tilt * 57.3, sum.under, sum.over));
+            return sum.lost;
+        }
+
+        static bool Risen(World w, Craft c, Wrong e, V3 aim, double said, Rise sum)
+        {
+            Ascent a = new Ascent(Now(w, 0), aim, new Meter(w.moon));
+            double had = c.s.fuel, least = Math.Asin(Math.Min(1, Math.Abs(V3.Dot(aim, c.s.r.Unit))));
+            bool off = false;
+            for (int i = 0; i < 1000000; i++)
+            {
+                double over = c.s.r.Mag - c.s.feet - w.moon.radius - w.moon.ground(c.s.r.Unit.Turned(w.moon.spin * -c.s.time));
+                off |= over > 20;
+                if (!off)
+                    Held(w, c, over);
+                c.s.above = over;
+                c.s.quick = 2000 / (c.s.mass * 52 * 52 / 12);
+                Order order = a.Step(Seen(c.s, e, i, -1));
+                if (off && over <= 0 || c.s.fuel <= 0 || a.way == Way.Failed || i > 200000)
+                {
+                    string rest = ", fuel " + c.s.fuel.ToString("F0") + ", said " + said.ToString("F0");
+                    Console.WriteLine("  LOST " + a.way + " " + over.ToString("F0") + " m up, " + a.why + rest);
+                    return false;
+                }
+                if (a.way == Way.Orbit)
+                    break;
+                if (order.wait > 90)
+                {
+                    Orbit.Later(w.moon.mu, ref c.s.r, ref c.s.v, 30);
+                    c.s.time += 30;
+                    continue;
+                }
+                Fly(w, c, order, e);
+            }
+            sum.up++;
+            sum.tilt = Math.Max(sum.tilt, V3.Cross(c.s.r, c.s.v).Angle(aim) - least);
+            double more = ((had - c.s.fuel) / said - 1) * 100;
+            if (e.raptors + e.ring < 2)
+                return true;
+            sum.over = Math.Max(sum.over, more);
+            sum.under = Math.Min(sum.under, more);
+            return true;
         }
 
         static Result Touched(World w, Craft c, Guide g, Result o, Ship start, double legs)
@@ -362,6 +587,7 @@ namespace StarshipMoon
             o.lean = c.s.nose.Angle(up) * 57.3;
             o.miss = g.off;
             o.fuel = start.fuel - c.s.fuel;
+            o.left = c.s.fuel;
             o.minutes = c.s.time / 60;
             o.down = o.hit < 2.5 && o.slide < 1 && o.lean < 4 && o.miss < 40 && legs > 6;
             o.why = o.down ? "" : "bad touchdown in " + g.stage;
@@ -449,7 +675,9 @@ namespace StarshipMoon
 
         static int All(World w, int flights, int seed)
         {
-            return Sums(w) + Asked(w) + High(w, Math.Max(3, flights / 10), seed + 2) + Aborts(w, flights, seed + 1) + Series(w, flights, seed);
+            return Sums(w) + Liftoffs(w, flights, seed + 5) + Asked(w) + Refusals(w) + High(w, Math.Max(3, flights / 10), seed + 2)
+                + Aborts(w, flights, seed + 1, false)
+                + Aborts(w, Math.Max(10, flights / 3), seed + 3, true) + Moved(w, Math.Max(10, flights / 3), seed + 4) + Series(w, flights, seed);
         }
 
         static int Main(string[] a)

@@ -75,7 +75,7 @@ namespace StarshipMoon
             parts = v.parts.Count;
             foreach (Part p in v.parts)
             {
-                if (p.partInfo.name.StartsWith("StarshipV3.raptor"))
+                if (U.Raptor(p))
                     main.AddRange(p.FindModulesImplementing<ModuleEnginesFX>());
                 legs.AddRange(p.FindModulesImplementing<ModuleMoonLeg>());
                 foreach (PartModule m in p.Modules)
@@ -199,7 +199,7 @@ namespace StarshipMoon
     }
 
     [KSPAddon(KSPAddon.Startup.Flight, false)]
-    public class Pilot : MonoBehaviour
+    public partial class Pilot : MonoBehaviour
     {
         const string Lock = "StarshipMoonLanding";
         const float KeyPush = .15f; // of full stick: more than this is the player taking over
@@ -272,14 +272,19 @@ namespace StarshipMoon
         /// The lander by itself, in orbit round a world with ground and no air.
         internal static bool Fits(Vessel v)
         {
-            if (v == null || !v.loaded || v.situation != Vessel.Situations.ORBITING || v.mainBody.atmosphere || !v.mainBody.hasSolidSurface)
+            return v != null && v.loaded && v.situation == Vessel.Situations.ORBITING && Lander(v);
+        }
+
+        static bool Lander(Vessel v)
+        {
+            if (v.mainBody.atmosphere || !v.mainBody.hasSolidSurface)
                 return false;
             bool lander = false;
             foreach (Part p in v.parts)
             {
-                if (p.partInfo.name == "StarshipV3.shipEngine" || p.partInfo.name == "StarshipV3.boostCluster")
+                if (U.Is(p, "StarshipV3.shipEngine", "StarshipV4.shipEngine") || U.Booster(p))
                     return false;
-                lander |= p.partInfo.name == "StarshipMoon.landerRing";
+                lander |= U.Is(p, "StarshipMoon.landerRing", "StarshipV4.landerRing");
             }
             return lander;
         }
@@ -305,14 +310,20 @@ namespace StarshipMoon
             Log(string.Format("looking for a spot on {0}, mass {1:F0} t, orbit {2:F0} by {3:F0} m", b.name, v.totalMass, v.orbit.PeA, v.orbit.ApA));
         }
 
-        /// The world with its hills, as it lies now.
-        Moon Mapped(CelestialBody b)
+        void Axes(CelestialBody b)
         {
             north = V(b.GetSurfaceNVector(90, 0));
             zero = V(b.GetSurfaceNVector(0, 0));
             east = V(b.GetSurfaceNVector(0, 90));
+        }
+
+        /// The world with its hills, as it lies now.
+        Moon Mapped(CelestialBody b)
+        {
+            Axes(b);
+            V3 n = north, z = zero, e = east;
             Moon m = World(b);
-            m.ground = d => b.TerrainAltitude(Latitude(d), Longitude(d), true);
+            m.ground = d => b.TerrainAltitude(Latitude(d, n), Longitude(d, z, e), true);
             return m;
         }
 
@@ -324,10 +335,20 @@ namespace StarshipMoon
 
         double Latitude(V3 d)
         {
-            return Math.Asin(Steer.Limit(V3.Dot(d, north), -1, 1)) * 180 / Math.PI;
+            return Latitude(d, north);
         }
 
         double Longitude(V3 d)
+        {
+            return Longitude(d, zero, east);
+        }
+
+        static double Latitude(V3 d, V3 north)
+        {
+            return Math.Asin(Steer.Limit(V3.Dot(d, north), -1, 1)) * 180 / Math.PI;
+        }
+
+        static double Longitude(V3 d, V3 zero, V3 east)
         {
             return Math.Atan2(V3.Dot(d, east), V3.Dot(d, zero)) * 180 / Math.PI;
         }
@@ -346,6 +367,8 @@ namespace StarshipMoon
         {
             if (on && climb == null && GameSettings.AbortActionGroup.GetKeyDown())
                 Back();
+            Choose();
+            Weighing();
             if (planner == null)
                 return;
             if (rig.v != FlightGlobals.ActiveVessel || !Fits(rig.v))
@@ -399,8 +422,16 @@ namespace StarshipMoon
             }
             guide = new Guide(World(rig.v.mainBody), plan.burnAt, plan.low);
             climb = null;
-            check = new BurnCheck();
             plane = V3.Cross(V(rig.v.CoMD - rig.v.mainBody.position), V(rig.v.obt_velocity));
+            Take();
+            Log("start");
+        }
+
+        /// From here on this flies the ship.
+        void Take()
+        {
+            Forget();
+            check = new BurnCheck();
             on = true;
             since = Time.time;
             was = Stage.Wait;
@@ -413,7 +444,6 @@ namespace StarshipMoon
             rig.v.ActionGroups.SetGroup(KSPActionGroup.RCS, false);
             rig.v.OnPreAutopilotUpdate += Touch;
             rig.v.OnFlyByWire += Fly;
-            Log("start");
         }
 
         void Check(Ship s)
@@ -479,6 +509,7 @@ namespace StarshipMoon
         {
             on = false;
             plan = null;
+            Forget();
             Hold(false);
             FlightInputHandler.state.mainThrottle = 0;
             if (rig.v == null)
@@ -690,11 +721,17 @@ namespace StarshipMoon
             return s + (climb.high > 0 ? "The path now tops out at " + Far(climb.high) + ". " : "");
         }
 
+        /// Is enough left to climb back to orbit after burning this much, t?
+        bool Returns(double fuel)
+        {
+            double g = Math.Sqrt(rig.v.mainBody.gravParameter / rig.v.mainBody.Radius), landed = rig.v.totalMass - fuel;
+            return rig.Fuel() - fuel > landed * (1 - Math.Exp(-1.12 * g / rig.raptors.exhaust)) * 1.1;
+        }
+
         string Offered()
         {
-            double g = Math.Sqrt(rig.v.mainBody.gravParameter / rig.v.mainBody.Radius), have = rig.Fuel();
-            double landed = rig.v.totalMass - plan.fuel, climb = landed * (1 - Math.Exp(-1.12 * g / rig.raptors.exhaust));
-            string back = have - plan.fuel > climb * 1.1 ? "Enough is left to climb back to a low orbit." : "Not enough is left to climb back to orbit.";
+            double have = rig.Fuel();
+            string back = Returns(plan.fuel) ? "Enough is left to climb back to a low orbit." : "Not enough is left to climb back to orbit.";
             string text = "Slope {0:F0} degrees, down in {1}. It takes about {2:F0} t of your {3:F0} t of fuel. {4}";
             return string.Format(text, plan.slope * 57.3, Long(began + plan.takes - Planetarium.GetUniversalTime()), plan.fuel, have, back);
         }
@@ -714,23 +751,35 @@ namespace StarshipMoon
 
         public void OnGUI()
         {
-            if (hidden || !on && planner == null && !Fits(FlightGlobals.ActiveVessel))
+            bool stands = !on && Stands(FlightGlobals.ActiveVessel);
+            if (hidden || !on && planner == null && !stands && !Fits(FlightGlobals.ActiveVessel))
                 return;
             GUI.skin = HighLogic.Skin;
+            Marks();
             if (box.x < 0)
                 box = new Rect(Screen.width - 420, Screen.height * .3f, 330, 0);
-            box = GUILayout.Window(0x4C414E44, box, Draw, "Automatic landing");
+            box = GUILayout.Window(0x4C414E44, box, Draw, stands || climb != null && on ? "Back to orbit" : "Automatic landing");
             box.x = Mathf.Clamp(box.x, 0, Screen.width - box.width);
             box.y = Mathf.Clamp(box.y, 0, Screen.height - 60);
         }
 
         void Draw(int id)
         {
+            if (!on && Stands(FlightGlobals.ActiveVessel))
+            {
+                if (note.Length > 0)
+                    GUILayout.Label("<b>" + note + "</b>");
+                GUILayout.Label(Standing());
+                Buttons();
+                GUI.DragWindow();
+                return;
+            }
             string title = Title();
             if (title.Length > 0)
                 GUILayout.Label("<b>" + title + "</b>");
             string detail = Detail();
             GUILayout.Label(detail.Length > 0 ? detail : Help);
+            Spot();
             Keys();
             GUI.DragWindow();
         }
