@@ -22,6 +22,8 @@ State on 2027-01-01. Everything here is calculated. None of it was flown in KSP.
 
 The two faults in bold are both in `orbit()` and `at()` of `mission-planner/plan.js`. They touch the real Earth only: Kerbin has no bulge. The speed there is the radius times a turning rate that already has the bulge's extra turning in it. With the right speed the burn for the Moon agrees with GMAT within 7 m/s. The rest, 9 to 24 m/s at the Moon and the 18 to 23 on the way home, probably comes from `capture()`: it counts the speed near the Moon from the edge of the Moon's reach, as KSP does, and the real one has no edge. That also is right for the Mun and only off for the real Moon. None of this is changed here.
 
+**Fixed since**, in pull request 35. GMAT run again on that version: the parked ship is within 0.32 degrees after 7 days, and the 12 trips cost between 25 m/s less and 1 m/s more than planned.
+
 ### What KSP leaves out
 
 KSP pulls every ship towards one point, also in the real-Earth copy. Our sums do the same, which is right for the game. This is what the real Earth would add:
@@ -83,9 +85,10 @@ These programs are only run. No NASA code is copied into this repository: `jeod/
 - `ours.cs`, `dock_copy.py`: our orbits and dockings with every step written down. `jeod/`: the two ships in JEOD. `jeod_check.py`: flies them and compares.
 - `results.json`: all the figures above.
 - `replay/`: the [3D replay](replay/index.html) of one simulated docking, made from our own ship models: `models.py` (after `sh build.sh`) and `path.py` make the files the page loads, and it has to be opened from a web server.
+- `autopilots/`: our Moon landing and climb next to Apollo's and the Space Shuttle's guidance.
 
 ## Limits
 
 - Ship weights, inertia and air drag (drag figure 2.2 times 64 m2 nose first, 450 m2 broadside) are our estimates. The Sun's activity, which sets the thin air, is an average year's.
 - In the whole trips GMAT looks through burn times within minutes of the planner's and trips within 3 % of its length, and takes the cheapest. There may be a slightly cheaper one.
-- Landing, climb and re-entry were not checked this way: JEOD and GMAT know nothing of Starship's engines and shape. They are compared with real flights in `starship-sim` and `starship-measure`.
+- Landing and climb are compared with NASA's published guidance in [`autopilots`](autopilots/README.md), not with JEOD or GMAT, which know nothing of Starship's engines and shape. They and re-entry are compared with real flights in `starship-sim` and `starship-measure`.
