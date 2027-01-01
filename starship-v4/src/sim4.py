@@ -18,7 +18,7 @@ def source():
     sub("new Booster { dry = 275, f1Sl = 2451.7, f1Vac = 2576.8, ispSl = 333, ispVac = 350 }", booster(E, BE), 3); sub(": new Booster()", ": " + booster(K, BK), 3)
     sub("(earth ? 100 : 180)", f"(earth ? {SE:.1f} : {SK:.1f})", 3); sub("(ea ? 100 : 180)", f"(ea ? {SE:.1f} : {SK:.1f})", 1)
     sub("fuel = earth ? 1600 : 450, prop = earth ? 3650 : 1500", "fuel = earth ? %s : %s, prop = earth ? %s : %s" % (T["earth"]["ship_prop"] - 12, T["kerbin"]["ship_prop"] - 12, T["earth"]["boost_prop"], T["kerbin"]["boost_prop"]), 1)
-    sub("low6 = earth ? 2451.7 * 3 + 852 * 3 : 5169", f"sets = 3, size = {LONG:.3f}, low6 = earth ? {3 * E['sl'] + 6 * lo(E):.0f} : {3 * K['sl'] + 6 * lo(K):.0f}", 2); sub("low6 = all,", f"low6 = all, sets = 3, size = {LONG:.3f},", 2)
+    sub("low6 = earth ? 2451.7 * 3 + 852 * 3 : 5169", f"sets = 3, hang = 59.9, size = {LONG:.3f}, low6 = earth ? {3 * E['sl'] + 6 * lo(E):.0f} : {3 * K['sl'] + 6 * lo(K):.0f}", 2); sub("low6 = all,", f"low6 = all, sets = 3, size = {LONG:.3f},", 2)
     sub("(earth ? 852 * 3 : 1269)", f"(earth ? {6 * lo(E):.0f} : {6 * lo(K):.0f})", 1); sub("(ea ? 852 * 3 : 1269)", f"(ea ? {6 * lo(E):.0f} : {6 * lo(K):.0f})", 1)
     sub("2451.7 * 3 : 3900", f"{3 * E['sl']:.0f} : {3 * K['sl']:.0f}", 4)
     sub("one = earth ? 2576.8 + (2451.7 - 2576.8) * pp : 1430 - 130 * pp, vac = earth ? 2697 * (1 - .684 * pp) : 1500 * (1 - .718 * pp)",

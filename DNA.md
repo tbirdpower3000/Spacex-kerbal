@@ -91,7 +91,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-24).
+- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-26).
 
 ### Testing ground against SpaceX's flights: `flight-forecast`
 
@@ -129,6 +129,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Fly home doesn't turn or burn while another ship is close. It backs away first, and holds the braking burn if that would pass within 50 m. Since build hud-22, not yet flown in KSP. **[ours]**
 - Before the fall, Fly home pumps fuel down to the main tank, so that the flaps can hold the nose. A nearly empty Tanker tipped over at 22 km on the real Earth, with its flaps at the end of their travel. Fitted to two falls, since build hud-22, not yet flown in KSP. **[ours]**
 - Fly home comes in stages: it aims 250 m beside the tower first, and at the tower only once the ship falls flat below 480 m/s. **[owner]** The figures are ours. In simulation it waits 12 hours in orbit on the real Earth on average instead of 23, because it no longer skips a pass it had chosen. Since build hud-24, not yet flown in KSP. **[ours]**
+- At a tower, Starship waits with its whole tail clear of the arms, whatever its length. If they don't take it in time it leaves them and lands on the ground in front of the tower. Landing burns run at normal time speed. Since build hud-26, after a V4 was lost at the tower on the real Earth on 2026-12-31, not yet flown in KSP. **[ours]**
+- On the real Earth, V3's booster turns at 90 km after its boostback burn, as on Flight 16. It is let go at the same moment as before. **[owner]** Since build hud-25, simulated only.
 - The autopilot has the onboard systems of a real spacecraft: it reads mass, speed, flight path and fuel and changes the plan with them, compares expected with actual drag, checks its readings, engines and tanks, and plans on several processor cores. The tower's heading is a rotation tensor, the ship's mass an inertia tensor, and place and path are also kept in spherical coordinates. **[owner]** Compared with real vehicles in [SPACECRAFT.md](flight-standard/SPACECRAFT.md). Since build hud-24, not yet flown in KSP. **[ours]**
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
@@ -154,6 +156,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
 - Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin counts the settling push and burns their fuel for it, but leaves the orbit exactly as it is. **[owner]** The push left out would be up to 2.3 m/s for 200 t. Since refuel-18, not yet flown in KSP.
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
+- When docking ends, the main engines are put back as they were before it, at zero throttle. Up to refuel-19 they stayed off, so the throttle did nothing afterwards (Tanker on Kerbin, 2027-01-01). Since refuel-20, checked outside the game, not flown in KSP. **[ours]**
 - Automatic parking, for ships that work beside another one without docking: it stops 150 m ahead or behind on the other ship's own orbit and turns its doors to it. **[ours]** 300 of 300 worked in simulation. Not flown in KSP.
 - After undocking at our ports, the ship you fly backs away by itself on its thrusters, until neither ship can reach the other by turning, and then takes an orbit that keeps them apart. Any flight key takes over. Why: in a real-Earth flight on 2026-12-31 the two ships were about a metre apart after undocking and touched when one began to turn for home. Since refuel-17, 300 of 300 got clear in simulation. Not flown in KSP. **[ours]**
 - On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 19 degrees on the real Earth (simulated only).
@@ -210,7 +213,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
-- In our simulator, with build hud-19, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 20 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
+- In our simulator, with build hud-26, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
 
 ### Mission bot: `starship-missions`
 
@@ -240,7 +243,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### How often the catch works: `starship-catch`
 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
-- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Not flown in the game yet.
+- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Build hud-26 catches 985 (95 % range 97.5 to 99.2 %) and lands with about 12 t more fuel, because its landing burn is shorter. Not flown in the game yet.
 
 ### Checked with NASA's programs: `nasa-check`
 
@@ -297,7 +300,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Flight recorder | Saved a day of flights on Kerbin, with the place of Starship's catch. It recorded the real-Earth crashes, with the place |
 | Real-Earth launch | Flown five times. The first ended slightly low. The next four, a refuelable Starship, a tanker at the launch window and two crewed V4s, reached orbit from Starbase on autopilot |
 | Real-Earth docking and refueling | Flown once: the tanker met the other Starship, docked on its own and gave it 112 t |
-| Real-Earth flight home of Starship | Flown three times with build hud-21, all lost: a refuelable V3 972 km short of the tower, a tanker about 1,170 km and a crewed V4 794 km short. The air slowed them almost twice as hard as the autopilot expected. It also counted height from the tower, so two of them lit no landing engine over high ground. Corrected in hud-22 and flown once, a crewed V4 on 2026-12-31: it reached the tower, then hovered beside the arms for two minutes, swinging and touching something, most likely the arms. It waits too low for V4's length. The autopilot took a touch for a landing and cut the engines about 150 m up with 36 t of fuel left, and the ship was lost. **Don't use Fly home yet, with any autopilot build in this repository.** Later builds up to hud-25 have the same fault |
+| Real-Earth flight home of Starship | Flown three times with build hud-21, all lost: a refuelable V3 972 km short of the tower, a tanker about 1,170 km and a crewed V4 794 km short. The air slowed them almost twice as hard as the autopilot expected. It also counted height from the tower, so two of them lit no landing engine over high ground. Corrected in hud-22 and flown once, a crewed V4 on 2026-12-31: it reached the tower, then hovered beside the arms for two minutes, swinging and touching something, most likely the arms. It waits too low for V4's length. The autopilot took a touch for a landing and cut the engines about 150 m up with 36 t of fuel left, and the ship was lost. **Builds before hud-26 have this fault: don't use Fly home with them.** Hud-26 corrects it in the simulator, not flown yet |
 | Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end. On the real Earth 112 t were moved. After undocking the two ships touched when one turned for home, and nothing broke. They back away since refuel-17, not flown yet |
 | Depot, Moon lander | Load in the game, not used in flight |
 | Crewed Starship that refuels, its crew port, docking it with the lander | Checked outside the game only |
@@ -319,7 +322,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
 2. Starship V4: built beside V3, flown twice in the game. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. On the real Earth four flights home were lost, the last one at the tower. The fix is being made. **[ours]**
+3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. On the real Earth four flights home were lost, the last one at the tower. Corrected in hud-26, not flown yet. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**

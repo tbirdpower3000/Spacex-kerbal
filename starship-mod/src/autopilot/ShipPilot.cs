@@ -206,6 +206,10 @@ namespace StarshipAutopilot
             double arm = Arm(t), thr = v.ctrlState.mainThrottle;
             LearnArea(t, thr);
             inertia = Vehicle.Inertia(v);
+            // KSP measures both heights from the root part, here the nose, 20 to 30 m above the middle of its mass
+            Vector3d up = ((Vector3d)v.CoMD - body.position).normalized;
+            double about = Vehicle.About(v, inertia, t.forward),
+                   height = v.radarAltitude - Vector3d.Dot((Vector3d)v.vesselTransform.position - v.CoMD, up) - arm - 3;
             return new Flight { r = U.V(v.CoMD - body.position),
                                 v = U.V(v.srf_velocity),
                                 nose = U.V((Vector3d)t.up),
@@ -219,15 +223,18 @@ namespace StarshipAutopilot
                                 low3 = e.low3,
                                 low6 = e.low6,
                                 ve3 = e.isp3 * Guide.G0,
-                                height = v.radarAltitude - arm - 3,
-                                spinUp = (.8 * e.three * grip * arm + 2000) / Vehicle.About(v, inertia, t.forward),
+                                height = height,
+                                pivot = Math.Min(40, about / (v.totalMass * Math.Max(5, arm))),
+                                hang = (hold != null ? hold.pinHeight : 34.7f) + Foot,
+                                spinUp = (.8 * e.three * grip * arm + 2000) / about,
                                 throttle = Lit == 0 && booster == null ? 0 : thr,
                                 cda = cda,
                                 size = size,
                                 sets = 1 + vac.Count / 3.0,
                                 booster = booster != null,
                                 time = Planetarium.GetUniversalTime(),
-                                ground = v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH };
+                                ground = v.situation == Vessel.Situations.PRELAUNCH || v.Splashed || v.Landed && (booster != null ||
+                                         ShipGuide.Down(true, height, v.srfSpeed, thr)) };
         }
         public void Read()
         {
@@ -388,6 +395,8 @@ namespace StarshipAutopilot
             U.Log(h.why + " " + Told(h));
             goal = new Place { lat = la, lon = lo, alt = al, rail = al, lat2 = la, lon2 = lo, here = true };
             h.arms = false;
+            if (hold != null)
+                hold.leaving = true;
             U.Log("Starship's way home ends at " + Where + ": " + la.ToString("F5") + ", " + lo.ToString("F5") + ", " +
                   al.ToString("F1") + " m");
         }
@@ -420,7 +429,7 @@ namespace StarshipAutopilot
                    (h.bank * 57.3).ToString("F0") + " deg, drag x" + h.kD.ToString("F2") + " lift x" + h.kL.ToString("F2") +
                    ", off the wanted heading " +
                    (Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(now.nose, order.nose)))) * 57.3).ToString("F0") + " deg, fuel " +
-                   Fuel().ToString("F0") + " t" + Checked;
+                   Fuel().ToString("F0") + " t, " + now.height.ToString("F0") + " m left to come down" + Checked;
         }
         /// For the log: what the onboard systems saw so far.
         string Checked

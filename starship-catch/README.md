@@ -10,6 +10,16 @@ State on 2026-12-31, autopilot build hud-13:
 | the same 1,000 with `suggested-changes.patch` | 983 | 97.3 to 99.0 % |
 | 1,000 on Kerbin as KSP simulates it: no wind, exact weights | 997 | 99.1 to 99.9 % |
 
+The same 1,000 real-Earth flights with newer builds, flown on 2027-01-01 (simulated, not flown in KSP):
+
+| Autopilot build | Caught | 95 % range | Fuel left, middle of the caught ones |
+|---|---|---|---|
+| hud-24 | 983 | 97.3 to 99.0 % | 62 t |
+| hud-25, lower path home | 984 | 97.4 to 99.1 % | 63 t |
+| hud-26, shorter landing burn too | 985 | 97.5 to 99.2 % | 75 t |
+
+hud-26 misses none that the other two caught. 300 of 300 were caught on Kerbin. The rest of this page is about hud-13.
+
 - 95 of the 110 misses ran out of fuel close to the tower: waiting beside it to line up (75), hovering just above the shut arms (18), or earlier (2). 9 touched an arm or the tower, 2 came down below the arms, 4 never let go of Starship.
 - Alone, only wind (3.8 % missed) and engine errors (2.9 %) cause misses. All together: 7.9 % of the same 240 flights.
 - One line of the changes, `if (lined || off.Mag < 15)` in `LineUp`, costs 10 to 13 t of fuel in still air in the autopilot's own tests. With `if (lined || off.Mag < 15 && drift.Mag < .5)` the same 1,000 Earth flights give 981 caught, still breaking none, and with `drift.Mag < 1` 983. Fuel left is then about 3 t higher than with the first version. Use one of these instead.

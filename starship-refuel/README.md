@@ -35,6 +35,7 @@ What is simplified in fast warp: KSP switches thrusters off there. The plugin st
 - Fuel only goes through refueling ports: a ship docked at a crew port keeps its own. The settling push leaves out thrusters that would turn the ships, so it stays centred with three ships docked.
 - The tanker's upper rods stay in beside a crew cabin, which has windows where their sockets would be.
 - Everything is done with the main engines and the steering thrusters, which burn fuel, and the reaction wheels, which turn the ship. No orbit or position is ever set. The ports' own magnets are turned nearly off meanwhile.
+- Docking burns on one set of main engines and switches them off for the last stretch. When it ends, however it ends, every engine is put back as it was before (`Engines.cs`, since refuel-20), at zero throttle. Before that they all stayed off, and the throttle did nothing until each was switched on by hand (seen on the Tanker, 2027-01-01). Checked outside the game only (`EnginesSim.cs`).
 - Any flight key (turning, sliding, throttle) hands the ship back at once with SAS on. "Stop docking" does the same.
 - Time warp is held while it burns, corrects or docks, because fast warp carries the ship along its orbit without thrust. If it still ends up far off it plans again, and it stops by itself if it uses clearly more fuel than planned.
 - A freshly launched ship's port used to catch nothing until the game was saved and loaded once, because our craft files don't list the ports' settings. The plugin now fills those in when the ship loads.
