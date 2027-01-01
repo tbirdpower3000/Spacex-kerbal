@@ -51,7 +51,7 @@ Each figure in `econ.js` is marked P (published), E (our estimate) or O (our own
 
 ## What it leaves out
 
-Fuel that boils away, heat lost by an open pool of molten iron (about 270 kW per square meter, our sum), named asteroids and their dates, breakdowns, crews, the price of the station's own equipment, and metal mined on the Moon.
+Fuel that boils away, heat lost by an open pool of molten iron (about 270 kW per square meter, our sum), the lime and oxygen that turn iron into clean steel (rolling it is small: about 2 kWh a tonne and a mill of 2 to 9 t, our sum, inside the yard machines already counted), named asteroids and their dates, breakdowns, crews, the price of the station's own equipment, and metal mined on the Moon.
 
 ## Check
 
