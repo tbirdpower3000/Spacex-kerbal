@@ -1,5 +1,6 @@
 // Test flights for Dips.cs, outside the game: the whole way from the Moon (or the Mun) to a low orbit, with errors the guidance isn't told about.
-//   dipsim.exe <Earth or Kerbin> <flights> <far end after the engine braking, km> <most heat, W/cm2> [trace]
+//   dipsim.exe <Earth or Kerbin> <flights> <far end after the engine braking, km> <most heat, W/cm2> [trace or track]
+// track: one flight without errors, and every step in the air for heat.py: s, m/s, kg/m3, speed of sound.
 // Errors: drag -10 to +30 % against the plan, air that is thicker or thinner from dip to dip (15 %, one standard deviation),
 // engines 1 %, and the height of the first pass 3 km. The air is the same as in Sim.cs. Ends with an error code when a ship is lost,
 // or gets more than a tenth hotter than planned.
@@ -63,6 +64,7 @@ static class DipSim
         public World w;
         public V3 r, v;
         public double mass, drag, day = 1, heat, slowing;
+        public static bool track;
 
         V3 Pull(V3 at)
         {
@@ -85,6 +87,8 @@ static class DipSim
                 slowing = d.Mag;
                 more = more + d;
                 heat = Math.Max(heat, 1.7415e-8 * Math.Sqrt(rho / 4.5) * s * s * s);
+                if (track)
+                    Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "air {0} {1:F2} {2:E5} {3:F2}", dt, s, rho, a.sound));
             }
             V3 now = Pull(r),
                 next = r + v * dt + (now + more) * (.5 * dt * dt);
@@ -187,6 +191,7 @@ static class DipSim
     {
         bool earth = a[0] == "Earth",
             trace = a.Length > 4;
+        Ship.track = trace && a[4] == "track";
         int n = trace ? 1 : int.Parse(a[1]);
         var good = new List<Result>();
         for (int i = 0; i < n; i++)

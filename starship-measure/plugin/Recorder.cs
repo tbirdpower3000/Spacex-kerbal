@@ -27,10 +27,9 @@ public class Recorder : MonoBehaviour {
     List<Group> groups = new List<Group>();
     string root;
     StreamWriter file;
-    readonly Conditions conditions = new Conditions();
     Guid fileFor;
-    double lastRow;
-    float lastReal;
+    readonly Conditions conditions = new Conditions();
+    readonly Takes takes = new Takes();
     bool leaving, hidden, open, auto, broken;
     ApplicationLauncherButton button;
     Texture2D icon;
@@ -100,6 +99,7 @@ public class Recorder : MonoBehaviour {
     void Leaving(GameScenes s) {
         leaving = true;
         Close();
+        takes.Clear();
         foreach (var e in eyes.Values)
             if (e.wait != null)
                 Keep(e);
@@ -108,6 +108,7 @@ public class Recorder : MonoBehaviour {
     }
     void Arrived(GameScenes s) {
         leaving = false;
+        broken = false; // a fault in one flight must not cost the next one
         auto = false;
         goingHome = false;
     }
@@ -215,7 +216,14 @@ public class Recorder : MonoBehaviour {
                 f += r.amount * r.info.density;
         return f;
     }
-    static double Lean(Vessel v) { return v.rootPart == null ? 0 : Vector3d.Angle(Nose(v), v.upAxis); }
+    /// Nothing for a craft that is breaking up: its parts can be gone while the game still lists it.
+    static double Lean(Vessel v) {
+        try {
+            return v.rootPart == null ? double.NaN : Vector3d.Angle(Nose(v), v.upAxis);
+        } catch (Exception) {
+            return double.NaN;
+        }
+    }
     static Vector3d Nose(Vessel v) {
         foreach (var p in v.parts)
             if (p.partInfo != null && (Plain(p).StartsWith("StarshipV3.boostTank") || Plain(p).StartsWith("StarshipV3.shipTank") ||
@@ -397,6 +405,8 @@ public class Recorder : MonoBehaviour {
         if (v == null || leaving || !eyes.TryGetValue(v.id, out e))
             return;
         eyes.Remove(v.id);
+        if (takes.Open && fileFor == v.id)
+            Close();
         if (e.role == null || e.role == "stack" && !e.air)
             return;
         if (e.wait != null) {
@@ -421,26 +431,36 @@ public class Recorder : MonoBehaviour {
             return;
         var v = FlightGlobals.ActiveVessel;
         Eye e;
-        if (v == null || !eyes.TryGetValue(v.id, out e) || e.role == null || e.role == "piece")
+        if (Dead(v) || !eyes.TryGetValue(v.id, out e) || e.role == null || e.role == "piece")
             return;
         double now = Planetarium.GetUniversalTime();
-        if (file != null && (fileFor != v.id || now < lastRow))
+        float real = Time.realtimeSinceStartup;
+        if (takes.Ends(v.id, now))
             Close();
         Note(v);
-        if (!Due(v, now))
-            return;
+        if (Moving(v) && takes.Due(v.id, now, real, v.staticPressurekPa <= 0 && v.ctrlState.mainThrottle <= 0))
+            Record(v, e.role, now, real);
+    }
+    static bool Moving(Vessel v) { return v.situation != Vessel.Situations.PRELAUNCH && (!v.LandedOrSplashed || v.srfSpeed >= .5); }
+    void Record(Vessel v, string role, double now, float real) {
         try {
-            if (file == null)
-                Open(v);
-            lastRow = now;
-            lastReal = Time.realtimeSinceStartup;
-            Write(v, e.role, now);
+            string row = Row(v, role, now); // first, so that a craft that can't be read gets no file
+            if (!takes.Open)
+                Open(v, real);
+            file.WriteLine(row);
+            takes.Wrote(now, real);
         } catch (Exception x) {
-            Log("recording stopped: " + x.Message);
+            bool over = takes.Failed(now, real);
+            if (takes.First)
+                Log("no row, trying again: " + What(x));
+            if (!over)
+                return;
+            Log("recording stopped: " + What(x));
             Close();
-            lastRow = now;
         }
     }
+    /// KSP's own faults can come without a message, so the kind and the place go with it.
+    static string What(Exception x) { return x.GetType().Name + " " + x.Message + " " + (x.StackTrace ?? "").Split('\n')[0].Trim(); }
     /// A fault in the notes must not stop the recording.
     void Note(Vessel v) {
         try {
@@ -450,27 +470,22 @@ public class Recorder : MonoBehaviour {
             conditions.Close();
         }
     }
-    bool Due(Vessel v, double now) {
-        if (v.situation == Vessel.Situations.PRELAUNCH || v.LandedOrSplashed && v.srfSpeed < .5)
-            return false;
-        bool quiet = v.staticPressurekPa <= 0 && v.ctrlState.mainThrottle <= 0;
-        return file == null || now - lastRow >= (quiet ? 10 : .5) && Time.realtimeSinceStartup - lastReal >= .2f;
-    }
-    void Open(Vessel v) {
+    void Open(Vessel v, float real) {
         string n = new string(v.vesselName.Select(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' ? c : '_').ToArray());
         string when = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
         file = new StreamWriter(root + "PluginData/flights/" + when + "_" + n + ".csv") { AutoFlush = true };
+        fileFor = v.id;
+        takes.Began(real);
         try {
             conditions.Open(root + "PluginData/notes/" + when + "_" + n + ".csv", v);
         } catch (Exception x) {
             Log("can't note the conditions: " + x.Message);
             conditions.Close();
         }
-        fileFor = v.id;
         file.WriteLine("t_s,ut,world,role,pilot,altitude_m,speed_ms,climb_ms,lat,lon,lean_deg,air_kpa,mach,g,mass_t,fuel_t,throttle,hottest_pct,"
                        + "drag_kn,drag_expected_kn,drag_error_pct,path_deg,heading_deg");
     }
-    void Write(Vessel v, string role, double now) {
+    string Row(Vessel v, string role, double now) {
         double hot = 0;
         foreach (var p in v.parts)
             hot = Math.Max(hot, Math.Max(p.skinTemperature / p.skinMaxTemp, p.temperature / p.maxTemp));
@@ -482,7 +497,7 @@ public class Recorder : MonoBehaviour {
                           N(v.mach, "F2"), N(v.geeForce, "F2"), N(v.totalMass, "F1"), N(Fuel(v), "F1"), N(v.ctrlState.mainThrottle, "F2"),
                           N(hot * 100, "F0"), Air(0), Air(1), Air(2),
                           N(Path(v), "F2"), N(Heading(v), "F2") };
-        file.WriteLine(string.Join(",", row));
+        return string.Join(",", row);
     }
     // The flight path in spherical coordinates, over the ground: its angle above the horizon, and its heading (0 north, 90 east).
     static double Path(Vessel v) { return v.srfSpeed < .1 ? 0 : Math.Asin(Math.Max(-1, Math.Min(1, v.verticalSpeed / v.srfSpeed))) * 180 / Math.PI; }
@@ -512,6 +527,7 @@ public class Recorder : MonoBehaviour {
     }
     void Close() {
         conditions.Close();
+        takes.Ended();
         if (file == null)
             return;
         try {

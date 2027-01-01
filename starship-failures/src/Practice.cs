@@ -134,12 +134,13 @@ namespace StarshipFailures
                 nextList = Time.time + .5f;
                 items = Find(FlightGlobals.ActiveVessel);
                 ApplyAll();
-                old |= !on && all.Count > 0;
+                old |= !on && (all.Count > 0 || FailureRecords.noLight > 0);
             }
             foreach (Break b in all)
                 if (b.kind == Kind.Engine)
                     KeepOut(b);
             Await();
+            WontLight();
             Follow();
         }
 
@@ -154,6 +155,27 @@ namespace StarshipFailures
             {
                 Do(victim, dice.Next(stuckAt.Length));
                 victim = null;
+            }
+        }
+
+        /// The landing engines chosen not to light fail in the step in which the landing burn lights.
+        void WontLight()
+        {
+            if (FailureRecords.noLight <= 0)
+                return;
+            foreach (Vessel v in FlightGlobals.VesselsLoaded)
+            {
+                Part p = v.packed ? null : v.parts.Find(Breaker.Booster);
+                if (p == null || !NoLight.Now(Breaker.LandingLit(p), v.radarAltitude, v.verticalSpeed))
+                    continue;
+                int n = FailureRecords.noLight;
+                FailureRecords.noLight = 0;
+                List<int> which = NoLight.Pick(n, dice, x => Broken(p, Kind.Nozzle, x) != null);
+                foreach (int i in which)
+                    Do(new Item { part = p, kind = Kind.Nozzle, index = i, name = "Super Heavy " + Nozzles.Ring(i) }, 0);
+                string names = string.Join(", ", which.ConvertAll(i => (i + 1).ToString()).ToArray());
+                Log(which.Count + " of 13 landing engines didn't light at " + v.radarAltitude.ToString("F0") + " m: number " + names);
+                return;
             }
         }
 
@@ -276,6 +298,7 @@ namespace StarshipFailures
             surprise.armed = false;
             victim = null;
             outcome = null;
+            FailureRecords.noLight = 0;
             last = "";
             foreach (Break b in FailureRecords.list.ToArray())
                 Mend(b);
@@ -350,8 +373,8 @@ namespace StarshipFailures
             if (on)
                 Buttons();
             if (old && !on)
-                GUILayout.Label("This save already has something broken: " + Words.List(FailureRecords.list) + ".");
-            if (FailureRecords.list.Count > 0 && GUILayout.Button("Mend everything"))
+                GUILayout.Label("This save already has something broken: " + Words.List(FailureRecords.list) + "." + Words.Waiting(FailureRecords.noLight));
+            if ((FailureRecords.list.Count > 0 || FailureRecords.noLight > 0) && GUILayout.Button("Mend everything"))
                 MendAll();
             if (last != "")
                 GUILayout.Label(last);
@@ -393,6 +416,7 @@ namespace StarshipFailures
                 Nozzle(p, "Middle ring", 3, 13);
                 Nozzle(p, "Outer ring", 13, 33);
                 GUILayout.EndHorizontal();
+                Landing();
             }
             if (items.Count == 0 && p == null)
                 GUILayout.Label("This ship has none of Starship's engines or flaps.");
@@ -400,6 +424,22 @@ namespace StarshipFailures
                 GUILayout.Label("Something will fail. You won't be told what or when.");
             else if (GUILayout.Button("Surprise me"))
                 Arm();
+        }
+
+        /// How many of the 13 landing engines won't light. Which ones is left to chance.
+        static void Landing()
+        {
+            int n = FailureRecords.noLight;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Won't light for landing: " + n + " of 13");
+            if (GUILayout.Button("-", GUILayout.Width(30)) && n > 0)
+                n--;
+            if (GUILayout.Button("+", GUILayout.Width(30)) && n < NoLight.Most)
+                n++;
+            GUILayout.EndHorizontal();
+            if (n != FailureRecords.noLight)
+                Log(n + " landing engines are set not to light");
+            FailureRecords.noLight = n;
         }
 
         void Row(Kind kind, string which)

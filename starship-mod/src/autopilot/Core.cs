@@ -216,8 +216,12 @@ namespace StarshipAutopilot
         public string why = ""; // why it was lost
         public double sideStep = 15; // it aims this far to the side of the tower until the last burn, m
         public double slowFrom = 105; // height where the slow part of the landing burn starts, m
-        public double slowRate = 1.0; // braking in that part, m/s2
+        const double Foot = 3.5; // falling speed 8 m above the arms, m/s
+        const double Touch = .5; // and at the arms, m/s
+        const double CloseIn = 3; // once the engines burn it aims this far to the side of the tower's middle, m
         public double tol = 1.6; // how far off the middle the arms accept, m
+        double slope = .1; // the boostback burn points this much above level, as a share; below zero: downwards
+        bool sloped; // settled for this flight
         double nextLook; // when to work the fall out again, s
         V3 hit; // where the fall ends
         V3 vOld; // speed at the last step
@@ -365,9 +369,20 @@ namespace StarshipAutopilot
             return r;
         }
 
+        /// Braking in the slow part, m/s2: 2.5 where three engines push hard enough, less for a heavy booster or a dead
+        /// engine. Every second spent here costs more than a tonne.
+        public double SlowRate
+        {
+            get
+            {
+                double spare = b.Thrust(3, 100) / (b.dry + 60) - G0;
+                return Math.Max(1, Math.Min(2.5, .45 * spare));
+            }
+        }
+
         double SlowSpeed
         {
-            get { return Math.Sqrt(2.7 * 2.7 + 2 * slowRate * (slowFrom - 8)); }
+            get { return Math.Sqrt(Foot * Foot + 2 * SlowRate * (slowFrom - 8)); }
         }
         const double Brakes = .85;
         public double lightAt = 2000;
@@ -395,6 +410,13 @@ namespace StarshipAutopilot
             }
             t += tb;
             return true;
+        }
+
+        /// From where the plan ends to where it should, on the level. The plan ends "slowFrom" above the target: left in,
+        /// that height looked like a miss of some 30 m on a slanting path, and the booster steered to keep it.
+        V3 Miss
+        {
+            get { return (Aim - hit).Off(Up); }
         }
 
         V3 Aim
@@ -426,9 +448,22 @@ namespace StarshipAutopilot
             miss = (Aim - hit).Off(Up).Mag;
         }
 
+        /// Let go in a steep climb, it burns back pointing slightly down: it then doesn't rise as high and comes back
+        /// into the air slower, as on Flight 16 (top about 90 km), for the same fuel. In a flat climb that would cost a
+        /// lot of fuel or never get home, so there it points slightly up. Our own choice, from simulated flights.
+        double Slope(V3 r, V3 v)
+        {
+            double rise = V3.Dot(v, r.Unit),
+                along = v.Off(r.Unit).Mag,
+                steep = rise / Math.Max(1, along);
+            bool big = w.radius > 3e6; // a flat climb costs less there
+            return .1 - .2 * Math.Max(0, Math.Min(1, big ? (steep - .45) / .15 : (steep - .7) / .2));
+        }
+
         /// Fuel the booster must still have to get home from here if it separated now (tonnes). 1e9: it can't.
         public double FuelNeeded(V3 r0, V3 v0)
         {
+            slope = Slope(r0, v0);
             double guess = 250,
                 ve = b.Isp(0) * G0,
                 F = b.Thrust(13, 0);
@@ -469,7 +504,7 @@ namespace StarshipAutopilot
                     !lit ? 1
                     : left > 200 ? 2
                     : .5;
-                V3 d = (e.Unit + r.Unit * .1).Unit;
+                V3 d = (e.Unit + r.Unit * slope).Unit;
                 v = v + (Accel(r, v, mass, b.cda, out q) + d * (lit ? F / mass : 0)) * dt;
                 r = r + v * dt;
                 mass = Math.Max(b.dry, mass - F / ve * (lit ? dt : 0));
@@ -489,9 +524,9 @@ namespace StarshipAutopilot
         double Speed(double h)
         {
             return h <= 0 ? 0
-                : h < 8 ? .3 * h + .3
-                : h < slowFrom ? Math.Sqrt(2.7 * 2.7 + 2 * slowRate * (h - 8))
-                : Math.Sqrt(2.7 * 2.7 + 2 * slowRate * (slowFrom - 8) + 6 * (h - slowFrom));
+                : h < 8 ? (Foot - Touch) / 8 * h + Touch
+                : h < slowFrom ? Math.Sqrt(Foot * Foot + 2 * SlowRate * (h - 8))
+                : Math.Sqrt(Foot * Foot + 2 * SlowRate * (slowFrom - 8) + 6 * (h - slowFrom));
         }
 
         /// What every phase needs to know about this moment.
@@ -518,9 +553,7 @@ namespace StarshipAutopilot
             switch (phase)
             {
                 case Phase.Wait:
-                    if (inPhase > 2 && gap > Room || inPhase > Patience)
-                        Go(Phase.Flip);
-                    return new Order { nose = s.nose };
+                    return WaitForRoom(s);
                 case Phase.Flip:
                 case Phase.Boostback:
                     return BurnBack(s, m);
@@ -642,12 +675,30 @@ namespace StarshipAutopilot
             hasNose = true;
         }
 
+        /// How steeply it was climbing settles the boostback burn, once a flight.
+        void Settle(Craft s)
+        {
+            if (!sloped)
+                slope = Slope(s.r, s.v);
+            sloped = true;
+        }
+
+        /// Just let go: keeps still until Starship is clear.
+        Order WaitForRoom(Craft s)
+        {
+            Settle(s);
+            if (inPhase > 2 && gap > Room || inPhase > Patience)
+                Go(Phase.Flip);
+            return new Order { nose = s.nose };
+        }
+
         /// The flip and the boostback burn: turn towards the tower and burn until the fall ends there.
         Order BurnBack(Craft s, Moment m)
         {
+            Settle(s);
             Look(s, false);
             V3 e = (Aim - hit).Off(Up),
-                nose = (e.Unit + m.up * .1).Unit;
+                nose = (e.Unit + m.up * slope).Unit;
             double dv = e.Mag / Math.Max(20, fall),
                 on = V3.Dot(s.nose, nose);
             if (phase == Phase.Flip)
@@ -722,7 +773,7 @@ namespace StarshipAutopilot
         {
             Look(s, false);
             V3 back = -s.v.Unit,
-                e = (Aim - hit).Off(back);
+                e = Miss.Off(back);
             double go = Math.Max(4, fall - 18),
                 want = 5 * e.Mag / (go * go),
                 sin = Math.Sqrt(want * s.mass / Math.Max(1, m.q * b.lift * Booster.LiftMach(m.mach)));
@@ -760,9 +811,11 @@ namespace StarshipAutopilot
                 miss = (Aim - hit).Off(Up).Mag;
             }
             V3 back = -s.v.Unit,
-                e = (Aim - hit).Off(back);
+                e = Miss.Off(back);
+            if (inPhase > 1)
+                sideStep = Math.Min(sideStep, CloseIn); // the engines burn, so it may come in towards the tower
             double go = Math.Max(5, fall),
-                sin = 3 * e.Mag / (go * go) * s.mass / Math.Max(1, f13 * m.F13),
+                sin = 5 * e.Mag / (go * go) * s.mass / Math.Max(1, f13 * m.F13),
                 most = Math.Min(.17, .5 * f13 * m.F13 / Math.Max(1, m.q * b.lift * Booster.LiftMach(m.mach)));
             if (-m.vy < 0)
                 Go(Phase.Landing3);
@@ -790,8 +843,8 @@ namespace StarshipAutopilot
             lastDt = dt;
             double want = LineUp(off, s.v.Off(up), s.nose.Off(up), dt),
                 ay = Upward(s, m, want);
-            V3 wantV = (po * -.13 - sum * .006).Cap(off.Mag > 40 ? 9 : 5),
-                al = ((wantV - pv) * .45).Cap((off.Mag > 15 ? .2 : .12) * ay),
+            V3 wantV = (po * -.16 - sum * .006).Cap(Math.Min(off.Mag > 40 ? 9 : 7, Math.Sqrt(1.6 * po.Mag))),
+                al = ((wantV - pv) * .5).Cap((off.Mag > 15 ? .2 : .12) * ay),
                 a = up * ay + al;
             double thrust = a.Mag * s.mass;
             if (phase == Phase.Landing13 && thrust < .97 * m.F3)
@@ -821,7 +874,7 @@ namespace StarshipAutopilot
         {
             double h = height,
                 want = Speed(h);
-            if (off.Mag < 3 && (h < 66 || drift.Mag < 1.5 && lean.Mag < .06))
+            if (off.Mag < 3 && (h < 66 || drift.Mag < 1 && lean.Mag < .05 && turn.Off(Up).Mag < .02))
                 lined = true;
             else if (off.Mag > (h > 66 ? 3.5 : 5) && h > 58)
                 lined = false;
@@ -829,7 +882,7 @@ namespace StarshipAutopilot
                 sum = (sum + off * dt).Cap(60); // also while waiting, against a steady wind, but not while still crossing
             if (lined)
                 return want;
-            return Math.Min(want, h > 74 ? Math.Sqrt(2 * slowRate * (h - 74)) : Math.Max(-4, (h - 74) * .3));
+            return Math.Min(want, h > 74 ? Math.Sqrt(2 * SlowRate * (h - 74)) : Math.Max(-4, (h - 74) * .3));
         }
 
         /// The upward push to ask for, m/s2, to reach the wanted falling speed.
@@ -838,7 +891,7 @@ namespace StarshipAutopilot
             double h = height,
                 drag = m.q * .8 * b.cda * Booster.DragMach(m.mach) / s.mass,
                 slowing = h < 8 || want < 1 ? 0
-                : h < slowFrom ? slowRate
+                : h < slowFrom ? SlowRate
                 : 3;
             double ay = m.g + slowing + 1.2 * (-m.vy - want) - (m.vy < 0 ? drag : 0);
             if (h < slowFrom)
@@ -846,7 +899,7 @@ namespace StarshipAutopilot
             ay += .25 * sink;
             if (h <= 0)
                 ay = m.g - .8 * m.vy - .5 * h + .25 * sink;
-            return Math.Max(.3 * m.g, ay);
+            return Math.Max((phase == Phase.Landing13 ? .3 : .7) * m.g, ay);
         }
 
         public Guide Copy()

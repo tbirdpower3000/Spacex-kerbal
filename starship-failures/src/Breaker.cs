@@ -37,6 +37,13 @@ namespace StarshipFailures
             return Plain(p) == Cluster;
         }
 
+        /// The set of 13 engines is lit.
+        public static bool LandingLit(Part p)
+        {
+            ModuleEngines e = p.FindModulesImplementing<ModuleEngines>().Find(x => x.engineID == "Mid13");
+            return e != null && e.EngineIgnited && e.currentThrottle > 0;
+        }
+
         public static PartModule Flap(Part p)
         {
             return p.Modules.Contains(FlapModule) ? p.Modules[FlapModule] : null;

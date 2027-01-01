@@ -4,6 +4,25 @@ using System.Globalization;
 
 namespace StarshipTrip
 {
+    /// The ship whose trip home ended in orbit, and when. If it falls into the air after that it is landing, not between two dips. A game
+    /// loaded from before that moment doesn't count.
+    public struct Done
+    {
+        readonly Guid ship;
+        readonly double at; // s, game time
+
+        public Done(Guid ship, double at)
+        {
+            this.ship = ship;
+            this.at = at;
+        }
+
+        public bool Is(Guid which, double now)
+        {
+            return ship != Guid.Empty && ship == which && now >= at;
+        }
+    }
+
     public static class Words
     {
         public static string Num(double x, string form)
@@ -22,20 +41,64 @@ namespace StarshipTrip
             return s < 2 * 86400 ? Num(s / 3600, "F1") + " h" : Num(s / 86400, "F1") + " days";
         }
 
-        public static string Title(Stage stage, bool home, bool steering, string place)
+        /// A dip by its number: what the ship does now.
+        static string Dip(Down d)
         {
-            switch (stage)
+            string n = "Dip " + (d.Count + 1);
+            switch (d.Phase)
+            {
+                case StarshipAutopilot.Dip.Arrive:
+                    return "Turning round to brake";
+                case StarshipAutopilot.Dip.Brake:
+                    return "First braking, on the engines";
+                case StarshipAutopilot.Dip.Out:
+                    return "Going round for dip " + (d.Count + 1);
+                case StarshipAutopilot.Dip.Trim:
+                    return "Setting the depth of dip " + (d.Count + 1);
+                case StarshipAutopilot.Dip.Raise:
+                    return "Lifting the orbit out of the air";
+                default:
+                    return d.Climbing ? n + ": climbing out on the engines" : d.inAir ? n + ": braking in the air" : n + ": falling to the air";
+            }
+        }
+
+        /// One line for the player when a part of a dip begins: what, why and the numbers.
+        public static string Dipping(Down d)
+        {
+            string n = "Dip " + (d.Count + 1), far = Num(d.high / 1000, "N0") + " km";
+            switch (d.Phase)
+            {
+                case StarshipAutopilot.Dip.Arrive:
+                    return "Turning round: the engines first slow it enough to stay, then the air does the rest.";
+                case StarshipAutopilot.Dip.Brake:
+                    return "Engines on to stay in orbit: " + Num(d.Left, "F0") + " m/s.";
+                case StarshipAutopilot.Dip.Out:
+                    return "The air has taken " + Num(d.Taken, "N0") + " m/s so far. The far end of the orbit is at " + far + ".";
+                case StarshipAutopilot.Dip.Trim:
+                    return n + ": a small burn at the far end sets how deep it goes, for at most " + Num(d.Heat, "F0") + " W/cm2 of heat.";
+                case StarshipAutopilot.Dip.Raise:
+                    return "Slow enough. Lifting the low end of the orbit out of the air.";
+                default:
+                    return n + ": tiles to the wind. The low point is " + Num(d.low / 1000, "F0") + " km up.";
+            }
+        }
+
+        public static string Title(Guide g, string place)
+        {
+            switch (g.stage)
             {
                 case Stage.Wait:
                     return "Waiting for the burn to " + place;
                 case Stage.Burn:
                     return "Burning for " + place;
                 case Stage.Coast:
-                    return "On the way to " + place;
+                    return (g.swing ? "On the way past " : "On the way to ") + place;
                 case Stage.Fix:
                     return "Correcting the course";
                 case Stage.Brake:
-                    return steering ? "Braking into orbit round " + place : "Turning round to brake";
+                    return g.Steering ? "Braking into orbit round " + place : "Turning round to brake";
+                case Stage.Dips:
+                    return g.down != null ? Dip(g.down) : "Turning round to brake";
                 case Stage.There:
                     return "In orbit round " + place;
                 default:
@@ -51,10 +114,15 @@ namespace StarshipTrip
                 case Stage.Wait:
                     return "Burn in " + Long(g.next - now) + ", " + Num(g.left, "F0") + " m/s." + Yours;
                 case Stage.Coast:
+                    if (g.swing)
+                        return "Past it in " + Long(g.pass - now) + ", " + Num(g.passHeight / 1000, "F0") + " km over the ground, back in "
+                            + Long(g.arrive - now) + "." + Yours;
                     return "Arriving in " + Long(g.arrive - now) + ", lowest point " + Num(g.low / 1000, "F0") + " km. "
                         + Num(g.spent, "F0") + " m/s burnt so far." + Yours;
                 case Stage.Brake:
                     return (g.Steering ? "" : "Braking in " + Long(g.next - now) + ". ") + Num(g.left, "F0") + " m/s to go." + Yours;
+                case Stage.Dips:
+                    return g.down == null ? "" : Num(g.down.Count, "F0") + " dips done, far end " + Num(g.down.high / 1000, "N0") + " km." + Yours;
                 case Stage.Fix:
                     return Num(g.left, g.left < 10 ? "F1" : "F0") + " m/s to go." + Yours;
                 default:
@@ -71,9 +139,9 @@ namespace StarshipTrip
             if (!p.Enough(mass, fuel, exhaust))
                 return s + ", and that isn't enough. Refuel first.";
             s += ", " + Num(left, "F0") + " t left at " + place + ".";
-            if (p.home)
+            if (p.home || p.swing)
                 return s;
-            double back = arrives * (1 - Math.Exp(-1.03 * (p.burn + p.brake) / exhaust));
+            double back = arrives * (1 - Math.Exp(-1.03 * p.back / exhaust));
             return s + (left > back ? " Coming back to " + from + " takes about " + Num(back, "F0") + " t, without landing."
                 : " That is NOT enough to come back to " + from + ".");
         }
@@ -86,5 +154,32 @@ namespace StarshipTrip
         }
 
         public const string Help = "Flies from a low orbit to the moon and brakes into a low orbit there, or flies home the same way.";
+
+        /// Whether the Starship autopilot, at this step of its own, is bringing a ship down.
+        public static bool Landing(string step)
+        {
+            return step == "Entry" || step == "Flop" || step == "Flip" || step == "Burn";
+        }
+
+        /// t of fuel too much to land with, for six engines that push this many kN at the ground: Fly home wants 1.3 times the weight.
+        public static double TooHeavy(double push, double gravity, double dry, double left)
+        {
+            double most = Math.Max(0, push / (1.3 * gravity) - dry);
+            return push > 0 && left > most ? left - most : 0;
+        }
+
+        /// What to do about that, in orbit at home. Empty: nothing.
+        public static string Burn(double tooHeavy)
+        {
+            return tooHeavy <= 0 ? ""
+                : "It is " + Num(Math.Ceiling(tooHeavy), "F0") + " t too heavy for Fly home. Burn that much first and keep the low point above the air.";
+        }
+
+        /// The same before the trip. Empty: nothing.
+        public static string Ahead(double tooHeavy)
+        {
+            return tooHeavy <= 0 ? ""
+                : "It will come home about " + Num(Math.Ceiling(tooHeavy), "F0") + " t too heavy for Fly home. That can be burnt off in orbit.";
+        }
     }
 }

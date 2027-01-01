@@ -187,13 +187,13 @@ namespace StarshipMoon
             {
                 double a = 2 * Math.PI * k / 12, far = size * (1 + k % 3 * .4) / w.radius;
                 V3 spot = (centre + ahead * (Math.Cos(a) * far) + side * (Math.Sin(a) * Math.Min(far, reach / 2 / w.radius))).Unit;
-                double s = Slope(spot, 1);
+                double s = Slope(w, spot, 1);
                 if (s >= least)
                     continue;
                 least = s;
                 p.site = spot;
             }
-            p.slope = Slope(p.site, 3);
+            p.slope = Slope(w, p.site, 3);
             if (p.slope > SlopeOk)
                 return;
             p.siteHeight = w.ground(p.site);
@@ -202,7 +202,7 @@ namespace StarshipMoon
         }
 
         /// The steepest slope from the middle to a ring of points: 12 m, 25 m and 50 m out.
-        double Slope(V3 spot, int rings)
+        public static double Slope(Moon w, V3 spot, int rings)
         {
             V3 a = V3.Cross(spot, Math.Abs(spot.x) < .8 ? new V3(1, 0, 0) : new V3(0, 1, 0)).Unit, b = V3.Cross(spot, a);
             double middle = w.ground(spot), worst = 0;
