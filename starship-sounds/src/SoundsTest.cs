@@ -232,8 +232,8 @@ static class SoundsTest
         f.m.other = "";
         f.m.height = 1e9;
         f.Go(2);
-        f.Was("a Mun landing", "land-on engine-burn burn-complete braking-burn height-1000 landing-engines height-500 height-200
-            height-100 height-50 touchdown");
+        f.Was("a Mun landing", "land-on engine-burn burn-complete braking-burn height-1000 landing-engines height-500 "
+              + "height-200 height-100 height-50 touchdown");
     }
 
     static void Turns()
