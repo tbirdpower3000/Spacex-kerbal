@@ -75,6 +75,7 @@ static class Preview
     {
         var page = new Page();
         Panel[] all = { New(), Lander(), Running("Refueling, 64 t so far", ""),
+            Running("Home. The next ship goes on in 12 s", ""), Running("Making room at the towers first", ""),
             Running("", "You took over. The ship is yours; press Carry on when the bot may go on.") };
         for (int i = 0; i < all.Length; i++)
         {

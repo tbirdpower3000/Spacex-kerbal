@@ -151,14 +151,14 @@ namespace StarshipMissions
         {
             Hook(HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null);
             NewShip();
-            Seen s = Eyes.Look(Bot, Bot.used, hands);
+            Seen s = Eyes.Look(Bot, hands);
             if (s.steady && s.room >= 0) panel.room = s.room;
             Act a = Bot.Next(s);
             if (!Bot.on) { Ended(); return; }
             if (a != Act.None)
             {
                 if (a == Act.Launch || a == Act.ToCenter || a == Act.Focus) asked = Time.realtimeSinceStartup;
-                Hands.Do(a, Bot, Bot.Now, Bot.used, panel.keep);
+                Hands.Do(a, Bot, Bot.Now, panel.keep);
                 return;
             }
             if (HighLogic.LoadedSceneIsFlight && s.steady && s.active) Speed(s);
@@ -175,7 +175,7 @@ namespace StarshipMissions
             Flight f = Bot.Now;
             Vessel v = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
             if (f == null || v == null || f.stage != Stage.Pad || f.ship != 0 || Time.timeSinceLevelLoad < 4) return;
-            if (v.loaded && v.situation == Vessel.Situations.PRELAUNCH) Bot.OnPad(v.rootPart.flightID);
+            if (v.loaded && v.situation == Vessel.Situations.PRELAUNCH) Bot.OnPad(v.rootPart.flightID, v.rootPart.missionID);
         }
         void Lists()
         {

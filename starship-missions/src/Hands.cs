@@ -25,14 +25,14 @@ namespace StarshipMissions
         public static List<string> Firsts() { return Rockets(t => Rocket.First(Rocket.Of(t), Link.Riders)); }
         public static List<string> Crewed() { return Rockets(Rocket.Crewed); }
 
-        public static void Do(Act a, Bot bot, Flight f, List<uint> flown, double keep)
+        public static void Do(Act a, Bot bot, Flight f, double keep)
         {
             if (a != Act.Arm) U.Log(a + " for " + f.craft + " from " + f.site + ", " + f.stage);
             switch (a)
             {
                 case Act.ToCenter: ToCenter(); break;
                 case Act.WarpCenter: TimeWarp.fetch.WarpTo(Link.Coming(f.site) + 5); break;
-                case Act.ClearPad: ClearPad(f, flown); break;
+                case Act.ClearPad: ClearPad(bot, f); break;
                 case Act.Launch: Launch(bot, f); break;
                 case Act.Arm: Aim(bot, f); Link.Arm(); break;
                 case Act.LiftOff: Link.LiftOff(); break;
@@ -50,9 +50,12 @@ namespace StarshipMissions
             GamePersistence.SaveGame("persistent", HighLogic.SaveFolder, SaveMode.OVERWRITE);
             HighLogic.LoadScene(GameScenes.SPACECENTER);
         }
-        static void ClearPad(Flight f, List<uint> flown)
+        /// The pad that is needed next, and Starbase's towers: only the bot's own tankers and boosters.
+        static void ClearPad(Bot bot, Flight f)
         {
-            foreach (Vessel v in Ships.OnPad(f.site)) if (Ships.Used(v, flown)) Recover(v);
+            var all = new HashSet<Vessel>(Ships.InYard());
+            if (f.stage == Stage.Ready) all.UnionWith(Ships.OnPad(f.site));
+            foreach (Vessel v in all) if (Ships.Used(v, bot)) Recover(v);
         }
         /// KSP's own recovery: refunds the ship in a career.
         public static void Recover(Vessel v)
@@ -99,7 +102,7 @@ namespace StarshipMissions
         {
             ModuleRefuelPort p = Ships.Port(FlightGlobals.ActiveVessel, f.ship);
             ModuleDockingNode n = p == null ? null : p.Undockable();
-            if (n == null) return;
+            if (n == null || Ships.Railed(n.vessel)) return;      // never in time warp: KSP would lose the other ship
             n.Undock();
             Focus(f);      // the docking plugin backs the flown ship away a moment later: that must be the tanker
         }

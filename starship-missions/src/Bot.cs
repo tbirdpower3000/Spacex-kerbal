@@ -36,7 +36,7 @@ namespace StarshipMissions
     {
         public bool flightScene, center, steady, canLeave;
         public double now, real;                 // s: the game's clock and the player's
-        public bool alive, active, packed;       // the ship exists, is the one being flown, is in fast time warp
+        public bool alive, active, packed;       // the ship exists, is the one being flown, is on rails or still slowing down from fast time warp
         public bool pad, orbit, down;            // waiting on the pad, in an orbit clear of the air, back on the ground or in the arms
         public bool pilot, homeward;             // the autopilot flies, it is on its way home
         public string dropped = "";              // why the autopilot gave the ship back
@@ -50,6 +50,9 @@ namespace StarshipMissions
         public bool target;                      // the ship to fly to still exists
         public double room = -1;                 // t of fuel it can still take, -1 unknown
         public bool padOurs, padOther;           // something stands on this flight's pad: one of our used ships, something else
+        public bool yardOurs;                    // one of our used ships stands at Starbase's towers or on the ground beside them
+        public int towers = -1;                  // free towers at Starbase, -1 unknown
+        public bool due;                         // a calculated booster is on its way to Starbase
     }
 
     public class Bot
@@ -57,16 +60,18 @@ namespace StarshipMissions
         public const string Starbase = "Starbase", Johnson = "LaunchPad";      // KSP's names for the two pads
         public const double Enough = 5;          // t: a ship with less room than this counts as full
         const int MostTries = 3, MostFlights = 60;
+        public const double Settle = 3, Look = 15;     // s of the player's time: from the end of time warp to undocking; to look at a ship that is home
         const double Patience = 90;              // s of the player's time before the bot says that something doesn't start
 
         public readonly List<Step> steps = new List<Step>();
         public readonly List<Flight> flights = new List<Flight>();      // the ones that are not finished
         public readonly List<uint> used = new List<uint>();            // the tankers it launched: these it may recover once they are home
+        public readonly List<uint> launches = new List<uint>();        // KSP's numbers of its launches, which a booster keeps too
         public int busy = -1, total;             // which of them it is working on; ships launched so far
         public double expect = 100, delivered;   // t: what the next tanker should bring, and all so far
         public bool on;
         public string why = "", say = "";
-        double since = -1, asked = -99;
+        double since = -1, asked = -99, railed = -99, home = -1;
         Stage last;
         int lastBusy = -1;
 
@@ -84,6 +89,7 @@ namespace StarshipMissions
             Flight f = Now;
             if (f == null) return Choose(s) == null ? End(s) : Act.None;      // what was seen didn't belong to this flight yet: look again first
             if (since < 0 || f.stage != last || busy != lastBusy) Mark(f, s);
+            if (s.packed) railed = s.real;
             if (f.stage > Stage.Pad && f.stage < Stage.Done && !s.alive) return Lost(f);
             if (s.hands && s.active) return Stop("You took over. The ship is yours; press Carry on when the bot may go on.");
             return Stages(f, s);
@@ -110,6 +116,7 @@ namespace StarshipMissions
             lastBusy = busy;
             since = s.real;
             asked = -99;
+            home = -1;
         }
         double Waited(Seen s) { return s.real - since; }
         // presses a button once every few seconds at most, so a slow answer isn't taken for no answer
@@ -180,7 +187,7 @@ namespace StarshipMissions
             say = "Next: " + f.craft + " from " + Pretty(f.site);
             if (s.padOther) return Stop("Something else stands on the pad at " + Pretty(f.site) + ". Recover it, then carry on.");
             if (s.coming > s.now - 2) return Ask(Act.WarpCenter, s, 10);
-            if (s.padOurs) return Ask(Act.ClearPad, s);
+            if (s.padOurs || s.yardOurs) return Ask(Act.ClearPad, s);
             f.stage = Stage.Pad;
             f.ship = 0;
             total++;
@@ -211,13 +218,16 @@ namespace StarshipMissions
         }
 
         /// The rocket that KSP put on the pad for this flight.
-        public void OnPad(uint ship)
+        public void OnPad(uint ship, uint launch)
         {
             Flight f = Now;
             if (f == null || f.stage != Stage.Pad || f.ship != 0) return;
             f.ship = ship;
+            Launched(launch);
             if (StepOf(f).kind == Kind.Fill) used.Add(ship);
         }
+
+        public void Launched(uint launch) { if (launch != 0 && !launches.Contains(launch)) launches.Add(launch); }
 
         Act Pad(Flight f, Seen s)
         {
@@ -340,13 +350,18 @@ namespace StarshipMissions
         }
         Act Leave(Flight f, Seen s)
         {
-            if (s.joined) return s.packed ? Act.None : Tries(f, Act.Undock, s, "Undocking didn't work. Undock by hand, then carry on.");
+            if (s.joined) return s.real - railed < Settle ? Act.None : Tries(f, Act.Undock, s, "Undocking didn't work. Undock by hand, then carry on.");
             if (!s.active) return Ask(Act.Focus, s, 10);
+            if (!s.target) return Vanished(f);
             say = "Backing away";
             if (s.docking || s.leaving || s.near || Waited(s) < 4) return Act.None;
             f.stage = Stage.Home;
             f.tries = 0;
             return Act.None;
+        }
+        Act Vanished(Flight f)
+        {
+            return Stop(StepOf(f).targetName + " disappeared after undocking. Load the autosave from before docking.");
         }
         Act Tries(Flight f, Act a, Seen s, string failed, double gap = 6)
         {
@@ -359,12 +374,30 @@ namespace StarshipMissions
         // ---------------------------------------------------------------- back
         Act Home(Flight f, Seen s)
         {
+            if (s.center && s.yardOurs) return Ask(Act.ClearPad, s);
             if (!s.active) return Ask(Act.Focus, s, 20);
-            if (s.down) { f.stage = Stage.Done; return Act.None; }
+            if (s.down) return Landed(f, s);
             say = "Flying home";
             if (s.pilot || s.docking || s.leaving) return Act.None;
             if (!s.orbit) return Took(s);
+            if (!s.target) return Vanished(f);
+            if (s.towers == 0) return MakeRoom(s);
             return s.packed ? Act.None : Tries(f, Act.FlyHome, s, "Fly home didn't start. The HUD says why.", 30);
+        }
+        /// A moment to look at the ship in the arms before the game goes on to the next one.
+        Act Landed(Flight f, Seen s)
+        {
+            if (home < 0) home = s.real;
+            say = "Home. The next ship goes on in " + Math.Max(0, Look - (s.real - home)).ToString("F0") + " s";
+            if (s.real - home >= Look) f.stage = Stage.Done;
+            return Act.None;
+        }
+        /// Both towers are taken: the tanker stays in orbit until the bot's own ships there are recovered.
+        Act MakeRoom(Seen s)
+        {
+            say = "Making room at the towers first";
+            if (s.yardOurs) return s.canLeave && !s.packed ? Ask(Act.ToCenter, s, 20) : Act.None;
+            return s.due ? Act.None : Stop("Both towers at Starbase are taken by ships that aren't the bot's. Recover one, then carry on.");
         }
         Act Close(Flight f)
         {
@@ -383,6 +416,7 @@ namespace StarshipMissions
         {
             var o = new List<string> { string.Join("|", new[] { "bot", N(busy), N(total), N(expect), N(delivered), on ? "1" : "0", Q(why), Q(say) }) };
             foreach (uint k in used) o.Add("used|" + N(k));
+            foreach (uint k in launches) o.Add("launch|" + N(k));
             foreach (Step p in steps)
             {
                 string[] q = { "step", p.kind.ToString(), p.sites.ToString(), Q(p.craft), Q(p.targetName),
@@ -405,6 +439,7 @@ namespace StarshipMissions
                 string[] q = line.Split('|');
                 if (q[0] == "bot") b.Head(q);
                 if (q[0] == "used") b.used.Add((uint)D(q[1]));
+                if (q[0] == "launch") b.launches.Add((uint)D(q[1]));
                 if (q[0] == "step") b.steps.Add(ReadStep(q));
                 if (q[0] == "flight") b.flights.Add(ReadFlight(q));
             }

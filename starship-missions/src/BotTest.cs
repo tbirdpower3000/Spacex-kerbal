@@ -12,7 +12,7 @@ class Hull
     public Stage at;                // where it is: Ready = on the pad, Climb, Orbit, Meet = docked, Home = on the way down, Done = landed
     public double until, given, room;
     public Hull mate;
-    public bool crew;
+    public bool crew, foreign;      // foreign: not launched by this mission
 }
 
 class World
@@ -22,7 +22,10 @@ class World
     readonly Random dice;
     public Bot bot;
     public double now = 1000, real, load = 120;
-    public int launches, recovered, mostUp;
+    public int launches, recovered, mostUp, grounded, cleared;
+    public double seen = 1e9;       // the shortest look at a ship that is home, s
+    double rails = -9, landed = -1;
+    const string Second = "Starbase2", Ground = "Ground";
     bool flight, armed, docking, sending;
     Hull active;
     double scene = -9, busy, window = double.NaN, booster = -1, calc = -1, leaving = -1;
@@ -59,14 +62,14 @@ class World
         var s = new Seen { now = now, real = real, flightScene = flight, center = !flight, steady = real - scene > 4, hands = hands };
         Flight f = bot.Now;
         if (!s.steady || f == null) return s;
-        if (flight && active != null && active.at == Stage.Ready) bot.OnPad(active.key);
+        if (flight && active != null && active.at == Stage.Ready) bot.OnPad(active.key, active.key + 5000);
         uint key = bot.StepOf(f).target;
         Hull w = Get(key), h = Get(f.ship);
         s.target = w != null;
         s.room = w == null ? -1 : w.room;
         s.joined = h != null && w != null && h.mate == w;
         s.coming = Coming(f.site);
-        Ground(s, f);
+        Pads(s, f);
         s.canLeave = active == null || !Moving(active);
         s.booster = flight && booster > now;
         s.alive = h != null;
@@ -78,22 +81,30 @@ class World
     }
     double Coming(string site) { return calc > now && boosterSite == site ? calc : -1; }
     static bool Moving(Hull h) { return h.at == Stage.Climb || h.at == Stage.Home; }
-    void Ground(Seen s, Flight f)
+    static bool Theirs(Hull x) { return x.crew || x.foreign; }
+    static bool Yard(Hull x) { return x.at == Stage.Done && (x.site == Bot.Starbase || x.site == Second || x.site == Ground); }
+    bool Free(string tower) { return !hulls.Exists(x => x.at == Stage.Done && x.site == tower) && Coming(tower) < 0; }
+    void Pads(Seen s, Flight f)
     {
+        s.due = Coming(Bot.Starbase) > 0;
+        s.towers = (Free(Bot.Starbase) ? 1 : 0) + (Free(Second) ? 1 : 0);
+        s.yardOurs = hulls.Exists(x => Yard(x) && !Theirs(x));
         foreach (Hull x in hulls)
             if (x.at == Stage.Done && x.site == f.site)
-                if (x.crew || x.craft == "Wreck") s.padOther = true;
+                if (Theirs(x)) s.padOther = true;
                 else s.padOurs = true;
     }
+    static bool Piloted(Hull h) { return h != null && (h.at == Stage.Ready || h.at == Stage.Climb || h.at == Stage.Home); }
     void Ship(Seen s, Hull h)
     {
         s.active = h == active;
         s.pad = h.at == Stage.Ready;
         s.down = h.at == Stage.Done;
-        s.pilot = armed && active != null && (active.at == Stage.Ready || active.at == Stage.Climb || active.at == Stage.Home);
+        s.pilot = armed && Piloted(active);
         s.homeward = active != null && active.at == Stage.Home;
         s.docking = docking || leaving > now;
         s.leaving = leaving > now;
+        s.packed = real < rails;
         s.window = window;
         s.sending = sending;
         s.moved = h.given;
@@ -103,16 +114,28 @@ class World
     public void Do(Act a)
     {
         Flight f = bot.Now;
+        Look(a);
         if (a == Act.None) return;
         log.Add(now.ToString("F0") + " " + a + " " + f.craft + " " + f.site);
         bool center = a == Act.WarpCenter || a == Act.ClearPad || a == Act.Launch;
         Must(center != flight || a == Act.Focus, a + " in the wrong place");
         if (a == Act.ToCenter) { Must(booster <= now, "left while the booster was flying"); Scene(false, null); }
         else if (a == Act.WarpCenter) now = calc + 5;
-        else if (a == Act.ClearPad) recovered += hulls.RemoveAll(x => x.at == Stage.Done && x.site == f.site && !x.crew && x.craft != "Wreck");
+        else if (a == Act.ClearPad) Clear(f);
         else if (a == Act.Launch) Launch(f);
         else if (a == Act.Focus) Scene(true, Get(f.ship));
         else InFlight(a, f);
+    }
+    void Clear(Flight f)
+    {
+        if (f.stage == Stage.Home) cleared++;
+        recovered += hulls.RemoveAll(x => x.at == Stage.Done && (x.site == f.site || Yard(x)) && !Theirs(x));
+    }
+    void Look(Act a)
+    {
+        if (landed < 0 || a == Act.None) return;
+        seen = Math.Min(seen, real - landed);
+        landed = -1;
     }
     void Launch(Flight f)
     {
@@ -156,7 +179,9 @@ class World
     void Undock(Hull h)
     {
         Must(!sending, "undocked while fuel was moving");
+        Must(real >= rails + 2, "undocked before time warp had ended");
         if (Fault("undock fails")) return;
+        if (Fault("lost at undocking")) hulls.Remove(h.mate);
         h.mate = null;
         h.at = Stage.Orbit;
         leaving = now + 150;
@@ -199,8 +224,11 @@ class World
         else if (h.at == Stage.Home)
         {
             armed = false;
+            h.at = Stage.Ready;
+            h.site = Free(Bot.Starbase) ? Bot.Starbase : Free(Second) ? Second : Ground;
             h.at = Stage.Done;
-            h.site = Bot.Starbase;
+            if (h.site == Ground) grounded++;
+            landed = real;
         }
     }
     void Dock()
@@ -213,6 +241,7 @@ class World
     void Sent()
     {
         sending = false;
+        rails = real + 4;       // KSP needs a moment to slow down from 100x
         active.given = Math.Min(active.mate.room, load);
         active.mate.room -= active.given;
         if (active.given <= 0) active.given = .01;
@@ -256,9 +285,11 @@ static class BotTest
             for (int seed = 0; seed < 50; seed++)
             {
                 World w = Run(Fill(seed, p, 1000));
-                bool ok = w.bot.Finished && Room(w) <= Bot.Enough && w.launches == 9 && w.mostUp == (p == Sites.Turns ? 2 : 1);
+                bool ok = w.bot.Finished && Room(w) <= Bot.Enough && w.launches == 9 && w.mostUp == (p == Sites.Turns ? 2 : 1)
+                    && w.grounded == 0 && w.seen >= Bot.Look - 1;
                 if (!ok || seed == 0) Say("fill 1,000 t, " + p, ok,
-                    w.launches + " tankers, " + w.mostUp + " in the air at once, room left " + Room(w) + " " + w.bot.why);
+                    w.launches + " tankers, " + w.mostUp + " in the air at once, " + w.grounded + " on the ground, "
+                    + w.cleared + " times made room first, room left " + Room(w) + " " + w.bot.why);
             }
         World one = Run(Fill(1, Sites.Turns, 90));
         Say("one tanker is enough", one.bot.Finished && one.launches == 1, one.launches + " launched");
@@ -297,8 +328,16 @@ static class BotTest
         Run(z);
         Say("no window", z.launches == 1 && z.bot.why.Contains("window"), z.bot.why);
         World p = Fill(5, Sites.Starbase, 400);
-        p.hulls.Add(new Hull { key = 7, craft = "Wreck", site = Bot.Starbase, at = Stage.Done });
+        p.hulls.Add(new Hull { key = 7, craft = "Wreck", site = Bot.Starbase, at = Stage.Done, foreign = true });
         Run(p);
+        World v = Run(Fill(5, Sites.Starbase, 400, "lost at undocking"));
+        Say("the other ship vanishes at undocking", v.launches == 1 && v.bot.why.Contains("autosave"), v.bot.why);
+        World both = Fill(5, Sites.Johnson, 400);
+        both.hulls.Add(new Hull { key = 7, craft = "Booster", site = Bot.Starbase, at = Stage.Done, foreign = true });
+        both.hulls.Add(new Hull { key = 8, craft = "Crew", site = "Starbase2", at = Stage.Done, crew = true });
+        Run(both);
+        Say("both towers taken by others' ships", both.recovered == 0 && both.grounded == 0 && both.hulls.Exists(h => h.key == 7)
+            && both.hulls.Exists(h => h.key == 8) && both.bot.why.Contains("towers"), both.bot.why);
         Say("something on the pad", p.launches == 0 && p.hulls.Exists(h => h.key == 7), p.bot.why);
     }
     static void Hands()
