@@ -48,9 +48,10 @@ def fly(cases, start=None):
     return start, out
 def rate(res):
     k, n = sum(r["end"] == "caught" for r in res), len(res); return dict(caught=k, flights=n, pct=round(100*k/n, 1), low=round(100*float(beta.ppf(.025, k, n-k+1)) if k else 0, 1), high=round(100*float(beta.ppf(.975, k+1, n-k)) if k < n else 100, 1))      # Clopper-Pearson, 95 %
-KIND = {"caught": "Caught", "dry_wait": "Ran out of fuel waiting beside the tower to line up", "dry_arms": "Ran out of fuel hovering just above the closed arms", "dry_other": "Ran out of fuel earlier", "hit": "Touched an arm or the tower", "low": "Came down below the arms with fuel left", "time": "Still flying after 15 minutes", "nosep": "Never let go by the launch autopilot"}
+KIND = {"caught": "Caught", "dry_wait": "Ran out of fuel waiting beside the tower to line up", "dry_arms": "Ran out of fuel hovering just above the closed arms", "dry_other": "Ran out of fuel earlier", "hit": "Touched an arm or the tower", "low": "Came down below the arms with fuel left", "time": "Still flying after 15 minutes", "beside": "Landed on the ground beside the tower, as the safe approach does when something is wrong", "crashed": "Hit the ground beside the tower", "nosep": "Never let go by the launch autopilot"}
 def kind(r):
     if r["end"] in ("caught", "nosep"): return r["end"]
+    if r["end"] in ("beside", "crashed"): return r["end"]
     if r["left"] < 1 or r["end"] == "fuel": return "dry_arms" if r["near_s"] > 12 and r["wait_s"] < r["near_s"] else "dry_wait" if r["wait_s"] > 5 else "dry_other"
     return {"tower": "hit", "arm": "hit", "below": "low"}.get(r["end"], r["end"])
 def ends(res): return {k: sum(kind(r) == k for r in res) for k in KIND if any(kind(r) == k for r in res)}

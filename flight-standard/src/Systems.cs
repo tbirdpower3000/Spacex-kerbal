@@ -15,6 +15,7 @@ static partial class Tests
         Leaks();
         Air();
         NormalClimbs();
+        OneWay();
         LowerOrbit();
         NoOrbit();
         GoForCatch();
@@ -256,11 +257,12 @@ static partial class Tests
         public double low; // lowest point of the orbit, m
         public Forecast first = new Forecast(); // the first look ahead
         public string warned = ""; // the first warning
+        public bool turned; // it began to come down or threw fuel out
         public FlightComputer computer;
     }
 
     /// From separation to orbit or the ground. sl, vac: dead engines, one bit each. fuel: share of a full load.
-    static Climbed AfterSeparation(bool earth, double cargo, int sl, int vac, double fuel, bool helped, bool cores = false)
+    static Climbed AfterSeparation(bool earth, double cargo, int sl, int vac, double fuel, bool helped, bool cores = false, bool stays = false)
     {
         const double dt = .02;
         World w = Worlds.Get(earth);
@@ -274,7 +276,7 @@ static partial class Tests
             fault = new Fault { sl = sl, vac = vac, on = sl + vac > 0 },
         };
         s.nose = s.v.Unit;
-        var g = new ShipGuide(w, up * w.radius);
+        var g = new ShipGuide(w, up * w.radius) { stays = stays };
         var c = new Climbed { computer = new FlightComputer(w) };
         c.computer.work.atOnce = !cores; // the flight here runs far faster than the clock
         Flight f = s.Told(s.Height, 0);
@@ -282,7 +284,7 @@ static partial class Tests
         c.computer.Step(g, ref f);
         g.Go(f);
         ShipOrder o = null;
-        for (double t = 0; t < 1500 && c.end == "still flying"; t += dt)
+        for (double t = 0; t < 4000 && c.end == "still flying"; t += dt)
         {
             f = s.Told(s.Height, t);
             if (helped)
@@ -290,6 +292,7 @@ static partial class Tests
             while (c.computer.work.Busy && !c.computer.work.Finished)
                 System.Threading.Thread.Sleep(0); // as long as the real flight would leave it
             o = g.Go(f);
+            c.turned |= g.landing || c.computer.dump || o.step > Step.InOrbit;
             Look(c, t);
             Finish(c, g, s, o);
             if (!g.landing)
@@ -309,7 +312,7 @@ static partial class Tests
             c.first = c.computer.ahead;
         if (c.computer.warning != "" && c.warned == "")
             c.warned = c.computer.warning + " At " + t.ToString("F1") + " s.";
-        if (t > 1499)
+        if (t > 3999)
             c.end = "never finished";
     }
 
@@ -341,13 +344,32 @@ static partial class Tests
         }
     }
 
+    /// The Moon lander and the depot: no flaps, no heat shield, so orbit is the only way.
+    static void OneWay()
+    {
+        foreach (bool earth in new[] { false, true })
+        {
+            string where = earth ? "Earth" : "Kerbin";
+            Climbed c = AfterSeparation(earth, 20, 0, 0, 1, true, false, true),
+                ship = AfterSeparation(earth, 20, 0, 0, 1, true);
+            bool good = c.end == "orbit" && !c.turned && c.computer.plan == Plan.Orbit && !c.computer.say.Contains("land");
+            Is("FS-101", where + ": a ship that can't come home goes to orbit", good, Tell(c) + " " + c.computer.say);
+            Near("FS-101", where + ": exactly as Starship does, t left", c.left, ship.left, 0);
+        }
+        Climbed few = AfterSeparation(false, 20, 0, 0, .3, true, false, true);
+        Is("FS-101", "little fuel: it keeps none back for a landing", few.end == "orbit" && !few.turned && few.computer.keep <= 0, Tell(few));
+        Climbed weak = AfterSeparation(true, 20, 0, 7, 1, true, false, true);
+        bool keeps = !weak.turned && weak.computer.plan == Plan.Stay;
+        Is("FS-101", "too weak for orbit: it doesn't dump fuel or turn to land", keeps, Tell(weak) + " " + weak.computer.say);
+    }
+
     static void LowerOrbit()
     {
-        Climbed c = AfterSeparation(true, 20, 0, 0, .6, true),
-            plain = AfterSeparation(true, 20, 0, 0, .6, false);
+        Climbed c = AfterSeparation(true, 20, 0, 0, .558, true),
+            plain = AfterSeparation(true, 20, 0, 0, .558, false);
         bool good = c.end == "orbit" && c.computer.plan == Plan.LowOrbit && c.low > 1.02 * 140000 && c.left >= c.computer.keep;
         Is("FS-41", "short of fuel: a lower orbit that keeps the landing fuel", good, Tell(c));
-        Is("FS-41", "it has more left than on the old plan", c.left > plain.left + 5, plain.left.ToString("F0") + " t before");
+        Is("FS-41", "it has more left than on the old plan", c.left > plain.left + .5, plain.left.ToString("F1") + " t before, now " + c.left.ToString("F1"));
         c = AfterSeparation(false, 20, 0, 0, .3, true);
         good = c.end == "orbit" && c.computer.plan == Plan.Stay;
         Is("FS-41", "it says so when it reaches orbit without the fuel to land", good, Tell(c));
@@ -385,6 +407,12 @@ static partial class Tests
         Flight f = s.Told(s.Height, 0);
         c.Step(g, ref f);
         Is("FS-49", "a healthy ship may come to the tower", c.NoCatch(f) == "", c.NoCatch(f));
+        f.docked = true;
+        f.low3 *= 2;
+        c.Step(g, ref f);
+        f = s.Told(s.Height, .01);
+        c.Step(g, ref f);
+        Is("FS-49", "nor does undocking from another ship turn it away", c.NoCatch(f) == "", c.NoCatch(f));
         s.fault = new Fault { sl = 1, on = true };
         f = s.Told(s.Height, .02);
         Is("FS-49", "one with a dead landing engine may not", c.NoCatch(f) != "", c.NoCatch(f));

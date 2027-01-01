@@ -18,7 +18,7 @@ namespace StarshipGauge
     {
         const BindingFlags Any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         static bool looked;
-        static FieldInfo auto;
+        static FieldInfo auto, beside;
         static MethodInfo docking,
             find;
 
@@ -33,7 +33,10 @@ namespace StarshipGauge
                     dock = a.assembly.GetType("StarshipRefuel.Docking", false),
                     docker = a.assembly.GetType("StarshipRefuel.Docker", false);
                 if (hud != null)
+                {
                     auto = hud.GetField("ShipAuto", Any);
+                    beside = hud.GetField("Beside", Any);
+                }
                 if (dock != null && dock.GetProperty("On", Any) != null)
                     docking = dock.GetProperty("On", Any).GetGetMethod(true);
                 if (docker != null)
@@ -45,6 +48,9 @@ namespace StarshipGauge
         public static bool Auto { get { Look(); return auto != null && (bool)auto.GetValue(null); } }
 
         public static bool Docking { get { Look(); return docking != null && (bool)docking.Invoke(null, null); } }
+
+        /// The autopilot comes in beside the tower first, which takes a little more fuel.
+        public static bool Beside { get { Look(); return beside != null && (bool)beside.GetValue(null); } }
 
         /// The ship the docking autopilot would go to, or null.
         public static Vessel Target(Vessel v)
@@ -63,7 +69,7 @@ namespace StarshipGauge
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class Gauge : MonoBehaviour, IPen
     {
-        const string Hulls = "StarshipV3.shipEngine StarshipV4.shipEngine StarshipMoon.landerEngine StarshipRefuel.depotEngine",
+        const string Hulls = "StarshipV3.shipEngine StarshipV4.shipEngine StarshipMoon.landerEngine StarshipRefuel.depotEngine StarshipV4.landerEngine StarshipV4.depotEngine",
             Booster = "StarshipV3.boostCluster StarshipV4.boostCluster";
         const double Longer = 1.34; // a V4 ship's length over V3's, as in the autopilot's Hud.cs
         readonly Card card = new Card();
@@ -284,7 +290,8 @@ namespace StarshipGauge
                 if (p.partInfo.name.Contains("shipFlapAft"))
                     s.flaps = true;
             if (s.flaps && home.atmosphere)
-                s.reserve = Reserve(v, home, s.mass, s.fuel);
+                s.reserve = Reserve(v, home, s.mass, s.fuel, false);
+                s.least = Reserve(v, home, s.mass, s.fuel, true);
             if (other != null && b == other.mainBody && !s.landed)
             {
                 s.other = other.GetDisplayName().Split('^')[0];
@@ -346,7 +353,7 @@ namespace StarshipGauge
         }
 
         /// The autopilot's own sum for braking, flipping and landing at home. Same readings as its display uses (Hud.cs, ShipPilot.Read).
-        Func<double, double, double, double> Reserve(Vessel v, CelestialBody home, double mass, double fuel)
+        Func<double, double, double, double> Reserve(Vessel v, CelestialBody home, double mass, double fuel, bool least)
         {
             if (worldOf != home)
             {
@@ -394,9 +401,10 @@ namespace StarshipGauge
             }
             if (first)
                 return null;
-            var guide = new AP.ShipGuide(world, new AP.V3(world.radius + 1e5, 0, 0)) { arms = Find(v, "ModuleShipCatch") != null, landing = v.altitude < world.top && v.verticalSpeed < 0 };
+            var guide = new AP.ShipGuide(world, new AP.V3(world.radius + 1e5, 0, 0)) { arms = Find(v, "ModuleShipCatch") != null, safe = Others.Beside, landing = v.altitude < world.top && v.verticalSpeed < 0 };
             double spin = (.8 * f3 * grip * arm + 2000) / Math.Max(1, v.MOI.x);
-            return (dry, low, high) => guide.Reserve(new AP.Flight { mass = dry + fuel, prop = fuel, low3 = l3, low6 = l6, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), ve3 = isp3 * 9.80665, spinUp = spin, cda = 240 * size, size = size, sets = 1 + vacs / 3 }, low, high);
+            Func<double, AP.Flight> ship = dry => new AP.Flight { mass = dry + fuel, prop = fuel, low3 = l3, low6 = l6, f3 = Math.Max(1, f3), f6 = Math.Max(1, f6), ve3 = isp3 * 9.80665, spinUp = spin, cda = 240 * size, size = size, sets = 1 + vacs / 3 };
+            return (dry, low, high) => least ? guide.Least(ship(dry), low, high) : guide.Reserve(ship(dry), low, high);
         }
 
         /// The planet's air as a table, the same way the autopilot reads it (Autopilot.cs, U.Planet).

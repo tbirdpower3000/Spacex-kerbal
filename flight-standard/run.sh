@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks the flight code against the rules in README.md. Needs Python 3 and Mono (apt install mono-mcs mono-runtime), not KSP.
-#   sh flight-standard/run.sh        code rules, requirements, known-answer and fault tests (about 20 seconds)
-#   sh flight-standard/run.sh full   also flies every simulated flight (about 5 minutes on four processors)
+#   sh flight-standard/run.sh        code rules, requirements, known-answer and fault tests (about 2 minutes)
+#   sh flight-standard/run.sh full   also flies every simulated flight (about 7 minutes on four processors)
 set -e
 cd "$(dirname "$0")/.."
 A=starship-mod/src/autopilot
@@ -13,9 +13,9 @@ python3 flight-standard/trace.py
 sh starship-helm/src/check.sh | tail -1
 
 # Every compiler warning counts as an error for the guidance and its tests.
-SYSTEMS="$A/Frame.cs $A/Inertia.cs $A/Navigator.cs $A/Health.cs $A/DragWatch.cs $A/Background.cs $A/FlightComputer.cs $A/Globe.cs"
+SYSTEMS="$A/Frame.cs $A/Inertia.cs $A/Navigator.cs $A/Health.cs $A/DragWatch.cs $A/Background.cs $A/FlightComputer.cs $A/Course.cs $A/Globe.cs"
 F=starship-failures/src
-mcs -warn:4 -warnaserror -optimize+ -out:"$T/tests.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Guard.cs $A/Depart.cs $A/Balance.cs $SYSTEMS $F/Worlds.cs $F/Fault.cs $F/ShipBody.cs flight-standard/src/*.cs
+mcs -define:TOLD -warn:4 -warnaserror -optimize+ -out:"$T/tests.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Guard.cs $A/Depart.cs $A/Balance.cs $A/FuelDump.cs $SYSTEMS $F/Worlds.cs $F/Fault.cs $F/ShipBody.cs $F/BoosterFlight.cs $F/ShipFlight.cs flight-standard/src/*.cs
 mono "$T/tests.exe" > "$T/tests.txt" || { grep -v ^PASS "$T/tests.txt"; exit 1; }
 M=starship-moon/src
 mcs -warn:4 -warnaserror -out:"$T/land.exe" $M/Descent.cs $M/Meter.cs $M/Ascent.cs $M/Planner.cs $M/Redirect.cs $M/LandSim.cs

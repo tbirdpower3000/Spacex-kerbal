@@ -96,6 +96,13 @@ static class Check
         Is("plenty in low orbit", r.Count == 1 && r[0].verdict == Verdict.Yes, Words(s));
         s = Ship(180, 1.1 * Keep(180, 1e5, 1e5), Kerbin);
         Is("under Fly home's own limit is only just", Trip.Ask(s)[0].verdict == Verdict.Tight, Words(s));
+        foreach (double[] x in new[] { new double[] { 62, 1 }, new double[] { 45, 0 }, new double[] { 90, 2 } }) // fuel, and the answer: no, only just, yes
+        {
+            s = Ship(180, x[0], Kerbin);
+            s.least = (dry, low, high) => 50;
+            Row h = Trip.Ask(s)[0];
+            Is("Fly home from 50 t, " + x[0] + " t aboard", h.verdict == (x[1] < 1 ? Verdict.No : x[1] < 2 ? Verdict.Tight : Verdict.Yes), Words(s));
+        }
         s = Ship(180, 20, Kerbin);
         Is("too little in low orbit", Trip.Ask(s)[0].verdict == Verdict.No, Words(s));
 

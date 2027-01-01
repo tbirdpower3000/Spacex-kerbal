@@ -35,7 +35,7 @@
    "cargo_t": 0,
    "separation_km": 48.0,
    "orbit": true,
-   "ship_fuel_left_t": 286.0,
+   "ship_fuel_left_t": 294.0,
    "booster": "caught",
    "booster_fuel_kept_t": 418.0,
    "booster_fuel_left_t": 53.0
@@ -45,7 +45,7 @@
    "cargo_t": 100,
    "separation_km": 45.0,
    "orbit": true,
-   "ship_fuel_left_t": 191.0,
+   "ship_fuel_left_t": 202.0,
    "booster": "caught",
    "booster_fuel_kept_t": 418.0,
    "booster_fuel_left_t": 57.0
@@ -55,7 +55,7 @@
    "cargo_t": 200,
    "separation_km": 42.0,
    "orbit": true,
-   "ship_fuel_left_t": 94.0,
+   "ship_fuel_left_t": 108.0,
    "booster": "caught",
    "booster_fuel_kept_t": 415.0,
    "booster_fuel_left_t": 58.0

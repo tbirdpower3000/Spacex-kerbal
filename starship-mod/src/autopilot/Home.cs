@@ -10,6 +10,8 @@ namespace StarshipAutopilot
     public enum Way
     {
         None,
+        Up, // back to orbit, from a way down that misses
+        Fix, // a push that brings the way down to the tower
         Wait,
         Turn,
         Brake,
@@ -31,7 +33,8 @@ namespace StarshipAutopilot
         public double burnAt = -1; // moment to brake, s of game time; -1: not planned
         public double sideMiss; // how far to the side that pass is, m
         public double miss = -1; // how far off the way down ends now, m
-        public double wait; // s until the burn
+        public double wait; // s until the middle of the burn
+        public double lead; // the engines start this long before it, s
         public double brakeV; // size of the burn, m/s
         public double low; // how low the braking burn aims, m from the planet's centre
         public string why = ""; // why it could not go on
@@ -249,7 +252,7 @@ namespace StarshipAutopilot
                 why = "Can't work out a way down from this orbit.";
                 return false;
             }
-            cap = SideReach(r, vi, m);
+            cap = strict * SideReach(r, vi, m);
             double best = FindPass(r, vi, n, theta, fly, year, now, soonest);
             if (burnAt < 0)
             {
@@ -258,6 +261,8 @@ namespace StarshipAutopilot
                 return false;
             }
             Sharpen(r, vi, m, n, year, now);
+            if (burnAt < now + 5 && soonest < 2 * year)
+                return Plan(r, v, m, now, soonest + 200); // that pass turned out to be over: the next one
             V3 p,
                 u;
             Coast(r, vi, Math.Max(0, burnAt - now), out p, out u);
@@ -325,7 +330,9 @@ namespace StarshipAutopilot
         /// Flies the whole way down from the chosen moment and moves the moment by what's left over.
         void Sharpen(V3 r, V3 vi, double m, V3 n, double year, double now)
         {
-            for (int i = 0; i < 6; i++)
+            double was = 0, // the error and the moment before, s: on a long orbit the speed changes, and with it the place
+                then = 0;
+            for (int i = 0; i < 20; i++)
             {
                 V3 p,
                     u,
@@ -340,7 +347,11 @@ namespace StarshipAutopilot
                 double d = Angle(p, G.Off(n), n) - theta;
                 if (d > Math.PI)
                     d -= 2 * Math.PI;
-                double dT = d / (2 * Math.PI) * year;
+                double dT = d / (2 * Math.PI) * year,
+                    slope = i > 0 && burnAt != then ? (dT - was) / (burnAt - then) : -1;
+                was = dT;
+                then = burnAt;
+                dT = dT / -Clamp(slope, -4, -.25);
                 burnAt += dT;
                 if (Math.Abs(dT) < .05)
                     break;
@@ -389,7 +400,8 @@ namespace StarshipAutopilot
         public void Start()
         {
             way = Way.Wait;
-            lost = narrow = false;
+            lost = narrow = going = false;
+            slid = weak = sound = idle = 0;
             burnAt = -1;
             alpha = bank = 0;
             kD = Heavy * size;
@@ -416,8 +428,8 @@ namespace StarshipAutopilot
         public bool Go(Flight s, ShipOrder o)
         {
             V3 place = goal;
-            if (arms && !narrow)
-                goal = (goal + away * Beside).Unit * goal.Mag;
+            if (arms && (!narrow || check))
+                goal = (goal + away * (narrow ? Clearly : Beside)).Unit * goal.Mag;
             bool mine = Stage(s, o);
             goal = place;
             return mine;
@@ -431,9 +443,15 @@ namespace StarshipAutopilot
             stopAt = goal.Mag - w.radius + Math.Max(300, o.flipAt);
             double dt = s.time - clockOld;
             clockOld = s.time;
-            if (way != Way.Wait && way != Way.Turn && way != Way.Brake)
-                return Descend(s, o, dt);
             V3 vi = s.v + V3.Cross(w.spin, s.r);
+            if (way >= Way.Coast)
+                TurnBack(s, vi);
+            if (way == Way.Up)
+                return ClimbBack(s, o, vi);
+            if (way == Way.Fix)
+                return PushOver(s, o);
+            if (way >= Way.Coast)
+                return Descend(s, o, dt);
             if (way == Way.Wait)
                 return WaitForBurn(s, o, vi);
             FaceBackwards(s, o, vi);
@@ -441,6 +459,292 @@ namespace StarshipAutopilot
                 return TurnForBurn(s, o);
             return Braking(s, o, vi, dt);
         }
+
+        // ---- the way down misses the tower: a push that brings it there, or back to orbit and down on the right pass
+
+        /// Fuel to keep for the way down after that, t. Set afresh by the ship's guidance; below 0: no second try.
+        public double spare = -1;
+        const double Turnable = .8, // it turns to burn only above this much of the air's height: lower, the air holds it
+            Free = 1.1, // the lowest point of the new orbit, in heights of the air
+            Skim = .8, // and on the first round after the burn, when it is already lower than that
+            Swinging = 25, // s it may take to turn from heat shield first to the burn
+            Gently = 20, // it pushes no harder than this, m/s2
+            Shove = 400, // and no more than this much to shift the way down, m/s: after that it comes in too fast
+            Near = 4000, // m: the steering does the rest
+            AirFree = .35, // so much of what the nose can do for a longer or shorter way counts above the air, where a push is
+            InAir = .8, // cheap, and so much inside it
+            Touchy = .01; // 1 m/s may not move the place it comes down by more than this part of the planet's radius
+        const int Tries = 3; // so many burns; then it lands where it can
+        double nextDoubt;
+        int doubts,
+            tries;
+        bool round; // out of the deep air, on the way to the highest point
+
+        /// It sets off from a path that already ends in the air: no braking burn, straight to the steering.
+        public void StartDown()
+        {
+            Start();
+            way = Way.Coast;
+            nextDoubt = 0;
+            doubts = tries = 0;
+        }
+
+        /// Starbase out of reach for the steering? Then the cheaper of the two ways to get there, if the fuel allows one.
+        /// Two looks have to agree.
+        void TurnBack(Flight s, V3 vi)
+        {
+            double h = s.r.Mag - w.radius;
+            if (spare < 0 || lost || way == Way.Land || tries >= Tries || h < Turnable * w.top || s.time < nextDoubt)
+                return;
+            nextDoubt = s.time + 3;
+            doubts = Misses(s, vi) ? doubts + 1 : 0;
+            if (doubts < 2)
+                return;
+            double over = FuelOver(s, out left),
+                up = FuelUp(s, vi);
+            if (Math.Min(over, up) > s.prop - spare)
+                return;
+            way = over < up ? Way.Fix : Way.Up;
+            workedAt = pushedAt = s.time;
+            round = false;
+            topAt = -1;
+            doubts = 0;
+            tries++;
+        }
+
+        /// The place lies outside all that lift can reach from here.
+        public bool Misses(Flight s, V3 vi)
+        {
+            double longest = -1e99,
+                shortest = 1e99,
+                right = -1e99,
+                left = 1e99,
+                straight = 0,
+                t;
+            V3 n = V3.Cross(s.r, vi).Unit;
+            for (int i = 0; i < 5; i++)
+            {
+                V3 at;
+                if (!Fall(s.r, s.v, s.mass, i == 1 ? .26 : i == 2 ? -.14 : 0, i == 3 ? 1 : i == 4 ? -1 : 0, stopAt, out at, out t))
+                    return false; // it doesn't come down at all
+                if (i == 0 && V3.Dot(at.Unit, goal.Unit) < .5)
+                    return true; // far round the planet
+                double over = Along(at, s.r, vi),
+                    side = V3.Dot(at - goal.Unit * at.Mag, n);
+                if (i == 0)
+                    straight = over;
+                longest = Math.Max(longest, over);
+                shortest = Math.Min(shortest, over);
+                right = Math.Max(right, side);
+                left = Math.Min(left, side);
+            }
+            double sure = s.r.Mag > w.radius + .85 * w.top ? AirFree : InAir;
+            return straight + sure * (longest - straight) < 0 || straight + sure * (shortest - straight) > 0 || right < 0 || left > 0;
+        }
+
+        public double touchy; // how far 1 m/s moves the place it comes down then, m
+
+        /// The change of speed that brings the way down to the tower, in the axes of this moment, found in a few steps.
+        bool Over(Flight s, out V3 push)
+        {
+            push = new V3(0, 0, 0);
+            V3 up = s.r.Unit,
+                f = s.v.Off(up).Unit,
+                l = V3.Cross(up, f),
+                hit,
+                hf,
+                hl;
+            double t;
+            const double Bit = 4; // m/s
+            for (int i = 0; i < 8; i++)
+            {
+                V3 v = s.v + push;
+                if (!Fall(s.r, v, s.mass, 0, 0, stopAt, out hit, out t)
+                    || !Fall(s.r, v + f * Bit, s.mass, 0, 0, stopAt, out hf, out t)
+                    || !Fall(s.r, v + l * Bit, s.mass, 0, 0, stopAt, out hl, out t))
+                    return false;
+                V3 u = hit.Unit,
+                    e = (goal.Unit * hit.Mag - hit).Off(u),
+                    a = (hf - hit) / Bit,
+                    b = (hl - hit) / Bit;
+                touchy = a.Mag;
+                if (e.Mag < Near)
+                    return push.Mag < Shove && touchy < Touchy * w.radius;
+                double aa = V3.Dot(a, a),
+                    bb = V3.Dot(b, b),
+                    ab = V3.Dot(a, b),
+                    det = aa * bb - ab * ab;
+                if (det < 1e-3 * aa * bb)
+                    return false;
+                V3 more = f * ((bb * V3.Dot(a, e) - ab * V3.Dot(b, e)) / det) + l * ((aa * V3.Dot(b, e) - ab * V3.Dot(a, e)) / det);
+                push = push + more * Math.Min(1, 60 / more.Mag);
+            }
+            return false;
+        }
+
+        /// Fuel for that push, with a little for the turn. Endless if there is none.
+        public double FuelOver(Flight s, out V3 push)
+        {
+            return Over(s, out push) ? 1.15 * s.mass * (1 - Math.Exp(-push.Mag / s.ve3)) : 1e99;
+        }
+
+        V3 left; // of that push, m/s
+        double workedAt, // worked out at, s of game time
+            pushedAt; // and brought up to date at
+
+        /// Works the rest of the push out again every second. In between, and where that fails, it counts what it gave.
+        bool PushOver(Flight s, ShipOrder o)
+        {
+            V3 push;
+            left = left - s.nose * (s.throttle * s.f6 / s.mass * Clamp(s.time - pushedAt, 0, 1));
+            pushedAt = s.time;
+            if (s.time >= workedAt + 1 && Over(s, out push) && (push - left).Mag < 30)
+                left = push;
+            if (s.time >= workedAt + 1)
+                workedAt = s.time;
+            o.step = Step.Brake;
+            o.engines = 6;
+            o.nose = left.Unit;
+            o.belly = (-s.r.Unit).Off(o.nose).Unit;
+            o.throttle = Push(s, o.nose);
+            if (left.Mag > 2 && s.prop > spare && s.r.Mag - w.radius > .8 * Turnable * w.top)
+                return true;
+            way = Way.Coast;
+            o.throttle = 0;
+            return true;
+        }
+
+        /// How far open the engines are once it points the right way.
+        static double Push(Flight s, V3 nose)
+        {
+            return V3.Dot(s.nose, nose) < .95 ? 0 : Clamp(Gently * s.mass / s.f6, .4, 1);
+        }
+
+        /// How high the lowest point has to be lifted now: below that height only as far as the thin air, the rest at the top.
+        double Cleared(V3 r)
+        {
+            return w.radius + (round || r.Mag > w.radius + Free * w.top ? Free : Skim) * w.top;
+        }
+
+        /// Time to push? At once to get out of the deep air, then only near the highest point.
+        bool Pushing(V3 r, V3 u)
+        {
+            if (Lowest(r, u) > Cleared(r))
+                round = true;
+            return !round || r.Mag > w.radius + Free * w.top && V3.Dot(u, r.Unit) < .01 * u.Mag;
+        }
+
+        /// Fuel to get from here into an orbit clear of the air, flown ahead. Endless if it would sink too deep first.
+        public double FuelUp(Flight s, V3 vi)
+        {
+            V3 r = s.r,
+                u = vi;
+            double m = s.mass,
+                q;
+            bool was = round;
+            round = false;
+            double need = 1e99,
+                t;
+            for (t = 0; t < 6000; t++)
+            {
+                if (Lowest(r, u) > w.radius + Free * w.top)
+                {
+                    need = s.mass - m;
+                    break;
+                }
+                bool push = Pushing(r, u) && t > Swinging;
+                V3 a = r * (-w.mu / Math.Pow(r.Mag, 3));
+                if (r.Mag < w.radius + w.top)
+                {
+                    V3 v = u - V3.Cross(w.spin, r);
+                    a = Pull(r, v, m, Math.PI / 2, 0, out q) + 2 * V3.Cross(w.spin, v) + V3.Cross(w.spin, V3.Cross(w.spin, r));
+                }
+                if (push)
+                {
+                    double most = Math.Min(Gently, s.f6 / m);
+                    a = a + Upwards(r, u) * most;
+                    m -= most * m / s.ve3;
+                }
+                u = u + a;
+                r = r + u - a * .5;
+                if (r.Mag - w.radius < .9 * Turnable * w.top || m < s.mass - s.prop)
+                    break;
+            }
+            round = was;
+            return need < 1e98 && Passes(r, u, m, t) ? need : 1e99;
+        }
+
+        double strict = 1; // share of the side reach that counts while planning
+
+        /// The new orbit passes near enough to the tower within a day or so? So many seconds from now it is on it.
+        bool Passes(V3 r, V3 u, double m, double later)
+        {
+            V3 now = goal;
+            goal = Turn(goal, w.spin.Unit, w.spin.Mag * later);
+            strict = .8; // the real orbit turns out a little different
+            bool ok = Plan(r, u - V3.Cross(w.spin, r), m, 0);
+            strict = 1;
+            goal = now;
+            return ok;
+        }
+
+        /// Where a push lifts the lowest point of the orbit most.
+        V3 Upwards(V3 r, V3 u)
+        {
+            V3 up = r.Unit,
+                fwd = u.Off(up).Unit;
+            double was = Lowest(r, u),
+                a = Lowest(r, u + up) - was,
+                b = Lowest(r, u + fwd) - was;
+            return a * a + b * b < 1 ? fwd : (up * a + fwd * b).Unit;
+        }
+
+        bool ClimbBack(Flight s, ShipOrder o, V3 vi)
+        {
+            bool push = Pushing(s.r, vi);
+            o.step = Step.Brake;
+            o.engines = 6;
+            o.nose = Upwards(s.r, vi);
+            o.belly = (-s.r.Unit).Off(o.nose).Unit;
+            o.throttle = push ? Push(s, o.nose) : 0;
+            if (!push)
+                Rising(s, o, vi);
+            if (Lowest(s.r, vi) > w.radius + Free * w.top)
+            {
+                Start(); // in orbit: now it waits for a pass over the tower
+                o.throttle = 0;
+            }
+            return true;
+        }
+
+        /// Between the two burns: heat shield first through the thin air, then pointing where the next burn will.
+        void Rising(Flight s, ShipOrder o, V3 vi)
+        {
+            if (s.r.Mag < w.radius + w.top)
+            {
+                Glide(s, o, .1);
+                topAt = -1;
+                return;
+            }
+            if (topAt < 0)
+            {
+                V3 p = s.r,
+                    u = vi,
+                    a = p * (-w.mu / Math.Pow(p.Mag, 3));
+                double t = 0;
+                for (; t < 20000 && V3.Dot(u, p) > 0; t += 2)
+                    Fly(ref p, ref u, ref a, 2);
+                topAt = s.time + t;
+                topNose = u.Unit;
+            }
+            o.step = Step.Ready;
+            o.nose = topNose;
+            o.belly = (-s.r.Unit).Off(topNose).Unit;
+            o.wait = wait = topAt - s.time - 10;
+        }
+
+        double topAt = -1; // at the highest point then, s of game time
+        V3 topNose; // which way it flies there
 
         static void FaceBackwards(Flight s, ShipOrder o, V3 vi)
         {
@@ -458,32 +762,60 @@ namespace StarshipAutopilot
                 return false;
             }
             FaceBackwards(s, o, vi);
+            FaceTheBurn(s, o, vi);
             wait = burnAt - now;
+            lead = HalfBurn(s);
             o.step = Step.Ready;
-            o.wait = wait;
+            o.wait = wait - lead;
             if (wait >= 100)
                 return true;
             if (wait > 25 && lastMiss > 1e98 && wait < 95)
             {
                 lastMiss = 1e90;
-                Plan(s.r, s.v, s.mass, now, 40); // sooner than the first time, or it would skip the pass it is waiting for
+                Plan(s.r, s.v, s.mass, now, Math.Min(40, wait - 12)); // sooner than the first time, or it would skip the pass it is waiting for
                 if (burnAt < 0)
                 {
                     way = Way.None;
                     return false;
                 }
             }
-            way = wait < 60 ? Way.Turn : way;
+            way = wait < lead + 40 ? Way.Turn : way;
             return true;
+        }
+
+        /// Half of the burn, so that its middle falls on the planned moment.
+        double HalfBurn(Flight s)
+        {
+            return s.mass * brakeV / Math.Max(1, s.f3 * .7) / 2;
+        }
+
+        V3 burnNose; // the way to point when the burn starts
+        double aimed = -1; // when that was worked out, s of game time
+
+        /// A ship holds its direction in space while it goes round, so it turns to where the burn will point first. Then
+        /// time can run fast until shortly before the engines start.
+        void FaceTheBurn(Flight s, ShipOrder o, V3 vi)
+        {
+            if (Math.Abs(s.time - aimed) > 5)
+            {
+                V3 p,
+                    u;
+                Coast(s.r, vi, Math.Max(0, burnAt - s.time), out p, out u);
+                burnNose = -u.Unit;
+                aimed = s.time;
+            }
+            o.nose = burnNose;
+            o.belly = o.belly.Off(burnNose).Mag > .2 ? o.belly.Off(burnNose).Unit : s.belly;
         }
 
         bool TurnForBurn(Flight s, ShipOrder o)
         {
             wait = burnAt - s.time;
+            lead = HalfBurn(s);
             o.step = Step.Ready;
-            o.wait = wait;
+            o.wait = wait - lead;
             o.now = true;
-            if (wait <= s.mass * brakeV / Math.Max(1, s.f3 * .7) / 2 && V3.Dot(s.nose, o.nose) > .995)
+            if (wait <= lead && V3.Dot(s.nose, o.nose) > .995)
             {
                 way = Way.Brake;
                 lastMiss = 1e99;
@@ -718,6 +1050,7 @@ namespace StarshipAutopilot
         // Near the ground but not over the spot yet: wait at 25 m, or just above a tower's arms, while there's fuel for it.
         // All our own choices, in seconds and metres
         const double Fussy = 20, // after this it takes a little more drift into the arms with it
+            Kept = 2.5, // m: once on its way down it only stops again when it is further off than this
             Patience = 60, // and after this it stops waiting above them
             Hanging = 9, // so long between arms that don't take it
             Opening = 4, // for the arms to open again before it moves
@@ -729,6 +1062,7 @@ namespace StarshipAutopilot
             step = .02,
             lastTime = -1,
             leftAt;
+        bool goingIn; // on its way down between the arms
         V3 tower; // the arms it gave up on
 
         /// Once every moment of the landing burn. Game time may run up to four times as fast, in steps that much longer.
@@ -752,11 +1086,19 @@ namespace StarshipAutopilot
         /// Still enough to go down between the arms.
         bool InReach(Flight s, double off, double speed)
         {
-            bool fussy = waited < Fussy;
-            if (off < (fussy ? 1.2 : 2) && speed < (fussy ? 1 : 1.5))
+            bool fussy = waited < Fussy && !goingIn;
+            goingIn = off < (goingIn ? Kept : fussy ? 1.2 : 2) && speed < (fussy ? 1 : 1.5) &&
+                      FootOff(s) < (goingIn ? Kept + 1 : !fussy ? 3 : s.hang > 50 ? .7 : 1.5);
+            if (goingIn)
                 return true;
             // no fuel for another place: into the arms as it is
             return waited > Patience && off < 60 && !Leave(s) && off < 3;
+        }
+
+        /// How far its foot is from the middle between the arms, m. A little lean swings a long tail a long way.
+        double FootOff(Flight s)
+        {
+            return (s.r - goal - s.nose * (s.hang / 2)).Off(goal.Unit).Mag;
         }
 
         /// It hangs where the arms should have it by now.
@@ -822,7 +1164,103 @@ namespace StarshipAutopilot
             miss = off.Mag;
             if (off.Mag < 6)
                 drift = (drift + off * step).Cap(60);
-            return (((off + high) * -Near - drift * .04).Cap(Cross(off.Mag)) - v.Off(u) - turning) * Calm;
+            return (((off + high) * -Near - drift * .04).Cap(Cross(off.Mag)) - v.Off(u) - turning + moving) * Calm;
+        }
+
+        // ---- the safe approach: beside the tower until everything is well, then in between its arms
+
+        public bool check; // on: it comes down beside the tower and goes in only when its engines and the tower are well
+        public string hold = ""; // why the tower can't take it now; empty: it can
+        const double Clearly = 100; // where a ship that falls flat can't reach the arms or the tower, m from the arms' middle
+        const double Close = 38; // and standing on its engines, m
+        public const double DoorStep = 8; // so far above the height where the arms hold it it goes in, m
+        const double From = 65; // it starts on its way in no higher than this, m
+        const double InFor = 12; // and the way in takes so long, s
+        const double Lead = .8; // it leans so much later than it is told to, s
+        const double Proof = .6; // the engines may take so long to come up to their push, s
+        const double Ready = 8; // it waits so long for a tower that can't take it, s
+        const double WayIn = 22; // and so many seconds of hovering it still takes from there until the arms have it
+        bool going; // the checks are passed
+        double slid, // s since then
+            weak, // s the engines have pushed too little
+            sound, // the push of the three landing engines at the ground with nothing broken, kN
+            idle; // s it has stood ready beside the tower
+        public V3 moving, // how fast its aim moves, m/s
+            shift; // and how that changes, m/s2
+
+        bool Safe
+        {
+            get { return check && arms && !lost; }
+        }
+
+        /// Is it still beside the tower?
+        public bool Outside
+        {
+            get { return Safe && !going; }
+        }
+
+        /// The engines push as they should: all three are there, and what they are asked for arrives.
+        void Feel(Flight s, double push, bool upright)
+        {
+            sound = Math.Max(sound, s.low3);
+            bool less = upright && s.throttle > .1 && s.real > 0 && s.real < .75 * s.throttle * push;
+            weak = less || s.low3 < .95 * sound ? weak + step : 0;
+        }
+
+        /// Once every moment of the landing burn: how far beside the arms' middle to be now, m. Too little push: it stays
+        /// beside the tower for good, and lands there.
+        public double Aside(Flight s, double H, double push, double g, bool upright)
+        {
+            moving = shift = new V3(0, 0, 0);
+            if (!Safe)
+                return 0;
+            Feel(s, push, upright);
+            double wide = H > 400 ? Clearly : Close;
+            if (!going)
+                Decide(s, H, wide, g);
+            if (!going)
+                return wide;
+            slid += step;
+            double x = Math.Min(1, slid / InFor),
+                y = 1 - x;
+            moving = away * (-Close * 30 * x * x * y * y / InFor);
+            double at = Close * (1 - x * x * x * (10 - 15 * x + 6 * x * x));
+            x = Math.Min(1, (slid + Lead) / InFor);
+            y = 1 - x;
+            shift = away * (-Close * 60 * x * y * (1 - 2 * x) / (InFor * InFor));
+            return at;
+        }
+
+        void Decide(Flight s, double H, double wide, double g)
+        {
+            V3 u = goal.Unit;
+            double off = (s.r - goal - away * wide).Off(u).Mag;
+            bool still = H < From && off < 3 && s.v.Off(u).Mag < 1.5;
+            idle += still && H < DoorStep + 4 ? step : 0;
+            string why = weak > Proof ? "The landing engines push too little"
+                : still && s.prop < WayIn * s.mass * g / Math.Max(1, s.ve3) + 2 ? "Too little fuel left to go in between the arms"
+                : idle > Ready ? hold == "" ? "It wouldn't come to rest" : hold
+                : "";
+            if (why != "")
+                StayBeside(wide, why);
+            else
+                going = still && hold == "" && weak <= 0;
+        }
+
+        void StayBeside(double wide, string reason)
+        {
+            lost = true;
+            falls = goal + away * wide;
+            why = reason + ": landing on the ground beside the tower.";
+        }
+
+        /// Not lower than this yet: it isn't between the arms, or not still enough there.
+        public bool Above(Flight s)
+        {
+            if (!Safe)
+                return false;
+            V3 u = goal.Unit;
+            return !going || slid < InFor - 1 || !InReach(s, (s.r - goal).Off(u).Mag, s.v.Off(u).Mag);
         }
 
         V3 drift; // steady error while settling, m s: a dead engine pushes the ship off to one side
@@ -841,7 +1279,10 @@ namespace StarshipAutopilot
         {
             if (!arms || lost)
                 return;
-            double off = (s.r - goal).Off(goal.Unit).Mag;
+            V3 to = (s.r - goal).Off(goal.Unit);
+            if (Outside) // it means to be beside the tower now: only what it is off from there counts
+                to = to - away * Clamp(V3.Dot(to, away), 0, Clearly);
+            double off = to.Mag;
             if (off < 60)
                 return;
             double t = off / (.75 * Cross(off)) + 20;

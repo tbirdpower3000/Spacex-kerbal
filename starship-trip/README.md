@@ -5,7 +5,7 @@ Flies a Starship from a low orbit to the Moon and into a low orbit there, and fl
 **State:** one flyby of the Mun flown in KSP, on 2027-01-01 with build trip-5, and it came home ([how it went](#the-first-flight-in-ksp)). Everything else, such as stopping at the Mun or going to the real Moon, is simulated only. Compiled against KSP 1.12.4 without errors or warnings. Build trip-7 should fix what that flight showed: time warp that stuttered between the dips, no word that the ship was too heavy for Fly home, and "Carry on" taking the ship from the main autopilot while it was landing. It is simulated only. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
-Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
+Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-7 goes with autopilot build hud-32 and docking build refuel-21 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
 
 ## Fly it
 ![The panel in five states](pictures/panel.png)
