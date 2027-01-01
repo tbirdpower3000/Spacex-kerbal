@@ -29,7 +29,7 @@ Warnings go first and cut off anything else. A line that has waited too long is 
 - `src/Callouts.cs` decides what to say and knows nothing about KSP. `Watch.cs` reads the other plugins, by the names in `Wires.cs`. `Speaker.cs` plays.
 - `sh src/check.sh` flies pretend flights past the callouts: the climb, both landings, warnings, docking, the trip to the Mun and its landing. Every line must be said at the right moment and have its file. With `<KSP>/KSP_x64_Data/Managed` behind it, it also looks up every name in the real plugins.
 
-Limits: the countdowns before a burn work for the climb and for Fly home, not yet for the Moon trip. Nothing is said about a ship that breaks up.
+Limits: the countdowns before the burns of the Moon trip and the Moon landing need builds of those that share their next burn (`starship-helm`: trip-6, moon-9 or newer). Waits that were skipped end 45 s before a burn, so there you hear only "Burn in ten seconds". Nothing is said about a ship that breaks up.
 
 ## Install and undo
 

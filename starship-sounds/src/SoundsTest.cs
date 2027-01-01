@@ -214,11 +214,15 @@ static class SoundsTest
                                      "On the way to the Mun", "Turning round to brake", "Braking into orbit round the Mun", "In orbit round the Mun" })
         {
             f.m.title = t;
+            if (t.StartsWith("Waiting"))
+                f.Go(100, s => f.m.wait = 100 - s);
+            f.m.wait = -1;
             f.Go(20);
         }
+        Ok(f.ticks == 3, "three ticks before the Moon trip's burn");
         f.m.other = f.m.title = "";
         f.Go(2);
-        f.Was("a trip to the Mun", "trip-on engine-burn burn-complete course-burn burn-complete braking-burn in-orbit-there your-control");
+        f.Was("a trip to the Mun", "trip-on burn-60 burn-10 engine-burn burn-complete course-burn burn-complete braking-burn in-orbit-there your-control");
         f.m.step = "";
         f.m.other = "land";
         foreach (string t in new[] { "Waiting for the first burn", "Lowering the orbit", "Coasting down", "Braking", "Coming down" })

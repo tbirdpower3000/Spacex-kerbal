@@ -14,7 +14,7 @@ namespace StarshipSounds
         // Starship's autopilot
         public bool on; // it has the controls
         public string step = ""; // its step by name, as in Ship.cs; empty: no Starship
-        public double wait = -1; // s until the next step; -1: none
+        public double wait = -1; // s until its next step, or the Moon trip's or Moon landing's next burn; -1: none
         public double height = 1e9; // m from the ship's foot to the ground or the tower's arms
         public bool home; // on the way home
         public bool caught; // held by a tower
@@ -181,8 +181,8 @@ namespace StarshipSounds
 
         void Counts(Moment m)
         {
-            bool same = m.step == a.step;
-            if (same && (m.step == "Coast" || m.step == "Ready"))
+            bool same = m.step == a.step && m.other == a.other, far = m.other == "trip" || m.other == "land";
+            if (same && (far || m.step == "Coast" || m.step == "Ready"))
             {
                 if (Under(a.wait, m.wait, 60, 15))
                     Add("info", "burn-60");

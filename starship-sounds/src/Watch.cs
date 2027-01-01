@@ -1,6 +1,7 @@
 // Reads what the autopilots are doing. It only looks: nothing in here steers, burns or warps.
 using System;
 using UnityEngine;
+using StarshipHelm;
 
 namespace StarshipSounds
 {
@@ -14,6 +15,7 @@ namespace StarshipSounds
 
         public Watch()
         {
+            Helm.Clock = () => Time.time;
             if (w.missing.Count > 0)
                 Speaker.Log("the autopilot doesn't fit, missing: " + string.Join(", ", w.missing.ToArray()));
             if (w.without.Count > 0)
@@ -52,7 +54,15 @@ namespace StarshipSounds
                 }
             }
             Others(m);
+            if (m.other == "trip" || m.other == "land")
+                Burn(m, Helm.Who(v.id));
             return m;
+        }
+
+        /// When the engines start next, from the notice our autopilots share. Older builds give none: then there is no count.
+        static void Burn(Moment m, Notice n)
+        {
+            m.wait = n != null && n.burn && n.next > m.time ? n.next - m.time : -1;
         }
 
         void Ship(Moment m, object pilot)
