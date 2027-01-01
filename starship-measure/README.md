@@ -117,7 +117,7 @@ After flying, `python src/library.py add <GameData/StarshipMeasure/PluginData>` 
 
 ## Files
 
-- `src/logs.py` takes flights out of KSP's log into `data`. `src/simtrace.py` runs the autopilot's own test simulator and saves what it flew.
+- `src/logs.py` takes flights out of KSP's log into `data`. `src/simtrace.py` runs the autopilot's own test simulator and saves what it flew. `src/simflight.py` does that for three whole flights, launch to both catches, second by second, into `library/simulated` (the replay page shows them).
 - `src/measure.py` makes `out/results.json` and `results.txt` (needs numpy, scipy, Mono and Node). It also uses `starship-heat` and an older autopilot build, `starship-mod/release/hud-3`, which are not in the repository, so the re-entry rows and `uncertainty.py` can only be remade in the shared project folder.
 - `src/drag.py` compares expected and actual drag from a recording and KSP's log.
 - `src/error.py` works out the errors above into `out/error.json`. `src/flight16.py` writes the Flight 16 table for the plugin. `src/page.py` writes the files behind the scoreboard page, and `src/page.html` is that page.

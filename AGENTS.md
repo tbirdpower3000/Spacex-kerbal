@@ -26,7 +26,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`) |
 | `nasa-check/` | Our orbits, dockings and Moon trips worked out again with NASA's JEOD and GMAT, which are only run, never copied. Run it again after changing `Meet.cs`, `Dock.cs` or the Moon planner's sums. `autopilots/` flies our landing and climb next to Apollo's and the Shuttle's guidance: run it after changing `Descent.cs` or `Climb.cs` |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
-| `flight-replay/` | Web page that plays KSP flights next to the real Flight 16. `build.py` makes `flights.js`, `node check.js` tests it |
+| `flight-replay/` | Web page with real flights, KSP flights and our simulator side by side. `build.py` makes `flights.js`, `node check.js` tests it, `live.py` records a real flight from SpaceX's tracker. Run `starship-measure/src/simflight.py` and `build.py` after changing the autopilot |
 
 ## The models and SpaceX, in brief
 
