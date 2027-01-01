@@ -324,8 +324,8 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Automatic parking beside another ship | Simulated only |
 | Autopilot for the trip to the Moon and back | One flyby of the Mun flown in KSP and back in orbit at home. Stopping at a moon and the real Moon: simulated only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
-| Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
-| Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
+| Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. Since the fix, the game renamed all 11 older ones there when it started, and the one from before coming home loaded and was flown home to a catch |
+| Fuel gauge | Loaded and ran without errors. Compared with one flight so far, a V3 tanker coming home on the real Earth with build hud-26: the figure behind it was about 19 t, so green from about 23 t, and the flight used 26.5 t. Too hopeful by about 7 t. Two pauses above the tower's arms cost about 9 t of that |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
 | Moon return by dips into the air | Flown once at Kerbin, after the flyby: five dips. Real Earth: simulated only |
 | Failure practice, Moon trip plan, mission bot | Checked outside the game only |
