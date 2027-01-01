@@ -43,7 +43,7 @@ Real-Earth figures, 5 % extra on every burn, from `src/tankers.js`. "V4" is Spac
 | Bring the crew home in this ship | 14 | 7 |
 | The same, letting the air do the last 600 m/s of braking | 11 | 6 |
 
-- Elon Musk said "more like 6 to 8" when a NASA adviser said about 22 ([Tesla North](https://teslanorth.com/2026/10/22/elon-starship-moon-refueling-estimate/)). He gave no fuel per flight. With our weights, 8 flights need tankers that hand over about 137 t each, and 6 need about 183 t. A V3 tanker here hands over 96 t.
+- Elon Musk said "more like 6 to 8" when a NASA adviser said about 22 ([Tesla North](https://teslanorth.com/2026/10/22/elon-starship-moon-refueling-estimate/)). He gave no fuel per flight. With our weights, 8 flights need tankers that hand over about 140 t each, and 6 need about 186 t. A V3 tanker here hands over 96 t.
 - His number is for a mission where NASA's Orion takes the crew home. Bringing them home in a second Starship is extra.
 - The lander waits for the second ship in the full plan and loses some fuel meanwhile, so the [planner](../mission-planner/README.md) counts 13 + 14 = 27 with V3.
 - Topping up in a higher orbit saves nothing here. The tanker has to climb there too, so the best case came out level (13.1 flights against 13.0). It helps only when a ship's tanks are too small for the trip, as in the halo orbit row.

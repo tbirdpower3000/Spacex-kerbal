@@ -36,3 +36,4 @@ UnityEngine*.dll
 PluginData/
 !ready-to-install/GameData/StarshipMeasure/PluginData/
 KSP.log
+flight-replay/real-flights/
