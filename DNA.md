@@ -85,11 +85,18 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 | Booster fuel, empty mass | 1,650 t, 315 t | 4,050 t, 290 t | planned; estimate |
 | Fuel a tanker delivers | 420 t | 250 t | simulated; Elon Musk says more than 200 t |
 
-- `starship-v4/forecast` holds a prediction of SpaceX's first V4 flight, dated 31 December 2026, to compare with the real one. **[owner]** The booster lets go at about T+2:09 at 40 km, 10 s sooner and 15 km lower than on Flight 16. Simulated, and learned from Flights 12 to 16. It is not a prediction for the game: our V4 in KSP has its own figures there. Don't run it again after V4 has flown.
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 30 of 32 returns.
+
+### Testing ground against SpaceX's flights: `flight-forecast`
+
+- Every real flight is predicted before it flies, compared afterwards, and the misses are used to improve our simulators. **[owner]** A forecast is made once and never changed. **[ours]**
+- Waiting for their flight: Flight 17 (made 1 January 2027) and the first V4 (made 31 December 2026). **[ours]**
+- Flight 17 should be like Flight 16: the booster lets go at T+2:19, 55 km. V4 should let go at about T+2:09, 40 km.
+- On past flights, our simulation alone did worse than "like the last flight". Started from the last real flight's numbers it does about as well. On V3's first flight every method missed by a lot, so expect surprises from V4.
+- Biggest gap between KSP and the real V3: our ship stops its engines at 203 km, the real ones at 148 to 164 km.
 
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 

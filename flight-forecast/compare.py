@@ -1,7 +1,7 @@
-"""Puts the first real V4 flight next to the prediction. It never changes the prediction.
-python compare.py readings.csv     webcast readings made like starship-sim/data/flight16.csv (t_s, stage, speed_kmh, alt_km)
-python compare.py numbers.json     or a few numbers typed by hand, {"meco_t": 131, "meco_v": 4700}: the names are those in prediction.json
-Writes comparison.json beside the readings. With --against ingame the numbers are set against our own V4 in the game's simulator."""
+"""Puts a real flight next to its forecast. It never changes the forecast.
+python compare.py 17 readings.csv     (or v4) webcast readings made like starship-sim/data/flight16.csv (t_s, stage, speed_kmh, alt_km)
+python compare.py 17 numbers.json     or a few numbers typed by hand, {"meco_t": 131, "meco_v": 4700}: the names are those in flight17.json
+Writes comparison.json beside the readings. For V4, with --against ingame, the numbers are set against our own V4 in the game's simulator."""
 
 import json
 import pathlib
@@ -26,19 +26,20 @@ def compare(real, pred):
     return out
 
 
-def read(path):
-    return json.loads(path.read_text()) if path.suffix == ".json" else forecast.measured(path, "V4")
+def read(path, version):
+    return json.loads(path.read_text()) if path.suffix == ".json" else forecast.measured(path, version)
 
 
 def main(args):
-    path = pathlib.Path(args[0])
-    real = read(path)
+    which, path = args[0], pathlib.Path(args[1])
+    saved, version = dict(v4=("v4.json", "V4")).get(which) or (f"flight{which}.json", "V3")
+    real = read(path, version)
     if "--against" in args:
         for k, v in json.loads((HERE / "ingame.json").read_text())["cargo_t"]["50"].items():
             if real.get(k) is not None:
                 print(f"{forecast.ITEMS[k][0]:46s} real {real[k]:9.1f}  our V4 {v:9.1f}  difference {real[k] - v:+9.1f} {forecast.ITEMS[k][1]}")
         return
-    data = json.loads((HERE / "prediction.json").read_text())
+    data = json.loads((HERE / saved).read_text())
     out = compare(real, data["prediction"])
     for x in out.values():
         print(f"{x['name']:46s} real {x['real']:9.1f}  predicted {x['predicted']:9.1f}  {x['miss']:+9.1f} {x['unit']:5s} {x['verdict']}")

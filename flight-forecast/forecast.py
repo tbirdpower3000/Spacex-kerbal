@@ -1,9 +1,9 @@
-"""Predicts the first real flight of Starship V4 from how V3 really flew.   python forecast.py [date]   -> prediction.json
+"""Predicts the first real flight of Starship V4 from how V3 really flew.   python forecast.py [date]   -> v4.json
 
 1. Learns from the webcast readings of Flights 12 to 16 how hard V3 pushed, how it climbed, when it separated, how it came home.
 2. Test A: predicts each V3 flight from the other ones. Test B: predicts V3 from the last V2 flight, the same kind of step as V3 to V4.
 3. Flies V4's stated figures 4,000 times with those habits and with every input drawn at random from its uncertainty.
-prediction.json is the dated prediction. Don't run this again after V4 has flown: compare.py puts the real flight next to it."""
+v4.json is the dated prediction. Don't run this again after V4 has flown: compare.py puts the real flight next to it."""
 
 import csv
 import datetime
@@ -172,6 +172,8 @@ def surprises(pred, test):
 
 
 def main(day):
+    if (HERE / "v4.json").exists():
+        sys.exit("v4.json is already there. A forecast is made once and then left alone.")
     rng = np.random.default_rng(SEED)
     lessons = {f: m.learn(f, "V2" if f == 11 else "V3") for f in (11, 12, 13, 14, 15, 16)}
     real = {f: dict(measured(f), **SEEN.get(f, {})) for f in lessons}
@@ -195,25 +197,30 @@ def main(day):
         ship_reaches_orbit=round(float(np.mean(~np.isnan(ship["seco"]))), 3), payload_t=[round(float(x)) for x in np.percentile(room, (10, 50, 90))], payload_v3_same_method_t=round(v3_room),
         tests=tests, real={str(f): {k: (None if v is None else round(v, 1)) for k, v in r.items()} for f, r in real.items()},
     )  # fmt: skip
-    (HERE / "prediction.json").write_text(json.dumps(out, indent=1))
-    page_data()
+    (HERE / "v4.json").write_text(json.dumps(out, indent=1))
     show(out)
 
 
-def page_data():
-    """data.js for index.html: the prediction, our V4 in the game's simulator, and Flight 16 as flown, to draw beside them"""
-    pred, game = (json.loads((HERE / n).read_text()) for n in ("prediction.json", "ingame.json"))
-    tests = {n: {f: [sum(x["inside"] for x in g.values()), len(g)] for f, g in t.items()} for n, t in pred["tests"].items()}
-    line = []
-    for stage, lo, hi in (("booster", 0, 138), ("ship", 146, 560)):
-        for x in csv.DictReader(open(m.place(16))):
+def launch_rows(flight, every):
+    """[s, km/h, km] of a real launch: the booster until it lets go, then the ship"""
+    end, out = int(m.habits(flight, "V3")["end"]), []
+    for stage, lo, hi in (("booster", 0, end), ("ship", end + 7, 560)):
+        for x in csv.DictReader(open(m.place(flight))):
             t = float(x["t_s"])
-            if x["stage"] == stage and x["speed_kmh"] and x["alt_km"] and lo <= t <= hi and t % 4 == 0:
-                line.append([int(t), round(float(x["speed_kmh"])), float(x["alt_km"])])
+            if x["stage"] == stage and x["speed_kmh"] and x["alt_km"] and lo <= t <= hi and t % every == 0:
+                out.append([int(t), round(float(x["speed_kmh"])), float(x["alt_km"])])
+    return out
+
+
+def page_data():
+    """data.js for index.html: both forecasts, the scorecard, our V4 in the game's simulator, and Flight 16 as flown"""
+    pred, game, next_one, card = (json.loads((HERE / n).read_text()) for n in ("v4.json", "ingame.json", "flight17.json", "scorecard.json"))
     v3 = {k: [r[k] for f, r in pred["real"].items() if f != "11" and r.get(k) is not None] for k in ITEMS}
-    keep = ("made", "runs", "prediction", "bands", "lift_push_tf", "lift_ratio", "payload_t", "payload_v3_same_method_t")
-    data = dict({k: pred[k] for k in keep}, tests=tests, v3=v3, flight16=line, game=game)
-    text = "// Made by forecast.py. Flight 16: webcast readings by Flight Replay (Erik Hill, MIT licence)\nconst DATA = " + json.dumps(data) + ";\n"
+    down = {n: coming_down(n) for n in (12, 16)}
+    v3.update({f"down{s}": [d[f"down{s}"] for d in down.values()] for s in DOWN})
+    keep = ("made", "prediction", "bands", "lift_push_tf", "lift_ratio", "payload_t", "payload_v3_same_method_t")
+    data = dict(v4={k: pred[k] for k in keep}, f17=next_one, card=dict(flights=card["flights"], game=card["game"]), v3=v3, flight16=launch_rows(16, 4), game=game)
+    text = "// Made by forecast.py. Real flights: webcast readings by Flight Replay (Erik Hill, MIT licence)\nconst DATA = " + json.dumps(data) + ";\n"
     (HERE / "data.js").write_text(text)
     return text
 

@@ -9,7 +9,7 @@ import pathlib
 
 import numpy as np
 
-DATA = pathlib.Path(__file__).resolve().parents[2] / "starship-sim/data"
+DATA = pathlib.Path(__file__).resolve().parents[1] / "starship-sim/data"
 G0, RE, MU, W, LAT = 9.80665, 6371e3, 3.986004e14, 7.2921e-5, np.radians(26)
 TF = 9806.65  # newtons in a tonne of push
 CORI = 2 * W * np.cos(LAT)

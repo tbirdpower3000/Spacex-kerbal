@@ -1,5 +1,5 @@
 """What OUR Starship V4 does on the real Earth, flown by the mod's autopilot in its own simulator: the prediction for KSP, not for SpaceX.
-python ingame.py   -> ingame.json (needs Mono, under a minute). Uses starship-v4/src/sim4.py and starship-measure/src/simtrace.py unchanged.
+python ingame.py   -> ingame.json (needs Mono, under a minute). Uses ../starship-v4/src/sim4.py and starship-measure/src/simtrace.py unchanged.
 The ship's flight home is left out: on 2026-12-31 the game's drag at orbital speed was up to 1.9 times our simulator's."""
 
 import csv
@@ -12,7 +12,7 @@ import tempfile
 import numpy as np
 
 H = pathlib.Path(__file__).resolve().parent
-sys.path[:0] = [str(H.parent / "src"), str(H.parents[1] / "starship-measure/src")]
+sys.path[:0] = [str(H.parent / "starship-v4/src"), str(H.parent / "starship-measure/src")]
 import sim4  # noqa: E402
 import simtrace  # noqa: E402
 
@@ -42,7 +42,7 @@ def trace(folder):
 
 
 def events(rows):
-    """the items of prediction.json, as far as the simulator shows them"""
+    """the items of v4.json, as far as the simulator shows them"""
     stack, ship = ([r for r in rows if r[3] == n] for n in ("stack", "ship"))
     booster = [r for r in rows if r[3] not in ("stack", "ship")]
     t, v, h = (np.array([r[i] for r in stack]) for i in range(3))

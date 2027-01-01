@@ -61,7 +61,7 @@ Copy `StarshipV4`, `StarshipV3`, `StarshipRefuel`, `StarshipGauge`, `StarshipFai
 Undo: delete `GameData/StarshipV4` and the three rockets. V4 ships in flight would be lost.
 
 ## What the real V4 may do
-[forecast](forecast/README.md) predicts SpaceX's first V4 flight from how V3 flew, dated 31 December 2026, to compare with the real one.
+[flight-forecast](../flight-forecast/README.md) predicts SpaceX's first V4 flight from how V3 flew, dated 31 December 2026, to compare with the real one.
 
 ## Rebuild and check
 From `src`, after `starship-mod` and `starship-refuel`:
