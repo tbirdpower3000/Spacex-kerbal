@@ -55,6 +55,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
 - [Fuel gauge and autosaves](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-gauge/README.md): what it shows, what the figures rest on, and when it saves
 - [Failure practice](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-failures/README.md): what can be broken, and which failures the autopilot survives in the simulator
+- [Mission bot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-missions/README.md): flies tanker after tanker by itself as a time lapse, what it can't do, not tried in the game yet
 - [Moon trip planner](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/mission-planner/README.md): a web page that lays out burns, tanker flights and launch windows, for KSP's Mun and the real Moon, with Starship V3 or V4 tankers; worked out on paper, not flown
 - [F-104 Starfighter](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/f104/README.md): the jet, how close it is to the real one, and its sources
 
