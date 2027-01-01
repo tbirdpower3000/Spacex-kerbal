@@ -79,6 +79,8 @@ namespace StarshipSounds
             m.fuel = w.Num("Flight.prop", now, 0);
             m.keep = w.Num("Hud.keep", hud, -1);
             m.home = w.Is("ShipPilot.GoingHome", pilot);
+            m.way = w.Text("Home.way", w.Get("ShipGuide.ret", w.Get("ShipPilot.guide", pilot)));
+            m.dumping = w.Is("dumping.On", w.Get("ShipPilot.dumping", pilot));
             m.caught = w.Is("ModuleShipCatch.caught", Alive(w.Get("ShipPilot.hold", pilot)));
             m.warning = w.Text("FlightComputer.warning", w.Get("ShipPilot.computer", pilot)) != "";
         }

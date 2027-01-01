@@ -30,10 +30,19 @@ namespace StarshipSounds
             "StarshipMoon.Rig: Above Feet",
         };
 
+        static readonly string[] Newer = // since hud-32
+        {
+            "StarshipAutopilot.ShipPilot: dumping guide",
+            "ShipPilot.dumping: On",
+            "StarshipAutopilot.ShipGuide: ret",
+            "StarshipAutopilot.Home: way",
+        };
+
         readonly Dictionary<string, MemberInfo> found = new Dictionary<string, MemberInfo>();
         readonly Dictionary<string, Type> types = new Dictionary<string, Type>();
         public readonly List<string> missing = new List<string>(); // without these there are no sounds from the autopilot
         public readonly List<string> without = new List<string>(); // plugins that aren't there, or don't fit: left out
+        public readonly List<string> older = new List<string>(); // what an older autopilot doesn't have yet: no lines about it
 
         public Wires(Func<string, Type> find)
         {
@@ -41,6 +50,8 @@ namespace StarshipSounds
                 Look(find, s, missing);
             foreach (string s in Extra)
                 Look(find, s, without);
+            foreach (string s in Newer)
+                Look(find, s, older);
         }
 
         void Look(Func<string, Type> find, string line, List<string> gaps)
@@ -49,7 +60,7 @@ namespace StarshipSounds
             string kind = parts[0].Substring(parts[0].LastIndexOf('.') + 1);
             if (kind == "Pilot")
                 kind = "MoonPilot";
-            Type t = find(parts[0]);
+            Type t = find(parts[0]) ?? TypeOf(parts[0]);
             if (t == null)
             {
                 gaps.Add(parts[0]);
@@ -64,6 +75,16 @@ namespace StarshipSounds
                 else
                     found[kind + "." + name] = m;
             }
+        }
+
+        /// The type of a field that was found before, whatever it is called.
+        Type TypeOf(string member)
+        {
+            MemberInfo m;
+            found.TryGetValue(member, out m);
+            var f = m as FieldInfo;
+            var p = m as PropertyInfo;
+            return f != null ? f.FieldType : p != null ? p.PropertyType : null;
         }
 
         public Type Kind(string kind)

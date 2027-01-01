@@ -140,6 +140,47 @@ static class SoundsTest
               + "landing-burn height-500 height-200 height-100 height-50 " + (tower ? "ship-caught" : "touchdown"));
     }
 
+    /// Too heavy, then short of Starbase: hud-32's fuel dump and its two ways back to the tower.
+    static void Detour()
+    {
+        var f = new Flight();
+        f.m.joined = false;
+        f.m.step = "InOrbit";
+        f.Go(1);
+        f.m.dumping = true;
+        f.Go(30);
+        f.m.dumping = false;
+        f.Go(5);
+        f.Was("dumping fuel", "dump-on dump-off");
+        f.m.on = f.m.home = true;
+        f.m.step = "Entry";
+        f.m.way = "Coast";
+        f.Go(20);
+        f.m.push = 1;
+        f.Go(5);
+        f.m.push = 0;
+        f.m.way = "Up";
+        f.To("Brake", 30);
+        f.m.step = "Ready";
+        f.Go(100, t => f.m.wait = 100 - t);
+        f.m.wait = -1;
+        f.To("Brake", 20);
+        f.Was("climbing back to orbit", "autopilot-on entry back-up burn-60 burn-10 engine-burn");
+        f.m.way = "Wait";
+        f.To("Ready", 20);
+        f.m.way = "Brake";
+        f.To("Brake", 20);
+        f.m.way = "Coast";
+        f.To("Entry", 20);
+        f.m.way = "Fix";
+        f.To("Brake", 9);
+        f.m.way = "Coast";
+        f.To("Entry", 20);
+        f.m.push = 1;
+        f.Go(5);
+        f.Was("the next pass, with a push toward Starbase", "braking-burn burn-complete way-fix burn-complete entry");
+    }
+
     static void Trouble()
     {
         var f = new Flight();
@@ -254,6 +295,7 @@ static class SoundsTest
     {
         Home(true);
         Home(false);
+        Detour();
         Trouble();
         Others();
         Turns();
@@ -269,6 +311,7 @@ static class SoundsTest
         var w = new Wires(n => all.Select(a => a.GetType(n, false)).FirstOrDefault(t => t != null));
         Ok(w.missing.Count == 0, "the autopilot has every name " + string.Join(" ", w.missing.ToArray()));
         Ok(w.without.Count == 0, "docking, the Moon trip and the landing have every name " + string.Join(" ", w.without.ToArray()));
+        Console.WriteLine("not in this autopilot yet: " + string.Join(" ", w.older.ToArray()));
         string code = File.ReadAllText("Callouts.cs");
         foreach (string kind in new[] { "Step", "Phase" })
         {

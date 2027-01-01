@@ -8,7 +8,7 @@ The autopilots make a sound at the moments that matter, and a voice says what is
 
 ## What you hear
 
-Seven tones: something begins, a count, autopilot on, autopilot off, separation and flip, done, and a warning. The 46 spoken lines are in `src/lines.py`.
+Seven tones: something begins, a count, autopilot on, autopilot off, separation and flip, done, and a warning. The 50 spoken lines are in `src/lines.py`.
 
 | When | Lines about |
 |---|---|

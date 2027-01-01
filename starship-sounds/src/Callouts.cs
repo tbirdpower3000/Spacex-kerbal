@@ -17,6 +17,8 @@ namespace StarshipSounds
         public double wait = -1; // s until its next step, or the Moon trip's or Moon landing's next burn; -1: none
         public double height = 1e9; // m from the ship's foot to the ground or the tower's arms
         public bool home; // on the way home
+        public string way = ""; // its step on the way home, as in Home.cs: Up (back to orbit for a later pass), Fix (a push toward Starbase)
+        public bool dumping; // fuel goes overboard
         public bool caught; // held by a tower
         public bool tooHeavy; // the engines could not stop it
         public double fuel, keep = -1; // t aboard, and t the landing needs; -1: not worked out
@@ -79,6 +81,7 @@ namespace StarshipSounds
             {
                 Booster(m);
                 Step(m);
+                Back(m);
                 Counts(m);
                 Ground(m);
                 Others(m, docked);
@@ -168,9 +171,34 @@ namespace StarshipSounds
         {
             if (m.step == a.step)
                 return;
+            if (m.step == "Brake" && Detour(m.way))
+            {
+                if (a.step == "Ready")
+                    Add("info", "engine-burn"); // the last burn of the climb back, at the top
+                return;
+            }
             foreach (string[] s in Story)
                 if (s[0] == m.step && (s[1] == "" || Array.IndexOf(s[1].Split(' '), a.step) >= 0))
                     Add(s[2], s[3]);
+        }
+
+        static bool Detour(string way)
+        {
+            return way == "Up" || way == "Fix";
+        }
+
+        /// The ways back to the tower, and the fuel dump. Autopilots before hud-32 have neither: then nothing is said.
+        void Back(Moment m)
+        {
+            if (m.way != a.way && m.way == "Up")
+            {
+                airSaid = false; // it comes into the air once more
+                Add("info", "back-up");
+            }
+            if (m.way != a.way && m.way == "Fix")
+                Add("info", "way-fix");
+            if (m.dumping != a.dumping)
+                Add(m.dumping ? "on" : "off", m.dumping ? "dump-on" : "dump-off");
         }
 
         // ------------------------------------------------ counts
