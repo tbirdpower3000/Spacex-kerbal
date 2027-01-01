@@ -36,6 +36,8 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-30 | On its own, the Moon lander stands upright on flat ground: under 2.5 m/s down, 1 m/s aside and 4 degrees of lean, with the push up to 7 % weak, late engines, weak controls and the ground 8 m from where it was thought to be. | owner | flights | met in simulation, not yet flown |
 | FS-31 | It offers a Moon landing only after flying it ahead to the ground with 10 % of the fuel to spare, and says why when it refuses. | ours | flights | met in simulation, not yet flown |
 | FS-32 | In the Moon landing, a reading that cannot be true holds the last good order and stops time warp. Above the last kilometre the engines are cut after 0.5 s; below it they never are. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
+| FS-33 | In the Moon landing, a height that jumps by more than 15 m and an eighth of the height is not used for up to 2 s. The height is carried on from the speed instead. | Apollo 11, Luminary 099 | flights | met in simulation, not yet flown |
+| FS-34 | The Moon lander never turns faster than its reaction wheels alone can stop. | ours, a tumble in simulation | flights | met in simulation, not yet flown |
 
 The numbers from FS-30 on are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`).
 
