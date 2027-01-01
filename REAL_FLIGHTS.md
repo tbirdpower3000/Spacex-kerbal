@@ -17,10 +17,20 @@ This is a fan project. The predictions are our own sums from public information,
 Every prediction and every comparison reports all three. The definitions and the scripts are in [starship-measure](starship-measure/README.md).
 
 - **Accuracy:** how close we are to the real flight.
-- **Precision:** how alike repeats are. It needs at least three flights of the same kind. With fewer, say that there is no precision score yet.
+- **Precision:** how alike repeats are. It needs at least three flights of the same kind. With fewer, write "not enough flights" instead of guessing.
 - **Error propagation:** how the uncertainty of each input, such as push, weight or drag, adds up in the result. A miss smaller than that is no proof of a fault.
 
-Keep the conditions of every flight too, real, KSP and simulated, so that they can be used for statistics later.
+## Keep every flight
+
+Real flights, KSP flights and simulator runs go into one table with the same columns, so that they can be compared directly. Each row keeps the full conditions:
+
+- rocket, fuel and cargo
+- launch site and orbit
+- autopilot version, and whether it flew on autopilot or by hand
+- settings
+- result, also when it crashed
+
+Write "unknown" where something isn't known. Nothing gets deleted: a flight that went wrong, or was flown with an old version, stays in the table. The table is being added to the flight library in `starship-measure/library`.
 
 ## Scorecard
 
