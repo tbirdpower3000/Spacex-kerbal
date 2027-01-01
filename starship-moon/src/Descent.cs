@@ -218,13 +218,14 @@ namespace StarshipMoon
         const double Settle = 3; // how sharply small errors are closed, against what the controls can do
         const double React = .4; // s, in which a wrong turning rate is put right
 
-        /// error: rad still to turn. rate: rad/s now. inertia: t m2. torque: kN m at full control.
-        public static double Axis(double error, double rate, double inertia, double torque)
+        /// error: rad still to turn. rate: rad/s now. inertia: t m2. torque: kN m at full control. sure: the part of it that
+        /// stays when the engines stop. A turn begun with the engines' swing must be one that can be stopped without it.
+        public static double Axis(double error, double rate, double inertia, double torque, double sure)
         {
             if (inertia <= 0 || torque <= 0)
                 return 0;
             double quick = torque / inertia;
-            double stop = Math.Sqrt(2 * Share * quick * Math.Abs(error));
+            double stop = Math.Sqrt(2 * Share * Math.Min(torque, sure) / inertia * Math.Abs(error));
             double linear = Math.Min(.8, Settle * Math.Sqrt(quick)) * Math.Abs(error);
             double want = Math.Sign(error) * Math.Min(Fastest, Math.Min(stop, linear));
             return Limit((want - rate) / (React * quick), -1, 1);
@@ -248,6 +249,9 @@ namespace StarshipMoon
         const double GateDown = 15; // m/s down there
         const double GateSpeed = 6; // m/s along the ground there
         const double GateShort = 100; // m before the spot
+        const double Still = 16; // m under the soles where it stops steering for the spot and only stands still
+        const double Hover = 20; // m under the soles where it waits: for the legs, or to get over the spot
+        const double Near = 35; // m from the spot: close enough for that
         const double Early = 60; // s before a burn to be pointing the right way
         const double LeanHigh = .5, LeanLow = .14, LeanLast = .03; // rad the ship may lean: high up, from the last braking on, and in the last 8 m
         const double Late = 1; // s the engines and the turning may lag
@@ -316,6 +320,7 @@ namespace StarshipMoon
             double dt = last < 0 ? 0 : s.time - last;
             last = s.time;
             Measure(s);
+            Sound(s.above, dt);
             switch (stage)
             {
                 case Stage.Wait:
@@ -483,7 +488,30 @@ namespace StarshipMoon
 
         double Height(Ship s)
         {
-            return Math.Min(high, s.above);
+            return Math.Min(high, ground);
+        }
+
+        // ---- a height that jumps is not believed at once. Apollo's lander did the same with its landing radar: it
+        // refused a height more than 50 feet and an eighth of the height away from its own (Luminary 099, SERVICER)
+        const double Jump = 15; // m
+        const double Doubt = 2; // s after which the new height is taken for real: a cliff, or a rock
+        public int jumps; // heights refused so far
+        double ground = 1e9; // m of air under the soles, as believed
+        double odd; // s that the readings have been refused
+
+        void Sound(double above, double dt)
+        {
+            double guess = ground - down * dt;
+            bool near = Math.Abs(above - guess) < Jump + Math.Max(0, guess) / 8;
+            odd = near ? 0 : odd + dt;
+            if (!Low || near || odd > Doubt || dt <= 0)
+            {
+                ground = above;
+                odd = 0;
+                return;
+            }
+            jumps++;
+            ground = guess;
         }
 
         Order Descending(Ship s)
@@ -520,10 +548,13 @@ namespace StarshipMoon
             }
             double room = Math.Max(0, h - 4 - Math.Max(0, down) * Late);
             double fall = Math.Sqrt(Touch * Touch + 2 * soft * .8 * room);
-            bool waiting = h < 40 && !s.legsDown || h < 25 && h > 8 && (along > .6 || off > 25);
+            // near the ground standing still comes before standing on the exact spot
+            bool still = h < Still && off < Near;
+            bool waiting = h < 40 && !s.legsDown || h < 25 && h > 8 && (along > .6 || off > 25 && !still);
+            // hold a height, not only a speed: engines a little weaker than believed would let it sink all the way
             if (waiting)
-                fall = 0;
-            Order o = Upright(s, fall, waiting ? 0 : room > 0 ? soft * .8 : 0, h < 8 ? LeanLast : LeanLow, h < 8, 2);
+                fall = Steer.Limit((h - Hover) * .2, -1, 0);
+            Order o = Upright(s, fall, waiting ? 0 : room > 0 ? soft * .8 : 0, h < 8 ? LeanLast : LeanLow, still, 2);
             if (s.standing)
                 o.throttle = 0;
             return o;

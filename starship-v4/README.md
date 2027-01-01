@@ -53,12 +53,15 @@ On Kerbin a tanker delivers 420 t, because the planet is small.
 - Coming home needs a margin. Landing on the last tonnes went wrong in the simulator: leaning 11 degrees with 17 t (by hand), and 16 m beside the tower with 19 t.
 - One Kerbin return with far too much fuel (209 t) and three faults at once landed upright, but 335 m away.
 - V4 needs autopilot build 21 or later, and the fuel gauge, recorder and failure practice built with it. Older ones don't know V4's parts.
-- It is not in the Moon trip planner, and there is no V4 Moon lander or depot.
+- The Moon trip planner can count with V4 tankers. There is no V4 Moon lander or depot.
 
 ## Install (KSP closed)
 Copy `StarshipV4`, `StarshipV3`, `StarshipRefuel`, `StarshipGauge`, `StarshipFailures` and `StarshipMeasure` from `ready-to-install/GameData` into `GameData`, and the three "Starship V4" rockets into the save's `Ships/VAB` (real Earth: from `Ships-real-Earth/VAB`). Launch from the launch pad's own list: it is too tall for the Vehicle Assembly Building.
 
 Undo: delete `GameData/StarshipV4` and the three rockets. V4 ships in flight would be lost.
+
+## What the real V4 may do
+[flight-forecast](../flight-forecast/README.md) predicts SpaceX's first V4 flight from how V3 flew, dated 31 December 2026, to compare with the real one.
 
 ## Rebuild and check
 From `src`, after `starship-mod` and `starship-refuel`:
