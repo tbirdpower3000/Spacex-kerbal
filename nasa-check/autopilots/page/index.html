@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autopilot face-off</title>
+<meta name="claude:search" content="A side-by-side replay of a fan-made Starship autopilot against two of NASA's published ones: Apollo's Moon landing guidance and the Space Shuttle's climb to orbit. Both fly the same ship from the same start, with live height, speed and fuel. Play, scrub, change the speed and pick the race. Dark page with ships over the Moon and the Earth, then results over many simulated flights.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0e;--ink:#f4f3f0;--dim:#b7b4ae;--a:#f0572a;--b:#4f9cff;--panel:#19191b;--line:#37363a}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1300px;margin:auto}
+h1,h2,b.n{font-family:"Saira Semi Condensed",Saira,sans-serif;font-weight:600}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 6px}h2{font-size:clamp(23px,2.8vw,32px);line-height:1.12;margin:0 0 10px}
+p{margin:0 0 12px;max-width:68ch}.dim{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 16px/1.2 Saira,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:4px;background:#29292c;color:var(--ink);cursor:pointer;text-align:left}
+button[aria-pressed=true]{background:var(--ink);color:#111}#play{min-width:88px;text-align:center;background:var(--ink);color:#111}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}input[type=range]{flex:1 1 180px;height:44px;accent-color:#f4f3f0;font-size:16px}
+#two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;margin-top:14px}
+.pane{position:relative;background:#000}.pane canvas{display:block;width:100%;height:clamp(240px,40vh,460px)}
+.pane h2{position:absolute;left:12px;top:10px;right:12px;font-size:clamp(17px,2.2vw,24px);margin:0;text-shadow:0 0 6px #000}
+.pane h2 i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--c)}
+.pane h2 small{display:block;font:400 14px/1.3 Saira,sans-serif;color:var(--dim)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px 14px;margin:0;padding:10px 12px;background:var(--panel)}
+dt{font-size:13px;color:var(--dim)}dd{margin:0;font:600 clamp(18px,2.2vw,26px)/1.15 "Saira Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#map{position:relative;margin-top:2px;background:#131315}#map canvas{display:block;width:100%;height:clamp(190px,26vh,270px)}
+#tip{position:absolute;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 10px 10px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}thead th{border:0;color:var(--dim);font-size:14px}td b{font-weight:500;font-size:18px;display:block}td span{color:var(--dim);font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(92px,190px) 1fr;gap:4px 14px;align-items:center;margin:8px 0}.track{position:relative;height:34px;border-left:1px solid var(--line)}
+.track i{position:absolute;left:0;top:7px;height:20px;border-radius:0 4px 4px 0;background:var(--c)}.track u{position:absolute;top:16px;height:2px;background:#fff}.track u::before,.track u::after{content:"";position:absolute;top:-5px;height:12px;width:2px;background:#fff}.track u::after{right:0}.track span{position:absolute;top:5px;padding-left:8px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,64px)}ul{margin:0 0 12px;padding-left:20px;max-width:68ch}li{margin:0 0 8px}a{color:#9cc6ff}
+@media(max-width:600px){table{font-size:14px}dl{padding:8px 10px}button{font-size:15px;padding:8px 11px}}
+</style></head><body>
+<div class="band"><h1>Your autopilots against NASA's</h1><p id="find" aria-live="polite"></p>
+<div class="row" id="races" role="group" aria-label="Pick a race"></div>
+<div id="two">
+<section class="pane" style="--c:var(--a)"><canvas id="c0" role="img" aria-label="The ship flown by your autopilot"></canvas><h2><i></i><span id="n0"></span><small id="s0"></small></h2><dl id="d0"></dl></section>
+<section class="pane" style="--c:var(--b)"><canvas id="c1" role="img" aria-label="The ship flown by NASA's guidance"></canvas><h2><i></i><span id="n1"></span><small id="s1"></small></h2><dl id="d1"></dl></section></div>
+<div id="map"><canvas id="m" role="img" aria-label="Both paths, height against distance"></canvas><div id="tip" hidden></div></div>
+<div class="row" style="margin-top:8px"><button id="play">Pause</button><input id="t" type="range" min="0" max="1" step="0.1" value="0" aria-label="Time in the flight"><span id="clock" style="min-width:74px"></span><span id="fast" class="row" role="group" aria-label="Speed"></span></div>
+</div>
+<div class="band"><h2 id="sum"></h2><p class="dim" id="how"></p><div id="bars"></div><div style="overflow-x:auto"><table><thead><tr><th>Average, and where 95 % of the flights were</th><th id="h0"></th><th id="h1"></th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="band cols"><section><h2>What to take from it</h2><ul id="take"></ul></section>
+<section><h2>How far to trust it</h2><ul>
+<li>All of this is simulated by us. None of these flights was flown in Kerbal Space Program, and NASA never flew its guidance on a Starship.</li>
+<li>NASA's side is its published method written again by us, not NASA's own code. Apollo's target numbers are the ones loaded for Apollo 11.</li>
+<li>Check on our copy of Apollo's: in the Eagle it throttles down 6:11 after lighting the engine, where 6:24 was planned. The approach starts 2,350 m up (planned about 2,330 m), and the landing takes about 2,020 m/s of braking (planned 2,061 m/s, so ours is 2 % low).</li>
+<li>Check on our copy of the Shuttle's: a separate search for the best possible steering leaves 92.2 t of fuel. The Shuttle's leaves 92.0 t and yours 92.1 t.</li>
+<li>Both autopilots know exactly where they are here. In real flights that is the biggest error: if the ship is wrong about its place by 100 m, either autopilot lands 100 m off.</li>
+<li>Your Moon landing and your last burn to orbit already use the kind of curve Apollo's engineers worked out, with our own steps around it. So this is partly Apollo against its own grandchild.</li></ul>
+<p class="dim">Sources: Klumpp, <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/ApolloDescentGuidnce.pdf">Apollo Lunar Descent Guidance</a>; <a href="https://ibiblio.org/apollo/Documents/Luminary99PadLoads.pdf">Apollo 11's loaded numbers</a>; <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/A11_PressKit.pdf">Apollo 11 press kit</a>; <a href="https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf">mission report</a>; Brand, Brown and Higgins, <a href="https://ntrs.nasa.gov/citations/19740004402">Unified Powered Flight Guidance</a>; Mahajan and Condon, <a href="https://ntrs.nasa.gov/citations/20250011251">Powered Explicit Guidance</a>. Not connected to NASA or SpaceX.</p></section></div>
+<script src="flights.js"></script>
+<script>{
+const $=i=>document.getElementById(i),F=window.FLIGHTS,S=F.stats,OURS='#f0572a',NASA='#4f9cff',n=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RACES=[
+{id:'fair',tab:'Moon landing',a:'starship-ours',b:'starship-apollo-tuned',nb:"Apollo's",sb:"set up for Starship's engines",ship:'moon',max:15820},
+{id:'flown',tab:'Apollo as flown in 1969',a:'starship-ours',b:'starship-apollo',nb:"Apollo's",sb:"with Apollo 11's own numbers",ship:'moon',max:15820},
+{id:'eagle',tab:'Both in the Eagle',a:'eagle-ours',b:'eagle-apollo',nb:"Apollo's",sb:"with Apollo 11's own numbers",ship:'eagle',max:46.7},
+{id:'climb',tab:'Climb to orbit',a:'climb-ours',b:'climb-shuttle',nb:"Space Shuttle's",sb:'flies the ship once the booster lets go',ship:'climb',max:88}];
+const PHASE={Coast:'falling',Brake:'braking',Descend:'coming down upright',Final:'landing engines',P62:'falling',P63:'braking (program 63)',P64:'approach (program 64)',P66:'landing (program 66)',booster:'on the booster',ship:'on its own engines'};
+const pic={};for(const k of['lander','flying','ship','booster']){pic[k]=new Image;pic[k].onload=()=>draw();pic[k].src=k+'.png'}
+let race=RACES[0],A,B,t=0,end=1,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,fast=20,was=0;
+const at=(d,t)=>{const r=d.rows;if(t>=r[r.length-1][0])return r[r.length-1];let a=0,b=r.length-1;while(b-a>1){const m=a+b>>1;r[m][0]>t?b=m:a=m}const k=Math.max(0,(t-r[a][0])/(r[b][0]-r[a][0]));return r[a].map((x,i)=>i==8?x:x+(r[b][i]-x)*k)};
+const fit=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,w,h]};
+const rnd=i=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)};
+const stars=(g,w,h,a)=>{if(a<=0)return;for(let i=0;i<70;i++){g.fillStyle=`rgba(255,255,255,${a*(.25+.6*rnd(i+.3))})`;g.fillRect(rnd(i)*w,rnd(i+.7)*h,i%9?1.2:2,i%9?1.2:2)}};
+const flame=(g,y,w,len,col)=>{if(len<1)return;const q=g.createLinearGradient(0,y,0,y+len);q.addColorStop(0,'#fff');q.addColorStop(.18,col);q.addColorStop(1,'rgba(90,60,160,0)');g.fillStyle=q;g.beginPath();g.moveTo(-w/2,y);g.quadraticCurveTo(-w*.62,y+len*.5,0,y+len);g.quadraticCurveTo(w*.62,y+len*.5,w/2,y);g.fill()};
+const eagle=(g,s)=>{const P=(c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*s,-y*s):g.moveTo(x*s,-y*s));g.closePath();g.fill()};
+g.strokeStyle='#c9a24c';g.lineWidth=Math.max(1.5,.13*s);g.beginPath();for(const k of[-1,1]){g.moveTo(k*2*s,-1*s);g.lineTo(k*4.3*s,3.3*s);g.moveTo(k*2*s,1*s);g.lineTo(k*4.3*s,3.3*s)}g.stroke();for(const k of[-1,1])P('#b98f3e',[k*4.3-.5,-3.5],[k*4.3+.5,-3.5],[k*4.3+.4,-3.3],[k*4.3-.4,-3.3]);
+P('#c99a3a',[-2.1,-1.5],[2.1,-1.5],[2.1,.2],[-2.1,.2]);P('#8f6a22',[.6,-1.5],[2.1,-1.5],[2.1,.2],[.6,.2]);P('#555',[-.5,-1.5],[.5,-1.5],[.75,-2.5],[-.75,-2.5]);
+P('#d8d6d0',[-1.5,.3],[1.5,.3],[1.9,1],[1.6,2.6],[.7,3.4],[-.9,3.4],[-1.7,2.5],[-1.9,1]);P('#9a9892',[.5,.3],[1.5,.3],[1.9,1],[1.6,2.6],[.7,3.4],[.5,2]);P('#1a1a1d',[-1.35,2.1],[-.6,2.5],[-.7,1.6])};
+function scene(c,r,col,d){const[g,w,h]=fit(c);if(!w)return;const climb=race.ship=='climb',H=Math.max(0,r[2]),push=r[6]/race.max;let sky='#000';
+g.fillStyle='#000';g.fillRect(0,0,w,h);const cx=w/2;
+if(climb){const k=Math.max(0,1-H/55000),q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,`rgb(${40*k*k},${104*k*k},${170*k*k})`);q.addColorStop(1,`rgb(${20+130*k},${60+140*k},${110+125*k})`);g.fillStyle=q;g.fillRect(0,0,w,h);stars(g,w,h*.8,1-k*1.4);
+const booster=r[8]==0,len=booster?124:52,s=h*(booster?.5:.36)/len,cy=h*.47,mid=booster?62:26;
+const gy=cy+mid*s+Math.min(H-50,1e9)*s*.25;if(gy<h){g.fillStyle='#6d7f4e';g.fillRect(0,Math.max(gy,cy+mid*s),w,h)}
+if(H>9000){const up=Math.min(1,(H-9000)/40000),R=w*2.6,y=h-h*.17*up;g.fillStyle='rgba(120,190,255,.35)';g.beginPath();g.arc(cx,y+R-7,R,0,7);g.fill();g.fillStyle='#1d5a86';g.beginPath();g.arc(cx,y+R,R,0,7);g.fill();g.save();g.clip();g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<26;i++){const x=((rnd(i)*w*1.6-r[1]*.0004*w/10)%(w*1.6)+w*1.6)%(w*1.6)-w*.3;g.beginPath();g.ellipse(x,y+10+rnd(i+.4)*h*.17,14+rnd(i+.2)*34,1.5+rnd(i+.9)*3,0,0,7);g.fill()}g.restore()}
+const put=(im,z0,top,m)=>{if(im.complete&&im.naturalWidth){const W=24*s,hh=im.naturalHeight/im.naturalWidth*W;g.drawImage(im,-W/2,-(z0-m)*s-hh,W,hh)}};
+const sep=d.rows.find(x=>x[8])[0],gone=t-sep;
+g.save();g.translate(cx,cy);g.rotate((90-r[5])*Math.PI/180);if(booster){flame(g,62*s,9*s,push*95*s,'#ffb46a');put(pic.booster,-3,0,62);put(pic.ship,70,0,62)}else{if(gone<14&&gone>=0){g.save();g.translate(0,(44+gone*gone*6)*s);put(pic.booster,-3,0,36);g.restore()}flame(g,25*s,7*s,push*4.6*55*s,'#9fb8ff');put(pic.ship,-2,0,26)}g.restore();return}
+stars(g,w,h*.8,1);const e=race.ship=='eagle',len=e?7:56,s=h*(e?.2:.38)/len,cy=h*.45,base=cy+(e?3.5:24)*s,most=h*.9;
+const room=most-base,gy=base+room*(1-Math.exp(-H*s/room)),k=s*40/(40+H),q=g.createLinearGradient(0,gy,0,h);q.addColorStop(0,'#8b8780');q.addColorStop(1,'#4b4844');
+g.fillStyle=q;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+8;x+=8){const X=(x+r[1]*k)/90;g.lineTo(x,gy+1+(H>200?2.2*Math.sin(X*1.7)+1.6*Math.sin(X*4.1+1):0))}g.lineTo(w,h);g.fill();
+const step=46,off=r[1]*k,i0=Math.floor((off-w/2)/step)-1;for(let i=i0;i<i0+w/step+3;i++){const X=cx+i*step-off+rnd(i)*30,d=rnd(i+.37),y=gy+5+d*(h-gy)*.85,a=4+10*d+6*rnd(i+.6);g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(X,y,a*1.5,a*.36,0,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1;g.beginPath();g.ellipse(X,y+1,a*1.5,a*.36,0,0,3.14);g.stroke()}
+const sx=cx-r[1]*k;if(sx>-20&&sx<w+20&&H<3000){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(sx,gy+(h-gy)*.2+3,Math.max(5,12*k),Math.max(2,3*k),0,0,7);g.stroke();g.fillStyle='#fff';g.font='14px Saira,sans-serif';g.textAlign=sx>w*.7?'right':'left';g.fillText('landing spot',sx+(sx>w*.7?-1:1)*Math.max(10,15*k),gy+(h-gy)*.2+8)}
+const low=d.names[r[8]],small=!e&&(low=='Final'||low=='P66');g.save();g.translate(cx,cy);g.rotate(r[5]*Math.PI/180);
+if(e){flame(g,2.5*s,1.4*s,push*9*s,'#c9c4ff');eagle(g,s)}else{if(small)for(const x of[-4.9,4.9]){g.save();g.translate(x*s,-10*s);flame(g,0,1.6*s,r[6]/1800*26*s,'#ffe2b8');g.restore()}else flame(g,20*s,7*s,push*60*s,'#9fb8ff');const im=H<6000&&Math.abs(r[5])<50?pic.lander:pic.flying;if(im.complete&&im.naturalWidth)g.drawImage(im,-12*s,-32*s,24*s,58*s)}g.restore()}
+const nice=x=>{const p=10**Math.floor(Math.log10(x));return[1,2,5,10].find(m=>m*p>=x)*p},km=x=>Math.abs(x)>=1000?n(x/1000,x%1000?1:0)+' km':n(x)+' m';let view;
+function map(a,b){const[g,w,h]=fit($('m'));if(!w)return;const climb=race.ship=='climb',L=12,R=w-58,T=14,D=h-26;let x0,x1,top;
+if(climb){x0=0;x1=Math.max(...[A,B].map(d=>d.rows[d.rows.length-1][1]));top=230000}else{x0=Math.min(a[1],b[1],-150)*1.06;x1=-x0*.05;top=Math.max(a[2],b[2],60)*1.25}
+const X=x=>L+(x-x0)/(x1-x0)*(R-L),Y=y=>D-y/top*(D-T);view={X,L,R,x0,x1,climb};g.fillStyle='#131315';g.fillRect(0,0,w,h);g.font='13px Saira,sans-serif';g.lineWidth=1;
+const sy=nice(top/4);for(let y=0;y<=top;y+=sy){g.strokeStyle=y?'#2a2a2d':'#77736c';g.beginPath();g.moveTo(L,Y(y));g.lineTo(R,Y(y));g.stroke();g.fillStyle='#b7b4ae';g.textAlign='left';g.fillText(km(y),R+6,Y(y)+4)}
+const sx=nice((x1-x0)/(w<500?3:5));g.textAlign='center';for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(X(x)>50&&X(x)<R-20)x&&g.fillText(km(Math.abs(x)),X(x),h-8);
+if(!climb&&X(0)<R){g.textAlign='right';g.fillText('spot',Math.min(R,X(0)+14),h-8)}g.textAlign='left';g.fillText('Height, and distance '+(climb?'from the pad':'to the spot'),L,T+2);
+g.save();g.beginPath();g.rect(L,0,R-L,D+1);g.clip();for(const[d,c,now]of[[B,NASA,b],[A,OURS,a]])for(const past of[0,1]){g.strokeStyle=c;g.globalAlpha=past?1:.38;g.lineWidth=past?2.5:1.5;g.setLineDash(past?[]:[4,4]);g.beginPath();let on=0;for(const r of d.rows){if(past&&r[0]>now[0])break;on++?g.lineTo(X(r[1]),Y(r[2])):g.moveTo(X(r[1]),Y(r[2]))}if(past)g.lineTo(X(now[1]),Y(now[2]));g.stroke()}g.restore();g.setLineDash([]);g.globalAlpha=1;
+for(const[c,r]of[[NASA,b],[OURS,a]]){g.fillStyle=c;g.strokeStyle='#131315';g.lineWidth=2;g.beginPath();g.arc(X(r[1]),Y(r[2]),6.5,0,7);g.fill();g.stroke()}}
+const cell=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`,hgt=x=>x>=10000?n(x/1000,1)+' km':n(Math.max(0,x),x<100?1:0)+' m';
+function draw(){if(!A)return;const a=at(A,t),b=at(B,t);scene($('c0'),a,OURS,A);scene($('c1'),b,NASA,B);map(a,b);const climb=race.ship=='climb';
+[[a,A,0],[b,B,1]].forEach(([r,d,i])=>{const last=d.rows[d.rows.length-1],over=t>=last[0];$('s'+i).textContent=(i?race.sb:'same ship, same start')+(over?climb?': in orbit':': landed':': '+PHASE[d.names[r[8]]]);
+$('d'+i).innerHTML=climb?cell('Height',hgt(r[2]))+cell('Speed along',n(r[3])+' m/s')+cell('Speed up',n(r[4])+' m/s')+cell("Ship's fuel",n(r[7])+' t'):cell('Height',hgt(r[2]))+cell('Speed along',n(r[3],r[3]<20?1:0)+' m/s')+cell('Speed down',n(r[4],Math.abs(r[4])<20?1:0).replace(/^-0(\.0)?$/,'0')+' m/s')+cell('Fuel burned',n(r[7],race.ship=='eagle'?1:0)+' t')});
+$('t').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');$('play').textContent=play?'Pause':t>=end?'Again':'Play'}
+const range=(o,d,u)=>`<b>${n(o.mean,d)} ${u}</b><span>${n(o.lo,d)} to ${n(o.hi,d)}</span>`;
+function text(){const a=S[race.a],b=S[race.b],climb=race.ship=='climb',e=race.ship=='eagle',N=n(a.flights),d=e?2:1;
+$('n0').textContent='Yours';$('n1').textContent=race.nb;$('h0').textContent='Yours';$('h1').textContent=race.nb;
+const less=climb?a.fuel.mean-b.fuel.mean:b.fuel.mean-a.fuel.mean;
+$('find').textContent=climb?`A tie on fuel: the two end within ${n(Math.abs(less),1)} t of each other. The Shuttle's hits the wanted orbit more exactly.`:`Yours lands the same ship on ${n(less,d)} t less fuel, ${n(less/b.fuel.mean*100)} % less, and ${a.miss.mean<1?'right on':'within '+n(Math.ceil(a.miss.hi))+' m of'} the spot. Apollo's stops about ${n(b.miss.mean)} m short, because its last program only kept the ship steady and left the spot to the astronauts.`;
+$('sum').textContent=`${N} flights each, with things going wrong`;
+$('how').textContent=climb?`Each launch had up to 3 % more or less push, 1 % in engine efficiency and weight, 30 % in air drag, air up to 15 degrees warmer or colder, and slower or faster engines. ${a.landed} of ${a.flights} and ${b.landed} of ${b.flights} reached orbit.`:`Each flight began in an orbit 111 km up, as much as 3 km, 500 m of height and 2 m/s off, with ${e?'1.5 % more or less push':'between 7 % less and 5 % more push'}, 1 % in weight, slow engines and weak steering. The autopilots knew where the ship was, but none of the rest. ${n(a.landed)} of ${N} and ${n(b.landed)} of ${N} landed.`;
+const top=Math.max(a.fuel.hi,b.fuel.hi)*1.3;$('bars').innerHTML=`<p class="dim" style="margin:0">${climb?'Fuel left in orbit':'Fuel burned'}, tonnes. White lines: 95 % of the flights.</p>`+[['Yours',a,'--a'],[race.nb,b,'--b']].map(([k,o,c])=>`<div class="bar" style="--c:var(${c})"><span>${k}</span><div class="track" title="${n(o.fuel.mean,d)} t, ${n(o.fuel.lo,d)} to ${n(o.fuel.hi,d)}"><i style="width:${o.fuel.mean/top*100}%"></i><u style="left:${o.fuel.lo/top*100}%;width:${(o.fuel.hi-o.fuel.lo)/top*100}%"></u><span style="left:${o.fuel.hi/top*100}%">${n(o.fuel.mean,d)}</span></div></div>`).join('');
+const rows=climb?[['Fuel left','fuel',1,'t'],['Furthest the orbit is from 203 km','off',2,'km'],['Tilt away from the wanted plane','tilt',4,'°'],['Time to orbit','time',0,'s']]:[['Fuel burned','fuel',d,'t'],['Distance from the spot','miss',1,'m'],['Speed at touchdown','hit',2,'m/s'],['Sideways slide at touchdown','slide',2,'m/s'],['Time from the start','time',0,'s']];
+$('tb').innerHTML=rows.map(([k,f,p,u])=>`<tr><td>${k}</td><td>${range(a[f],p,u)}</td><td>${range(b[f],p,u)}</td></tr>`).join('');
+const TAKE={fair:["Your fuel lead comes from the end of the landing. Yours drops fast and brakes late. Apollo's glides in slowly so that the crew can look at the ground.","The slow glide isn't a mistake. It gives a crew about three minutes to see rocks and pick another place. Yours gives about one.","Worth borrowing: the slow approach, as a choice for landings with crew.","This race turned up a fault in yours: when it had to come in over ground 8 km or more above the landing spot, it arrived too high. With the low point 10 km up, 54 of 150 test flights were lost. It has since been fixed: with the new version 1,050 of 1,050 landed, from 3 to 16 km up. The race here still shows the version before the fix, which makes no difference at this height."],
+flown:["With its 1969 numbers Apollo's brakes very gently, because the Eagle's engine was weak. Starship has about eight times the push for its weight, so braking slowly wastes fuel on holding the ship up.","It also starts braking 15 km up, as Apollo 11 did, to stay clear of mountains. Yours comes in at 5.7 km, its planner's height when the ground on the way is 4 km higher than the spot.","About a third of the gap is the numbers, not the method: the first race has Apollo's method set up for Starship."],
+eagle:["Your autopilot could have landed the Eagle, with one catch: it ran the engine at settings between 65 and 92 %, which the real one wasn't allowed to use. Apollo's works around that.","Yours also starts braking over 120 km earlier, and brakes more gently."],
+climb:["Both are as good as the best possible steering on fuel, to within about 0.2 t out of 1,600 t.","The Shuttle's plans the whole rest of the burn every 2 seconds and hits the height almost exactly. Yours corrects as it goes and ends a few kilometers off round.","Worth borrowing: the Shuttle's ending, for meeting another ship or a depot, where a few kilometers matter."]};
+$('take').innerHTML=TAKE[race.id].map(x=>`<li>${x}</li>`).join('')}
+function pick(r){race=r;A=F.paths[r.a];B=F.paths[r.b];end=Math.max(...[A,B].map(d=>d.rows[d.rows.length-1][0]))+3;$('t').max=end;t=r.ship=='climb'?0:r.id=='fair'?200:0;[...$('races').children].forEach((b,i)=>b.setAttribute('aria-pressed',RACES[i]==r));text();draw()}
+RACES.forEach(r=>{const b=document.createElement('button');b.textContent=r.tab;b.onclick=()=>{pick(r);play=true};$('races').append(b)});
+[5,20,60].forEach(x=>{const b=document.createElement('button');b.textContent=x+'×';b.setAttribute('aria-pressed',x==fast);b.onclick=()=>{fast=x;[...$('fast').children].forEach(c=>c.setAttribute('aria-pressed',c==b))};$('fast').append(b)});
+$('play').onclick=()=>{if(t>=end)t=0;play=!play||t==0;draw()};$('t').oninput=e=>{t=+e.target.value;play=false;draw()};
+$('m').onpointermove=e=>{if(!view)return;const b=$('m').getBoundingClientRect(),x=view.x0+(e.clientX-b.left-view.L)/(view.R-view.L)*(view.x1-view.x0),f=d=>d.rows.reduce((p,r)=>Math.abs(r[1]-x)<Math.abs(p[1]-x)?r:p);const p=f(A),q=f(B),T=$('tip');T.hidden=false;T.textContent='';[`${km(Math.round(Math.abs(x)/100)*100)} ${view.climb?'from the pad':'to go'}`,`Yours: ${hgt(p[2])} up, ${n(p[3])} m/s`,`${race.nb}: ${hgt(q[2])} up, ${n(q[3])} m/s`].forEach(s=>{const i=document.createElement('div');i.textContent=s;T.append(i)});T.style.left=Math.max(4,Math.min(b.width-T.offsetWidth-4,e.clientX-b.left+12))+'px';T.style.top='24px'};$('m').onpointerleave=()=>$('tip').hidden=true;
+const ro=new ResizeObserver(draw);['c0','c1','m'].forEach(i=>ro.observe($(i)));
+const tick=s=>{const dt=Math.min(.1,(s-was)/1000);was=s;if(play&&A){const a=at(A,t),b=at(B,t),low=race.ship!='climb'&&[[a,A],[b,B]].some(([r,d])=>r[2]<150&&t<d.rows[d.rows.length-1][0]);t=Math.min(end,t+dt*(low?Math.min(fast,8):fast));if(t>=end)play=false;draw()}requestAnimationFrame(tick)};
+window.seek=x=>{t=x;play=false;draw()};pick(RACES[0]);requestAnimationFrame(tick)
+}</script></body></html>
