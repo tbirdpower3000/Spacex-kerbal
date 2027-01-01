@@ -150,6 +150,6 @@ function limits(q) {
 /** years of the middle run with n pads at the same pace and no legal limit */
 const withPads = (q, n) => run({ ...q, rate: n * YEAR / q.pace }, middle(q)).years;
 const DEFAULT = { build: "small", mass: 2000, place: "moon", order: "iron", ship: "v4", rock: "metal", melt: "mirror", reach: "easy", ships: 2, max: 8, grow: false, again: false, air: false, rate: null, pads: { texas: 2, ksc: 1, cape: 2, la: 0 }, pace: 14, legal: true, speed: 5, years: 40, price: 90, miner: 500, local: null };
-const api = { SITES, fromSite, rateOf, limits, withPads, SHIPS, BUILDS, PLACES, REACH, BELT, ROCK, MELT, HEAT, ORDER, COMMON, melt, LABEL, DEFAULT, KEEP, ratio, inputs, middle, deliver, trip, run, many };
+const api = { SITES, fromSite, rateOf, limits, withPads, rng, share, SHIPS, BUILDS, PLACES, REACH, BELT, ROCK, MELT, HEAT, ORDER, COMMON, melt, LABEL, DEFAULT, KEEP, ratio, inputs, middle, deliver, trip, run, many };
 if (typeof module !== "undefined") module.exports = api; else root.Econ = api;
 })(typeof self !== "undefined" ? self : this);

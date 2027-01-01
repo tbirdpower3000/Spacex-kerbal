@@ -2,7 +2,7 @@
 
 A web page that plays out years of building in space. Mining ships go to asteroids, melt the iron out and bring it to a yard, and the yard builds a station. Four setups run side by side, so you can see when that beats launching everything from Earth.
 
-Open `index.html` in a browser, with `econ.js` beside it. It needs no server. Settings stay in your browser.
+Open `index.html` in a browser, with `econ.js` and `moon.js` beside it. It needs no server. Settings stay in your browser.
 
 **State:** on paper only. Nobody has mined an asteroid, and nothing here is in the game yet.
 
@@ -42,6 +42,24 @@ Five pads, one launch every 14 days from each, within the approved limits: 103 l
 - **Accuracy:** unknown, because there is no real flight to compare with. Against other people's sums: a 1,300 t asteroid brought home takes 7.57 t of fuel here and 7.7 t in the Keck study (1.7 % lower).
 - **Error propagation:** around the Moon, how tightly cargo packs causes 40 to 50 % of the spread in launches, and the share made from local iron 30 to 40 %. The melting method barely matters.
 
+## SpaceX's Moon city
+
+In February 2026 Elon Musk said SpaceX is going for [a self-growing city on the Moon, potentially in less than 10 years](https://www.space.com/astronomy/moon/a-city-on-the-moon-why-spacex-shifted-its-focus-away-from-mars). [Metals would come from Moon soil, and chips and other things from Earth](https://finance.yahoo.com/technology/articles/pure-insanity-elon-musk-details-173635969.html). We found no size, launch count or tonnage from SpaceX, so those are ours. The sums are in `moon.js`.
+
+A city of 1,000 people (50,000 t), Starship V4 landing 200 t and flying home on fuel from Earth, 13.7 launches for each landing. Middle of 200 runs:
+
+| Launches a year | The Moon makes 90 % | Everything from Earth |
+|---|---|---|
+| 100 | 16 years (10 to 27), 1,633 launches | over 60 years |
+| 200 | 10 years, about 2,000 launches | 28 years |
+| 500 | 5.9 years | 10 years |
+| 1,000 | 3.7 years | 4.9 years |
+
+- **Precision:** 200 runs are within 1 % of 3,000. **Accuracy:** unknown, nobody has made metal on the Moon. Launches for a one-way landing agree with the Moon planner to within one. **Error propagation:** how heavy the city is per person causes about 29 % of the spread in years, and how much the machines make 22 %.
+- **Machines:** a tonne of them makes 0.13 to 1 t a year. The low end is the growth in [Metzger and others](https://arxiv.org/abs/1612.03238), 12 t to 156 t in about 20 years; the high end is [NASA's 1980 study](https://www.rfreitas.com/Astro/GrowingLunarFactory1981.htm), 100 t making 100 t a year after a year of setting up.
+- **Our estimates:** 25 to 100 t of city for each person (the International Space Station has about 60), 0.2 to 1 t of supplies a year each, 50 people on a ship, and the lander's weight.
+- **Left out:** power, crews coming home, and taking landed ships apart for their steel.
+
 ## Where the figures come from
 
 Each figure in `econ.js` is marked P (published), E (our estimate) or O (our own design).
@@ -61,4 +79,4 @@ When new pads open (every pad counts from the first day), fuel that boils away, 
 
 ## Check
 
-`node check.js` compares the ships with the Moon planner, flies mining trips in 2,000 small burns, compares with the sums of others, makes sure no iron or fuel appears or gets lost, and compares 200 runs with 3,000.
+`node check.js` compares the ships with the Moon planner, flies mining trips in 2,000 small burns, compares with the sums of others, makes sure no iron or fuel appears or gets lost, flies the Moon landings in small burns, and compares 200 runs with 3,000.
