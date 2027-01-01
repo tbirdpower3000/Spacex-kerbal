@@ -1,0 +1,269 @@
+// Automatic Moon landing: the way back up when a landing is stopped. Plain maths, no KSP, as in Descent.cs.
+// The order of events is Apollo's (programs P70 and P71 of Luminary 099): engines to full at once, straight up while the
+// ground is near, then over into orbit. The code and all limits are our own.
+// It leaves the ground behind on the Raptors, coasts to the top of the path and makes the orbit round there.
+// Metres, seconds, tonnes, kN, radians.
+using System;
+
+namespace StarshipMoon
+{
+    public enum Way
+    {
+        Up, // straight up, away from the ground
+        Over, // leaning over, until the path reaches high enough
+        Coast, // to the top of the path
+        Round, // the burn there that keeps the ship up
+        Orbit, // done
+        Failed,
+    }
+
+    public class Ascent
+    {
+        const double Clear = 2000; // m over the highest ground of this world: the lowest point of the orbit to reach
+        const double Above = 2000; // m higher than that, the least height of the top of the path
+        const double Near = 150; // m under the soles: below this it only goes up
+        const double Slow = 60; // m/s along the ground: faster than this it is braking, not coming down
+        const double Swap = 30; // m under the soles where the Raptors may take over from the landing engines
+        const double Most = 20; // m/s2, about 2 g
+        const double Rising = 2; // m/s, the least climb when the engines stop
+        const double Ease = .4; // 1/s: burns fade out over the last few m/s
+        const double Early = 60; // s before a burn to be pointing the right way
+        const double Ready = .2; // rad from the wanted direction where the engines push fully
+        const double Safe = 150; // m of air the path worked out ahead must keep
+        static readonly double[] Leans = { .1, .25, .45, .7, 1, 1.35 }; // rad above level, tried ahead
+
+        public Way way = Way.Up;
+        public string why = ""; // it failed
+        public double low, high; // m above the world's radius: the ends of the orbit now
+        readonly Moon w;
+        readonly double goal; // m from the centre, the lowest point wanted
+        readonly bool trial; // this one is itself flown ahead
+        V3 plane; // unit, across the orbit
+        V3 up, ahead;
+        double lean = 1;
+        double best = 1e9;
+        int tried;
+        bool raptors;
+
+        /// plane: across the orbit the ship came from, so that it goes back the way it was going.
+        public Ascent(Moon w, V3 plane)
+        {
+            this.w = w;
+            this.plane = plane.Unit;
+            goal = w.radius + w.top + Clear;
+        }
+
+        Ascent(Ascent from, double lean)
+        {
+            w = from.w;
+            plane = from.plane;
+            goal = from.goal;
+            raptors = from.raptors;
+            way = from.way;
+            this.lean = lean;
+            trial = true;
+        }
+
+        /// t of fuel to get back to orbit from here, a little on the high side.
+        public static double Need(Moon w, Ship s)
+        {
+            V3 n = s.r.Unit;
+            double around = Math.Sqrt(w.mu / w.radius), rest = Math.Max(0, around - s.v.Off(n).Mag);
+            double fall = Math.Max(0, -V3.Dot(s.v, n)), rise = Math.Sqrt(2 * w.G(w.radius) * (w.top + Clear + Above));
+            double speed = Math.Sqrt(rest * rest + (fall + rise * .5) * (fall + rise * .5)) + .06 * around + 60;
+            return s.mass * (1 - Math.Exp(-speed / s.raptors.exhaust));
+        }
+
+        Order good; // the last one
+        public int refused; // readings that could not be true
+
+        /// As Guide.Step: a reading that cannot be true holds the last good order and stops time warp.
+        public Order Step(Ship s)
+        {
+            if (Guide.Usable(w, s))
+                good = Go(s);
+            else
+            {
+                refused++;
+                good.wait = 0;
+            }
+            return good;
+        }
+
+        public Order Go(Ship s)
+        {
+            up = s.r.Unit;
+            // at walking pace the ground's own turning would point the way, so then the old orbit's plane is kept
+            if (s.v.Off(up).Mag > Slow * 2)
+                plane = V3.Cross(s.r, s.v).Unit;
+            ahead = V3.Cross(plane, up).Unit;
+            low = Orbit.Lowest(w.mu, s.r, s.v) - w.radius;
+            high = Orbit.Highest(w.mu, s.r, s.v) - w.radius;
+            raptors |= s.above > Swap;
+            Look(s);
+            switch (way)
+            {
+                case Way.Up:
+                    return Upward(s);
+                case Way.Over:
+                    return Leaning(s);
+                case Way.Coast:
+                    return Coasting(s);
+                case Way.Round:
+                    return Rounding(s);
+                default:
+                    return new Order { nose = ahead };
+            }
+        }
+
+        // ---- how far to lean: each step one more way is flown ahead, and the cheapest that clears the hills is kept
+        void Look(Ship s)
+        {
+            if (trial || way > Way.Over || tried >= Leans.Length)
+                return;
+            double cost = Trip.Up(w, s, new Ascent(this, Leans[tried]), Safe);
+            if (cost < best)
+            {
+                best = cost;
+                lean = Leans[tried];
+            }
+            tried++;
+        }
+
+        // ---- burns
+        double Full(Ship s, Engines e)
+        {
+            return Math.Min(Most, e.thrust / s.mass);
+        }
+
+        Order Push(Ship s, V3 way, double size, bool falling)
+        {
+            Engines e = raptors ? s.raptors : s.small;
+            double share = Steer.Limit(2 - s.nose.Angle(way) / Ready, 0, 1);
+            // while it is still falling any push upward helps, even before the turn is over
+            if (falling && V3.Dot(s.nose, up) > .4)
+                share = 1;
+            double throttle = Steer.Limit(size * s.mass / e.thrust, 0, 1) * share;
+            return new Order { nose = way.Unit, engines = raptors ? 1 : 2, throttle = throttle };
+        }
+
+        Order Upward(Ship s)
+        {
+            double fall = -V3.Dot(s.v, up);
+            V3 flat = (s.v - V3.Cross(w.spin, s.r)).Off(up);
+            if (s.above > Near && fall < 0 || flat.Mag > Slow)
+                way = Way.Over;
+            return Push(s, up, Full(s, raptors ? s.raptors : s.small), true);
+        }
+
+        /// The push still wanted this way before the path is high enough, m/s.
+        double Missing(Ship s, V3 way)
+        {
+            double no = 0, yes = Math.Sqrt(2 * w.mu / w.radius) * 2;
+            if (Enough(s, way * 0))
+                return 0;
+            for (int i = 0; i < 40; i++)
+            {
+                double mid = (no + yes) / 2;
+                if (Enough(s, way * mid))
+                    yes = mid;
+                else
+                    no = mid;
+            }
+            return yes;
+        }
+
+        bool Enough(Ship s, V3 more)
+        {
+            V3 v = s.v + more;
+            return V3.Dot(v, up) > Rising && Orbit.Highest(w.mu, s.r, v) > goal + Above;
+        }
+
+        Order Leaning(Ship s)
+        {
+            V3 to = ahead * Math.Cos(lean) + up * Math.Sin(lean);
+            double more = Missing(s, to);
+            if (more <= .05)
+            {
+                way = Way.Coast;
+                return new Order { nose = ahead };
+            }
+            return Push(s, to, Math.Min(Full(s, s.raptors), Math.Max(.05, more * Ease)), V3.Dot(s.v, up) < 0);
+        }
+
+        // ---- at the top
+        /// The push along the ground wanted here to keep the lowest point up, m/s.
+        double Rest(V3 r, V3 v)
+        {
+            V3 n = r.Unit, along = V3.Cross(plane, n).Unit;
+            double no = 0, yes = Math.Max(0, Math.Sqrt(w.mu / r.Mag) - V3.Dot(v, along));
+            if (Orbit.Lowest(w.mu, r, v) >= goal)
+                return 0;
+            for (int i = 0; i < 40; i++)
+            {
+                double mid = (no + yes) / 2;
+                if (Orbit.Lowest(w.mu, r, v + along * mid) >= goal)
+                    yes = mid;
+                else
+                    no = mid;
+            }
+            return yes;
+        }
+
+        Order Coasting(Ship s)
+        {
+            double wait = Orbit.ToHighest(w.mu, s.r, s.v);
+            V3 r = s.r, v = s.v;
+            Orbit.Later(w.mu, ref r, ref v, wait);
+            raptors = true;
+            double left = wait - Rest(r, v) / Full(s, s.raptors) / 2;
+            // past the top already: don't wait a whole orbit for the next one
+            if (left <= 0 || low >= goal - w.radius || V3.Dot(s.v, up) < 0)
+                way = Way.Round;
+            V3 there = V3.Cross(plane, r.Unit).Unit;
+            return new Order { nose = there, wait = Math.Max(0, left - Early) };
+        }
+
+        Order Rounding(Ship s)
+        {
+            double more = Rest(s.r, s.v), climb = V3.Dot(s.v, up);
+            if (more < .05)
+            {
+                way = low >= goal - w.radius - Clear / 4 ? Way.Orbit : Way.Failed;
+                why = way == Way.Failed ? "the orbit is too low" : "";
+                return new Order { nose = ahead };
+            }
+            // hold the height while the speed is still short of an orbit
+            V3 around = s.v.Off(up);
+            double weight = w.G(s.r.Mag) - V3.Dot(around, around) / s.r.Mag, full = Full(s, s.raptors);
+            double rise = Steer.Limit(weight - climb * .3, 0, full * .7);
+            V3 a = ahead * Math.Min(full, Math.Max(.05, more * Ease)) + up * (climb < 0 ? rise : 0);
+            return Push(s, a, Math.Min(full, a.Mag), false);
+        }
+    }
+
+    /// The whole way up flown ahead.
+    static class Trip
+    {
+        const int Longest = 20000; // steps
+
+        /// t of fuel it takes, or a huge number if it hits the ground, runs dry or never gets there.
+        public static double Up(Moon w, Ship s, Ascent a, double safe)
+        {
+            double began = s.time, had = s.fuel, least = Math.Min(safe, s.above * .5);
+            bool off = false; // it has been clear of the ground
+            for (int i = 0; i < Longest; i++)
+            {
+                s.above = s.r.Mag - s.feet - w.radius - w.ground(s.r.Unit.Turned(w.spin * (began - s.time)));
+                off |= s.above > safe;
+                if (s.above < (off ? least : 0) || s.fuel <= 0 || a.way == Way.Failed)
+                    return 1e9;
+                Order o = a.Go(s);
+                if (a.way == Way.Orbit || a.way == Way.Round)
+                    return had - s.fuel + (a.way == Way.Round ? Ascent.Need(w, s) : 0);
+                Flight.Move(w, ref s, o, a.way == Way.Coast ? 4 : .25);
+            }
+            return 1e9;
+        }
+    }
+}

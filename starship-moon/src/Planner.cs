@@ -254,7 +254,7 @@ namespace StarshipMoon
             return g.stage == Stage.Down;
         }
 
-        static void Move(Moon w, ref Ship s, Order o, double dt)
+        public static void Move(Moon w, ref Ship s, Order o, double dt)
         {
             double turn = s.nose.Angle(o.nose);
             if (turn > 1e-9)

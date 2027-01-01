@@ -90,6 +90,7 @@ namespace StarshipMoon
         public double radius; // m
         public V3 spin; // rad/s: ground at r moves at Cross(spin, r)
         public Func<V3, double> ground; // metres above the radius
+        public double top; // no ground is higher than this, metres above the radius
 
         public double G(double r)
         {
@@ -154,6 +155,21 @@ namespace StarshipMoon
         {
             double a = Axis(mu, r, v);
             return a * (1 - Shape(mu, r, v).Mag);
+        }
+
+        /// The height of the highest point, from the centre. Huge if the path never comes back.
+        public static double Highest(double mu, V3 r, V3 v)
+        {
+            double a = Axis(mu, r, v);
+            return a > 0 ? a * (1 + Shape(mu, r, v).Mag) : 1e18;
+        }
+
+        /// s until the highest point. Only for closed orbits.
+        public static double ToHighest(double mu, V3 r, V3 v)
+        {
+            double a = Axis(mu, r, v), s = V3.Dot(r, v) / Math.Sqrt(mu * a), c = 1 - r.Mag / a;
+            double angle = Math.Atan2(s, c), left = Math.PI - (angle - s);
+            return left / Math.Sqrt(mu / (a * a * a));
         }
 
         public static double Axis(double mu, V3 r, V3 v)
@@ -292,7 +308,7 @@ namespace StarshipMoon
             return !double.IsNaN(sum) && !double.IsInfinity(sum);
         }
 
-        bool Usable(Ship s)
+        public static bool Usable(Moon w, Ship s)
         {
             bool numbers = Real(s.r) && Real(s.v) && Real(s.site) && Real(s.nose) && Real(new V3(s.mass, s.feet, s.above));
             return numbers && s.mass > 0 && s.raptors.thrust > 0 && s.small.thrust > 0 && s.r.Mag > w.radius * .9 && s.nose.Mag > .9;
@@ -301,7 +317,7 @@ namespace StarshipMoon
         /// dt: s since the last call.
         public Order Step(Ship s, double dt)
         {
-            if (Usable(s))
+            if (Usable(w, s))
             {
                 gap = 0;
                 good = Go(s);
