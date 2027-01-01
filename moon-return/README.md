@@ -29,6 +29,8 @@ Each flight has errors the guidance isn't told about: drag 10 % below to 30 % ab
 | Fuel, t | 81 | 81 to 82 | 20 (20 to 25) |
 | Tiles at the hottest, °C | 1,074 (1,047 to 1,101) | 1,329 (1,286 to 1,373) | 739 (685 to 778) |
 
+The faster one is the default, because it takes half the time at the screen. The cooler one is one number: `heatMost` in `Dips.cs`.
+
 The ship weighs 300 t on arrival at the real Earth and 320 t at Kerbin.
 
 Engines alone need about 3,130 m/s to reach the same low orbit, which is about 175 t of fuel for the same 300 t ship.

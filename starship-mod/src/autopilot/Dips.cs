@@ -46,7 +46,7 @@ namespace StarshipAutopilot
         public double firstHigh = 20e6; // the engines brake until the far end is this high, m
         public double endHigh = 250e3; // the dips stop when it is down to this, m
         public double endLow = 200e3; // and then the near end is raised to this, out of the air, m
-        public double heatMost = 14.5; // most heat on the belly, W/cm2: about 1,050 degrees C on the tiles
+        public double heatMost = 30; // most heat on the belly, W/cm2: about 1,330 degrees C on the tiles, 14.5: about 1,075
         public double size = 1; // the ship's length over V3's
         public double kD = 1; // real drag over the plan's, learned in each dip
         public double most; // strongest push it may use, kN
