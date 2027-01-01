@@ -14,7 +14,7 @@ This is a fan project. The predictions are our own sums from public information,
 
 ## Three numbers every time
 
-Every prediction and every comparison reports all three. The definitions and the scripts are in [starship-measure](starship-measure/README.md).
+Every prediction and every comparison reports all three. The definitions, formulas and the script are in [MEASURES.md](starship-measure/MEASURES.md), and all our comparisons so far are in [measures.csv](starship-measure/library/measures.csv).
 
 - **Accuracy:** how close we are to the real flight.
 - **Precision:** how alike repeats are. It needs at least three flights of the same kind. With fewer, write "not enough flights" instead of guessing.
@@ -30,7 +30,7 @@ Real flights, KSP flights and simulator runs go into one table with the same col
 - settings
 - result, also when it crashed
 
-Write "unknown" where something isn't known. Nothing gets deleted: a flight that went wrong, or was flown with an old version, stays in the table. The table is being added to the flight library in `starship-measure/library`.
+Write "unknown" where something isn't known. Nothing gets deleted: a flight that went wrong, or was flown with an old version, stays in the table. The table is [conditions.csv](starship-measure/library/conditions.csv), and [columns.csv](starship-measure/library/columns.csv) says what each column means.
 
 ## Scorecard
 

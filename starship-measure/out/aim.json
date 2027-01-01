@@ -42,5 +42,27 @@
   "miss_m": 2.38,
   "past_m": -2.02,
   "right_m": -1.25
+ },
+ {
+  "craft": "Starship",
+  "world": "Earth",
+  "autopilot": "hud-21",
+  "tries": 2,
+  "down": 0,
+  "placed": 2,
+  "miss_m": 486876.27,
+  "past_m": -486393.51,
+  "right_m": 16056.81
+ },
+ {
+  "craft": "Starship V4",
+  "world": "Earth",
+  "autopilot": "hud-21",
+  "tries": 1,
+  "down": 0,
+  "placed": 1,
+  "miss_m": 794123.42,
+  "past_m": -793871.01,
+  "right_m": 20020.48
  }
 ]
