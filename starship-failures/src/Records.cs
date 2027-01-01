@@ -8,6 +8,7 @@ namespace StarshipFailures
     public class FailureRecords : ScenarioModule
     {
         public static readonly List<Break> list = new List<Break>();
+        public static int noLight; // landing engines of Super Heavy that won't light, 0 to 8
 
         public static void Log(string s)
         {
@@ -17,6 +18,7 @@ namespace StarshipFailures
         public override void OnAwake()
         {
             list.Clear();
+            noLight = 0;
         }
 
         public override void OnLoad(ConfigNode node)
@@ -28,6 +30,9 @@ namespace StarshipFailures
                 if (b != null)
                     list.Add(b);
             }
+            noLight = NoLight.Read(node.GetValue("noLight"));
+            if (noLight > 0)
+                Log("in this save " + noLight + " of Super Heavy's landing engines won't light");
             if (list.Count > 0)
                 Log("broken in this save: " + Words.List(list));
         }
@@ -36,6 +41,8 @@ namespace StarshipFailures
         {
             foreach (Break b in list)
                 node.AddValue("broken", b.Write());
+            if (noLight > 0)
+                node.AddValue("noLight", noLight);
         }
     }
 }

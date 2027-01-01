@@ -202,6 +202,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 ### Failure practice: `starship-failures`
 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
+- It can also keep 0 to 8 of Super Heavy's 13 landing engines from lighting for the landing burn, as on real flights. **[owner]** Which ones is left to chance, and they work until then. **[ours]** Not flown in KSP.
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
 - In our simulator, with build hud-19, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 20 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
