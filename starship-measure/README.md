@@ -17,6 +17,34 @@ State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among th
 `sh plugin/make.sh` tests the sums (needs Mono). `sh plugin/make.sh <KSP's Managed folder>` also builds the plugin.
 `python src/flights.py <PluginData folder>` scores recorded flights afterwards, and `python src/flights.py test` tests that script.
 
+## Accuracy, precision and propagated error, always together
+
+The owner's rule: every prediction and every comparison carries all three. [MEASURES.md](MEASURES.md) has the definitions and formulas, `src/measures.py` has them as code, and [library/measures.csv](library/measures.csv) has all three for every comparison we have. Where there are too few flights it says so. What it shows now:
+
+| Comparison | Accuracy | Precision | Propagated error | What it means |
+|---|---|---|---|---|
+| Simulator at full throttle against Flight 16, speed after 2 minutes | +517 km/h (+10.7 %) | n/a, it always gives the same answer | ± 407 km/h | within the uncertainty |
+| Simulator at full throttle against Flight 16, height after 1 minute | +2.4 km (+30 %) | n/a | ± 1.0 km | a real difference |
+| Simulator against KSP, fuel left in orbit of the real Earth | +6.5 t (+3.6 %) | n/a | ± 16 t | within the uncertainty |
+| KSP, refuelable Starship against Flight 16, speed after 2 minutes | -270 km/h (-5.6 %) | not enough flights (2 of 3) | not worked out | not sure yet |
+| KSP, tanker against Flight 16, speed after 2 minutes | -386 km/h (-8.0 %) | not enough flights (1 of 3) | not worked out | not sure yet |
+| Three similar climbs from Kerbin in KSP, speed after 1 minute | no real flight to compare with | 1.7 km/h, 3 flights | not worked out | repeats are very alike |
+| Super Heavy caught by the tower on Kerbin | 0.45 m off | not enough flights (2 of 3) | not worked out | not sure yet |
+
+The biggest gap is repeats on the real Earth: a third launch of the refuelable Starship on autopilot, without cargo, gives the first precision there.
+
+## The conditions of every flight
+
+[library/conditions.csv](library/conditions.csv) has one row per flight with the same columns for real flights, KSP and the simulator: rocket, fuel, cargo, launch site, pilot, throttle, time warp, failures, wind, builds of our plugins, result and more. [library/columns.csv](library/columns.csv) says what each column means and its unit.
+
+- "unknown" means it happened but nobody noted it. "n/a" means it doesn't apply. Nothing is guessed.
+- A value that is there is never changed by the script, and no row is removed.
+- The recorder didn't save most conditions during the flights of 31 December 2026, so those rows have gaps that can't be filled. The next recorder saves them by itself, in `PluginData/notes`. It compiles and its text is tested outside the game; it has not run in KSP yet.
+- `library/recordings` has the recordings of the KSP flights in full, and `library/notes` what the recorder noted beside them. Craft names and the titles of saves are left out.
+- Real flights come from Wikipedia's list of Starship launches, except speed and height, which are webcast readings. SpaceX doesn't publish fuel or weights, so they are unknown.
+
+`python src/library.py add <PluginData folder>` takes new flights in, with their conditions. Then run `python src/measures.py`.
+
 ## Results so far
 
 Miss is the root mean square difference in speed. Every real-Earth KSP figure rests on one flight: the three launches so far were three different ships, so there is no precision score yet. The first precision score is for the climb from Kerbin: three launches of the standard and refuelable Starship scatter by 2 km/h and 9 m after one minute, and 3 km/h and 19 m after 80 s (one standard deviation). Against the second of them the Kerbin simulator is 3.7 % off.

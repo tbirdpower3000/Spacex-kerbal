@@ -20,6 +20,7 @@ static class Check {
     static int Main(string[] a) {
         Places();
         Landings();
+        NoteLines();
         Courses();
         Flight16(a);
         Console.WriteLine(bad == 0 ? "ALL AS EXPECTED" : bad + " WRONG");
@@ -60,6 +61,12 @@ static class Check {
             L.Add(new Landing { when = "x", craft = "A, b", role = "booster", world = "Kerbin", end = "caught", target = "tower", east = p[0],
                                 north = p[1], down = p[2] });
         return L;
+    }
+    static void NoteLines() {
+        Is("a note", NoteText.Line(1.5, 20, "cargo", "a, \"b\"\nc"), "1.50,20.00,cargo,\"a, 'b' c\"");
+        Is("what broke", NoteText.Broke("broke sea-level Raptor 2 on Somebody's ship at T+12 s"), "sea-level Raptor 2");
+        Is("broken in a save", NoteText.Broke("broken in this save: left front flap"), "left front flap");
+        Is("another line", NoteText.Broke("failure practice is on") ?? "nothing", "nothing");
     }
     static void Landings() {
         var L = Three();

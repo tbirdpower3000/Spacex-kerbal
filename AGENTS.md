@@ -22,7 +22,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot |
 | `flight-standard/` | The rules for the flight code, taken from NASA's published ones, with the requirements, tests and checker. Read it before changing guidance |
 | `starship-catch/` | 1,000 simulated booster catches with wind and errors. Fly them again after changing the booster's guidance |
-| `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`) |
+| `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`). `MEASURES.md` defines accuracy, precision and propagated error: every comparison gives all three. `library/conditions.csv` keeps what each flight was flown with |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
 | `flight-replay/` | Web page with real flights, KSP flights and our simulator side by side. `build.py` makes `flights.js`, `node check.js` tests it, `live.py` records a real flight from SpaceX's tracker. Run `starship-measure/src/simflight.py` and `build.py` after changing the autopilot |
 
