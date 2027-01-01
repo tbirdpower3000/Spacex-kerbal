@@ -28,7 +28,7 @@ namespace StarshipCore
         const int Most = 200; // lines kept for the log if nobody fetches them
         readonly string library;
         readonly Gmat gmat;
-        readonly Queue<string> lines = new Queue<string>(); // shared by both threads, only used inside a lock
+        readonly List<string> lines = new List<string>(); // shared by both threads, only used inside a lock
         volatile bool busy;
         bool opened; // only the worker uses it
 
@@ -58,7 +58,13 @@ namespace StarshipCore
         public string Say()
         {
             lock (lines)
-                return lines.Count > 0 ? lines.Dequeue() : null;
+            {
+                if (lines.Count == 0)
+                    return null;
+                string first = lines[0];
+                lines.RemoveAt(0);
+                return first;
+            }
         }
 
         void Work(Heard plan)
@@ -78,7 +84,7 @@ namespace StarshipCore
         {
             lock (lines)
                 if (lines.Count < Most)
-                    lines.Enqueue(Tag + string.Format(CultureInfo.InvariantCulture, format, with));
+                    lines.Add(Tag + string.Format(CultureInfo.InvariantCulture, format, with));
         }
 
         void Compare(Heard p)
