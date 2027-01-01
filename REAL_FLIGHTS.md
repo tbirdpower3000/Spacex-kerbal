@@ -9,8 +9,18 @@ This is a fan project. The predictions are our own sums from public information,
 1. **Predict.** Before the launch, work out the flight and give every figure a likely range, not just one number.
 2. **Freeze.** Commit the prediction with its date. The commit before the launch is the proof. After that, never change it, not even to fix a mistake: write the mistake beside it.
 3. **Fly.** SpaceX flies. We can also fly the same launch in KSP on the real Earth, at least three times on autopilot, before the real one. That is a second, separate prediction.
-4. **Compare.** Put the real numbers next to ours. Count how many fall inside the range, and list the misses first.
+4. **Compare.** Put the real numbers next to ours. Count how many fall inside the range, and list the misses first. Report accuracy, precision and error propagation.
 5. **Fix.** Find out why we missed, then change the simulator, the KSP settings or the method. Test the change on flights it was not fitted to. The next prediction uses the new version, the old one stays as it was.
+
+## Three numbers every time
+
+Every prediction and every comparison reports all three. The definitions and the scripts are in [starship-measure](starship-measure/README.md).
+
+- **Accuracy:** how close we are to the real flight.
+- **Precision:** how alike repeats are. It needs at least three flights of the same kind. With fewer, say that there is no precision score yet.
+- **Error propagation:** how the uncertainty of each input, such as push, weight or drag, adds up in the result. A miss smaller than that is no proof of a fault.
+
+Keep the conditions of every flight too, real, KSP and simulated, so that they can be used for statistics later.
 
 ## Scorecard
 

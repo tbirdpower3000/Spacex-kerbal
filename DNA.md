@@ -35,7 +35,7 @@ It is unofficial and fan-made.
 8. **KSP's Vehicle Assembly Building stays as it is. [owner]** The full rocket doesn't fit in it, so it comes as a ready-made rocket launched from the launch pad's own list.
 9. **Say what has been tried. [ours]** "Checked on paper", "loads in the game" and "flown in the game" are three different things. Never write one when you mean another.
 10. **Copy nothing. [ours]** No art from other mods, no logos, no KSP files in this repository. Other Starship mods may be all rights reserved.
-11. **A testing ground against SpaceX's real flights. [owner]** Predict each flight before it launches, compare once it has flown, and use what we got wrong to improve the simulator and the KSP setup. Every prediction carries its date and is never changed afterwards, and the page says openly what was wrong. **[ours]** How it works, and the scorecard: [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
+11. **A testing ground against SpaceX's real flights. [owner]** Predict each flight before it launches, compare once it has flown, and use what we got wrong to improve the simulator and the KSP setup. Every prediction carries its date and is never changed afterwards, and the page says openly what was wrong. **[ours]** Every prediction and comparison reports accuracy, precision and error propagation, and the conditions of every flight are kept for statistics. **[owner]** How it works, and the scorecard: [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
 
 ## 3. Look and feel
 
