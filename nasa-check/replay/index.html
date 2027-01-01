@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starship docking replay</title>
+<meta name="claude:search" content="A 3D replay of two full-size Starships docking in low orbit: a tanker flies itself to a second Starship and touches its refueling port. Play, scrub, change the speed and pick a camera, or drag to look around. Dark space scene with the planet below and live distance and speed readouts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4f5f2;--dim:#b9bfbd;--hot:#ff6a3d;--panel:#101312}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#050606;color:var(--ink);font:16px/1.45 Saira,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+main{position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+header{position:absolute;left:max(4vw,16px);top:clamp(14px,3vh,32px);right:max(4vw,16px);pointer-events:none;text-shadow:0 1px 8px #000}
+h1{font:600 clamp(24px,3.6vw,38px)/1.05 "Saira Semi Condensed",sans-serif;margin:0 0 4px}p{margin:0;color:var(--dim)}@media(max-height:560px){#note{display:none}}
+#who{position:absolute;inset:0;pointer-events:none;overflow:hidden}#who span{position:absolute;transform:translate(-50%,-100%);font-weight:500;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
+footer{background:var(--panel);padding:14px max(4vw,16px) 16px;display:grid;gap:10px}
+dl{display:flex;flex-wrap:wrap;gap:4px clamp(20px,5vw,64px);margin:0}dt{color:var(--dim);font-size:14px}dd{margin:0;font:600 clamp(24px,3.6vw,38px)/1.1 "Saira Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 16px Saira,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#272c2a;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#101312}#play{background:var(--hot);color:#140601;min-width:92px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}input{flex:1 1 200px;height:44px;accent-color:var(--hot);font-size:16px}
+#load{position:absolute;left:50%;top:60%;transform:translate(-50%,0);color:var(--ink)}
+@media(max-width:560px){button{padding:0 11px;font-size:15px}}
+</style></head><body>
+<main><canvas id="c" aria-label="Two Starships in orbit"></canvas><div id="who"><span id="n1">Tanker, flying itself</span><span id="n2">Starship, waiting for fuel</span></div>
+<header><h1>A tanker docks with Starship</h1><p id="note">One of our simulated flights, with the ships at real size (52 m). Drag to look around.</p></header><div id="load" role="status">Loading the ships</div></main>
+<footer><dl><div><dt>Between the ports</dt><dd id="gap">–</dd></div><div><dt>Speed between them</dt><dd id="dv">–</dd></div><div><dt>Now</dt><dd id="leg">–</dd></div></dl>
+<div class="row"><button id="play">Pause</button><input id="t" type="range" min="0" max="1" step="0.1" value="0" aria-label="Time in the flight"><span id="clock"></span></div>
+<div class="row" id="opts"></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:true});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.5,60000),sun=new T.DirectionalLight('#fff6ea',3.1),shine=new T.HemisphereLight('#9fc4dd','#0b0e10',.55);S.add(sun,shine);
+const ships={tanker:new T.Group(),ship:new T.Group()};S.add(ships.tanker,ships.ship);
+// the planet, 100 km down, drawn at a fiftieth of its size and distance so that it looks the same
+const pic=document.createElement('canvas');pic.width=2048;pic.height=1024;{const g=pic.getContext('2d');g.fillStyle='#17506f';g.fillRect(0,0,2048,1024);let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+for(let i=0;i<46;i++){let x=r()*2048,y=140+r()*740;g.fillStyle=['#4d6b3a','#7a6f48','#3f5f38'][i%3];for(let k=0;k<26;k++){g.beginPath();g.ellipse(x,y,10+r()*34,8+r()*22,r()*3,0,7);g.fill();x+=r()*44-22;y+=r()*30-15}}
+for(let i=0;i<900;i++){let x=r()*2048,y=r()*1024;g.fillStyle=`rgba(255,255,255,${.05+r()*.16})`;for(let k=0;k<9;k++){g.beginPath();g.ellipse(x,y,6+r()*30,2+r()*7,.2,0,7);g.fill();x+=r()*26;y+=r()*12-6}}}
+const tx=new T.CanvasTexture(pic);tx.encoding=T.sRGBEncoding;tx.anisotropy=8;const globe=new T.Mesh(new T.SphereGeometry(12000,128,96),new T.MeshStandardMaterial({map:tx,roughness:.85}));S.add(globe);
+const air=new T.Mesh(new T.SphereGeometry(12260,96,64),new T.ShaderMaterial({transparent:true,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 n,p;void main(){n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'varying vec3 n,p;void main(){float a=pow(clamp(-dot(n,normalize(-p))*3.4,0.,1.),1.6);gl_FragColor=vec4(.36,.66,.92,a*.75);}'}));S.add(air);
+{const p=[];for(let i=0;i<1800;i++){const v=V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(40000);p.push(v.x,v.y,v.z)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));S.add(new T.Points(g,new T.PointsMaterial({color:'#cfd8dc',size:1.4,sizeAttenuation:false})))}
+// thruster nozzles, in the order of the simulator
+const puffs=[];{const y=V(0,1,0),cone=new T.ConeGeometry(.75,5,14,1,true);cone.rotateX(Math.PI);cone.translate(0,2.5,0);for(const h of[5.6,37])for(const az of[114,246]){const a=az/57.29578,L=24/57.29578,o=V(Math.cos(a),0,Math.sin(a)),t=V(-Math.sin(a),0,Math.cos(a)),f=az>180?-1:1;
+for(const d of[t,t.clone().negate(),y,y.clone().negate(),o.clone().multiplyScalar(Math.cos(L)).addScaledVector(t,-f*Math.sin(L))]){const m=new T.Mesh(cone,new T.MeshBasicMaterial({color:'#dff1ff',transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));m.position.copy(o).multiplyScalar(4.9).addScaledVector(y,h-24);m.quaternion.setFromUnitVectors(y,d);ships.tanker.add(m);puffs.push(m)}}}
+let F=[],time=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,fast=8,view='both',yaw=.5,pitch=.5,zoom=1,was=0;
+const q1=new T.Quaternion,q2=new T.Quaternion,up=V(0,0,0),pos=V(0,0,0),look=V(0,0,0),eye=V(0,0,0),port=V(-5,-21,0);
+function opts(){const o=$('opts');o.textContent='';const add=(l,on,f)=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',on);b.onclick=()=>{f();opts()};o.append(b)};
+for(const[k,l]of[['both','Both ships'],['tanker','Behind the tanker'],['port','At the port']])add(l,view===k,()=>{view=k;yaw=.5;pitch=k==='both'?.5:k==='port'?.1:.42;zoom=1});for(const k of[1,8,20])add(k+'×',fast===k,()=>fast=k)}
+function leg(f){return f.gap<.35?'Touching':f.gap<4?'Last slow push':f.t>120&&f.gap<40?'Coming in':'Flying round to the port side'}
+function draw(now){requestAnimationFrame(draw);const dt=Math.min(.1,(now-was)/1000);was=now;if(!F.length)return;const end=F[F.length-1].t;if(play){time+=dt*fast;if(time>=end){time=end;play=false;$('play').textContent='Again'}$('t').value=time}
+let i=Math.min(F.length-2,Math.floor(time/.5));const a=F[i],b=F[i+1],k=Math.min(1,(time-a.t)/(b.t-a.t)),mix=(x,y)=>x+(y-x)*k;
+pos.set(mix(a.c[0],b.c[0]),mix(a.c[1],b.c[1]),mix(a.c[2],b.c[2]));ships.tanker.position.copy(pos);
+ships.tanker.quaternion.set(...a.a).slerp(q1.set(...b.a),k);ships.ship.quaternion.set(...a.b).slerp(q2.set(...b.b),k);up.set(mix(a.up[0],b.up[0]),mix(a.up[1],b.up[1]),mix(a.up[2],b.up[2])).normalize();
+globe.position.copy(up).multiplyScalar(-14026);air.position.copy(globe.position);puffs.forEach((m,n)=>{const p=Math.min(1,a.j[n]);m.visible=p>.01;m.material.opacity=.25+.5*p;const s=.35+.65*p;m.scale.set(s,s,s)});
+const far=pos.length();let side=V(0,0,1).cross(up).normalize();const fwd=V(0,0,0).crossVectors(up,side);let d;
+if(view==='both'){look.copy(pos).multiplyScalar(.5);d=Math.max(112,far*1.75+70)}else if(view==='tanker'){look.copy(pos).multiplyScalar(.8);d=125}else{look.copy(port).applyQuaternion(ships.ship.quaternion);d=34}
+if(view==='tanker'){const g=pos.clone().addScaledVector(up,-pos.dot(up)).normalize();fwd.copy(g);side.crossVectors(fwd,up)}
+let high=up;if(view==='port'){high=V(0,1,0).applyQuaternion(ships.ship.quaternion);fwd.set(0,0,-1).applyQuaternion(ships.ship.quaternion);side.set(-1,0,0).applyQuaternion(ships.ship.quaternion);fwd.addScaledVector(high,-1.1).normalize();d=24}
+d*=zoom*Math.max(1,1.15/cam.aspect);eye.copy(fwd).multiplyScalar(Math.cos(yaw)).addScaledVector(side,Math.sin(yaw)).multiplyScalar(Math.cos(pitch)).addScaledVector(high,Math.sin(pitch));cam.position.copy(look).addScaledVector(eye,d);cam.up.copy(high);cam.lookAt(look);if(view!=='port')cam.rotateX(.02);
+sun.position.copy(side).multiplyScalar(.9).addScaledVector(up,.75).addScaledVector(fwd,.55).multiplyScalar(500);shine.position.copy(up).negate();
+const w=$('c').clientWidth,h=$('c').clientHeight;for(const[e,g]of[[$('n1'),ships.tanker],[$('n2'),ships.ship]]){const low=g===ships.ship,v=V(0,low?-28:30,0).applyQuaternion(g.quaternion).add(g.position).project(cam);e.style.display=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&view!=='port'?'':'none';e.style.left=Math.min(w-e.offsetWidth/2-8,Math.max(e.offsetWidth/2+8,(v.x+1)/2*w))+'px';e.style.top=(1-v.y)/2*h+(low?28:0)+'px'}
+const g=mix(a.gap,b.gap);$('gap').textContent=(g<10?g.toFixed(2):g.toFixed(0))+' m';$('dv').textContent=mix(a.dv,b.dv).toFixed(2)+' m/s';$('leg').textContent=leg(a);$('clock').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')+' of '+Math.floor(end/60)+':'+String(Math.floor(end%60)).padStart(2,'0');R.render(S,cam)}
+const fit=new ResizeObserver(()=>{const w=$('c').clientWidth,h=$('c').clientHeight;R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});fit.observe($('c'));
+let drag=null;$('c').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.006;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};$('c').onpointerup=()=>drag=null;$('c').addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.3,Math.min(4,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
+$('play').textContent=play?'Pause':'Play';$('play').onclick=()=>{if(F.length&&time>=F[F.length-1].t)time=0;play=!play;$('play').textContent=play?'Pause':'Play'};$('t').oninput=e=>{time=+e.target.value;if(!play)$('play').textContent='Play'};opts();
+async function bytes(u,tell){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const q=r.body.getReader(),all=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;all.push(value);n+=value.length;tell(n)}const o=new Uint8Array(n);let k=0;for(const x of all){o.set(x,k);k+=x.length}return o.buffer}
+(async()=>{const say=n=>$('load').textContent='Loading the ships, '+(n/1e6).toFixed(1)+' of 4.6 MB';const[P,f,B]=await Promise.all([fetch('ships.json').then(r=>r.json()),fetch('flight.json').then(r=>r.json()),bytes('ships.bin',say)]);const M={},L=new T.TextureLoader;
+for(const p of P){let o=p.at;const take=(n,A)=>{const x=new A(B,o,n);o+=n*4;return x},g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(take(p.verts*3,Float32Array),3));g.setAttribute('normal',new T.BufferAttribute(take(p.verts*3,Float32Array),3));g.setAttribute('uv',new T.BufferAttribute(take(p.verts*2,Float32Array),2));g.setIndex(new T.BufferAttribute(take(p.tris*3,Uint32Array),1));
+if(!M[p.tex]){const t=L.load(p.tex+'.jpg');t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;M[p.tex]=new T.MeshStandardMaterial({map:t,roughness:.48,metalness:.25})}ships[p.ship].add(new T.Mesh(g,M[p.tex]))}
+F=f;$('t').max=F[F.length-1].t;$('load').remove()})().catch(e=>$('load').textContent="The ships didn't load. Try the page again. ("+e.message+')');requestAnimationFrame(draw)}
+</script></body></html>
