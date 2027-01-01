@@ -62,6 +62,7 @@ namespace StarshipAutopilot
                 Grab(true);
             }
         }
+        public bool leaving; // the arms couldn't take it: they open again and let it go
         public Vector3 Pin
         {
             get {
@@ -77,7 +78,8 @@ namespace StarshipAutopilot
                 Settle();
                 return;
             }
-            if (vessel.packed || vessel.LandedOrSplashed || vessel.altitude > 6000)
+            // not when KSP calls it landed: it says that too when a flap touches an arm
+            if (leaving || vessel.packed || vessel.Splashed || vessel.altitude > 6000)
             {
                 near = null;
                 return;

@@ -28,9 +28,12 @@ namespace StarshipMoon
         const double Most = 20; // m/s2, about 2 g
         const double Rising = 2; // m/s, the least climb when the engines stop
         const double Ease = .4; // 1/s: burns fade out over the last few m/s
-        const double Early = 60; // s before a burn to be pointing the right way
         const double Ready = .2; // rad from the wanted direction where the engines push fully
         const double Safe = 150; // m of air the path worked out ahead must keep
+        const double Aside = 50, Sideways = .1; // m/s out of the plane wanted that lean it back into it by 1 rad, and the most it does
+        const double Every = 3; // s between looks at the way chosen
+        const double Plenty = 1000; // m of air under a climbing ship: no need to look again
+        internal const double Never = 1e9; // t: the cost of a way that fails
         static readonly double[] Leans = { .1, .25, .45, .7, 1, 1.35 }; // rad above level, tried ahead
 
         public Way way = Way.Up;
@@ -41,11 +44,14 @@ namespace StarshipMoon
         readonly double goal; // m from the centre, the lowest point wanted
         readonly bool trial; // this one is itself flown ahead
         V3 plane; // unit, across the orbit
+        readonly V3 aim; // unit, across the orbit wanted after a liftoff, or zero to keep going the way it was going
         V3 up, ahead;
         double lean = 1;
-        double best = 1e9;
+        double best = Never;
+        double again; // s, when the way chosen is looked at again
         int tried;
         bool raptors;
+        readonly Turned turned = new Turned();
 
         /// plane: across the orbit the ship came from, so that it goes back the way it was going.
         /// meter: what the landing has learned about the engines.
@@ -59,10 +65,17 @@ namespace StarshipMoon
             goal = w.radius + w.top + Clear;
         }
 
+        /// A liftoff from the ground. aim: across the orbit to get into; it turns that way round.
+        public Ascent(Moon w, V3 aim, Meter meter) : this(w, aim, meter, false)
+        {
+            this.aim = aim.Unit;
+        }
+
         Ascent(Ascent from, double lean)
         {
             w = from.w;
             plane = from.plane;
+            aim = from.aim;
             goal = from.goal;
             raptors = from.raptors;
             way = from.way;
@@ -103,7 +116,9 @@ namespace StarshipMoon
         {
             up = s.r.Unit;
             // at walking pace the ground's own turning would point the way, so then the old orbit's plane is kept
-            if (s.v.Off(up).Mag > Slow * 2)
+            if (aim.Mag > .5)
+                plane = aim.Off(up).Unit;
+            else if (s.v.Off(up).Mag > Slow * 2)
                 plane = V3.Cross(s.r, s.v).Unit;
             ahead = V3.Cross(plane, up).Unit;
             low = Orbit.Lowest(w.mu, s.r, s.v) - w.radius;
@@ -128,8 +143,20 @@ namespace StarshipMoon
         // ---- how far to lean: each step one more way is flown ahead, and the cheapest that clears the hills is kept
         void Look(Ship s)
         {
-            if (trial || way > Way.Over || tried >= Leans.Length)
+            if (trial || way > Way.Over)
                 return;
+            if (tried >= Leans.Length)
+            {
+                // a ship that turns or pushes worse than believed comes lower than worked out: look again in time
+                if (s.time < again || s.above > Plenty && V3.Dot(s.v, up) > 0)
+                    return;
+                again = s.time + Every;
+                if (Trip.Up(w, s, new Ascent(this, lean), Safe) < Never)
+                    return;
+                best = Never;
+                lean = 1;
+                tried = 0;
+            }
             double cost = Trip.Up(w, s, new Ascent(this, Leans[tried]), Safe);
             if (cost < best)
             {
@@ -137,6 +164,17 @@ namespace StarshipMoon
                 lean = Leans[tried];
             }
             tried++;
+        }
+
+        internal static int Ways
+        {
+            get { return Leans.Length; }
+        }
+
+        /// t for a liftoff with one of the leans.
+        internal static double Try(Moon w, Ship s, V3 aim, int k)
+        {
+            return Trip.Up(w, s, new Ascent(new Ascent(w, aim, new Meter(w)), Leans[k]), Safe, true);
         }
 
         // ---- burns
@@ -191,6 +229,8 @@ namespace StarshipMoon
         Order Leaning(Ship s)
         {
             V3 to = ahead * Math.Cos(lean) + up * Math.Sin(lean);
+            if (aim.Mag > .5)
+                to = (to - plane * Steer.Limit(V3.Dot(s.v, plane) / Aside, -Sideways, Sideways)).Unit;
             double more = Missing(s, to);
             if (more <= .05)
             {
@@ -230,7 +270,7 @@ namespace StarshipMoon
             if (left <= 0 || low >= goal - w.radius || V3.Dot(s.v, up) < 0)
                 way = Way.Round;
             V3 there = V3.Cross(plane, r.Unit).Unit;
-            return new Order { nose = there, wait = Math.Max(0, left - Early) };
+            return turned.Wait(s, there, left);
         }
 
         Order Rounding(Ship s)
@@ -251,28 +291,79 @@ namespace StarshipMoon
         }
     }
 
+    /// A liftoff worked out before it begins: one lean at a time, as the flight itself does.
+    public class Liftoff
+    {
+        public bool done;
+        public double fuel = Ascent.Never; // t to get to orbit
+        readonly Moon w;
+        readonly Ship s;
+        readonly V3 aim;
+        int tried;
+
+        /// w: with its ground as it lies now.
+        public Liftoff(Moon w, Ship s, V3 aim)
+        {
+            this.w = w;
+            this.s = s;
+            this.aim = aim;
+        }
+
+        public void Work()
+        {
+            if (!done)
+                fuel = Math.Min(fuel, Ascent.Try(w, s, aim, tried++));
+            done = tried >= Ascent.Ways;
+        }
+
+        /// Across the orbit that runs against the world's turning, as the trip to the Moon arrives.
+        public static V3 Against(Moon w, V3 up)
+        {
+            V3 n = (w.spin * -1).Unit.Off(up);
+            return n.Mag > .01 ? n.Unit : V3.Cross(up, new V3(.3, .5, .8)).Unit;
+        }
+
+        /// s until this place turns through the plane of an orbit, or -1 if it never does. across: unit.
+        public static double Pass(Moon w, V3 up, V3 across)
+        {
+            const int Steps = 720;
+            double turn = 2 * Math.PI / w.spin.Mag, before = V3.Dot(up, across);
+            for (int i = 1; i <= Steps; i++)
+            {
+                double now = V3.Dot(up.Turned(w.spin * (turn * i / Steps)), across);
+                if (now * before <= 0)
+                    return turn * (i - 1 + before / (before - now + 1e-15)) / Steps;
+                before = now;
+            }
+            return -1;
+        }
+    }
+
     /// The whole way up flown ahead.
     static class Trip
     {
         const int Longest = 20000; // steps
+        const double Sink = 2; // m the soles may seem to be under the ground at the start
 
         /// t of fuel it takes, or a huge number if it hits the ground, runs dry or never gets there.
-        public static double Up(Moon w, Ship s, Ascent a, double safe)
+        /// whole: also fly the last burn, at the top of the path, instead of adding a little more than it takes.
+        public static double Up(Moon w, Ship s, Ascent a, double safe, bool whole = false)
         {
             double began = s.time, had = s.fuel, least = Math.Min(safe, s.above * .5);
             bool off = false; // it has been clear of the ground
+            s.standing = false;
             for (int i = 0; i < Longest; i++)
             {
                 s.above = s.r.Mag - s.feet - w.radius - w.ground(s.r.Unit.Turned(w.spin * (began - s.time)));
                 off |= s.above > safe;
-                if (s.above < (off ? least : 0) || s.fuel <= 0 || a.way == Way.Failed)
-                    return 1e9;
+                if (s.above < (off ? least : -Sink) || s.fuel <= 0 || a.way == Way.Failed)
+                    return Ascent.Never;
                 Order o = a.Go(s);
-                if (a.way == Way.Orbit || a.way == Way.Round)
+                if (a.way == Way.Orbit || a.way == Way.Round && !whole)
                     return had - s.fuel + (a.way == Way.Round ? Ascent.Need(w, s) : 0);
                 Flight.Move(w, ref s, o, a.way == Way.Coast ? 4 : .25);
             }
-            return 1e9;
+            return Ascent.Never;
         }
     }
 }

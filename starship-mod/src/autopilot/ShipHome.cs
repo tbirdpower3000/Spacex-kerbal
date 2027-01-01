@@ -93,6 +93,14 @@ namespace StarshipAutopilot
                 return goal != null && goal.t != null;
             }
         }
+        /// The flip and the landing burn, and the last half minute before them.
+        public bool Landing
+        {
+            get {
+                return on && order != null &&
+                       (order.step == Step.Flip || order.step == Step.Burn || order.step == Step.Flop && order.wait >= 0 && order.wait < 30);
+            }
+        }
         public bool GoingHome
         {
             get {
@@ -113,6 +121,8 @@ namespace StarshipAutopilot
                 return "Too heavy to land: burn or dump fuel until " + Math.Max(0, most).ToString("F0") +
                        " t is left. You have " + have.ToString("F0") + " t.";
             guide.ret = new Home(world);
+            if (hold != null)
+                hold.leaving = false;
             guide.ret.Start();
             Read();
             if (!GoingHome)

@@ -1705,7 +1705,7 @@ PART
 	{
 		name = ModuleRefuelPort
 		isEnabled = True
-		keep = 38
+		keep = 55
 		push = 0.1
 		real = True
 		stagingEnabled = True

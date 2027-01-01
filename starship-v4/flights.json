@@ -3,22 +3,22 @@
   {
    "world": "kerbin",
    "cargo_t": 0,
-   "separation_km": 29.0,
+   "separation_km": 30.0,
    "orbit": true,
-   "ship_fuel_left_t": 361.0,
+   "ship_fuel_left_t": 367.0,
    "booster": "caught",
-   "booster_fuel_kept_t": 387.0,
-   "booster_fuel_left_t": 29.0
+   "booster_fuel_kept_t": 368.0,
+   "booster_fuel_left_t": 36.0
   },
   {
    "world": "kerbin",
    "cargo_t": 100,
-   "separation_km": 27.0,
+   "separation_km": 28.0,
    "orbit": true,
-   "ship_fuel_left_t": 315.0,
+   "ship_fuel_left_t": 322.0,
    "booster": "caught",
-   "booster_fuel_kept_t": 376.0,
-   "booster_fuel_left_t": 34.0
+   "booster_fuel_kept_t": 358.0,
+   "booster_fuel_left_t": 38.0
   },
   {
    "world": "kerbin",
@@ -28,37 +28,37 @@
    "ship_fuel_left_t": 274.0,
    "booster": "caught",
    "booster_fuel_kept_t": 348.0,
-   "booster_fuel_left_t": 26.0
+   "booster_fuel_left_t": 42.0
   },
   {
    "world": "earth",
    "cargo_t": 0,
-   "separation_km": 47.0,
+   "separation_km": 48.0,
    "orbit": true,
-   "ship_fuel_left_t": 282.0,
+   "ship_fuel_left_t": 286.0,
    "booster": "caught",
-   "booster_fuel_kept_t": 446.0,
-   "booster_fuel_left_t": 51.0
-  },
-  {
-   "world": "earth",
-   "cargo_t": 100,
-   "separation_km": 44.0,
-   "orbit": true,
-   "ship_fuel_left_t": 187.0,
-   "booster": "caught",
-   "booster_fuel_kept_t": 446.0,
+   "booster_fuel_kept_t": 418.0,
    "booster_fuel_left_t": 53.0
   },
   {
    "world": "earth",
-   "cargo_t": 200,
-   "separation_km": 41.0,
+   "cargo_t": 100,
+   "separation_km": 45.0,
    "orbit": true,
-   "ship_fuel_left_t": 90.0,
+   "ship_fuel_left_t": 191.0,
    "booster": "caught",
-   "booster_fuel_kept_t": 443.0,
-   "booster_fuel_left_t": 54.0
+   "booster_fuel_kept_t": 418.0,
+   "booster_fuel_left_t": 57.0
+  },
+  {
+   "world": "earth",
+   "cargo_t": 200,
+   "separation_km": 42.0,
+   "orbit": true,
+   "ship_fuel_left_t": 94.0,
+   "booster": "caught",
+   "booster_fuel_kept_t": 415.0,
+   "booster_fuel_left_t": 58.0
   }
  ],
  "ship_home": "caught in 35 of 37 flights, 2 landed beside the tower",

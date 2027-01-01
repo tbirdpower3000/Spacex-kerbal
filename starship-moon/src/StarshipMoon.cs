@@ -10,6 +10,9 @@ namespace StarshipMoon
         public static void Log(string s) { Debug.Log("[StarshipMoon] " + s); }
         public static void Say(string s) { ScreenMessages.PostScreenMessage(s, 5f, ScreenMessageStyle.UPPER_CENTER); }
         public static bool Live(Vessel v) { return HighLogic.LoadedSceneIsFlight && v != null && v.loaded && !v.packed; }
+        public static bool Is(Part p, string v3, string v4) { return p.partInfo.name == v3 || p.partInfo.name == v4; }
+        public static bool Booster(Part p) { return Is(p, "StarshipV3.boostCluster", "StarshipV4.boostCluster"); }
+        public static bool Raptor(Part p) { return p.partInfo.name.StartsWith("StarshipV3.raptor") || p.partInfo.name.StartsWith("StarshipV4.raptor"); }
         public static float Ease(float t) { return t * t * (3 - 2 * t); }
     }
 
@@ -163,11 +166,11 @@ namespace StarshipMoon
         void Name() { Events["Swap"].guiName = on ? "Switch to Raptors" : "Switch to landing engines"; }
         [KSPEvent(guiActive = true, guiName = "Switch to landing engines")] public void Swap()
         {
-            if (mine == null) return; if (!on && vessel.parts.Exists(p => p.partInfo.name == "StarshipV3.boostCluster")) { U.Say("Separate from Super Heavy first"); return; }
+            if (mine == null) return; if (!on && vessel.parts.Exists(U.Booster)) { U.Say("Separate from Super Heavy first"); return; }
             on = !on; FlightInputHandler.state.mainThrottle = 0f;               // start each set from zero, so the ship never jumps
-            var all = new List<ModuleEnginesFX>(); foreach (var p in vessel.parts) if (p.partInfo.name.StartsWith("StarshipV3.raptor")) all.AddRange(p.FindModulesImplementing<ModuleEnginesFX>());
+            var all = new List<ModuleEnginesFX>(); foreach (var p in vessel.parts) if (U.Raptor(p)) all.AddRange(p.FindModulesImplementing<ModuleEnginesFX>());
             if (on) { resting.Clear(); foreach (var e in all) if (e.EngineIgnited) { resting.Add(e); e.Shutdown(); } }
-            else { var back = resting.Exists(e => e != null && all.Contains(e)) ? resting : all; foreach (var e in back) if (e != null) e.Activate(); }      // the ones that were lit before, or all six after a reload
+            else { var back = resting.Exists(e => e != null && all.Contains(e)) ? resting : all; foreach (var e in back) if (e != null) e.Activate(); }      // the ones that were lit before, or all after a reload
             if (on) mine.Activate(); else mine.Shutdown(); Name(); U.Say(on ? "Landing engines ready. Hover at about " + Hover().ToString("0") + "% throttle" : "Raptors ready"); U.Log((on ? "landing engines" : "Raptors") + ", mass " + vessel.totalMass.ToString("0") + " t, height " + Height().ToString("0") + " m, falling " + (-vessel.verticalSpeed).ToString("0.0") + " m/s");
         }
         [KSPAction("Switch between Raptors and landing engines", KSPActionGroup.Custom01)] public void SwapAction(KSPActionParam p) { Swap(); }

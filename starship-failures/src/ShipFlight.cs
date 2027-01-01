@@ -75,13 +75,13 @@ public class ShipFlight
         Score();
     }
 
-    /// The autopilot says the fuel won't reach the tower: it lands on the ground where it is.
+    /// The autopilot says the fuel won't reach the tower, or the arms didn't take it: it lands on the ground where it says.
     void GroundInstead()
     {
         if (!guide.ret.lost || !arms)
             return;
         arms = false;
-        goal = s.r.Unit * (w.radius + Worlds.Ground(earth));
+        goal = guide.ret.falls.Unit * (w.radius + Worlds.Ground(earth));
         floor = goal.Mag - w.radius;
     }
 
