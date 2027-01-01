@@ -67,7 +67,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Flight code standard](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-standard/README.md): which NASA software rules the autopilot follows, which it does not, and how far the simulator can be trusted
 - [Starship telemetry](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-replay/README.md): a web page that plays real Starship flights, KSP flights and the simulator side by side, and can follow a real flight live
 - [Accuracy and precision](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-measure/README.md): how far flights in KSP and in the simulator are from the real ones
-- [Flight core](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-core/README.md): orbit sums in Rust and the bridge to NASA's GMAT, not in the game yet
+- [Flight core](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-core/README.md): orbit sums in Rust and the bridge to NASA's GMAT. In the game they only check the Moon trip's plans
 - [Check with NASA's programs](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/nasa-check/README.md): our orbits, dockings and Moon trips worked out again with JEOD and GMAT
 - [Refueling study](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/orbital-refueling/README.md): the numbers behind moving fuel between ships
 - [Source code on GitHub](https://github.com/tbirdpower3000/spacex-kerbal)

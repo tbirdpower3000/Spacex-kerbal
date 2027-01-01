@@ -169,7 +169,7 @@ From build trip-4, each finished plan also goes to the [flight core](../flight-c
 
 - The Rust sums need `GameData/StarshipCore`. Without it the log says so, and the trip flies as before.
 - Settings go in `GameData/StarshipTrip/PluginData/listen.cfg`, which you make yourself: `gmat = <path of GMAT's console program>`, and `listen = false` to switch both off.
-- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. Not run in KSP, and not tried with the real GMAT from this plugin.
+- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. With the real GMAT, 30 more trips: all 60 plans within 0.0000013 m/s. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
 
 ## For other plugins
 `StarshipTrip.Trip` has static `Offer()`, `Begin()`, `Stop()`, `On`, `Title`, `Detail` and `Ended` (how the last trip ended).
