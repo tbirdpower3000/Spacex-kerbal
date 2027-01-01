@@ -1,0 +1,84 @@
+# Our simulations against SpaceX's real flights
+
+We use our simulator and KSP as a testing ground. Before SpaceX flies, we write down what we think will happen. Afterwards we compare, say what we got wrong, and use the misses to make the simulations better.
+
+This is a fan project. The predictions are our own sums from public information, not from SpaceX.
+
+## The loop
+
+1. **Predict.** Before the launch, work out the flight and give every figure a likely range, not just one number.
+2. **Freeze.** Commit the prediction with its date. The commit before the launch is the proof. After that, never change it, not even to fix a mistake: write the mistake beside it.
+3. **Fly.** SpaceX flies. We can also fly the same launch in KSP on the real Earth, at least three times on autopilot, before the real one. That is a second, separate prediction.
+4. **Compare.** Put the real numbers next to ours. Count how many fall inside the range, and list the misses first.
+5. **Fix.** Find out why we missed, then change the simulator, the KSP settings or the method. Test the change on flights it was not fitted to. The next prediction uses the new version, the old one stays as it was.
+
+## Scorecard
+
+One line per flight, added when its prediction is frozen and filled in when it has flown.
+
+| Flight | Prediction | Dated | Result |
+|---|---|---|---|
+| First Starship V4 flight | `starship-v4/forecast` (pull request 28 until it is merged) | 31 December 2026 | Not flown yet |
+| Flight 17 | Being made | | |
+
+No real flight has been predicted in advance and then compared yet. Everything below was worked out after those flights, so it is a check and not a prediction.
+
+## How well we do so far
+
+**Predicting one real flight from others** (the V4 forecast's method, tried on past flights):
+
+| Tried on | Inside the likely range |
+|---|---|
+| V3's later flights, from the other V3 flights | 65 of 71 numbers |
+| V3's first flight, from the later ones | 3 of 14 |
+| All V3 flights, from the last V2 flight | 25 of 85 |
+
+So it is good at repeat flights and weak on a new ship's first flight. These numbers were also used to choose the method, so they flatter it. It is too generous on payload: 158 t for V3, where SpaceX states 100 t.
+
+**Our ships against real Flight 16**, as the typical miss in speed during the climb:
+
+| Flight | Miss | Notes |
+|---|---|---|
+| KSP, first real-Earth launch | 5.2 % | First 30 s by hand, full throttle |
+| KSP, refuelable Starship | 5.4 % | Autopilot, 95 % throttle |
+| KSP, tanker | 11.2 % | Autopilot, 95 % throttle |
+| Simulator, full throttle | 15.6 % | Calculated |
+| Simulator, 95 % throttle | 1.6 % | Calculated. The 95 % was chosen from Flights 13 and 14, and held on 15 and 16 |
+
+Each KSP line is one flight of a different ship, so there is no score yet for how alike repeats are.
+
+**What the misses have taught us**
+- Our Starship climbed too fast, so the autopilot now throttles to 95 % on the real Earth.
+- Three Starships fell 794 to about 1,170 km short in KSP on 31 December 2026. KSP's air brakes up to about twice as hard at orbital speed as our drag figures said. Autopilot build hud-22 corrects that, in the simulator only so far.
+- KSP's own drag is not the real thing either: by our sums it is about 2 to 3 times too high for the ship's re-entry and 3 to 4 times too low for the falling booster. A match with KSP is not a match with SpaceX.
+
+## Where the real numbers come from
+
+- **Webcast readings** of Flights 11 to 16, by [Flight Replay](https://github.com/egnaro9/flight-replay) (Erik Hill, MIT licence), in `starship-sim/data`. They are speed and height read off the video each second, not SpaceX data, and some are marked as unsure. We count them as good to about 1.2 % in speed and 1.6 % in height. Event times can differ by a few seconds between sources: Flight 16's separation is at 2:25 in the readings and 2:20 on Wikipedia.
+- **SpaceX's live tracker.** A program that records it during a flight is in pull request 31. The tracker's file was empty on 1 January 2027, so this is not proven. It has no stated licence, so recordings are not committed.
+- **Stated plans** for thrust, size and fuel. They change often: write the source and the date you read it.
+
+Weights, fuel left and engine settings are not published. Ours are estimates.
+
+## Add a flight
+
+1. **Before launch:** make a folder for the prediction, with the figures, their ranges, the sources and how it was made. Say what would make it useless, such as a different path. Add a line to the scorecard, and get it into `main` before liftoff.
+2. **KSP:** fly the same launch on the real Earth with the flight recorder on (`starship-measure`). Keep this apart from the simulator's prediction.
+3. **After the flight:** put the readings in `starship-sim/data`, with their licence and source.
+4. **Compare:** use the prediction's own comparison, and the side-by-side page in `flight-replay`.
+5. **Write it up:** fill in the scorecard, note what was wrong and why, and what we changed. Update DNA.md if a rule or a number changes.
+
+## What this can't tell us
+
+- Lost tiles, a leak, an engine failing or an explosion. We can practise some failures, but not say when they happen.
+- Launch dates, weather holds, or a change of plan on the day.
+- The first flight of a new design, except roughly.
+- Heat and damage on the real ship.
+- Whether the real ship is safe. Our results are for learning and play.
+
+## More
+
+- [DNA.md](DNA.md): the project's rules and numbers.
+- [starship-measure](starship-measure/README.md): how flights are recorded and scored.
+- [starship-sim](starship-sim/README.md): our figures against webcast readings.
+- [flight-replay](flight-replay/README.md): real and KSP flights side by side.
