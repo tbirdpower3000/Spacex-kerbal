@@ -49,7 +49,7 @@ namespace StarshipTrip
     /// engines start.
     public class Turned
     {
-        public const double Early = 45; // s before the engines start, where the wait ends. the owner's figure, the same in all our systems
+        public const double Early = 45; // s before the engines start, where the wait ends. The owner's figure, the same in all our systems
         const double Slow = 300; // s it is given to turn
         const double Later = 150; // s before the engines start, where the wait ends for a ship that may still have to turn then
         double since = -1;
