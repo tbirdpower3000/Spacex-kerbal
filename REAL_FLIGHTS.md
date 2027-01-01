@@ -9,8 +9,28 @@ This is a fan project. The predictions are our own sums from public information,
 1. **Predict.** Before the launch, work out the flight and give every figure a likely range, not just one number.
 2. **Freeze.** Commit the prediction with its date. The commit before the launch is the proof. After that, never change it, not even to fix a mistake: write the mistake beside it.
 3. **Fly.** SpaceX flies. We can also fly the same launch in KSP on the real Earth, at least three times on autopilot, before the real one. That is a second, separate prediction.
-4. **Compare.** Put the real numbers next to ours. Count how many fall inside the range, and list the misses first.
+4. **Compare.** Put the real numbers next to ours. Count how many fall inside the range, and list the misses first. Report accuracy, precision and error propagation.
 5. **Fix.** Find out why we missed, then change the simulator, the KSP settings or the method. Test the change on flights it was not fitted to. The next prediction uses the new version, the old one stays as it was.
+
+## Three numbers every time
+
+Every prediction and every comparison reports all three. The definitions and the scripts are in [starship-measure](starship-measure/README.md).
+
+- **Accuracy:** how close we are to the real flight.
+- **Precision:** how alike repeats are. It needs at least three flights of the same kind. With fewer, write "not enough flights" instead of guessing.
+- **Error propagation:** how the uncertainty of each input, such as push, weight or drag, adds up in the result. A miss smaller than that is no proof of a fault.
+
+## Keep every flight
+
+Real flights, KSP flights and simulator runs go into one table with the same columns, so that they can be compared directly. Each row keeps the full conditions:
+
+- rocket, fuel and cargo
+- launch site and orbit
+- autopilot version, and whether it flew on autopilot or by hand
+- settings
+- result, also when it crashed
+
+Write "unknown" where something isn't known. Nothing gets deleted: a flight that went wrong, or was flown with an old version, stays in the table. The table is being added to the flight library in `starship-measure/library`.
 
 ## Scorecard
 

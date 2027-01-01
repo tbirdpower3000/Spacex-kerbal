@@ -36,6 +36,8 @@ It is unofficial and fan-made.
 9. **Say what has been tried. [ours]** "Checked on paper", "loads in the game" and "flown in the game" are three different things. Never write one when you mean another.
 10. **Copy nothing. [ours]** No art from other mods, no logos, no KSP files in this repository. Other Starship mods may be all rights reserved.
 11. **A testing ground against SpaceX's real flights. [owner]** Predict each flight before it launches, compare once it has flown, and use what we got wrong to improve the simulator and the KSP setup. Every prediction carries its date and is never changed afterwards, and the page says openly what was wrong. **[ours]** How it works, and the scorecard: [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
+12. **Measure it properly. [owner]** Every prediction and comparison reports accuracy, precision and error propagation. Repeat the same flight at least three times to measure precision. With too few flights, say "not enough flights" instead of guessing.
+13. **Keep every flight. [owner]** Real flights, KSP flights and simulator runs go into one table with their full conditions: rocket, fuel, cargo, launch site, orbit, autopilot version, autopilot or by hand, settings and result. Nothing gets deleted.
 
 ## 3. Look and feel
 
