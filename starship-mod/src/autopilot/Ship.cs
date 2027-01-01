@@ -313,6 +313,7 @@ namespace StarshipAutopilot
         public bool burning; // landing burn started
         public bool quit; // orbit is out of reach: stay on the way down, whatever the engines are still doing
         public bool loft; // straight up, for time to get rid of fuel before coming down
+        public bool stays; // no flaps or heat shield: it goes to orbit and never comes down through the air
         public bool arms; // count the slow last stretch into a tower's arms in the fuel to keep
         int set; // engines chosen for the landing burn
         public Home ret; // the flight back to Starbase, when it's asked for
@@ -443,7 +444,7 @@ namespace StarshipAutopilot
                 landing = burning = false;
                 set = 0;
             }
-            else if (home || vy < -30 && s.throttle < .02 && !climb.Rounding)
+            else if (!stays && (home || vy < -30 && s.throttle < .02 && !climb.Rounding))
                 landing = true;
         }
 
@@ -510,6 +511,8 @@ namespace StarshipAutopilot
         {
             if (w.top <= 0)
                 return -1;
+            if (stays)
+                return 0;
             double dry = s.mass - s.prop,
                 g = w.mu / w.radius / w.radius,
                 cda = s.cda > 50 ? s.cda : 240 * s.Size,

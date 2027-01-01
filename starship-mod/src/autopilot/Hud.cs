@@ -204,13 +204,20 @@ namespace StarshipAutopilot
                     t.Move(false, first ? 100 : Time.fixedDeltaTime);
             first = false;
         }
+        /// The pilot it has is still the right one. A Moon lander or depot already clear of the air may have its last burn to come.
+        bool Keeps(Vessel v)
+        {
+            return pilot.Good && pilot.v == v && (pilot.on && !pilot.Returns || ShipPilot.Hull(v) != null);
+        }
         /// A pilot for the Starship that is being flown now, and none for anything else.
         void Man(Vessel v)
         {
-            if (pilot != null && (!pilot.Good || pilot.v != v || ShipPilot.Hull(v) == null))
+            if (pilot != null && !Keeps(v))
             {
                 if (pilot.v == v && pilot.on)
                     pilot.Give("You're in orbit. The autopilot leaves a space station alone.");
+                if (!pilot.Returns && pilot.dropped != "")
+                    ScreenMessages.PostScreenMessage(pilot.dropped, 8); // the panel goes away here
                 pilot.Off();
                 pilot = null;
             }
@@ -386,7 +393,7 @@ namespace StarshipAutopilot
             }
             if (pilot == null && !riding)
             {
-                note = "There's no autopilot for this ship: it has none of Starship's flaps. Super Heavy's works as usual.";
+                note = "There's no autopilot for this ship: it only flies Starships, Moon landers and depots, up to orbit. Super Heavy's works as usual.";
                 return;
             }
             if (pilot == null)

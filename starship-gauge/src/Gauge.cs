@@ -63,7 +63,7 @@ namespace StarshipGauge
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class Gauge : MonoBehaviour, IPen
     {
-        const string Hulls = "StarshipV3.shipEngine StarshipV4.shipEngine StarshipMoon.landerEngine StarshipRefuel.depotEngine",
+        const string Hulls = "StarshipV3.shipEngine StarshipV4.shipEngine StarshipMoon.landerEngine StarshipRefuel.depotEngine StarshipV4.landerEngine StarshipV4.depotEngine",
             Booster = "StarshipV3.boostCluster StarshipV4.boostCluster";
         const double Longer = 1.34; // a V4 ship's length over V3's, as in the autopilot's Hud.cs
         readonly Card card = new Card();

@@ -43,6 +43,11 @@ namespace StarshipAutopilot
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Separate when it's time"),
          UI_Toggle(enabledText = "By itself", disabledText = "By hand")]
         public bool letGo = false;
+        // A higher landing burn, planned on 9 of the 13 engines, so that it still stops when up to 5 don't light. Costs
+        // fuel, so set it before launch: what the booster keeps for its way home grows with it.
+        [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Landing burn"),
+         UI_Toggle(enabledText = "Higher, for dead engines", disabledText = "Normal")]
+        public bool higherBurn = false;
         [KSPField(isPersistant = true)]
         public bool flying, hadShip;
         public bool Hands

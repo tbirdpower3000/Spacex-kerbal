@@ -114,6 +114,15 @@ namespace StarshipAutopilot
 
         public double well3 = 1; // share of the three-engine set's push that is really there, 0 to 1
         public double well13 = 1; // the same for the 13-engine set
+        public const int Careful = 9; // what the higher landing burn counts on: the most dead engines it copes with is 5
+        public int countOn = 13; // landing engines it counts on, of 13, until they are lit
+
+        /// Share of the 13 engines' push to plan the landing burn with. Below 1 it lights them higher up, so that some
+        /// may fail to light. Engines already known to be dead are counted once, not twice.
+        public double Planned
+        {
+            get { return Math.Min(1, countOn / (13 * well13)); }
+        }
 
         /// The part of a set of engines that still pushes, .01 to 1; each engine's share of the thrust is given.
         public static double Working(List<float> shares)
@@ -400,7 +409,7 @@ namespace StarshipAutopilot
                 double from = Math.Min(lightAt, r.Mag - target.Mag - .01);
                 if (!Fall(r, v, mass, from, out g, out t))
                     return false;
-                at = Brake(g, vEnd, mass, Brakes, out tb, out burnFuel);
+                at = Brake(g, vEnd, mass, Brakes * b.Planned, out tb, out burnFuel);
                 double over = at.Mag - target.Mag - slowFrom;
                 if (from < lightAt - 1)
                     break;
@@ -472,7 +481,7 @@ namespace StarshipAutopilot
                 double used = BoostbackFuel(r0, v0, guess, F, ve);
                 if (used < 0)
                     return need = 1e9;
-                need = used + F * .12 / ve * 10 + burnFuel * 1.12 + 65;
+                need = used + F * .12 / ve * 10 + burnFuel * 1.12 + 65 + 3 * (13 - b.countOn); // 3 t spare for each it may lack
                 need *= 1.03;
                 if (Math.Abs(need - guess) < 5)
                     break;
@@ -781,10 +790,10 @@ namespace StarshipAutopilot
             {
                 double time,
                     used;
-                V3 stop = Brake(s.r + s.v * .3, s.v, s.mass, Brakes, out time, out used);
+                V3 stop = Brake(s.r + s.v * .3, s.v, s.mass, Brakes * b.Planned, out time, out used);
                 if (stop.Mag - target.Mag <= slowFrom)
                 {
-                    f13 = Brakes;
+                    f13 = Brakes * b.Planned;
                     Go(Phase.Landing13);
                 }
             }

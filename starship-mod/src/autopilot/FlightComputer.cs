@@ -250,7 +250,7 @@ namespace StarshipAutopilot
                     pick = looks[i];
                     return Plan.LowOrbit;
                 }
-            if (pick.orbit)
+            if (pick.orbit || g.stays)
                 return Plan.Stay; // going lower wouldn't help
             pick = looks[looks.Length - 1];
             return pick.orbit ? Plan.Stay : Plan.Land;
@@ -285,6 +285,9 @@ namespace StarshipAutopilot
         string Tell(ShipGuide g)
         {
             string at = " in orbit at " + T(g.climb.orbit / 1000) + " km";
+            if (g.stays) // nothing to keep for a landing
+                return plan == Plan.Stay ? "Not enough fuel to reach orbit."
+                    : (plan == Plan.LowOrbit ? "Lower orbit, to reach it at all: " : "On course: ") + T(ahead.left) + " t left" + at + ".";
             switch (plan)
             {
                 case Plan.LowOrbit:

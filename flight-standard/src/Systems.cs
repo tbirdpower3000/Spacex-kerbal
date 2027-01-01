@@ -15,6 +15,7 @@ static partial class Tests
         Leaks();
         Air();
         NormalClimbs();
+        OneWay();
         LowerOrbit();
         NoOrbit();
         GoForCatch();
@@ -256,11 +257,12 @@ static partial class Tests
         public double low; // lowest point of the orbit, m
         public Forecast first = new Forecast(); // the first look ahead
         public string warned = ""; // the first warning
+        public bool turned; // it began to come down or threw fuel out
         public FlightComputer computer;
     }
 
     /// From separation to orbit or the ground. sl, vac: dead engines, one bit each. fuel: share of a full load.
-    static Climbed AfterSeparation(bool earth, double cargo, int sl, int vac, double fuel, bool helped, bool cores = false)
+    static Climbed AfterSeparation(bool earth, double cargo, int sl, int vac, double fuel, bool helped, bool cores = false, bool stays = false)
     {
         const double dt = .02;
         World w = Worlds.Get(earth);
@@ -274,7 +276,7 @@ static partial class Tests
             fault = new Fault { sl = sl, vac = vac, on = sl + vac > 0 },
         };
         s.nose = s.v.Unit;
-        var g = new ShipGuide(w, up * w.radius);
+        var g = new ShipGuide(w, up * w.radius) { stays = stays };
         var c = new Climbed { computer = new FlightComputer(w) };
         c.computer.work.atOnce = !cores; // the flight here runs far faster than the clock
         Flight f = s.Told(s.Height, 0);
@@ -290,6 +292,7 @@ static partial class Tests
             while (c.computer.work.Busy && !c.computer.work.Finished)
                 System.Threading.Thread.Sleep(0); // as long as the real flight would leave it
             o = g.Go(f);
+            c.turned |= g.landing || c.computer.dump || o.step > Step.InOrbit;
             Look(c, t);
             Finish(c, g, s, o);
             if (!g.landing)
@@ -339,6 +342,25 @@ static partial class Tests
             Climbed plain = AfterSeparation(earth, 20, 0, 0, 1, false);
             Near("FS-40", where + ": and flies exactly as without the computer, t", c.left, plain.left, 0);
         }
+    }
+
+    /// The Moon lander and the depot: no flaps, no heat shield, so orbit is the only way.
+    static void OneWay()
+    {
+        foreach (bool earth in new[] { false, true })
+        {
+            string where = earth ? "Earth" : "Kerbin";
+            Climbed c = AfterSeparation(earth, 20, 0, 0, 1, true, false, true),
+                ship = AfterSeparation(earth, 20, 0, 0, 1, true);
+            bool good = c.end == "orbit" && !c.turned && c.computer.plan == Plan.Orbit && !c.computer.say.Contains("land");
+            Is("FS-73", where + ": a ship that can't come home goes to orbit", good, Tell(c) + " " + c.computer.say);
+            Near("FS-73", where + ": exactly as Starship does, t left", c.left, ship.left, 0);
+        }
+        Climbed few = AfterSeparation(false, 20, 0, 0, .3, true, false, true);
+        Is("FS-73", "little fuel: it keeps none back for a landing", few.end == "orbit" && !few.turned && few.computer.keep <= 0, Tell(few));
+        Climbed weak = AfterSeparation(true, 20, 0, 7, 1, true, false, true);
+        bool keeps = !weak.turned && weak.computer.plan == Plan.Stay;
+        Is("FS-73", "too weak for orbit: it doesn't dump fuel or turn to land", keeps, Tell(weak) + " " + weak.computer.say);
     }
 
     static void LowerOrbit()

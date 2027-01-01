@@ -91,7 +91,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-28).
+- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-29).
 
 ### Testing ground against SpaceX's flights: `flight-forecast`
 
@@ -135,6 +135,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - On the real Earth Starship's own burn stays under 4 g and stops the engines at 160 km, 20 km above the air. The path then rises by itself to 203 km, where a burn of about 13 m/s makes the orbit round, 44 minutes later. **[owner]** Real Flights 13 to 16 peaked at 3.3 to 4.0 g and stopped at 148 to 164 km; ours reached 5.6 g (V3) and 6.6 g (V4). It saves 5 to 14 t of fuel in simulation (V3 and V4, with and without cargo). The idea comes from Oberth (1923) and Sänger (1933): less time spent holding the ship up. Kerbin is unchanged. In build hud-27, not flown yet.
+- The Moon lander and the depot get the same automatic climb on Super Heavy, V3 and V4, with the booster's return. **[owner]** They have no flaps or heat shield, so they never turn back to land and keep no fuel for it. Since build hud-29, simulated only. **[ours]**
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
 - After separation the upper stage never coasts before it is clear, and the booster doesn't turn or light its engines behind it with less than 60 m of room, unless 15 s have passed. Starship burns straight ahead until it has gained 45 m/s. This came from a flight on 2026-12-31 where Super Heavy knocked a heavy Starship. Since build hud-14. Flown once on Kerbin with hud-15, with 61 m of room. **[ours]**
@@ -207,7 +208,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
-- In our simulator, with build hud-28, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
+- In our simulator, with build hud-29, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
+- A switch in Super Heavy's menu, off by default, makes its landing burn start higher, planned on 9 of the 13 engines. **[owner]** In our simulator with wind, on the real Earth, it is then caught in 172 of 200 landings with 5 engines dead, where the normal burn is never caught. It costs fuel kept for the way home, about 23 t there and 26 t on Kerbin. **[ours]** Not flown in KSP.
 
 ### Mission bot: `starship-missions`
 
@@ -308,7 +310,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
 2. Starship V4: built beside V3, flown twice in the game. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. On the real Earth four flights home were lost, then build hud-26 was caught both times, a V3 and a V4. Hud-28 isn't flown yet. **[ours]**
+3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. On the real Earth four flights home were lost, then build hud-26 was caught both times, a V3 and a V4. Build hud-29, now in the mod, isn't flown yet. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**

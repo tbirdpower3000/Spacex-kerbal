@@ -142,10 +142,12 @@ namespace StarshipAutopilot
                 U.Log("Super Heavy's push now: center 3 " + w3.ToString("P0") + ", middle 13 " + w13.ToString("P0"));
             own.well3 = w3;
             own.well13 = w13;
+            own.countOn = higherBurn ? Booster.Careful : 13;
             if (g == null)
                 return;
             g.b.well3 = w3;
             g.b.well13 = w13;
+            g.b.countOn = own.countOn;
         }
         // ------------------------------------------------ its onboard systems
         Tensor inertia;

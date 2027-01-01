@@ -40,12 +40,15 @@ public class BoosterFlight
     public double prop, start;
     public string end = "";
     public bool good;
+    public double rose, // fastest it ever climbed once the landing burn was lit, m/s
+        hung; // and how long it came down slower than 15 m/s, s
 
-    public BoosterFlight(bool earth, BoosterFault fault)
+    public BoosterFlight(bool earth, BoosterFault fault, int countOn = 13)
     {
         this.fault = fault;
         w = Worlds.Get(earth);
         b = Worlds.Booster(earth);
+        b.countOn = countOn;
         double la = Worlds.Latitude(earth),
             along = earth ? 1350 : 1000,
             up = earth ? 700 : 600;
@@ -98,6 +101,11 @@ public class BoosterFlight
                 end = "caught";
             else
                 Move(o, mass, I);
+            double climb = V3.Dot(v, r.Unit);
+            if (g.phase >= Phase.Landing13)
+                rose = Math.Max(rose, climb);
+            if (g.phase >= Phase.Landing13 && climb > -15)
+                hung += Dt;
         }
         good = end == "caught";
         if (end == "")

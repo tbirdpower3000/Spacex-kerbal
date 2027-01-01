@@ -109,6 +109,8 @@ namespace StarshipAutopilot
         }
         public string ComeHome(double keep)
         { // empty: on its way. Otherwise the reason it can't
+            if (!Returns)
+                return "This ship has no flaps or heat shield: it can't come home through the air.";
             if (booster != null || guide == null || guide.climb == null || v.mainBody != FlightGlobals.GetHomeBody() ||
                 !Spot(v.mainBody))
                 return "Starship can only fly home to Starbase, and there's none here.";

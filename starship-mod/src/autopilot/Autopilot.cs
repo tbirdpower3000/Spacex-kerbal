@@ -39,12 +39,12 @@ namespace StarshipAutopilot
         {
             return part.Replace("StarshipV4.", "StarshipV3.");
         }
-        static readonly HashSet<string> Riders =
-            new HashSet<string> { Ship, "StarshipMoon.landerEngine", "StarshipRefuel.depotEngine" };
+        /// Engine sections that ride on the booster: Starship, the Moon lander, the depot, of any version.
         public static bool Rider(string part)
         {
-            return Riders.Contains(Plain(part));
-        } // engine sections that ride on the booster: Starship, the Moon lander, the depot
+            return Plain(part) == Ship || part.StartsWith("Starship") && (part.Contains(".lander") || part.Contains(".depot")) &&
+                                              part.Contains("Engine");
+        }
         public static World Planet(CelestialBody b)
         { // the air is tabulated once, so the guidance can also run on another thread
             double top = b.atmosphere ? b.atmosphereDepth : 0;

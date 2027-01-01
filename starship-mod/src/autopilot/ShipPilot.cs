@@ -49,14 +49,30 @@ namespace StarshipAutopilot
         {
             if (v == null || !v.loaded || Station(v))
                 return null;
-            return v.parts.FirstOrDefault(p => U.Plain(p.partInfo.name) == U.Ship);
+            return v.parts.FirstOrDefault(p => U.Plain(p.partInfo.name) == U.Ship) ??
+                   (Rising(v) ? v.parts.FirstOrDefault(p => U.Rider(p.partInfo.name)) : null);
+        }
+        /// Still on its way up from home. The Moon lander and the depot have no flaps or heat shield: the autopilot takes them to
+        /// orbit, and there other panels take over.
+        static bool Rising(Vessel v)
+        {
+            return v.parts.Any(p => U.Plain(p.partInfo.name) == U.Cluster) ||
+                   v.mainBody == FlightGlobals.GetHomeBody() && !v.LandedOrSplashed && v.orbit.ApA > 0 &&
+                       v.orbit.ApA < 4 * v.mainBody.atmosphereDepth && v.orbit.PeA < v.mainBody.atmosphereDepth;
+        }
+        /// It can come home through the air.
+        public bool Returns
+        {
+            get {
+                return U.Plain(hull.partInfo.name) == U.Ship;
+            }
         }
         const double Longer = 1.34; // Starship V4 is 70 m, V3 52 m: more side to the air
         public ShipPilot(Vessel v, Part hull)
         {
             this.v = v;
             this.hull = hull;
-            if (hull.partInfo.name.StartsWith("StarshipV4."))
+            if (hull.partInfo.name.Contains("V4") || v.parts.Count(p => U.Plain(p.partInfo.name) == "StarshipV3.raptorVac") > 3)
                 size = Longer;
             cda *= size;
             v.OnPreAutopilotUpdate += Touch;
@@ -242,7 +258,7 @@ namespace StarshipAutopilot
             world.spin = U.V(body.angularVelocity);
             now = Told();
             if (guide == null)
-                guide = new ShipGuide(world, now.r);
+                guide = new ShipGuide(world, now.r) { stays = !Returns };
             if (hold == null)
                 hold = hull.FindModuleImplementing<ModuleShipCatch>();
             guide.push = on ? Climb.Push(world) : 1;

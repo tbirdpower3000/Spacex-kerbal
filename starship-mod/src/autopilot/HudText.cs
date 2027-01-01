@@ -33,7 +33,8 @@ namespace StarshipAutopilot
             if (b != null && b.vessel != null)
                 boostFull = Math.Max(1, Cap(b.vessel, "StarshipV3.boost"));
             if (pilot != null)
-                shipFull = Math.Max(1, Cap(v, "StarshipV3.ship") + Cap(v, "StationBuild.cargo"));
+                shipFull = Math.Max(1, Cap(v, "StarshipV3.ship") + Cap(v, "StationBuild.cargo") + Cap(v, "StarshipMoon.") +
+                                           Cap(v, "StarshipRefuel.depot") + Cap(v, "StarshipV3.lander") + Cap(v, "StarshipV3.depot"));
             var t = v.situation == Vessel.Situations.PRELAUNCH ? Tower.Find(v.mainBody) : null;
             blocked = t != null && FlightGlobals.Vessels.Any(o => o != v && Blocks(o, t));
         }
@@ -514,11 +515,15 @@ namespace StarshipAutopilot
                 LastBurn(me, o, where, path);
                 break;
             default:
-                Say("In orbit", "You're in orbit", path + " Fly home takes Starship back to Starbase.");
-                if (!joined && me)
-                    p.keys.Insert(0, new Press("Fly home", FlyHome, false, true));
+                InOrbit(!joined && me, path);
                 break;
             }
+        }
+        void InOrbit(bool mine, string path)
+        {
+            Say("In orbit", "You're in orbit", path + (pilot.Returns ? " Fly home takes Starship back to Starbase." : ""));
+            if (mine && pilot.Returns)
+                p.keys.Insert(0, new Press("Fly home", FlyHome, false, true));
         }
         void LastBurn(bool me, ShipOrder o, string where, string path)
         {
