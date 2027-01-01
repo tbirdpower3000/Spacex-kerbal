@@ -296,6 +296,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
+- The recorder also saves five things a space agency watches: fuel margin, each engine's push, pointing, load on the crew with the seconds above 3 and 4 g, and drift from the planned path. Chosen by the owner. **[owner]** The autopilot has to hand over its aim, fuel need and plan, which builds up to hud-31 don't do. Checked outside the game, not run in KSP yet.
 - Before a flight home from orbit, `starship-measure/src/ranges.py` saves the range of 300 simulated ones. Afterwards it lists what fell outside. A saved prediction is never made again. First one scored: V4's flight home with build hud-22 was inside on 11 of 24 figures. The air braked it about 10 % less than predicted, and the catch predicted in all 300 didn't happen, because the simulator can't touch the tower. Second: an empty V4's flight home with hud-26 was inside on 19 of 24, with every speed and the fuel left inside, and it was caught. The simulator still takes 15 to 20 s too long from 60 to 20 km. **[ours]**
 
 ## 5. What has really been tried
