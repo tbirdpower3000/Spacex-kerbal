@@ -51,6 +51,7 @@ Sources for these: [Starship](https://en.wikipedia.org/wiki/SpaceX_Starship), [S
 - [Starbase](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starbase-jsc/README.md): the launch site, and the space center as Johnson Space Center
 - [Tanker and depot](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-refuel/README.md): refueling ports and automatic docking
 - [Starship V4](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-v4/README.md): the bigger tanker, cargo and crewed ships, every figure with its source, and how it compares with what SpaceX says
+- [Forecasts of SpaceX's flights](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/flight-forecast/README.md): Flight 17 and the first V4, predicted before they flew, and a scorecard of our simulators against Flights 12 to 16
 - [Moon lander](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-moon/README.md): design, trip numbers and sources
 - [Fuel gauge and autosaves](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-gauge/README.md): what it shows, what the figures rest on, and when it saves
 - [Failure practice](https://raw.githubusercontent.com/tbirdpower3000/spacex-kerbal/main/starship-failures/README.md): what can be broken, and which failures the autopilot survives in the simulator

@@ -93,6 +93,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 33 of 37 returns.
 
+### Testing ground against SpaceX's flights: `flight-forecast`
+
+- Every real flight is predicted before it flies, compared afterwards, and the misses are used to improve our simulators. **[owner]** A forecast is made once and never changed. **[ours]**
+- Waiting for their flight: Flight 17 (made 1 January 2027) and the first V4 (made 31 December 2026). **[ours]**
+- Flight 17 should be like Flight 16: the booster lets go at T+2:19, 55 km. V4 should let go at about T+2:09, 40 km.
+- On past flights, our simulation alone did worse than "like the last flight". Started from the last real flight's numbers it does about as well. On V3's first flight every method missed by a lot, so expect surprises from V4.
+- Biggest gap between KSP and the real V3: our ship stops its engines at 203 km, the real ones at 148 to 164 km.
+
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
 - The black-tiled belly is the heat shield. **[owner]** The engine end is bare steel. **[ours]**
