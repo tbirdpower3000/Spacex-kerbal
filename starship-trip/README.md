@@ -140,7 +140,7 @@ Our test flights with all three changes against the same flights before them, en
 - A burn on the vacuum engines takes about twice as long: 7.4 minutes instead of 3.8 on the real Earth with full tanks.
 - The tables above were flown before these changes, on every engine.
 - `burns/burns.py` works out what a burn costs by when it starts, how it points and how often it is split, apart from the autopilot's code. It finds the cheapest nose turning .71 times as fast as the path. The autopilot's .7 (`Behind` in `Guide.cs`) is a different measure, picked from test flights: .6 and .75 do as well, .5 and 1 worse.
-- Only simulated. Not compiled against KSP yet, not flown.
+- Only simulated, not flown.
 
 ## Rust and GMAT listen along
 From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.
