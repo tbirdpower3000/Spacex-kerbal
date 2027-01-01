@@ -170,7 +170,7 @@ static class P
         q.keys.Clear();
         q.alert = false;
         q.ship.speed = 5210;
-        q.ship.orbital = true;
+        q.ship.against = "orbit";
         q.ship.height = 148000;
         q.ship.fuel = 391;
         q.ship.path = "Mass 511 t, path +2.0°, hdg 94°";

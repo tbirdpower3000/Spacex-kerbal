@@ -27,7 +27,7 @@ namespace StarshipAutopilot
         public string name, status = "";
         public bool there, here, auto, lockAuto, big;
         public double speed, height, fuel, full = 1, need = -1;
-        public bool orbital; // the speed is the one round the planet, not over the ground
+        public string against = "surface"; // what the speed is measured against, as KSP names it: surface, orbit or target
         public int inner, outer, rim;
         public string path = ""; // weight and flight path
         public string air = "";  // drag, measured against expected
@@ -65,6 +65,10 @@ namespace StarshipAutopilot
         static readonly Ink Back = new Ink(0x0B1118, .86f), Line = new Ink(0x2C3A48), Soft = new Ink(0x9FB0C0),
                             White = new Ink(0xF2F6FA), Go = new Ink(0x5BD6C0), Hot = new Ink(0xFFB454), Dark = new Ink(0x0B1118),
                             Key = new Ink(0x22303D);
+        static string Fine(double v)
+        {
+            return v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        }
         static string N(double v)
         {
             return v.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
@@ -193,8 +197,8 @@ namespace StarshipAutopilot
         static void Numbers(IPen p, Side s, double x)
         {
             const double w = Column;
-            p.Text(x, 37, 130, 26, N(s.speed) + " m/s", 20, true, -1, White);
-            p.Text(x + 104, 43, 44, 16, s.orbital ? "orbit" : "surface", 11, false, -1, Soft);
+            p.Text(x, 37, 130, 26, (s.against == "target" && s.speed < 100 ? Fine(s.speed) : N(s.speed)) + " m/s", 20, true, -1, White);
+            p.Text(x + 104, 43, 44, 16, s.against, 11, false, -1, Soft);
             p.Text(x, 62, 130, 22, High(s.height), 16, false, -1, White);
             Engines(p, s, x + w - 32, 65);
             p.Box(x, 104, w, 8, 2, Key);

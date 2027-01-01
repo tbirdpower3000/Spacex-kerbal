@@ -107,4 +107,5 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
   - Once in orbit the panel makes room for the Moon trip, the Moon landing or the docking. Lifting off from the Moon is not part of it.
   - Found by name: the engine section is called "Starship", then ".lander" or ".depot", with "Engine" in it. V4 by "V4" in the name or by more than three vacuum Raptors.
   - Also in this build: the higher landing burn for dead engines, see above. Simulated only, not flown yet.
+- Build 30: near another ship KSP's nav ball can switch to "Target", the speed between the two. The panel still showed the speed over the ground then, thousands of m/s against a few. It now shows the nav ball's own speed in all three settings and names it. The steering never used this number.
 - Not yet proven in KSP: the hud-11 landing burn, Starship's soft landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.

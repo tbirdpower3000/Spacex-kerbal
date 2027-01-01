@@ -2,7 +2,7 @@
 
 Unofficial, fan-made, our own models. SpaceX's planned Version 4 of Starship and Super Heavy, next to our Version 3: the V3 parts and rockets are unchanged, so nothing in a save changes. Needs the StarshipV3 and StarshipRefuel parts.
 
-**State:** built. The crewed ship was first flown in KSP on the real Earth on 2026-12-31 with autopilot build 21. It reached orbit on autopilot. On the way home it came down 794 km short and crashed, because the autopilot expected too little drag. Build 22 corrected that, and it reached the tower, but was lost there. With build 26 the tower caught an empty V4 from orbit the same day, with 199 t of fuel left. Build 29, now in the mod, hasn't been flown yet. The tanker and the cargo ship have not been flown in KSP. The real V4 hasn't flown either: every published figure here is a plan and can change.
+**State:** built. The crewed ship was first flown in KSP on the real Earth on 2026-12-31 with autopilot build 21. It reached orbit on autopilot. On the way home it came down 794 km short and crashed, because the autopilot expected too little drag. Build 22 corrected that, and it reached the tower, but was lost there. With build 26 the tower caught an empty V4 from orbit the same day, with 199 t of fuel left. Build 30, now in the mod, hasn't been flown yet. The tanker and the cargo ship have not been flown in KSP. The real V4 hasn't flown either: every published figure here is a plan and can change.
 
 ![V3 and V4 side by side](pictures/beside_v3.png)
 

@@ -201,11 +201,15 @@ namespace StarshipAutopilot
                 BoosterNumbers(B, joined);
             B.status = !B.there ? AwayStatus() : joined ? JoinedStatus(v) : atB && !b.armed && !b.caught ? "You're flying" : b.state;
         }
-        /// The same speed as KSP's own: round the planet when that is set to "Orbit", else over the ground.
+        /// The same speed as on KSP's nav ball, whichever of its three it shows. The nav ball is about the ship being
+        /// flown, so for the other one "Target" means nothing and its speed over the ground is given.
         static void Speed(Side side, Vessel v)
         {
-            side.orbital = FlightGlobals.speedDisplayMode == FlightGlobals.SpeedDisplayModes.Orbit;
-            side.speed = side.orbital ? v.obt_speed : v.srfSpeed;
+            var mode = FlightGlobals.speedDisplayMode;
+            bool orbit = mode == FlightGlobals.SpeedDisplayModes.Orbit;
+            bool target = mode == FlightGlobals.SpeedDisplayModes.Target && v == FlightGlobals.ActiveVessel;
+            side.against = target ? "target" : orbit ? "orbit" : "surface";
+            side.speed = target ? FlightGlobals.ship_tgtSpeed : orbit ? v.obt_speed : v.srfSpeed;
         }
         void BoosterNumbers(Side B, bool joined)
         {
