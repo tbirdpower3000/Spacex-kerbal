@@ -444,7 +444,7 @@ public class Recorder : MonoBehaviour {
         file = new StreamWriter(root + "PluginData/flights/" + when + "_" + n + ".csv") { AutoFlush = true };
         fileFor = v.id;
         file.WriteLine("t_s,ut,world,role,pilot,altitude_m,speed_ms,climb_ms,lat,lon,lean_deg,air_kpa,mach,g,mass_t,fuel_t,throttle,hottest_pct,"
-                       + "drag_kn,drag_expected_kn,drag_error_pct");
+                       + "drag_kn,drag_expected_kn,drag_error_pct,path_deg,heading_deg");
     }
     void Write(Vessel v, string role, double now) {
         double hot = 0;
@@ -456,8 +456,15 @@ public class Recorder : MonoBehaviour {
         var row = new[] { N(v.missionTime, "F2"), N(now, "F2"), v.mainBody.bodyName, role, pilot, N(v.altitude, "F1"), N(v.srfSpeed, "F2"),
                           N(v.verticalSpeed, "F2"), N(v.latitude, "F6"), N(v.longitude, "F6"), N(Lean(v), "F1"), N(v.dynamicPressurekPa, "F3"),
                           N(v.mach, "F2"), N(v.geeForce, "F2"), N(v.totalMass, "F1"), N(Fuel(v), "F1"), N(v.ctrlState.mainThrottle, "F2"),
-                          N(hot * 100, "F0"), Air(0), Air(1), Air(2) };
+                          N(hot * 100, "F0"), Air(0), Air(1), Air(2),
+                          N(Path(v), "F2"), N(Heading(v), "F2") };
         file.WriteLine(string.Join(",", row));
+    }
+    // The flight path in spherical coordinates, over the ground: its angle above the horizon, and its heading (0 north, 90 east).
+    static double Path(Vessel v) { return v.srfSpeed < .1 ? 0 : Math.Asin(Math.Max(-1, Math.Min(1, v.verticalSpeed / v.srfSpeed))) * 180 / Math.PI; }
+    static double Heading(Vessel v) {
+        double east = Vector3d.Dot(v.srf_velocity, v.east), north = Vector3d.Dot(v.srf_velocity, v.north);
+        return (Math.Atan2(east, north) * 180 / Math.PI + 360) % 360;
     }
     // Drag as measured, as expected (kN) and the difference in percent, worked out by the autopilot's plugin. Looked up by name, so the recorder
     // works without it; the columns are empty then, and where there is too little air.

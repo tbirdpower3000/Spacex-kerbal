@@ -704,6 +704,11 @@ namespace StarshipAutopilot
             return f.g + (H > 1 && want > 1 ? .95 * slow : 0) + 1.2 * (-f.vy - want);
         }
 
+        // a ship that comes in on the tower's own side stays above its top until it is past it. The truss starts 21 m from
+        // the middle and reaches 91 m above the foot's resting place
+        const double TowerSide = 8, // m from the middle, towards the tower
+            OverTop = 110; // m above the foot's resting place, the height it waits at
+
         /// The same for a tower's arms: slower, from a little way off the tower, and over the middle before the foot
         /// goes between them. Then down to rest where they close.
         double SlowIntoArms(Flight s, ShipOrder o, Descent f, double H, V3 spot)
@@ -712,6 +717,8 @@ namespace StarshipAutopilot
             double want = H > 50 ? burn.Want(H) : Math.Sqrt(1.6 * H) + .05;
             if (H > 35 && H < 100 && ret.Early(s))
                 want = Math.Min(want, (H - 50) * .4);
+            if (V3.Dot((s.r - spot).Off(f.up), ret.away) < -TowerSide)
+                want = Math.Min(want, H > OverTop ? Math.Sqrt(2 * 5 * (H - OverTop)) : (H - OverTop) * .4);
             double slowing =
                 H > 50 && want > 5 ? .9 * burn.Push(s.v.Mag, f.h)
                 : H > .5 && want > .5 ? .8

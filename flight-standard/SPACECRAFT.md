@@ -14,6 +14,8 @@ The owner asked that the autopilot "should mirror all systems on a real space ve
 | **Watching each engine** and going on without a bad one. Falcon 9 does [4] | both ships count which engines still push. `Health.cs` also weighs Starship's real push and looks for leaks | counting: since build 17. Weighing: new |
 | **Steering on drag.** The Shuttle controlled how far it glided by the drag it measured [1] | the way home learns the real drag and corrects its aim. `DragWatch.cs` compares it with the expected drag, for the panel and the recordings | learning: flown. Comparison: new |
 | **Attitude as a whole rotation,** not separate angles, which every spacecraft uses | `Frame.cs`: the tower's axes as a rotation tensor. Place, speed and pointing error at the tower are worked out in them | new |
+| **Coming home in stages:** first a wide corridor, then the landing area, then the runway. The Shuttle had an entry phase, an energy management phase and a landing phase [1] | `Home.cs`: braking and the high fall aim 250 m beside the tower. The tower itself is the aim only once the ship falls flat below 480 m/s | new |
+| **Coordinates that suit the job** | `Globe.cs`: spherical coordinates for the place and the flight path, on the panel and in the recordings. The step by step sums stay in x, y, z, and the tower has its own frame | new |
 | **Mass properties** that follow the fuel | `Inertia.cs`: the ship's whole inertia tensor, added up from every part, used for turning | new |
 | **Planning while flying** | `Background.cs`: several plans at once on other processor cores | new |
 | **Stopping a launch when engines don't start.** Starship's Flight 13 did it by itself [6] | nothing: the pilot stops it | not built |
@@ -25,6 +27,8 @@ What it does in our simulator:
 - A normal climb ends exactly as before, to the last bit. 112 more climbs, with up to 300 t of cargo and as little as 30 % of the fuel, gave no false alarm that cost an orbit.
 - Five failures on the real Earth that lost the ship now end in a landing at 2.6 to 3.4 m/s: a third of the fuel, and four sets of dead engines. With only one engine left, or 300 t of cargo and no way to orbit, it is still lost.
 - The fuel left in orbit is known 5 s after separation, within 2 t.
+
+- Fly home on the real Earth waits 12 hours in orbit on average instead of 23, over 12 starting positions. Nearly all of that comes from a fault we found: planning again just before the burn skipped the pass it had waited for. Accepting passes further to the side saves less than an hour, and aiming beside the tower saves none. That part is for safety: a ship that fails high up comes down beside the tower, not on it.
 
 The choice of limits, such as 1.5 s without readings or three looks that agree, is ours. We found no published figures for them.
 

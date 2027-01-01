@@ -207,7 +207,7 @@ static partial class Tests
             off = (goal.Unit * at.Mag - at).Off(goal.Unit).Mag;
         double end = (s.r - goal).Off(goal.Unit).Mag;
         Is("FS-51", "while it steers with its lift, it would come down beside the tower on the open side",
-            beside > 300 && off < 800, beside.ToString("F0") + " m, " + off.ToString("F0") + " m off");
+            beside > 150 && off < 500, beside.ToString("F0") + " m, " + off.ToString("F0") + " m off");
         Is("FS-51", "it goes for the tower only when it falls flat, under 480 m/s", g.ret.narrow && !early && first < 490, first.ToString("F0") + " m/s");
         string how = end.ToString("F0") + " m off, " + s.prop.ToString("F0") + " t left";
         Is("FS-51", "and is over the tower's arms for the last 150 m", end < 30 && s.prop > 5, how);

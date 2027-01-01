@@ -4,12 +4,13 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
 
 ## Files
 - `Core.cs`: the guidance. Plain maths, no KSP, shared by the game and the test simulator.
-- `Autopilot.cs`: the KSP side of Super Heavy: engines, grid fins, catch arms, saving.
+- KSP side of Super Heavy: `BoosterReturn.cs` (the part's menu, start and end), `BoosterFlight.cs` (reading and steering), `BoosterAway.cs` (the flight worked out while KSP doesn't simulate it), `ShipCatch.cs` (the arms and Starship), `Records.cs` (flight log), `Autopilot.cs` (towers, grid fins, shared helpers).
+- `FlightComputer.cs`: Starship's onboard systems: looks ahead with the real mass, speed, path and fuel, and changes the plan. It uses `Navigator.cs` (are the readings possible), `Health.cs` (engines, leaks), `DragWatch.cs` (expected against actual drag) and `Background.cs` (other processor cores). `Frame.cs`: rotation tensors. `Inertia.cs`: the ship's inertia tensor. `Globe.cs`: spherical coordinates. `Vehicle.cs` reads all this from KSP. Compared with real vehicles in `flight-standard/SPACECRAFT.md`.
 - `Guard.cs`: checks every reading before the guidance uses it and every order before the engines get it. A bad one is refused and logged, the last good order is held for up to 0.5 s, then the engines are cut until readings are good; below 100 m it only holds. Not yet seen at work in KSP. The rules for this code are in `flight-standard/README.md`.
 - `Depart.cs`, `Neighbors.cs`: Fly home with another ship close by. `Balance.cs`, `Tanks.cs`: pumping fuel so the flaps can hold Starship in the fall.
 - `Climb.cs`, `Ship.cs`: Starship's guidance: climb, orbit, heat shield first, belly flop, flip, landing burn. The HUD shows it, or the autopilot follows it.
 - `Home.cs`: Starship's flight back to Starbase from orbit: when to brake, how hard, and steering all the way down.
-- `Panel.cs`: how the HUD looks. `Hud.cs`: the HUD in KSP and Starship's autopilot. `Preview.cs`: draws the HUD to a web page without KSP.
+- `Panel.cs`: how the HUD looks. `Hud.cs`, `HudText.cs`, `HudDraw.cs`: the HUD in KSP. `ShipPilot.cs`, `ShipHome.cs`, `ShipHands.cs`: Starship's autopilot in KSP. `Links.cs`: other plugins. `Preview.cs`: draws the HUD to a web page without KSP.
 - `Sim.cs`: test flights. `sh make.sh <copy of KSP_x64_Data/Managed>` flies them all, then builds the plugin. Then run `python ../kspparts.py`.
 - Flight log in the game: `GameData/StarshipV3/PluginData/booster-flight.csv` (twice a second). KSP.log lines start with `[StarshipAutopilot]`.
 - To undo: put back the same five part/patch files from `release/flaps-1` and delete `Plugins/StarshipAutopilot.dll`.
@@ -63,4 +64,13 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
   - Balance (`Balance.cs`, `Tanks.cs`): the Tanker's flaps were at 95 % of their travel holding its nose up, then the change to falling flat asked for 15 degrees at once. Now the fuel is pumped down to the main tank, the wanted direction turns at 5 degrees a second at most, and thrusters come on only when the nose strays 10 degrees. Fitted to two falls; the simulator's ship can't tip over.
   - Fly home accepts passes a little further to the side (68 % of what it can steer, before 60 %).
   - Not seen in KSP yet.
+- Build 23, the systems of a real spacecraft:
+  - After separation Starship looks ahead about once a second with its real mass, speed, path and fuel. If the planned orbit won't leave the fuel to land it takes a lower one, and if orbit is out of reach it gets light enough and lands on its engines.
+  - The panel shows mass, path angle, heading, and expected against actual drag. Over 30 % apart it turns orange. The recorder saves the drag.
+  - Fly home aims 250 m beside the tower until the ship falls flat below 480 m/s, then at the tower. It no longer skips the pass it waited for: in simulation the average wait on the real Earth falls from 23 to 12 hours. It plans with 8 % more drag and 15 % less lift than expected, because coming up short is worse than having height to spare.
+  - A ship that comes in on the tower's side stays above the tower's top until it is past it. In the simulator two V4 flights would have brushed the tower without this.
+  - Starship goes to the bare ground beside the towers if a landing engine is out, its readings are bad or it leaks.
+  - Super Heavy still aims at the tower from its boostback burn on. Only Starship's way home is in stages.
+  - Several cores do not raise the frame rate: the autopilots took under 1 ms of most steps before.
+  - The files that talk to KSP were split. Simulated only, not flown yet.
 - Not yet proven in KSP: the hud-11 landing burn, Starship's catch, Starship's soft landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.

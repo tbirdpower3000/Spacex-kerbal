@@ -27,7 +27,7 @@ namespace StarshipAutopilot
 
         public bool arms; // a tower catches it there
         public bool narrow; // the last stage: from here on it goes for the tower itself
-        const double Beside = 500; // until then it aims this far beside the tower, on the open side, m
+        const double Beside = 250; // until then it aims this far beside the tower, on the open side, m
         public double burnAt = -1; // moment to brake, s of game time; -1: not planned
         public double sideMiss; // how far to the side that pass is, m
         public double miss = -1; // how far off the way down ends now, m

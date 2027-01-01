@@ -2,7 +2,7 @@
 
 Each requirement has a number, where it comes from, how it is checked, and what is known today. `trace.py` fails if a requirement marked "test" has no test, or a test names no requirement.
 
-- **test**: `src/Tests.cs` and `src/Systems.cs`. **flights**: the simulated flights in `starship-mod/src/autopilot/Sim.cs`. **reading**: someone read the code. **flown**: seen in KSP's own log.
+- **test**: `src/Tests.cs`, `src/Systems.cs` and `src/Way.cs`. **flights**: the simulated flights in `starship-mod/src/autopilot/Sim.cs`. **reading**: someone read the code. **flown**: seen in KSP's own log.
 - NASA letters are the items of [SWE-134](https://swehb.nasa.gov/display/SWEHBVC/SWE-134+-+Safety+Critical+Software+Design+Requirements), NASA's list for safety-critical software.
 
 | Number | Requirement | From | Checked by | State |
@@ -46,8 +46,12 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-47 | Expected and actual drag are compared all the way through the air, within 2 %. | owner | test | met in simulation, not yet flown |
 | FS-48 | Looking ahead runs on other processor cores and never holds the game up. The answers are used 0.5 s of flight after the question, so the flight is the same on any computer. A late or broken calculation leaves the last good plan flying. | owner | test | met in simulation, not yet flown |
 | FS-49 | Starship only comes to a tower with all landing engines working, trusted readings and no leak. Otherwise it lands on the bare ground beside the towers. | after SpaceX's rule for catching the booster | test | the decision is tested. Not yet flown |
+| FS-50 | Places and flight paths are also worked out in spherical coordinates (distance from the planet's centre, latitude, longitude, speed, path angle, heading). Changing there and back loses nothing, also at the poles, at the date line, in vertical flight and with the planet turning. | owner | test | met |
+| FS-51 | On the way home it first aims beside the tower, 250 m to the side, and at the tower itself only once the ship falls flat below 480 m/s. | owner | test, flights | met in simulation, not yet flown |
+| FS-52 | Once Fly home has chosen a pass over the tower, planning again does not skip it. | found in simulation, 2026-12-31 | test | met in simulation, not yet flown |
+| FS-53 | A Starship that comes in on the tower's own side stays above the tower's top until it is past it. | found in simulation, 2026-12-31 | flights | met in simulation, not yet flown |
 
-The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`.
+The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
 
 ## The guard
 
