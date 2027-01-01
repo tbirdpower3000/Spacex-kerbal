@@ -19,6 +19,8 @@ starship-gauge/out/*
 !starship-gauge/out/plugin/
 starship-failures/out/*
 !starship-failures/out/plugin/
+starship-missions/out/*
+!starship-missions/out/plugin/
 starship-measure/out/*
 !starship-measure/out/plugin/
 !starship-measure/out/*.json

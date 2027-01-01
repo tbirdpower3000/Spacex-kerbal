@@ -17,6 +17,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-crew/` | Crewed Starship that refuels, with a crew port that slides out for the Moon lander's nose (`src/StarshipCrew.cs`), and the tanker flight sums (`src/tankers.js`). Its docking code is in `starship-refuel/src/Docking.cs` |
 | `starship-gauge/` | The "Can I make it?" fuel gauge and the autosaves. It compiles the autopilot's and docking's sums in unchanged: rebuild its plugin when those change |
 | `starship-failures/` | Failure practice: engines out and jammed flaps, in the game and in our simulator. `src/suggested.patch` holds the changes it suggests for the autopilot |
+| `starship-missions/` | The mission bot: launches, docks, refuels and brings home tanker after tanker, every ship really flown. Looks up the autopilot's names in `src/Link.cs`; `src/check.sh` flies missions on a pretend game |
 | `mission-planner/` | Web page that plans Moon trips step by step. Copies its weights from `stats.py` and `figures.py`; `node check.js` fails when they differ |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
 | `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot |
