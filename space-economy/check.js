@@ -20,12 +20,15 @@ ok("leaving for Mars, worked out from the orbits (Taylor 2022: 3.57 km/s)", near
 // 4 the years: nothing appears or gets lost
 for (const place of ["leo", "moon", "mars"]) for (const order of ["earth", "iron", "fuel", "both"]) for (const grow of [false, true]) {
   const q = { ...E.DEFAULT, place, order, grow, again: grow, air: true }, z = E.run(q, E.middle(q), true), F = z.frames, last = F.at(-1); let fine = true;
-  for (let i = 1; i < F.length; i++) if (F[i].launches < F[i - 1].launches || F[i].iron < -1e-6 || F[i].fuel < -1e-6 || F[i].launches - F[i - 1].launches > q.rate * 5 / 365.25 + 1e-6 + (F[i - 1].launches === 0 ? 2 : 0)) fine = false;
+  for (let i = 1; i < F.length; i++) if (F[i].launches < F[i - 1].launches || F[i].iron < -1e-6 || F[i].fuel < -1e-6 || F[i].launches - F[i - 1].launches > E.rateOf(q) * 5 / 365.25 + 1e-6 + (F[i - 1].launches === 0 ? 2 : 0)) fine = false;
   const lost = z.ironIn - z.usedIron - z.ironLeft; if (!fine || !near(lost, 0, 1e-3) || !Number.isFinite(z.launches)) ok(`books balance, ${place} ${order}${grow ? " growing" : ""}`, false, `iron missing ${lost}`);
 }
 ok("books balance in 24 setups: no iron lost, no stock below nothing, never more launches than allowed", !bad);
 ok("small station from Earth in low orbit = the building plan's 119 flights", near(E.run({ ...E.DEFAULT, place: "leo", order: "earth" }, E.middle({ ...E.DEFAULT, place: "leo", order: "earth" })).launches, 119, .01));
 let n = 0, nan = 0; for (const ship in E.SHIPS) for (const rock in E.ROCK) for (const melt in E.MELT) for (const reach in E.REACH) for (const build in E.BUILDS) { const q = { ...E.DEFAULT, ship, rock, melt, reach, build, order: "both" }, z = E.run(q, E.middle(q)); n++; if (![z.launches, z.cost, z.ironIn].every(Number.isFinite)) nan++; } ok(`${n} other choices give numbers`, !nan);
+{ const q = { ...E.DEFAULT, place: "mars", order: "earth" }; ok("launch sites: approved limits hold, and add up", near(E.fromSite(q, "texas"), 25, 1e-9) && near(E.fromSite(q, "ksc"), 365.25 / 14, 1e-9) && E.fromSite({ ...q, pads: { ...q.pads, la: 10 } }, "la") === 0, E.rateOf(q).toFixed(1) + " launches a year");
+  const L = E.limits(q), P = [1, 2, 5, 10, 17, 50].map(n => E.withPads(q, n)); ok("more pads never make it slower, and never beat the yard and the trip", P.every((v, i) => (v ?? 99) >= L.floor - 1e-9 && (!i || (v ?? 99) <= (P[i - 1] ?? 99) + 1e-9)) && near(L.launching + L.building + L.rest, L.all, 1e-9), `${P.map(v => v?.toFixed(1))} years, at least ${L.floor.toFixed(1)}`);
+  ok("Mars floor by hand: next window, trip, and the yard's 5 t a day", near(L.floor, (780 + 260 + 3886 / 5) / 365.25, .05), L.floor.toFixed(2) + " years"); }
 // 5 precision: 200 runs are enough
 for (const order of ["earth", "iron", "both"]) { const q = { ...E.DEFAULT, order }, A = E.many(q, 200), B = E.many(q, 3000, 5), d = A.launches.map((v, i) => v / B.launches[i] - 1); ok(`200 runs against 3,000, ${order}`, d.every(v => abs(v) < .08), `${B.launches.map(v => Math.round(v)).join(" / ")} launches, off by ${d.map(v => (v * 100).toFixed(1)).join(", ")} %`); }
 // 6 melting

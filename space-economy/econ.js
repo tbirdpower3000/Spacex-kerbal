@@ -39,6 +39,10 @@ function melt(way, tonnes, iron, sun = 1, on = 1, bound = iron < .05 ? .18 : iro
   const area = m.sun ? kW / (1.361 / sun ** 2) : 0, peak = m.pulse ? kW / on : kW;
   return { kW, peak, area, across: 2 * sqrt(area / Math.PI), mass: m.sun ? area * MIRROR / 1000 : kW * PANEL * sun ** 2 / 1000 + peak * m.kit / 1000, perTonne: perDay / tonnes, iron: tonnes * (iron * m.get + extra) };
 }
+// Starship's launch sites. pads: what we start with; cap: launches a year the US government has approved (P); null: nothing approved yet
+const SITES = { texas: { name: "Starbase, Texas", pads: 2, cap: 25 }, ksc: { name: "Kennedy, pad 39A", pads: 1, cap: 44 }, cape: { name: "Cape Canaveral, pad 37", pads: 2, cap: 76 }, la: { name: "Starbase Louisiana", pads: 0, cap: 0 } };
+/** launches a year from one site, and from all of them. q.pace: days between launches from one pad; q.legal: stop at what is approved */
+const fromSite = (q, k) => min(q.pads[k] * YEAR / q.pace, q.legal ? SITES[k].cap : 1e9), rateOf = q => q.rate ?? Object.keys(SITES).reduce((s, k) => s + fromSite(q, k), 0);
 const ORDER = { earth: "Everything from Earth", iron: "Iron first", fuel: "Fuel first", both: "Iron and fuel together" };
 const COMMON = {     // the rest of what nobody knows
   isp: [372, 365, 378], gear: [80, 40, 120], dig: [20, 10, 35], yield: [.15, .08, .2], local: [.5, .35, .65], trip: [300, 200, 400], belt: [648, 500, 800], wait: [180, 60, 300], heat: [1, .5, 2],
@@ -47,13 +51,13 @@ const LABEL = { isp: "engine efficiency", gear: "weight of the mining gear", hea
   dense: "how tightly cargo packs", yard: "weight of the yard's machines", build: "how fast the yard builds", dry: "empty weight of the ships", gives: "fuel a tanker delivers", to: "fuel to get cargo there", home: "fuel for cargo ships' way back", out: "fuel to reach the asteroid", back: "fuel to bring the load home", iron: "iron in the rock" };
 const BAY = 481;     // m3: the room one whole barrel takes, 7.5 m wide and 10.9 m long
 const KEEP = .97;    // share of the tanks that can be used
-const LAND = 40, WINDOW = 780;      // t to land a cargo ship (E); days between chances to leave for Mars
+const LAND = 40, WINDOW = 780;      // t to land a cargo ship (E); days between chances to leave for Mars; the clock starts just after one
 
 /** every uncertain input with its range, for one setup */
 function inputs(q) {
   const s = SHIPS[q.ship], p = PLACES[q.place], r = q.place === "mars" ? BELT : REACH[q.reach], o = { ...COMMON, dry: s.dry, gives: s.gives, to: p.to, out: r.out, back: r.back, iron: ROCK[q.rock].iron };
   if (p.home) o.home = p.home; if (q.local != null) o.local = [q.local, max(.05, q.local - .15), min(.95, q.local + .15)];
-  delete o[q.place === "mars" ? "trip" : "belt"]; if (q.place === "leo") delete o.to;
+  if (q.speed) o.build = [q.speed, .6 * q.speed, 1.6 * q.speed]; delete o[q.place === "mars" ? "trip" : "belt"]; if (q.place === "leo") delete o.to;
   if (q.order === "earth") for (const k of ["gear", "dig", "yield", "local", "trip", "belt", "wait", "heat", "dense", "yard", "out", "back", "iron"]) delete o[k]; else if (q.order === "iron" && q.rock !== "dark") delete o.yield; return o;
 }
 const middle = q => Object.fromEntries(Object.entries(inputs(q)).map(([k, v]) => [k, v[0]]));
@@ -82,7 +86,7 @@ function run(q, x, log) {
   const low = mine && trip(q, x, "low"), yard = mine && trip(q, x, "yard"), go = far ? x.belt : x.trip, per200 = deliver(q, x, x.gives) / x.gives, S = SHIPS[q.ship];
   let t = 0, launches = 0, queue = [], coming = [], parts = 0, iron = 0, fuel = 0, ironIn = 0, fuelIn = 0, trips = 0, done = 0, built = 0, usedIron = 0, first = null, firstLaunches = null, ordered = 0, fleet = [], earthT = 0; const frames = [];
   const order = (n, pr, then) => { queue.push({ n, left: n, pr, then }); queue.sort((a, b) => a.pr - b.pr); };
-  const leave = () => far ? ceil(t / WINDOW) * WINDOW + PLACES.mars.days : t + PLACES[q.place].days;
+  const leave = () => far ? max(1, ceil(t / WINDOW)) * WINDOW + PLACES.mars.days : t + PLACES[q.place].days;
   const station = () => { ordered++; for (let i = 0; i < one.n; i++) order(perLoad, 3 + ordered, () => coming.push({ t: leave(), f: () => { parts += one.t; earthT += one.t; } })); };
   const start = (m, n) => {      // a new mining ship: n launches for its fuel, then off
     m.state = "ordered"; const wait = q.order === "fuel" && m.kind === "iron"; order(1 + n, 1, () => { if (far || wait) { m.state = "way"; m.t = leave(); } else { m.state = "out"; m.t = t + go; } });
@@ -98,7 +102,7 @@ function run(q, x, log) {
     for (let i = 0; i < nf; i++) add("fuel"); if (q.order !== "fuel") for (let i = 0; i < ni; i++) add("iron"); else var later = ni;
   }
   station();
-  const cap = q.rate / YEAR; let credit = 0;
+  const cap = rateOf(q) / YEAR; let credit = 0;
   for (; t <= q.years * YEAR; t += STEP) {
     credit += cap * STEP; while (queue.length && credit > 0) { const o = queue[0], k = min(credit, o.left); o.left -= k; credit -= k; launches += k; if (o.left < 1e-9) { queue.shift(); o.then(); } } if (!queue.length) credit = 0;
     for (let i = coming.length; i--;) if (coming[i].t <= t) { coming[i].f(); coming.splice(i, 1); }
@@ -138,7 +142,14 @@ function many(q, n = 200, seed = 11) {
   const L = runs.map(r => r.launches), why = f => Object.keys(I).map(k => [k, share(X.map(x => x[k]), runs.map(f))]).filter(e => e[1] > .03).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, s]) => ({ key: k, label: LABEL[k], share: s }));
   return { q, runs, finished: ok.length / n, launches: band(r => r.launches), years: band(r => r.years ?? late), cost: band(r => r.cost), done: band(r => r.done), iron: band(r => r.ironIn), fuel: band(r => r.fuelIn), trips: band(r => r.trips), total: band(r => r.total), whyLaunches: why(r => r.launches), whyYears: why(r => r.years ?? late), L };
 }
-const DEFAULT = { build: "small", mass: 2000, place: "moon", order: "iron", ship: "v4", rock: "metal", melt: "mirror", reach: "easy", ships: 2, max: 8, grow: false, again: false, air: false, rate: 100, years: 40, price: 90, miner: 500, local: null };
-const api = { SHIPS, BUILDS, PLACES, REACH, BELT, ROCK, MELT, HEAT, ORDER, COMMON, melt, LABEL, DEFAULT, KEEP, ratio, inputs, middle, deliver, trip, run, many };
+/** what sets the pace of the middle run, in years: waiting for launches, the yard's building speed, and the rest (travel, windows, mining) */
+function limits(q) {
+  const x = middle(q), all = run(q, x).years; if (all === null) return null; const fast = { ...q, rate: 1e6 }, f = run(fast, x).years, r = run(fast, { ...x, build: 1e6 }).years;
+  return { all, launching: max(0, all - f), building: max(0, f - r), rest: min(r, f), floor: f };
+}
+/** years of the middle run with n pads at the same pace and no legal limit */
+const withPads = (q, n) => run({ ...q, rate: n * YEAR / q.pace }, middle(q)).years;
+const DEFAULT = { build: "small", mass: 2000, place: "moon", order: "iron", ship: "v4", rock: "metal", melt: "mirror", reach: "easy", ships: 2, max: 8, grow: false, again: false, air: false, rate: null, pads: { texas: 2, ksc: 1, cape: 2, la: 0 }, pace: 14, legal: true, speed: 5, years: 40, price: 90, miner: 500, local: null };
+const api = { SITES, fromSite, rateOf, limits, withPads, SHIPS, BUILDS, PLACES, REACH, BELT, ROCK, MELT, HEAT, ORDER, COMMON, melt, LABEL, DEFAULT, KEEP, ratio, inputs, middle, deliver, trip, run, many };
 if (typeof module !== "undefined") module.exports = api; else root.Econ = api;
 })(typeof self !== "undefined" ? self : this);

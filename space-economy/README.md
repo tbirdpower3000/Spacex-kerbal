@@ -12,7 +12,8 @@ Open `index.html` in a browser, with `econ.js` beside it. It needs no server. Se
 - Where the iron comes from: all from Earth, iron first, fuel first, or both together.
 - Ships: Starship V3, V4, or a made-up ship twice V4's size.
 - The asteroid: how easy it is to reach, and metal, stony or dark (with water and carbon).
-- The way to get the iron out, the number of mining ships, launches a year and prices.
+- The way to get the iron out, the number of mining ships, how fast the yard builds, and prices.
+- Launch pads at Starbase, Kennedy, Cape Canaveral and Starbase Louisiana, the days between launches from one pad, and whether to keep to the launches a year approved so far. The page shows how much of the time goes to waiting for launches, to building, and to travel.
 - Whether the yard builds more mining ships, and keeps building for 40 years.
 
 The **melting test bench** feeds the same rock to seven methods and shows the power and equipment each needs, with sliders for the distance from the Sun and for pulsing microwaves and lasers, and a switch to pull the metal out with magnets first.
@@ -23,15 +24,19 @@ Small wheel station (3,886 t), Starship V4, half of it from local iron. The midd
 
 | Where | Setup | Launches | Years |
 |---|---|---|---|
-| Moon | Everything from Earth | 438 (385 to 494) | 4.4 |
+| Moon | Everything from Earth | 438 (385 to 494) | 4.3 |
 | Moon | Iron first, easy metal asteroid | 185 (143 to 253) | 4.3 |
-| Moon | Fuel first | 141 (92 to 203) | 10.0 |
+| Moon | Fuel first | 141 (92 to 203) | 9.9 |
 | Moon | Both together | 166 (117 to 230) | 5.4 |
 | Low Earth orbit | Everything from Earth | 119 | 2.0 |
 | Low Earth orbit | Metal asteroids | most runs not done in 40 years | |
 | Low Earth orbit | Six ships, easiest dark asteroids, melt and split | 58 (47 to 74), done in 94 % of runs | 8.5 |
-| Mars | Everything from Earth | 518 (461 to 605) | 7.5 |
+| Mars | Everything from Earth | 518 (461 to 605) | 7.4 |
 | Mars | Asteroid iron | most runs not done in 40 years | |
+
+Five pads, one launch every 14 days from each, within the approved limits: 103 launches a year.
+
+**More pads** shorten the Mars station from 7.4 years to about 5.0, and ten pads are enough for that. Then the limit is the next window for Mars (26 months), the 260-day trip and the yard, which builds 5 t a day. With a yard ten times as fast and 17 pads it takes about 3.0 years.
 
 - **Precision:** the ranges above. 200 runs are within 3.5 % of 3,000.
 - **Accuracy:** unknown, because there is no real flight to compare with. Against other people's sums: a 1,300 t asteroid brought home takes 7.57 t of fuel here and 7.7 t in the Keck study (1.7 % lower).
@@ -47,11 +52,12 @@ Each figure in `econ.js` is marked P (published), E (our estimate) or O (our own
 - **Bringing an asteroid home:** [Keck Institute study, 2012](https://kiss.resources.caltech.edu/uploads/2026/09/final-reports-asteroid-final-report.pdf).
 - **Iron in metal asteroids, 85 %:** [Sanchez and others 2021](https://arxiv.org/abs/2109.13950), two asteroids. Stony: meteorites hold 10 to 30 % metal.
 - **Melting:** iron takes about 354 kWh a tonne in a perfect furnace, electric arcs in steel mills 583 to 667. Microwaves: 900 kJ for 50 g of imitation Moon soil, about 5,000 kWh a tonne, a small test that should improve with size. Boiling iron, which a laser tuned to one element needs first, about 2,400 (our sum). Everything else about the methods is estimated, equipment weight above all. Microwaves can't be tuned to one element, and we found no evidence that pulses save energy, so here they don't.
+- **Launch sites** (read 1 January 2027): [25 launches a year approved at Starbase, Texas](https://www.faa.gov/space/stakeholder_engagement/spacex_starship); [44 at Kennedy's pad 39A](https://en.wikipedia.org/wiki/Kennedy_Space_Center_Launch_Complex_39A); [76 at Cape Canaveral's pad 37](https://en.wikipedia.org/wiki/Cape_Canaveral_Space_Launch_Complex_37). [Ten pads announced in Louisiana](https://keeptrack.space/deep-dive/starbase-louisiana), nothing built or approved; Musk has said over a dozen. 14 days between launches from a pad is our guess: Starship's shortest gap between flights was 38 days in 2026, and [a Falcon 9 pad was used again after 32 hours](https://www.tikr.com/blog/musk-hails-a-32-hour-launch-pad-recycle-as-spacex-sets-its-fastest-same-pad-turnaround).
 - **Price of a launch, $90 million:** what one customer's filing gives for a Starship launch. A mining ship's $500 million is a guess.
 
 ## What it leaves out
 
-Fuel that boils away, heat lost by an open pool of molten iron (about 270 kW per square meter, our sum), the lime and oxygen that turn iron into clean steel (rolling it is small: about 2 kWh a tonne and a mill of 2 to 9 t, our sum, inside the yard machines already counted), named asteroids and their dates, breakdowns, crews, the price of the station's own equipment, and metal mined on the Moon.
+When new pads open (every pad counts from the first day), fuel that boils away, heat lost by an open pool of molten iron (about 270 kW per square meter, our sum), the lime and oxygen that turn iron into clean steel (rolling it is small: about 2 kWh a tonne and a mill of 2 to 9 t, our sum, inside the yard machines already counted), named asteroids and their dates, breakdowns, crews, the price of the station's own equipment, and metal mined on the Moon.
 
 ## Check
 
