@@ -61,10 +61,10 @@
    "booster_fuel_left_t": 54.0
   }
  ],
- "ship_home": "caught in 33 of 37 flights, 4 landed beside the tower",
+ "ship_home": "caught in 35 of 37 flights, 2 landed beside the tower",
  "missed": [
   "ship landing Earth, 17 t of fuel, 0 t of cargo, by hand: flip at 612 m, touches down at 0.6 m/s, sideways 2.6, leaning 11 deg, burnt 9 t",
-  "return Kerbin from 100 km, 209 t of fuel, 0 t of cargo, drag x1.15 lift x0.8, tilted 0: waits 0.3 h, -8 km to the side of 25, belly flop from 278 m off, flip 115 m off at 4528 m, lands 392 m off at 3.3 m/s, leaning 2 deg, 98 t left, hardest air 17 kPa",
-  "needs 19 t: return Earth from 360 km, 19 t of fuel, 0 t of cargo, drag x1 lift x1, tilted 0: waits 0.5 h, 122 km to the side of 148, belly flop from 5 m off, flip 3 m off at 980 m, lands 16 m off at 3.5 m/s, leaning 1 deg, 3 t left, hardest air 7 kPa"
+  "return Kerbin from 100 km, 209 t of fuel, 0 t of cargo, drag x1.15 lift x0.8, tilted 0: waits 0.3 h, -8 km to the side of 25, belly flop from 162 m off, flip 179 m off at 4549 m, flip 312 m off at 2660 m, lands 200 m off at 3.3 m/s, leaning 1 deg, 99 t left, hardest air 17 kPa",
+  "needs 19 t: return Earth from 360 km, 19 t of fuel, 0 t of cargo, drag x1 lift x1, tilted 0: waits 0.5 h, 121 km to the side of 145, belly flop from 5 m off, flip 4 m off at 980 m, lands 16 m off at 3.5 m/s, leaning 1 deg, 3 t left, hardest air 8 kPa"
  ]
 }
