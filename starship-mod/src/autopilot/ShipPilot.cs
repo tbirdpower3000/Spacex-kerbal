@@ -241,7 +241,19 @@ namespace StarshipAutopilot
             guide.push = on ? Climb.Push(world) : 1;
             guide.plane = Window.Plane();
             guide.arms = hold != null && booster == null && body == FlightGlobals.GetHomeBody() && Tower.Find(body) != null;
-            Onboard();
+            var told = now;
+            try
+            {
+                Onboard();
+                broken = "";
+            }
+            catch (Exception e)
+            { // the guidance flies on without them
+                now = told;
+                if (broken == "")
+                    U.Log("the onboard systems failed: " + e);
+                broken = "Onboard checks failed. Flying on without them.";
+            }
             if (hold != null && hold.caught)
             {
                 order = new ShipOrder { nose = now.nose, step = Step.Down };
@@ -279,7 +291,7 @@ namespace StarshipAutopilot
             kind = news.Substring(0, Math.Min(12, news.Length)); // the figures in it change all the time
             U.Log("flight computer: " + computer.warning + " " + computer.say);
         }
-        string kind = "";
+        string kind = "", broken = "";
         Globe Planet
         {
             get {
@@ -302,6 +314,10 @@ namespace StarshipAutopilot
         public string Outlook
         {
             get {
+                if (guard.fault != "")
+                    return "Autopilot refused a bad " + guard.fault + (guard.Cut ? ". Engines held off: take over." : ".");
+                if (broken != "")
+                    return broken;
                 if (computer.warning != "")
                     return computer.warning;
                 if (!GoingHome || guide.ret.way < Way.Coast)
@@ -318,7 +334,7 @@ namespace StarshipAutopilot
         public bool OutlookBad
         {
             get {
-                return computer.warning != "" || computer.plan > Plan.Orbit;
+                return guard.fault != "" || broken != "" || computer.warning != "" || computer.plan > Plan.Orbit;
             }
         }
         /// Where it hangs to the tower or landing spot, in that place's own axes.
@@ -393,7 +409,7 @@ namespace StarshipAutopilot
             if (guard.fault != faulty)
             {
                 faulty = guard.fault;
-                U.Log(faulty == "" ? "Starship's readings are good again" : "Starship: refused a bad " + faulty);
+                U.Log(faulty == "" ? "Starship's readings are good again" : "Starship: refused a bad " + faulty + guard.Trace);
             }
             return o;
         }

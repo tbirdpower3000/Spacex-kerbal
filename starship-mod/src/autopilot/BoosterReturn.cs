@@ -28,7 +28,7 @@ namespace StarshipAutopilot
             if (guard.fault != faulty)
             {
                 faulty = guard.fault;
-                U.Log(faulty == "" ? "booster readings are good again" : "booster: refused a bad " + faulty);
+                U.Log(faulty == "" ? "booster readings are good again" : "booster: refused a bad " + faulty + guard.Trace);
             }
             if (g.here && !moved)
                 Elsewhere();

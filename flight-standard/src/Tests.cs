@@ -45,6 +45,8 @@ static partial class Tests
         WholeFlight();
         BadReadings();
         LongGap();
+        OwnError();
+        OwnErrorShip();
         BadOrders();
         ShipReadings();
         RealGround();
@@ -384,6 +386,58 @@ static partial class Tests
         for (int i = 0; i < 20; i++)
             o = guard.Step(g, s, Plant.Dt);
         return before.engines > 0 && o.engines == before.engines && o.throttle == before.throttle && !guard.Cut;
+    }
+
+    /// The guidance itself fails: an error in the middle of its sums must not leave the engines running on an old order.
+    static void OwnError()
+    {
+        Craft s;
+        Guide g = Plant.Start(out s);
+        var guard = new Guard();
+        Order o = guard.Step(g, s, Plant.Dt);
+        for (int i = 0; i < 60; i++)
+            o = guard.Step(g, s, Plant.Dt);
+        Order before = o;
+        var air = g.w.air;
+        g.w.air = Fails;
+        o = guard.Step(g, s, Plant.Dt);
+        bool held = guard.fault != "" && o.engines == before.engines && o.throttle == before.throttle;
+        for (double t = 0; t < Guard.Hold + .1; t += Plant.Dt)
+            o = guard.Step(g, s, Plant.Dt);
+        Is("FS-54", "booster: an error inside the guidance holds the last order", before.engines > 0 && held, guard.fault);
+        Is("FS-54", "booster: after " + Guard.Hold + " s the engines are off", guard.Cut && o.engines == 0 && o.throttle == 0,
+            o.engines + " engines");
+        g.w.air = air;
+    }
+
+    static Air Fails(double height)
+    {
+        throw new InvalidOperationException("no air at " + height);
+    }
+
+    /// The same for Starship, falling at 22 km.
+    static void OwnErrorShip()
+    {
+        World w = Plant.Kerbin();
+        V3 up = new V3(1, 0, 0);
+        var f = new Flight { r = up * (w.radius + 22000), v = up * -300, nose = new V3(0, 1, 0), belly = -up, mass = 230, cda = 235, prop = 50,
+                             f3 = 4000, f6 = 7000, low3 = 3900, low6 = 5169, ve3 = 3000, ve = 3200, thrust = 7000, height = 22000, spinUp = .1,
+                             time = 10 };
+        var ship = new ShipGuide(w, f.r) { landing = true };
+        var guard = new Guard();
+        ShipOrder told = guard.Go(ship, f, .02);
+        bool well = guard.fault == "";
+        var air = w.air;
+        w.air = Fails;
+        told = guard.Go(ship, f, .02);
+        bool held = guard.fault != "" && guard.crash != "";
+        for (double t = 0; t < Guard.Hold + .1; t += .02)
+            told = guard.Go(ship, f, .02);
+        Is("FS-54", "Starship: the same", well && held && guard.Cut && told.engines == 0 && told.throttle == 0,
+            guard.fault + guard.Trace);
+        w.air = air;
+        guard.Go(ship, f, .02);
+        Is("FS-54", "and it goes on by itself once the sums work again", guard.fault == "" && !guard.Cut, "fault: " + guard.fault);
     }
 
     static void BadOrders()

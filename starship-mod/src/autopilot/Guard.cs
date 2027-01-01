@@ -4,6 +4,8 @@
 // was lost.
 // Follows items g, j, k and l of NASA's SWE-134 (check inputs and outputs, react in time, handle errors, reach a safe
 // state). Plain maths, no KSP.
+using System;
+
 namespace StarshipAutopilot
 {
     /// Says what is wrong with a reading or an order, or null if it can be used.
@@ -93,6 +95,7 @@ namespace StarshipAutopilot
         public const double Hold = .5; // seconds the last good order may be held. Our own choice
         public const double Low = 100; // metres up, below which the engines are never cut. Our own choice
         public string fault = ""; // what was wrong last time; empty while all is well
+        public string crash = ""; // the last error inside the guidance, in full, for the log
         public int rejected; // readings and orders refused so far
 
         double gap,
@@ -101,10 +104,24 @@ namespace StarshipAutopilot
         Order lastBooster;
         ShipOrder lastShip;
 
+        /// The error in full if the fault is the guidance's own, otherwise nothing.
+        public string Trace
+        {
+            get { return fault.StartsWith("calculation", StringComparison.Ordinal) ? "\n" + crash : ""; }
+        }
+
         /// True once a gap has lasted too long and the engines are held off.
         public bool Cut
         {
             get { return gap > Hold && height > Low; }
+        }
+
+        /// The guidance itself failed. Treated like a bad reading: hold the last good order, then cut. It is asked again
+        /// every step, so it goes on by itself if the next one works.
+        string Broke(Exception e)
+        {
+            crash = e.ToString();
+            return "calculation, " + e.GetType().Name;
         }
 
         void Refuse(string why, double dt)
@@ -120,8 +137,16 @@ namespace StarshipAutopilot
             string bad = Check.Reading(s, g.w);
             if (bad == null)
             {
-                Order o = g.Step(s, dt + gap);
-                bad = Check.Orders(o);
+                Order o = new Order();
+                try
+                {
+                    o = g.Step(s, dt + gap);
+                    bad = Check.Orders(o);
+                }
+                catch (Exception e)
+                {
+                    bad = Broke(e);
+                }
                 if (bad == null)
                 {
                     gap = 0;
@@ -148,8 +173,16 @@ namespace StarshipAutopilot
             string bad = Check.Reading(s, g.w);
             if (bad == null)
             {
-                ShipOrder o = g.Go(s);
-                bad = Check.Orders(o);
+                ShipOrder o = null;
+                try
+                {
+                    o = g.Go(s);
+                    bad = Check.Orders(o);
+                }
+                catch (Exception e)
+                {
+                    bad = Broke(e);
+                }
                 if (bad == null)
                 {
                     gap = 0;
