@@ -150,6 +150,42 @@ public static class BridgeTests
         Check("after three bad answers GMAT is left alone until asked back", rests && desk.Ask(ask));
     }
 
+    static List<string> Listen(Listener listener, Heard plan, out double hearing)
+    {
+        Stopwatch clock = Stopwatch.StartNew();
+        listener.Hear(plan);
+        hearing = clock.Elapsed.TotalMilliseconds;
+        for (int i = 0; i < 6000 && listener.Busy; i++)
+            Thread.Sleep(5);
+        var lines = new List<string>();
+        for (string line = listener.Say(); line != null; line = listener.Say())
+            lines.Add(line);
+        return lines;
+    }
+
+    /// Listening only: the differences are written down, and nothing that goes wrong gets out.
+    static void Listening(string library, string program, BurnAsk ask, V3 ours)
+    {
+        V3 r = ask.r, v = ask.v;
+        FlightCore.Coast(ask.mu, ref r, ref v, -600);
+        var plan = new Heard { name = "test", mu = ask.mu, radius = ask.radius, now = ask.at - 600, r = r, v = v };
+        plan.at = ask.at;
+        plan.change = ours;
+        plan.flight = ask.flight;
+        double hearing;
+        Gmat gmat = program == null ? Fake("good") : new Gmat(program, Path.Combine(work, "listen"), 30);
+        List<string> lines = Listen(new Listener(library, gmat), plan, out hearing);
+        foreach (string line in lines)
+            Console.WriteLine("     " + line);
+        Check("listening writes down Rust's and GMAT's answers", lines.Count == 4 && lines.Count(l => l.Contains("from the plan's")) == 2);
+        Check("and the game doesn't wait for it", hearing < 50, hearing.ToString("F2") + " ms");
+        lines = Listen(new Listener("no/such/file", new Gmat("nowhere", Path.Combine(work, "listen"), 1)), plan, out hearing);
+        Check("without Rust and GMAT it only says so", lines.Count == 2 && lines[0].Contains("no such file") && lines[1].Contains("not installed"));
+        plan.r = new V3(double.NaN, 0, 0);
+        lines = Listen(new Listener(library, null), plan, out hearing);
+        Check("an impossible plan gets no answer", lines.Count == 3 && lines[1].Contains("no answer") && lines[2].Contains("no burn"));
+    }
+
     /// How much the burn's size may differ because GMAT stops looking once it is within 1 cm of the goal along each axis.
     static double Propagated(BurnAsk ask)
     {
@@ -219,6 +255,8 @@ public static class BridgeTests
         BurnAsk ask = Question(new Random(1), false, out ours);
         Troubles(ask, ours);
         OnTime(ask);
+        Listening(args[0], args.Length > 2 ? args[2] : null, ask, ours);
+        FlightCore.Open(args[0]);
         if (args.Length > 2)
             Real(args[2]);
         else

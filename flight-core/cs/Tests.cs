@@ -58,7 +58,7 @@ public static class Tests
     static void SameCoast(Case[] cases)
     {
         double worst = 0, metres = 0, fast = 0;
-        int refused = 0;
+        int refused = 0, exact = 0;
         foreach (Case c in cases)
         {
             V3 r = c.r, v = c.v, p = c.r, q = c.v;
@@ -68,13 +68,14 @@ public static class Tests
                 refused++;
                 continue;
             }
+            exact += p.Equals(r) ? 1 : 0;
             metres = Math.Max(metres, (p - r).Mag);
             fast = Math.Max(fast, (q - v).Mag);
             worst = Math.Max(worst, (p - r).Mag / r.Mag);
         }
         Check("coasting is the same as in C#", refused == 0 && worst < 1e-9,
-            string.Format("{0} orbits, at most {1:E1} m and {2:E1} m/s apart, {3:E1} of the distance, {4} refused",
-                cases.Length, metres, fast, worst, refused));
+            string.Format("{0} orbits, at most {1:E1} m and {2:E1} m/s apart, {3:E1} of the distance, {5} the same to the last bit, {4} refused",
+                cases.Length, metres, fast, worst, refused, exact));
     }
 
     /// The path between two places of one orbit, asked back. Also counts where only one of the two finds a path.

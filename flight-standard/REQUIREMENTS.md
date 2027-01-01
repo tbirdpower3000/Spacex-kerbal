@@ -65,11 +65,12 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-82 | If the flight core is missing, of another version or wrong about a known question, the C# sums work instead. | NASA a, k | flight-core | met outside the game |
 | FS-83 | The game never waits for GMAT. | owner | flight-core | met outside the game |
 | FS-84 | A GMAT plan is used only if our own sums fly it to its goal, its burn is still ahead and the ship is still on the path it was made for. Three bad answers in a row and GMAT is left alone. | NASA g, h | flight-core | met outside the game |
+| FS-85 | While listening only, the flight core and GMAT give nothing to the autopilot, and no fault of theirs gets out. | owner | flight-core | met outside the game |
 | FS-70 | Coming back from the Moon by dips into the air, it reaches low orbit without going over the heat limit it planned with by more than a tenth in degrees, with drag 10 % under to 30 % over plan. | owner | flights | met in simulation, not in the game yet |
 | FS-71 | A dip that would keep the ship in the air is broken off: the engines push it out again. | ours | flights | met in simulation, not in the game yet |
 
 The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
-The numbers FS-60 to FS-64 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 and FS-71 are the Moon return's by dips: `Dips.cs`, flown by `moon-return/DipSim.cs`. FS-80 to FS-84 are checked by `flight-core/run.sh`.
+The numbers FS-60 to FS-64 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 and FS-71 are the Moon return's by dips: `Dips.cs`, flown by `moon-return/DipSim.cs`. FS-80 to FS-85 are checked by `flight-core/run.sh`.
 
 ## The guard
 
