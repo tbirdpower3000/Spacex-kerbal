@@ -236,7 +236,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### How often the catch works: `starship-catch`
 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
-- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Not flown in the game yet.
+- Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Build hud-26 catches 985 (95 % range 97.5 to 99.2 %) and lands with about 12 t more fuel, because its landing burn is shorter. Not flown in the game yet.
 
 ### Checked with NASA's programs: `nasa-check`
 
