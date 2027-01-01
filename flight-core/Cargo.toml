@@ -1,0 +1,48 @@
+[package]
+name = "flight_core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Orbit sums for the Starship mod, written to the Power of Ten rules. Unofficial fan project."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+# Sine, logarithm and the like in plain Rust: the same answer, to the last bit, on every computer.
+libm = "=0.2.15"
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.dev]
+panic = "abort"
+
+[features]
+# only for the tests: lets them bring their own way to report a failure
+std = []
+
+[lints.rust]
+unsafe_code = "deny"
+warnings = "deny"
+missing_docs = "deny"
+unconditional_recursion = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+indexing_slicing = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+infinite_loop = "deny"
+while_float = "deny"
+float_cmp = "deny"
+undocumented_unsafe_blocks = "deny"
+must_use_candidate = "deny"
+cast_possible_truncation = "deny"
