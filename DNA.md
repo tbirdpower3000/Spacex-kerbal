@@ -193,6 +193,13 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
 - Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Not flown in the game yet.
 
+### Checked with NASA's programs: `nasa-check`
+
+- The owner asked for NASA's open source code as an outside check on our sums. **[owner]** JEOD flies our orbits and dockings again, GMAT our Moon trips. We also compared our tests with Trick and our autopilot's checks with the Core Flight System. They are only run or read; no NASA code is in the mod. **[ours]**
+- Orbits agree to a fraction of a millimetre, whole dockings as far as our simulator's 0.02 s steps allow, and 3,000 of 3,000 new simulated dockings worked. Calculated, not flown.
+- KSP pulls a ship towards one point, also in the real-Earth copy. The real Earth's bulge would turn a parked ship's orbit by about 8 degrees a day. The Moon planner counts that for the real Moon, so its launch times there don't fit the game.
+- Found in the planner, not fixed yet: on the real Earth it lets a parked ship go about 26 m/s too fast for its height, so the burn for the Moon looks that much too cheap. With all real pulls, 12 trips cost 29 to 56 m/s more than planned, and the way home 18 to 23. The planner's 5 % extra covers that.
+
 ### Flight replay: `flight-replay`
 
 - A web page that plays our KSP flights next to the real Flight 16, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
