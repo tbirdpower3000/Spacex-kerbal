@@ -244,6 +244,14 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Our guidance was flown next to NASA's published guidance in the same simulated ships (`nasa-check/autopilots`, the owner's ask **[owner]**). Moon landing, 1,000 flights each: ours burns 253 t and lands within 3 m, Apollo's method set up for Starship burns 270 t and stops 12 m short. Climb, 300 each: the same fuel within 0.1 t, but the Shuttle's ends within 0.1 km of the wanted height and ours within 4 km. It also showed a fault in our landing when it comes in over ground 8 km or more above the spot; a fix is written and landed 1,050 of 1,050. Simulated, not flown.
 - Found in the planner, fixed in pull request 35: on the real Earth it lets a parked ship go about 26 m/s too fast for its height, so the burn for the Moon looks that much too cheap. With all real pulls, 12 trips cost 29 to 56 m/s more than planned, and the way home 18 to 23. The planner's 5 % extra covers that.
 
+### Flight core and GMAT bridge: `flight-core`
+
+- The owner's ask **[owner]**: GMAT in the autopilot and the mission planning, the code to NASA's rules, in Rust, on threads of its own, and a bridge instead of rewriting GMAT. **Not in the game, and no autopilot uses it yet.**
+- The Rust library does two sums, coasting and Lambert's problem. Against the C# ones on 100,000 random orbits: at most 0.02 mm and 0.000000002 m/s apart. It is not faster than C#.
+- Every loop has a fixed limit and nothing calls itself (Power of Ten; loops as such are allowed). The build fails if the library could stop the game.
+- GMAT runs beside the game as its own program, off the game's thread. A missing, slow, crashed or wrong GMAT costs one answer, never the flight: our own sums check each burn first. 40 of 40 burns agree with ours within 0.000004 m/s. Tested outside the game.
+- GMAT plans orbits and burns, not landings.
+
 ### Flight replay: `flight-replay`
 
 - A web page that plays three flights side by side: a real one (Flights 12 to 16), one of ours in KSP, and the same flight in our simulator, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**

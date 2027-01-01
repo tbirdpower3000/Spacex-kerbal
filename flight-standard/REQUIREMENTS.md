@@ -60,11 +60,16 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-62 | On the trip, a reading that cannot be true holds the last order and stops time warp, and after 0.5 s the engines are cut. | NASA g, j, l | flights | met in simulation for a quarter of a second, not yet flown |
 | FS-63 | A trip that was interrupted, by the pilot or by loading a saved game, can be taken up again from where the ship is. | ours | flights | met in simulation while coasting, not yet flown |
 | FS-64 | A burn that takes clearly more than planned is stopped. | NASA h | reading | written, not seen to be needed |
+| FS-80 | The flight core gives the same answers as the C# sums it is to replace, within 1 mm in 1,000 km and 1 mm/s, from any number of threads at once. | owner | flight-core | met outside the game, not used in flight |
+| FS-81 | The flight core can't stop the game: every loop has a fixed limit, and the build fails if a stop is possible. | owner, Power of Ten 1 and 2 | flight-core | met |
+| FS-82 | If the flight core is missing, of another version or wrong about a known question, the C# sums work instead. | NASA a, k | flight-core | met outside the game |
+| FS-83 | The game never waits for GMAT. | owner | flight-core | met outside the game |
+| FS-84 | A GMAT plan is used only if our own sums fly it to its goal, its burn is still ahead and the ship is still on the path it was made for. Three bad answers in a row and GMAT is left alone. | NASA g, h | flight-core | met outside the game |
 | FS-70 | Coming back from the Moon by dips into the air, it reaches low orbit without going over the heat limit it planned with by more than a tenth in degrees, with drag 10 % under to 30 % over plan. | owner | flights | met in simulation, not in the game yet |
 | FS-71 | A dip that would keep the ship in the air is broken off: the engines push it out again. | ours | flights | met in simulation, not in the game yet |
 
 The numbers FS-30 to FS-39 are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`). FS-40 to FS-49 are the onboard systems': `FlightComputer.cs`, `Background.cs`, `Navigator.cs`, `Health.cs`, `Frame.cs`, `Inertia.cs` and `DragWatch.cs`, tested in `src/Systems.cs`. FS-50 to FS-53 are the way home's (`Globe.cs`, `Home.cs`, `Ship.cs`), tested in `src/Way.cs`.
-The numbers FS-60 to FS-64 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 and FS-71 are the Moon return's by dips: `Dips.cs`, flown by `moon-return/DipSim.cs`.
+The numbers FS-60 to FS-64 are the Moon trip's (`starship-trip/src`: `Sky.cs`, `Route.cs`, `Guide.cs`, `TripSim.cs`). FS-70 and FS-71 are the Moon return's by dips: `Dips.cs`, flown by `moon-return/DipSim.cs`. FS-80 to FS-84 are checked by `flight-core/run.sh`.
 
 ## The guard
 
