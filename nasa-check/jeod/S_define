@@ -1,0 +1,89 @@
+// Two ships in JEOD, NASA's orbit and rotation package, flown by a list of thruster pushes that our own simulator wrote down.
+// Built with Trick: see ../README.md. Uses JEOD's own building blocks (JEOD_S_modules); no NASA code is copied here.
+#define LOW_RATE_ENV 60.00
+#define DYNAMICS 0.02      // the step of DockSim.cs
+#include "sim_objects/default_trick_sys.sm"
+#include "jeod_sys.sm"
+#include "default_priority_settings.sm"
+#define TIME_MODEL_UT1
+#define TIME_MODEL_UTC
+#define TIME_MODEL_TT
+#define TIME_MODEL_GMST
+#define TIME_CALENDAR_UPDATE_INTERVAL 60.0
+#include "jeod_time.sm"
+#include "dynamics.sm"
+#include "environment.sm"
+#include "moon_basic.sm"
+#include "sun_basic.sm"
+#include "earth_GGM05C_MET_RNP.sm"
+
+##include "dynamics/dyn_body/include/force.hh"
+##include "dynamics/dyn_body/include/torque.hh"
+##include "interactions/gravity_torque/include/gravity_torque.hh"
+##include "interactions/aerodynamics/include/aero_drag.hh"
+##include "interactions/aerodynamics/data/include/aero_model.hh"
+##include <cstdio>
+##include <string>
+##include <vector>
+#include "Base/vehicle_atmosphere.sm"
+
+class Ship : public VehicleAtmSimObject
+{
+public:
+    jeod::SphericalHarmonicsGravityControls earth_pull;
+    jeod::SphericalHarmonicsGravityControls moon_pull;
+    jeod::SphericalHarmonicsGravityControls sun_pull;
+    jeod::Force push;
+    jeod::Torque turn;
+    jeod::GravityTorque grav_torque;
+    jeod::AerodynamicDrag aero_drag;
+    jeod::AerodynamicDrag_aero_model_default_data aero_default;
+    std::string list;            // file of pushes: six doubles a step, N along and N m about the ship's axes
+    std::vector<double> steps;   // ** the file's contents
+    size_t step;                 // ** the next one
+
+    Ship(jeod::DynManager & m, jeod::METAtmosphere & a, jeod::WindVelocity & w) : VehicleAtmSimObject(m, a, w), step(0)
+    {
+        ("default_data") aero_default.initialize(&aero_drag);
+        ("initialization") load();
+        ("initialization") grav_torque.initialize(dyn_body);
+        (DYNAMICS, "scheduled") follow();
+        P_BODY("derivative") aero_drag.aero_drag(dyn_body.composite_body.state.trans.velocity, &atmos_state, dyn_body.structure.state.rot.T_parent_this, dyn_body.mass.composite_properties.mass, dyn_body.mass.composite_properties.position);
+        P_PGRAV("derivative") grav_torque.update();
+    }
+    void load()
+    {
+        if (list.empty()) return;
+        FILE * f = fopen(list.c_str(), "rb");
+        if (f == nullptr) { fprintf(stderr, "no file %s\n", list.c_str()); exit(1); }
+        double x[6];
+        while (fread(x, sizeof x, 1, f) == 1) steps.insert(steps.end(), x, x + 6);
+        fclose(f);
+    }
+    void follow()
+    {
+        for (int i = 0; i < 3; i++) { push[i] = step < steps.size() ? steps[step + i] : 0; turn[i] = step < steps.size() ? steps[step + i + 3] : 0; }
+        step += 6;
+    }
+    /// joins this ship to another one: x y z of its middle from the other's middle; about: turned half round its long axis (y)
+    void join(Ship & other, double x, double y, double z, bool half)
+    {
+        double at[3] = {x, y, z}, k = half ? -1 : 1, T[3][3] = {{k, 0, 0}, {0, 1, 0}, {0, 0, k}};
+        dyn_body.attach_to(at, T, other.dyn_body);
+    }
+    Ship(const Ship &) = delete;
+    Ship & operator=(const Ship &) = delete;
+};
+Ship a(dynamics.dyn_manager, earth.atmos, earth.wind_velocity);
+Ship b(dynamics.dyn_manager, earth.atmos, earth.wind_velocity);
+
+vcollect a.dyn_body.collect.collect_effector_forc jeod::CollectForce::create { a.push };
+vcollect b.dyn_body.collect.collect_effector_forc jeod::CollectForce::create { b.push };
+vcollect a.dyn_body.collect.collect_effector_torq jeod::CollectTorque::create { a.turn };
+vcollect b.dyn_body.collect.collect_effector_torq jeod::CollectTorque::create { b.turn };
+vcollect a.dyn_body.collect.collect_no_xmit_forc jeod::CollectForce::create { a.aero_drag.aero_force };
+vcollect b.dyn_body.collect.collect_no_xmit_forc jeod::CollectForce::create { b.aero_drag.aero_force };
+vcollect a.dyn_body.collect.collect_no_xmit_torq jeod::CollectTorque::create { a.grav_torque.torque };
+vcollect b.dyn_body.collect.collect_no_xmit_torq jeod::CollectTorque::create { b.grav_torque.torque };
+
+IntegLoop sim_integ_loop(DYNAMICS) dynamics, earth, a, b;
