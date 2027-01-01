@@ -39,6 +39,17 @@ Flight 16's own numbers, plus what the simulation says 34 to 46 t of cargo chang
 
 - The likely range comes from this method's misses on Flights 14 to 16. Checked on Flights 15 and 16 with only what was known before each, it held 27 of 34 numbers, where 8 of 10 is the aim.
 - The wide range is as far as it missed Flight 13.
+- Accuracy, precision and error propagation, for the figures that matter most:
+
+| | Accuracy: miss on Flights 14 to 16 (average, typical) | Precision: how much real Flights 13 to 16 differ (standard deviation) | Error propagation: what 6 t more or less cargo changes |
+|---|---|---|---|
+| Speed at T+120 s | -9, 27 km/h | 19 km/h | 12 km/h |
+| Separation, time | +0.4, 0.6 s | 0.6 s | under 0.1 s |
+| Separation, speed | -17, 82 km/h | 58 km/h | 16 km/h |
+| Separation, height | +1.2, 3.3 km | 2.6 km | 0.1 km |
+| Ship's engines cut | -0.8, 12.8 s | 8.8 s | 1.3 s |
+
+Only the cargo is propagated here. Push and weight are not: starting from Flight 16's numbers takes them as they were on that flight.
 - Known: Booster 24, Ship 44, Starlink satellites, pad 39A in Florida ([Wikipedia](https://en.wikipedia.org/wiki/Starship_flight_17), [Flight Atlas](https://www.flightatlas.org/launches/25392-starlink-group-30-1-starship-flight-17), read 1 January 2027).
 - Not published: date, cargo mass, path, whether the booster or the ship will be caught. We assume a flight like Flight 16. A booster that lands at sea makes its numbers on the way home useless.
 
