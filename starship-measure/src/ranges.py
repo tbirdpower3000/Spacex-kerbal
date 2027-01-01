@@ -68,7 +68,7 @@ def swap(s, old, new, count=1):
     return s.replace(old, new)
 
 
-def source(ship):
+def source(ship, beside=False):
     if ship == "V4":
         sys.path.insert(0, str(H.parent / "starship-v4/src"))
         import sim4
@@ -83,6 +83,9 @@ def source(ship):
     s = swap(s, begin, begin.replace("; var g", "; " + given + " var g"))
     s = swap(s, f"da = {size}kd * Math.Max(60", f"da = {size}kd * Tab(airD, M) * Math.Max(60")
     s = swap(s, f"li = {size}kl * Home.Lift(al2, M)", f"li = {size}kl * Tab(airL, M) * Home.Lift(al2, M)")
+    if beside:  # from hud-31: down beside the tower first, in only when all is well. The game switches it on, the simulator has to be told
+        told = "sg.ret.away = away;"
+        s = swap(s, told, told + " sg.safe = arms; if (sg.ret.way < Way.Land) sg.ret.check = arms;")
     full = "double F = (o.engines == 6 ? f6 : f3) * thr; if (prop <= 0) F = 0;\n            V3 cr"
     s = swap(s, full, full.replace("thr;", "thr * pushX;"))
     end = "+ nose * (F / m); v = v + ac * dt;"
@@ -90,9 +93,9 @@ def source(ship):
     return swap(s, end, end + f" Note(t, h, r, v, qd, M, {felt}, m, prop, thr);")
 
 
-def build(ship, folder):
+def build(ship, folder, beside=False):
     f = pathlib.Path(folder)
-    (f / "Ranges.cs").write_text(source(ship))
+    (f / "Ranges.cs").write_text(source(ship, beside))
     r = subprocess.run(
         ["mcs", "-nowarn:219,414,162,168", f"-out:{f}/ranges.exe", str(f / "Ranges.cs"), *(str(AUTO / n) for n in PARTS)], capture_output=True, text=True
     )
@@ -250,7 +253,7 @@ def predict(name, count=300):
         raise SystemExit("already predicted. A prediction is never made again: give a new one a new name")
     plan = json.loads((D / "plan.json").read_text())
     with tempfile.TemporaryDirectory() as tmp:
-        exe = build(plan["ship"], tmp)
+        exe = build(plan["ship"], tmp, plan.get("beside", False))
         with cf.ThreadPoolExecutor(os.cpu_count()) as pool:
             got = list(pool.map(lambda i: fly(exe, plan, i, tmp), range(int(count) + 1)))
     S = [g for g, _ in got]
