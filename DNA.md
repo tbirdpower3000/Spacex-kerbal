@@ -215,6 +215,12 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Touching a flight key pauses it. It also pauses when a ship is lost, a pad is blocked or a step fails three times. It recovers only its own tankers and used boosters. **[ours]**
 - It can't launch the Moon lander or the depot, which have no climb autopilot.
 
+### Sounds and voice: `starship-sounds`
+
+- The autopilots make sounds, and a voice reads out important information. Each has its own off button on the flight display. **[owner]**
+- Which moments get a sound or a line, and the words, are our choice: 7 tones and 46 lines. Warnings go first. **[ours]**
+- It only listens: it never steers, burns or warps. Checked outside the game on pretend flights, not tried in KSP. The buttons need an autopilot build with the patch in `starship-sounds/for-autopilot`.
+
 ### Moon trip planner: `mission-planner`
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**

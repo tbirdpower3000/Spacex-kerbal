@@ -23,6 +23,9 @@ starship-failures/out/*
 !starship-failures/out/plugin/
 starship-missions/out/*
 !starship-missions/out/plugin/
+starship-sounds/out/*
+!starship-sounds/out/plugin/
+!starship-sounds/out/GameData/
 starship-measure/out/*
 !starship-measure/out/plugin/
 !starship-measure/out/*.json

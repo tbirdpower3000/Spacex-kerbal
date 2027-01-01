@@ -58,6 +58,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
 | `starship-failures` | [Failure practice: switch off an engine or jam a flap in flight](starship-failures/README.md), off by default, not tried in the game yet |
 | `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md), not tried in the game yet |
+| `starship-sounds` | [Sounds and a spoken voice for the autopilots](starship-sounds/README.md), not tried in the game yet |
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `moon-return` | [Coming home from the Moon by dipping into the air](moon-return/README.md), simulated only, not in the game yet |
@@ -96,5 +97,6 @@ The pictures need Blender's Python package, `bpy` 4.2. Each folder's notes give 
 
 - Flight telemetry in `starship-sim/data`, `flight-replay/flights.js`, `starship-measure` and the flight recorder: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
 - Starship sizes: [spacecraft-models/starship](https://github.com/spacecraft-models/starship/blob/main/dimensions.md). The F-104's shape comes from the GEO-VR project by the same owner, [Apache 2.0 licence](f104/src/LICENSE-geo-vr.txt). Other sources are named in each folder's notes.
+- The spoken lines were made with the open speech model [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0 licence. The model itself is not in the mod.
 
 No licence has been chosen for the mod yet.

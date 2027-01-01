@@ -1,0 +1,199 @@
+// Plays the sounds and the voice in flight, and keeps the two switches. The flight display draws the buttons and reads and sets
+// Sounds.Effects and Sounds.Voice by name.
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace StarshipSounds
+{
+    public static class Sounds
+    {
+        static bool effects = true, voice = true, read;
+
+        static string Notes
+        {
+            get { return KSPUtil.ApplicationRootPath + "GameData/StarshipSounds/PluginData/settings.txt"; }
+        }
+
+        public static bool Effects
+        {
+            get { Read(); return effects; }
+            set { Read(); effects = value; Keep(); }
+        }
+
+        public static bool Voice
+        {
+            get { Read(); return voice; }
+            set { Read(); voice = value; Keep(); }
+        }
+
+        static void Read()
+        {
+            if (read)
+                return;
+            read = true;
+            if (!File.Exists(Notes))
+                return;
+            try
+            {
+                string[] a = File.ReadAllText(Notes).Trim().Split(' ');
+                effects = a[0] != "0";
+                voice = a.Length < 2 || a[1] != "0";
+            }
+            catch (IOException e)
+            {
+                Speaker.Log("the switches start on: " + e.Message);
+            }
+        }
+
+        static void Keep()
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Notes));
+                File.WriteAllText(Notes, (effects ? "1" : "0") + " " + (voice ? "1" : "0"));
+            }
+            catch (IOException e)
+            {
+                Speaker.Log("the switches aren't kept: " + e.Message);
+            }
+        }
+    }
+
+    [KSPAddon(KSPAddon.Startup.Flight, false)]
+    public class Speaker : MonoBehaviour
+    {
+        const string Folder = "StarshipSounds/";
+        const float Often = .1f; // s between looks
+        const float Quiet = .6f; // the tones, against the voice
+
+        readonly Callouts callouts = new Callouts();
+        readonly Line line = new Line();
+        Watch watch;
+        AudioSource tone, voice;
+        float next, voiceAt;
+        AudioClip waiting; // the words that follow the tone
+        Rank rank;
+        bool paused, broken;
+
+        public static void Log(string s)
+        {
+            Debug.Log("[StarshipSounds] " + s);
+        }
+
+        void Awake()
+        {
+            tone = Source();
+            voice = Source();
+            watch = new Watch();
+            GameEvents.onGamePause.Add(Pause);
+            GameEvents.onGameUnpause.Add(Resume);
+        }
+
+        AudioSource Source()
+        {
+            var s = gameObject.AddComponent<AudioSource>();
+            s.playOnAwake = false;
+            s.spatialBlend = 0; // as loud wherever the camera is
+            return s;
+        }
+
+        void OnDestroy()
+        {
+            GameEvents.onGamePause.Remove(Pause);
+            GameEvents.onGameUnpause.Remove(Resume);
+        }
+
+        void Pause()
+        {
+            paused = true;
+            tone.Pause();
+            voice.Pause();
+        }
+
+        void Resume()
+        {
+            paused = false;
+            tone.UnPause();
+            voice.UnPause();
+        }
+
+        void Update()
+        {
+            if (broken || paused || !FlightGlobals.ready || FlightGlobals.ActiveVessel == null)
+                return;
+            try
+            {
+                if (Time.realtimeSinceStartup >= next)
+                {
+                    next = Time.realtimeSinceStartup + Often;
+                    foreach (Cue c in callouts.Hear(watch.Look(FlightGlobals.ActiveVessel)))
+                        line.Add(c, Time.realtimeSinceStartup);
+                }
+                Play();
+            }
+            catch (Exception e)
+            {
+                broken = true; // silent for the rest of this flight. The autopilot doesn't notice
+                Log("stopped: " + e);
+            }
+        }
+
+        bool Busy
+        {
+            get { return waiting != null || tone.isPlaying || voice.isPlaying; }
+        }
+
+        void Play()
+        {
+            if (waiting != null && Time.realtimeSinceStartup >= voiceAt)
+            {
+                voice.clip = waiting;
+                waiting = null;
+                voice.volume = GameSettings.VOICE_VOLUME;
+                voice.Play();
+            }
+            if (!Sounds.Voice)
+            {
+                waiting = null;
+                voice.Stop();
+            }
+            if (!Sounds.Effects)
+                tone.Stop();
+            if (Busy && !(line.Urgent && rank != Rank.Warn))
+                return;
+            Cue c = line.Next(Time.realtimeSinceStartup);
+            if (c != null)
+                Begin(c);
+        }
+
+        void Begin(Cue c)
+        {
+            tone.Stop();
+            voice.Stop();
+            waiting = null;
+            rank = c.rank;
+            voiceAt = Time.realtimeSinceStartup;
+            AudioClip t = Sounds.Effects ? Clip("Tones/", c.tone) : null;
+            if (t != null)
+            {
+                tone.clip = t;
+                tone.volume = GameSettings.UI_VOLUME * Quiet;
+                tone.Play();
+                voiceAt += t.length * .8f;
+            }
+            if (Sounds.Voice)
+                waiting = Clip("Voice/", c.voice);
+        }
+
+        static AudioClip Clip(string kind, string name)
+        {
+            if (name == null)
+                return null;
+            AudioClip c = GameDatabase.Instance.GetAudioClip(Folder + kind + name);
+            if (c == null)
+                Log("no sound file " + kind + name);
+            return c;
+        }
+    }
+}
