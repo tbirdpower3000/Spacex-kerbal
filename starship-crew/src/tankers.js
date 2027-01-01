@@ -29,6 +29,7 @@ for (const d of [90, 80]) { show(`V3 tankers, lander of ${d} t instead of ${L.to
 console.log("\nCREW HOME in the crewed Starship"); const c = { dry: C, keep: 40, give: V3, brake };
 show("today: V3 tankers, engines brake into low orbit", crew, c); show("V4 tankers", crew, { ...c, give: V4 });
 const some = max(0, brake - 600); show("V3 tankers, engines brake to 8.4 km/s, air does the rest", crew, { ...c, brake: some }); show("V4 tankers, engines brake to 8.4 km/s, air does the rest", crew, { ...c, brake: some, give: V4 });
+show("V3 tankers, engines brake 1,130 m/s, dips into the air do the rest", crew, { ...c, brake: 1130 }); show("V4 tankers, engines brake 1,130 m/s, dips do the rest", crew, { ...c, brake: 1130, give: V4 }); // ../../moon-return
 show("V3 tankers, no engine braking (our heat shield fails)", crew, { ...c, brake: 0 }); show("V4 tankers, no engine braking (our heat shield fails)", crew, { ...c, brake: 0, give: V4 });
 for (const n of [8, 6]) { const r = (d, g) => flights(lander, { ...l, dry: d, give: g }).n <= n; let g = 90; while (!r(L, g)) g += 1; console.log(`\n${n} flights for the landing need tankers that hand over ${g} t each, at today's lander weight`); }
 console.log("planner, for comparison:", base.steps.filter(s => /^l-tanker/.test(s.id)).length, "+", base.steps.filter(s => /^c-tanker/.test(s.id)).length);

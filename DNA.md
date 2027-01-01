@@ -165,6 +165,12 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Coming back from the real Moon it must brake into low orbit on its engines before Fly home. Our heat sums give about 7,350 K for a straight return, and the steel takes 3,000 K. **[ours]**
 - Elon Musk's "6 to 8" refueling flights for a landing is the target. **[owner]** Our sums reach it with V4 tankers: 6 to land and climb back to low Moon orbit, against 12 with V3. That counts on SpaceX's planned 200 t a flight. Bringing the crew home in this ship takes 7 more (14 with V3). Topping up in a higher orbit saves none. `starship-crew/src/tankers.js` does the sums.
 
+### Moon return by dips: `moon-return`
+
+- Instead of braking into low orbit on the engines alone, the ship brakes a third of the way and the air does the rest, in many small dips. **[owner]** chose it from our list of tests; the design is ours. **[ours]** SpaceX has published no such plan.
+- Real Earth, 300 t ship: the engines brake 1,126 m/s, about 81 t of fuel instead of about 175 t. Then 25 dips over 3.3 days with the tiles at about 1,075 °C, or 11 dips over 1.3 days at about 1,330 °C. Our tanker sums then need 4 V4 tankers for the trip home instead of 7.
+- The guidance is `starship-mod/src/autopilot/Dips.cs`. Simulated only. It is not in the game's plugin and has no button yet.
+
 ### Fuel gauge and autosaves: `starship-gauge`
 
 - A card in flight answers "Can I make it?" for docking, landing and coming home, in tonnes, before the pilot commits. **[owner]**
@@ -245,6 +251,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. No such save has been loaded back yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | A crewed one flew on the real Earth and crashed on its way home, see above. The tanker and cargo ship are checked outside the game only |
+| Moon return by dips into the air | Simulated only, not in the game |
 | Failure practice, Moon trip plan | Checked outside the game only |
 | Real-Earth booster catch | Not tried |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the V3 whose flight we read: 767 K at the hottest, of 3,000 K |

@@ -20,6 +20,7 @@ M=starship-moon/src
 mcs -warn:4 -warnaserror -out:"$T/land.exe" $M/Descent.cs $M/Planner.cs $M/LandSim.cs
 echo "tests: $(grep -c ^PASS "$T/tests.txt") passed"
 printf '%s\n' Mun Minmus Moon | xargs -P 3 -I{} sh -c 'mono "$0/land.exe" $1 {} > "$0/{}.log" && tail -1 "$0/{}.log" || { cat "$0/{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 300 || echo 20)"
+sh moon-return/run.sh
 [ "$1" = full ] || exit 0
 
 mcs -nowarn:219 -out:"$T/sim.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Sim.cs
