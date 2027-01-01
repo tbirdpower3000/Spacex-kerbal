@@ -145,7 +145,7 @@ namespace StarshipAutopilot
         Navigator nav;
         public DragWatch air;
         double stepped; // when they last looked, s of game time
-        bool astray;
+        bool astray, broken;
         /// How far its engines sit below the middle of its mass, m.
         double Arm
         {
@@ -210,7 +210,19 @@ namespace StarshipAutopilot
             Aim(g, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up));
             g.gap = Gap();
             CheckEngines();
-            Onboard(ref s);
+            var told = s;
+            try
+            {
+                Onboard(ref s);
+                broken = false;
+            }
+            catch (Exception e)
+            { // the guidance flies on without them
+                s = told;
+                if (!broken)
+                    U.Log("booster: the onboard checks failed: " + e);
+                broken = true;
+            }
             var was = g.phase;
             bool mine = Hands;
             Seat(c, s, mine);
