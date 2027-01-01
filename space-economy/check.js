@@ -37,7 +37,7 @@ ok("melting a tonne of iron: 0.35 MWh, as in the mining ship's sums", near((.62 
 ok("magnets first: less energy for the same iron", E.melt("arc", 20, .2, 1, 1, .1, true).kW < .6 * E.melt("arc", 20, .2).kW && E.melt("arc", 20, .2, 1, 1, .1, true).iron === E.melt("arc", 20, .2).iron);
 ok("pulsed microwaves: same energy, bigger transmitter", near(E.melt("micro", 20, .18, 1, .25).kW, E.melt("micro", 20, .18, 1, 1).kW, 1e-9) && E.melt("micro", 20, .18, 1, .25).mass > E.melt("micro", 20, .18).mass);
 // 7 the city on the Moon
-{ const M = require("./moon.js"), q = M.DEFAULT, x = M.middle(q);
+{ const M = require("./moon.js"), q = { ...M.DEFAULT, track: false }, x = M.middle(q);
   for (const home in M.HOME) for (const ship in M.SHIPS) { const k = { ...q, home, ship }, y = M.middle(k), L = M.landing(k, y), ve = y.isp * 9.80665e-3, burn = (m, dv) => { for (let i = 0; i < 2000; i++) m -= m * (dv / 2000) / ve / (1 + dv / 4000 / ve); return m; };
     let m = burn(y.dry + L.cargo + 26 + L.fuel * E.KEEP, y.down) - L.cargo - 26 + L.oxygen; if (home !== "stay") m = burn(m, y.up); if (!near(m, y.dry, .6) || L.fuel > M.SHIPS[ship].prop + .01) ok(`Moon landing flown step by step, ${ship} ${home}`, false, m - y.dry); }
   ok("Moon landings flown step by step, there and home: 9 ways end with empty tanks", !bad);
@@ -45,4 +45,17 @@ ok("pulsed microwaves: same energy, bigger transmitter", near(E.melt("micro", 20
   for (const made of [0, .5, .9]) for (const people of [100, 1000]) { const z = M.run({ ...q, made, people }, { ...M.middle({ ...q, made, people }) }); if (!near(z.landed + z.local - z.eaten, z.all, z.per.cargo) && !(z.landed + z.local - z.eaten > z.all)) ok("city books balance", false, `${z.landed + z.local - z.eaten} against ${z.all}`); if (made === 0 && z.local) ok("nothing made on the Moon", false); }
   ok("city: everything in it was landed or made there", !bad); const e = M.run({ ...q, made: 0, people: 1000 }, { ...M.middle({ ...q, made: 0 }), food: 0 }), by = (50000 / 200 + 20) * M.landing(q, x).launches / 100; ok("city from Earth alone, without food, by hand", near(e.years, by, .3), `${e.years.toFixed(1)} and ${by.toFixed(1)} years`);
   const A = M.many(q), B = M.many(q, 3000, 5), d = A.years.map((v, i) => v / B.years[i] - 1); ok("city: 200 runs against 3,000", d.every(v => abs(v) < .1), `${B.years.map(v => v.toFixed(1)).join(" / ")} years, off by ${d.map(v => (v * 100).toFixed(1)).join(", ")} %`); }
+// 8 the launch track on the Moon
+{ const M = require("./moon.js"), q = { ...M.DEFAULT, track: true }, x = M.middle(q), t = M.track(q, x), g = 9.80665;
+  ok("track: length and time by hand, 2.4 km/s at 1,000 g", near(t.km, .2937, .001) && near(.5 * 1000 * g * t.seconds ** 2 / 1000, t.km, 1e-9), `${(t.km * 1000).toFixed(0)} m, ${t.seconds.toFixed(2)} s; Miller's design 293 m`);
+  const sp = M.track(q, { ...x, work: .964 }, 650000), mw = sp.mw * .5 / .49; ok("track: power for NASA's 1977 design, 650,000 t a year working 49 % of the time", near(mw, 125, 7), `${mw.toFixed(0)} MW, study 125 MW, off by ${((mw / 125 - 1) * 100).toFixed(1)} %`);
+  const ml = M.track(q, { ...x, work: .84 }); ok("track: power for Miller's 25.4 kg every 10 s", near(25.4 / 10 * 3600 / 1000 * ml.each / 1000, 8.7, .2), `${(25.4 / 10 * 3.6 * ml.each / 1000).toFixed(1)} MW, study 8.7 MW`);
+  const burner = y => (m, dv) => { const ve = y.isp * 9.80665e-3; for (let i = 0; i < 2000; i++) m -= m * (dv / 2000) / ve / (1 + dv / 4000 / ve); return m; };
+  for (const home in M.HOME) for (const ship in M.SHIPS) { const k = { ...q, home, ship }, y = M.middle(k), K = M.tanked(k, y), burn = burner(y), gas = K.fill * .22, S = M.SHIPS[ship]; let m = burn(y.dry + K.cargo + K.fuel * E.KEEP, y.there), full = m; m = burn(m + K.fill * .78, y.drop) - K.cargo - 26 + K.oxygen; if (home !== "stay") m = burn(m, y.up);
+    if (!near(m, y.dry, .8) || !near(full, y.dry + K.cargo + gas, .8) || K.fuel * E.KEEP > S.prop + .01 || K.fill > S.prop) ok(`landing by way of the catcher, ${ship} ${home}`, false, m - y.dry); }
+  ok("landings by way of the catcher flown step by step: 9 ways end with empty tanks", !bad);
+  { const burn = burner(x), up = M.byShip(q, x) * 200, back = x.dry * (E.ratio(2.75, x.isp) - 1); let m = burn(x.dry + 200 + up, 2.75) - 200; m = burn(m, 2.75); ok("a Starship lifting 200 t from the Moon and coming back empty, step by step", near(m, x.dry, .8), `${(up / 200).toFixed(2)} t of fuel a tonne`); }
+  const z = M.run(q, x), sum = z.landed - z.eaten + z.local - z.weight - x.net; ok("track: books balance with the track and the catcher in them", near(sum, z.all, z.fill.cargo) && z.ready !== null, `${sum.toFixed(0)} t in, city ${z.all.toFixed(0)} t`);
+  const none = M.run({ ...q, made: 0 }, M.middle({ ...q, made: 0 })), off = M.run({ ...q, made: 0, track: false }, M.middle({ ...q, made: 0, track: false })); ok("track: does nothing when the Moon makes nothing", none.years === off.years && !none.thrown);
+  const A = M.many(q), B = M.many(q, 3000, 5), d = A.years.map((v, i) => v / B.years[i] - 1); ok("track: 200 runs against 3,000", d.every(v => abs(v) < .1), `${B.years.map(v => v.toFixed(1)).join(" / ")} years, off by ${d.map(v => (v * 100).toFixed(1)).join(", ")} %`); }
 process.exit(bad ? 1 : 0);

@@ -58,7 +58,28 @@ A city of 1,000 people (50,000 t), Starship V4 landing 200 t and flying home on 
 - **Precision:** 200 runs are within 1 % of 3,000. **Accuracy:** unknown, nobody has made metal on the Moon. Launches for a one-way landing agree with the Moon planner to within one. **Error propagation:** how heavy the city is per person causes about 29 % of the spread in years, and how much the machines make 22 %.
 - **Machines:** a tonne of them makes 0.13 to 1 t a year. The low end is the growth in [Metzger and others](https://arxiv.org/abs/1612.03238), 12 t to 156 t in about 20 years; the high end is [NASA's 1980 study](https://www.rfreitas.com/Astro/GrowingLunarFactory1981.htm), 100 t making 100 t a year after a year of setting up.
 - **Our estimates:** 25 to 100 t of city for each person (the International Space Station has about 60), 0.2 to 1 t of supplies a year each, 50 people on a ship, and the lander's weight.
-- **Left out:** power, crews coming home, and taking landed ships apart for their steel.
+- **Left out:** power for the machines, crews coming home, taking landed ships apart for their steel, and metal or satellites thrown out to sell.
+
+### The launch track (mass driver)
+
+The table above is without it. Electric magnets throw oxygen, left over from making metal, to a catcher at L2, beyond the Moon's far side. Ships from Earth fill up there: 6.6 launches for each V4 landing instead of 13.7. Their methane still comes from Earth. City of 1,000, the Moon makes 90 %:
+
+| Launches a year | Without the track | With it |
+|---|---|---|
+| 50 | 53 years (20 to over 60) | 21 years (15 to 36) |
+| 100 | 16 years (10 to 27), 1,633 launches | 13 years (10 to 23), 1,340 launches |
+| 200 | 10 years | 9.6 years |
+| 500 | 5.9 years | 5.9 years |
+| 1,000 | 3.7 years | 3.8 years |
+
+With the same uncertain values in both, at 100 launches a year, the track saves time in about 3 of 4 runs and costs time in the others. It pays when parts from Earth are the bottleneck.
+
+- **Length:** speed squared over twice the push. At 2.4 km/s: 294 m at 1,000 g, 2.9 km at 100 g, 9.8 km at 30 g, 98 km at 3 g. So a short track is for cargo only.
+- **Electricity:** 941 kWh to throw a tonne. A Starship V4 would burn about 3.6 t of fuel for it.
+- **Published:** 2.4 km/s, 1,000 g, 3,130 t and 125 MW for 650,000 t a year ([NASA SP-428, 1977](https://settlement.nss.org/spaceres/III-3.html)); 25.4 kg every 10 s and 8.7 MW ([Miller 2023](https://www.sjsu.edu/ae/docs/project-thesis/Ethan.Miller-Su23.pdf); its 425 t and 84 % efficiency we only read in a machine-made summary); 27 t of track a kilometer, arrival at 200 m/s, a bag as catcher at L2 ([Heppenheimer 1977](https://ntrs.nasa.gov/api/citations/19910073677/downloads/19910073677.pdf)).
+- **Our estimates:** the catcher (100 to 500 t, from Earth), 70 to 97 % of throws caught, shells of 0.05 to 0.3 t a tonne, 0.1 to 0.7 t of oxygen left over for each tonne made, 10 to 50 t of solar plant a megawatt, and the speeds to and from L2. **Our choice:** work starts when the city weighs ten times as much as the track, and a year of trying out follows.
+- **SpaceX:** Musk wants one to put [500 to 1,000 TW a year of AI satellites into deep space](https://www.space.com/astronomy/moon/elon-musk-wants-to-put-a-satellite-catapult-on-the-moon-its-not-a-new-idea). We found no length, weight, power or date. Filling landers with thrown oxygen is our use of it, not SpaceX's plan.
+- **Precision:** 200 runs are within 4 % of 3,000. **Accuracy:** our power formula gives 126 MW for NASA's design (125) and 8.7 for Miller's (8.7); whole tracks and catching are unproven. **Error propagation:** how much the machines make causes about 68 % of the spread in years, and the city's weight per person 19 %.
 
 ## Where the figures come from
 
