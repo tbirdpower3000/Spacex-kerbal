@@ -93,6 +93,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-23).
 
+### Testing ground against SpaceX's flights: `flight-forecast`
+
+- Every real flight is predicted before it flies, compared afterwards, and the misses are used to improve our simulators. **[owner]** A forecast is made once and never changed. **[ours]**
+- Waiting for their flight: Flight 17 (made 1 January 2027) and the first V4 (made 31 December 2026). **[ours]**
+- Flight 17 should be like Flight 16: the booster lets go at T+2:19, 55 km. V4 should let go at about T+2:09, 40 km.
+- On past flights, our simulation alone did worse than "like the last flight". Started from the last real flight's numbers it does about as well. On V3's first flight every method missed by a lot, so expect surprises from V4.
+- Biggest gap between KSP and the real V3: our ship stops its engines at 203 km, the real ones at 148 to 164 km.
+
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
 - The black-tiled belly is the heat shield. **[owner]** The engine end is bare steel. **[ours]**
@@ -158,7 +166,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Its nose cap swings right back (175 degrees), so it can dock against a flat hull.
 - It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
-- In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
+- In our simulator with wrong push, late engines, weak controls, wrong ground height and false height readings, the last 3,000 random flights (1,000 each on the Mun, Minmus and the real Moon) lost none and refused none. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
