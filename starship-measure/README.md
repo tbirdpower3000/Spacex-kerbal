@@ -11,6 +11,7 @@ State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among th
 - A target icon in KSP's toolbar opens "Accuracy and precision". On the real Earth it compares the climb with Flight 16 live.
 - Landing accuracy is how far the middle of the landings is from the target. Landing precision is their scatter around that middle. Precision needs three or more flights of the same kind.
 - It only watches: it never touches the controls, the craft or the saved game. If something goes wrong it stops itself.
+- A craft that breaks up can give no readings for a moment or for good. The recorder then tries again twice a second in the same file, and gives the craft up after 20 failures in a row. The same craft gets no second file within 5 s. `Check.cs` flies such breakups outside the game.
 - It reads the autopilot's own `[StarshipAutopilot]` log lines to learn the target and the catch. If those lines change, `Recorder.cs` must change too.
 - To uninstall, delete `GameData/StarshipMeasure`.
 

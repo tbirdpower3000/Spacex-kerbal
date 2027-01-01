@@ -22,6 +22,7 @@ static class Check {
         Landings();
         NoteLines();
         Courses();
+        Breakup();
         Flight16(a);
         Console.WriteLine(bad == 0 ? "ALL AS EXPECTED" : bad + " WRONG");
         return bad;
@@ -107,6 +108,55 @@ static class Check {
             bad++;
         if (Landing.Read(Landing.Head) != null)
             bad++;
+    }
+    /// 30 s at 70 frames a second. from and to: when a row can't be read; flip: two craft take turns at every frame.
+    static int[] Fly(double from, double to, bool flip) {
+        var t = new Takes();
+        var craft = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        int files = 0, rows = 0, tries = 0;
+        for (int i = 0; i < 2100; i++) {
+            double now = i / 70.0;
+            var v = craft[flip ? i % 2 : 0];
+            if (t.Ends(v, now))
+                t.Ended();
+            if (!t.Due(v, now, (float)now, false))
+                continue;
+            tries++;
+            if (now >= from && now < to) {
+                if (t.Failed(now, (float)now))
+                    t.Ended();
+                continue;
+            }
+            if (!t.Open) {
+                files++;
+                t.Began((float)now);
+            }
+            t.Wrote(now, (float)now);
+            rows++;
+        }
+        return new[] { files, rows, tries };
+    }
+    static void Breakup() {
+        var all = Fly(99, 99, false);
+        Near("a whole flight, files", all[0], 1, 0);
+        Near("a row every half second", all[1], 59, 2);
+        var gone = Fly(10, 99, false);
+        Near("a breakup for good, files", gone[0], 1, 0);
+        Near("rows until then", gone[1], 20, 1);
+        Near("tries after it", gone[2] - gone[1], Takes.Limit, 0);
+        var back = Fly(10, 13, false);
+        Near("a breakup that can be read again, files", back[0], 1, 0);
+        Near("its rows", back[1], 53, 2);
+        Near("nothing to read from the start, files", Fly(0, 99, false)[0], 0, 0);
+        Near("two pieces taking turns at every frame, files at most", Fly(99, 99, true)[0], 12, 2);
+        var t = new Takes();
+        var v = Guid.NewGuid();
+        t.Due(v, 100, 100, false);
+        t.Began(100);
+        t.Wrote(100, 100);
+        Is("another craft ends the file", t.Ends(Guid.NewGuid(), 101) + " " + t.Ends(v, 101) + " " + t.Ends(v, 99), "True False True");
+        t.Clear();
+        Is("a reverted flight starts at once", t.Due(v, 50, 101, false).ToString(), "True");
     }
     static void Flight16(string[] a) {
         if (a.Length > 0) {
