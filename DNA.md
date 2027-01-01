@@ -88,7 +88,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 33 of 37 returns.
+- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-23).
 
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
@@ -117,6 +117,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Both ships use the measured distance to the ground, not the height above the tower. **[owner]** A ship that can't get back to its place lands softly on the ground below it. Since build hud-22, not yet flown in KSP. **[ours]**
 - Fly home doesn't turn or burn while another ship is close. It backs away first, and holds the braking burn if that would pass within 50 m. Since build hud-22, not yet flown in KSP. **[ours]**
 - Before the fall, Fly home pumps fuel down to the main tank, so that the flaps can hold the nose. A nearly empty Tanker tipped over at 22 km on the real Earth, with its flaps at the end of their travel. Fitted to two falls, since build hud-22, not yet flown in KSP. **[ours]**
+- Fly home comes in stages: it aims 250 m beside the tower first, and at the tower only once the ship falls flat below 480 m/s. **[owner]** The figures are ours. In simulation it waits 12 hours in orbit on the real Earth on average instead of 23, because it no longer skips a pass it had chosen. Since build hud-23, not yet flown in KSP. **[ours]**
+- The autopilot has the onboard systems of a real spacecraft: it reads mass, speed, flight path and fuel and changes the plan with them, compares expected with actual drag, checks its readings, engines and tanks, and plans on several processor cores. The tower's heading is a rotation tensor, the ship's mass an inertia tensor, and place and path are also kept in spherical coordinates. **[owner]** Compared with real vehicles in [SPACECRAFT.md](flight-standard/SPACECRAFT.md). Since build hud-23, not yet flown in KSP. **[ours]**
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.

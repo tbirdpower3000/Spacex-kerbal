@@ -42,7 +42,7 @@ Flown by the mod's own autopilot in our simulator, real Earth. Nothing was adjus
 | Ship's push | 2,700 tf | 2,700 tf |
 | Payload to orbit | 200 t or more | 250 t |
 | Fuel a tanker delivers | [more than 200 t](https://aeronaut.media/news-en/space-news-en/en-musk-revealed-starship-v4-specs/) | 250 t |
-| Both stages come back | planned | booster caught in all 6 launches, ship in 33 of 37 returns to the tower, the other 4 landed beside it |
+| Both stages come back | planned | booster caught in all 6 launches, ship in 35 of 37 returns to the tower, the other 2 landed beside it (autopilot build hud-23) |
 
 **Don't trust the 250 t.** Our simulator is generous: it gives V3 about 155 t, against the 100 t SpaceX states. The empty weights are estimates too, and a ship 50 t heavier than ours would bring it down to 200 t. For counting tanker flights, 200 t is the safer figure.
 
