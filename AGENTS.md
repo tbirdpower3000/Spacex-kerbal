@@ -19,10 +19,12 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | `starship-failures/` | Failure practice: engines out and jammed flaps, in the game and in our simulator. `src/suggested.patch` holds the changes it suggests for the autopilot |
 | `mission-planner/` | Web page that plans Moon trips step by step. Copies its weights from `stats.py`, `figures.py` and `v4.py`; `node check.js` fails when they differ |
 | `f104/` | An F-104 Starfighter jet, and the example for bringing in an existing Blender model |
-| `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot |
+| `starship-v4/` | Starship V4 beside V3. `src/v4.py` sets V3's shared scripts to V4's figures; V3's parts stay as they are. Fly `sim4.py` again after changing the autopilot. |
+| `flight-forecast/` | Forecasts of SpaceX's next flights, made before they fly, and a scorecard of our simulators against the real flights. Never change a saved forecast |
 | `flight-standard/` | The rules for the flight code, taken from NASA's published ones, with the requirements, tests and checker. Read it before changing guidance |
 | `starship-catch/` | 1,000 simulated booster catches with wind and errors. Fly them again after changing the booster's guidance |
 | `starship-measure/` | Accuracy and precision: the flight recorder plugin, the comparison with real flights, and expected against actual drag (`src/drag.py`) |
+| `nasa-check/` | Our orbits, dockings and Moon trips worked out again with NASA's JEOD and GMAT, which are only run, never copied. Run it again after changing `Meet.cs`, `Dock.cs` or the Moon planner's sums. `autopilots/` flies our landing and climb next to Apollo's and the Shuttle's guidance: run it after changing `Descent.cs` or `Climb.cs` |
 | `starship-sim/`, `orbital-refueling/` | Checks against real flights, and the refueling study |
 | `flight-replay/` | Web page with real flights, KSP flights and our simulator side by side. `build.py` makes `flights.js`, `node check.js` tests it, `live.py` records a real flight from SpaceX's tracker. Run `starship-measure/src/simflight.py` and `build.py` after changing the autopilot |
 
@@ -54,6 +56,7 @@ Without Mono it skips the docking check and says so. Compiling the plugins also 
 - "Checked outside the game" is not "flown in the game". Never claim the second without a flight that shows it.
 - Never commit KSP's own files, saves, logs, names, emails or computer paths. This repository is public.
 - No logos and no art from other mods.
+- Predict a SpaceX flight before it launches, with the date. Never change a prediction afterwards: compare it, say what was wrong, and improve the simulator. Always report accuracy, precision and error propagation. Follow [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
 - Changes go to `main` as pull requests, and the owner merges them.
 
 ## Keep the pages true

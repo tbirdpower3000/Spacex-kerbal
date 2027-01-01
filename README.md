@@ -51,6 +51,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
 | `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships beside V3](starship-v4/README.md), not tried in the game yet |
+| `flight-forecast` | [Forecasts of SpaceX's Flight 17 and first V4 flight](flight-forecast/README.md), a page to put the real numbers next to them, and how our simulators do against real flights |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `starship-crew` | [Crewed Starship that can be refueled and docks with the Moon lander](starship-crew/README.md), not tried in the game yet |
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
@@ -62,13 +63,14 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `starship-catch` | [1,000 simulated booster catches with real weather: how often it works and why it misses](starship-catch/README.md) |
 | `flight-replay` | [Web page with telemetry of real Starship flights, KSP flights and our simulator side by side](flight-replay/README.md) |
+| `nasa-check` | [Our flight sums checked with NASA's own programs](nasa-check/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 
 Some notes mention a `release/` folder. Those are older test builds and aren't kept here.
 
 ## Rebuild it
 
-New here? [DNA.md](DNA.md) says what the mod is, its rules and its numbers. [MODEL_GUIDE.md](MODEL_GUIDE.md) shows how to make a model and get it working in KSP. AI agents start with [AGENTS.md](AGENTS.md), and [llms.txt](llms.txt) is a short summary for AI tools and web crawlers.
+New here? [DNA.md](DNA.md) says what the mod is, its rules and its numbers. [MODEL_GUIDE.md](MODEL_GUIDE.md) shows how to make a model and get it working in KSP. [REAL_FLIGHTS.md](REAL_FLIGHTS.md) says how we test our simulations against SpaceX's real flights. AI agents start with [AGENTS.md](AGENTS.md), and [llms.txt](llms.txt) is a short summary for AI tools and web crawlers.
 
 You need Python 3.11 on Linux, macOS or WSL.
 

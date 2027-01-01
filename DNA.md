@@ -29,12 +29,15 @@ It is unofficial and fan-made.
 2. **Real sizes. [owner]** 9 m wide, 124.4 m tall stacked. Parts don't have to line up with KSP's own.
 3. **Our own models, from code. [owner]** Every model, texture, setting and rocket file is made by a script that gives the same result every time. Never edit a finished file by hand: change the script and rebuild.
 4. **Real science and engineering. [owner]** Figures come from published sources. Say which are published, which are estimates and which are our own design.
-5. **Keep to orbital mechanics. [owner]** Ships move by burning fuel. No teleporting, no edited orbits, no free fuel. One exception is described under the tanker: the gentle push during a fuel transfer in fast time warp. A trip has to add up on paper.
+5. **Keep to orbital mechanics. [owner]** Ships move by burning fuel. No teleporting, no edited orbits, no free fuel. A trip has to add up on paper.
 6. **Works on both worlds. [owner]** Kerbin figures are the default. Real-Earth figures switch on when Real Solar System and Module Manager are installed.
 7. **By hand or on autopilot. [owner]** Starship and Super Heavy each have their own switch, and the pilot can always take over. Touching a flight key hands Starship back.
 8. **KSP's Vehicle Assembly Building stays as it is. [owner]** The full rocket doesn't fit in it, so it comes as a ready-made rocket launched from the launch pad's own list.
 9. **Say what has been tried. [ours]** "Checked on paper", "loads in the game" and "flown in the game" are three different things. Never write one when you mean another.
 10. **Copy nothing. [ours]** No art from other mods, no logos, no KSP files in this repository. Other Starship mods may be all rights reserved.
+11. **A testing ground against SpaceX's real flights. [owner]** Predict each flight before it launches, compare once it has flown, and use what we got wrong to improve the simulator and the KSP setup. Every prediction carries its date and is never changed afterwards, and the page says openly what was wrong. **[ours]** How it works, and the scorecard: [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
+12. **Measure it properly. [owner]** Every prediction and comparison reports accuracy, precision and error propagation. Repeat the same flight at least three times to measure precision. With too few flights, say "not enough flights" instead of guessing.
+13. **Keep every flight. [owner]** Real flights, KSP flights and simulator runs go into one table with their full conditions: rocket, fuel, cargo, launch site, orbit, autopilot version, autopilot or by hand, settings and result. Nothing gets deleted.
 
 ## 3. Look and feel
 
@@ -90,6 +93,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 33 of 37 returns.
 
+### Testing ground against SpaceX's flights: `flight-forecast`
+
+- Every real flight is predicted before it flies, compared afterwards, and the misses are used to improve our simulators. **[owner]** A forecast is made once and never changed. **[ours]**
+- Waiting for their flight: Flight 17 (made 1 January 2027) and the first V4 (made 31 December 2026). **[ours]**
+- Flight 17 should be like Flight 16: the booster lets go at T+2:19, 55 km. V4 should let go at about T+2:09, 40 km.
+- On past flights, our simulation alone did worse than "like the last flight". Started from the last real flight's numbers it does about as well. On V3's first flight every method missed by a lot, so expect surprises from V4.
+- Biggest gap between KSP and the real V3: our ship stops its engines at 203 km, the real ones at 148 to 164 km.
+
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
 - The black-tiled belly is the heat shield. **[owner]** The engine end is bare steel. **[ours]**
@@ -139,7 +150,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - The method comes from our study: dock back to back, push the pair gently at 0.0001 g so the fuel settles, and move it by tank pressure. **[ours]**
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
-- Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin burns their fuel and changes the orbit by the speed they would have given, about 2.4 m/s for a full transfer. It is the only place where the mod sets an orbit. **[ours]**
+- Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin counts the settling push and burns their fuel for it, but leaves the orbit exactly as it is. **[owner]** The push left out would be up to 2.3 m/s for 200 t. Since refuel-18, not yet flown in KSP.
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
 - Automatic parking, for ships that work beside another one without docking: it stops 150 m ahead or behind on the other ship's own orbit and turns its doors to it. **[ours]** 300 of 300 worked in simulation. Not flown in KSP.
 - After undocking at our ports, the ship you fly backs away by itself on its thrusters, until neither ship can reach the other by turning, and then takes an orbit that keeps them apart. Any flight key takes over. Why: in a real-Earth flight on 2026-12-31 the two ships were about a metre apart after undocking and touched when one began to turn for home. Since refuel-17, 300 of 300 got clear in simulation. Not flown in KSP. **[ours]**
@@ -153,7 +164,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Its nose cap swings right back (175 degrees), so it can dock against a flat hull.
 - It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
-- In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
+- In our simulator with wrong push, late engines, weak controls, wrong ground height and false height readings, the last 3,000 random flights (1,000 each on the Mun, Minmus and the real Moon) lost none and refused none. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
@@ -197,6 +208,14 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
 - Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Not flown in the game yet.
+
+### Checked with NASA's programs: `nasa-check`
+
+- The owner asked for NASA's open source code as an outside check on our sums. **[owner]** JEOD flies our orbits and dockings again, GMAT our Moon trips. We also compared our tests with Trick and our autopilot's checks with the Core Flight System. They are only run or read; no NASA code is in the mod. **[ours]**
+- Orbits agree to a fraction of a millimetre, whole dockings as far as our simulator's 0.02 s steps allow, and 3,000 of 3,000 new simulated dockings worked. Calculated, not flown.
+- KSP pulls a ship towards one point, also in the real-Earth copy. The real Earth's bulge would turn a parked ship's orbit by about 8 degrees a day. The Moon planner counts that for the real Moon, so its launch times there don't fit the game.
+- Our guidance was flown next to NASA's published guidance in the same simulated ships (`nasa-check/autopilots`, the owner's ask **[owner]**). Moon landing, 1,000 flights each: ours burns 253 t and lands within 3 m, Apollo's method set up for Starship burns 270 t and stops 12 m short. Climb, 300 each: the same fuel within 0.1 t, but the Shuttle's ends within 0.1 km of the wanted height and ours within 4 km. It also showed a fault in our landing when it comes in over ground 8 km or more above the spot; a fix is written and landed 1,050 of 1,050. Simulated, not flown.
+- Found in the planner, fixed in pull request 35: on the real Earth it lets a parked ship go about 26 m/s too fast for its height, so the burn for the Moon looks that much too cheap. With all real pulls, 12 trips cost 29 to 56 m/s more than planned, and the way home 18 to 23. The planner's 5 % extra covers that.
 
 ### Flight replay: `flight-replay`
 

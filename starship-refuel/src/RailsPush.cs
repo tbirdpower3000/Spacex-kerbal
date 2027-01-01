@@ -1,5 +1,6 @@
 // The settling push while KSP's fast time warp is on. KSP moves ships along a fixed orbit then and switches thrusters off,
-// so this does by hand what the thrusters would have done: burns their fuel and changes the orbit by the speed they would have given.
+// so this counts the push that settles the fuel and burns the thrusters' fuel for it. The orbit is left exactly as it is: a mod shouldn't edit orbits.
+// A real push would shift the orbit a little. How much is left out is counted in m/s and written to the log (see README.md).
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,19 +11,17 @@ namespace StarshipRefuel
 
     public static class RailsPush
     {
-        public const int FastestIndex = 4;                      // 100x: at more, the steps get too long for the flow and the orbit
+        public const int FastestIndex = 4;                      // 100x: at more, the steps get too long for the flow
 
         // One step of dt seconds. Returns the push in g, or 0 when there was not enough fuel for it.
-        public static double Step(Vessel v, List<Jet> jets, Vector3d direction, double dt)
+        public static double Step(Vessel v, List<Jet> jets, double dt)
         {
             if (v.orbitDriver == null || v.orbitDriver.updateMode != OrbitDriver.UpdateMode.UPDATE) return 0;
             if (!v.ActionGroups[KSPActionGroup.RCS]) return 0;
             double force = 0;
             foreach (Jet j in jets) if (Burn(j, dt)) force += j.along;
             double accel = force / v.totalMass;
-            if (accel <= 0) return 0;
-            Nudge(v.orbitDriver.orbit, direction.normalized * (accel * dt), Planetarium.GetUniversalTime());
-            return accel / Physics.G0;
+            return Math.Max(0, accel / Physics.G0);
         }
 
         public static void Limit()
@@ -47,19 +46,5 @@ namespace StarshipRefuel
         }
 
         static double Density(Propellant p) { return PartResourceLibrary.Instance.GetDefinition(p.id).density; }
-
-        // Same place, new speed. KSP's orbits keep y and z the other way round.
-        internal static void Nudge(Orbit o, Vector3d dv, double ut)
-        {
-            Vector3d pos = o.getRelativePositionAtUT(ut), vel = o.getOrbitalVelocityAtUT(ut) + dv.xzy;
-            var n = new Orbit();
-            n.UpdateFromStateVectors(pos, vel, o.referenceBody, ut);
-            if (double.IsNaN(n.semiMajorAxis) || double.IsNaN(n.eccentricity) || double.IsNaN(n.meanAnomalyAtEpoch)) return;
-            o.inclination = n.inclination; o.eccentricity = n.eccentricity; o.semiMajorAxis = n.semiMajorAxis;
-            o.LAN = n.LAN; o.argumentOfPeriapsis = n.argumentOfPeriapsis;
-            o.meanAnomalyAtEpoch = n.meanAnomalyAtEpoch; o.epoch = n.epoch;
-            o.Init();
-            o.UpdateFromUT(ut);
-        }
     }
 }
