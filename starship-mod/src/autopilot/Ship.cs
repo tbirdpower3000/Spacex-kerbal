@@ -502,6 +502,8 @@ namespace StarshipAutopilot
             }
         }
 
+        const double Settles = 30; // s of hovering above a tower's arms to keep fuel for. The first catch on the real Earth took 26.5 t, not 19
+
         /// Fuel to keep for coming home, tonnes: the braking burn out of orbit, then the flip and landing burn from
         /// the speed the belly flop settles to, with half as much again to spare.
         public double Reserve(Flight s, double low, double high)
@@ -533,7 +535,7 @@ namespace StarshipAutopilot
                     down = Math.Sqrt(w.mu * 2 * now / hi / (hi + now)) - Math.Sqrt(w.mu * 2 * aim / hi / (hi + aim));
                     down = (dry + land) * (Math.Exp(1.2 * down / s.ve3) - 1);
                 }
-                keep = land + down + (arms ? dry * (Math.Exp(g * 18 / s.ve3) - 1) : 0);
+                keep = land + down + (arms ? dry * (Math.Exp(g * Settles / s.ve3) - 1) : 0);
             }
             return keep;
         }
@@ -737,6 +739,7 @@ namespace StarshipAutopilot
         // the middle and reaches 91 m above the foot's resting place
         const double TowerSide = 8, // m from the middle, towards the tower
             OverTop = 110; // m above the foot's resting place, the height it waits at
+        const double Enough = 42; // m: waiting above the arms it needn't climb back to 50 m from here
         const double V3Hang = 42; // from the arms' hold down to V3's foot, m. The heights here are V3's
 
         /// How much further this ship's tail hangs below the arms' hold than V3's. It waits that much higher: at V3's
@@ -752,14 +755,14 @@ namespace StarshipAutopilot
         {
             double more = Longer(s),
                 clear = H - more; // for its tail to clear the arms, what the same height is to a V3
-            ret.goal = spot + ret.away * (8 * Math.Max(0, Math.Min(1, (clear - 60) / 70)));
+            ret.goal = spot + ret.away * (12 * Math.Max(0, Math.Min(1, (clear - 60) / 70)));
             double want = H > 50 ? burn.Want(H) : Math.Sqrt(1.6 * H) + .05,
                 slowing =
                     H > 50 && want > 5 ? .9 * burn.Push(s.v.Mag, f.h)
                     : H > .5 && want > .5 ? .8
                     : 0;
             if (clear > 35 && clear < 100 && ret.Early(s))
-                Hold(ref want, ref slowing, (clear - 50) * .4, .4 * -f.vy);
+                Hold(ref want, ref slowing, Settling(clear), .4 * -f.vy);
             if (H < 3)
                 ret.Hang(s);
             if (V3.Dot((s.r - spot).Off(f.up), ret.away) < -TowerSide)
@@ -773,6 +776,13 @@ namespace StarshipAutopilot
             if (f.upright > .95 && H < 600)
                 o.belly = ret.away * (V3.Dot(s.belly, ret.away) < 0 ? -1 : 1); // flaps out to the sides, over the arms
             return f.g + 1.2 * (-f.vy - want) + slowing;
+        }
+
+        /// How fast to go down to the height it waits at above the arms. Already a little lower, it stays there.
+        static double Settling(double clear)
+        {
+            double most = (clear - 50) * .4;
+            return clear > Enough ? Math.Max(0, most) : most;
         }
 
         /// Waiting at a height: no faster than "most" towards it. The push that slows the fall goes with that speed too.

@@ -19,7 +19,7 @@ Nothing is destroyed or added. A dead engine gets no fuel, its neighbors keep th
 
 ## What the autopilot survives, in our simulator
 
-Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is build hud-19 and later, last run again with hud-27, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
+Return flights to the tower on Kerbin and the real Earth. Each count is a different failure, one flight each, in still air and with perfect readings, so read them as a guide and not as odds. "Before" is build hud-14, which didn't know about broken booster engines. "Now" is build hud-19 and later, last run again with hud-28, which has the changes from `src/suggested.patch` and lands Starship on three engines when it can. Steering that cancels a crooked push was also suggested and is not in it. Not flown in KSP.
 
 | Failures tried | Before | Now |
 |---|---|---|

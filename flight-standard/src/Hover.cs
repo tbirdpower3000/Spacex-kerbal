@@ -49,7 +49,9 @@ public class HoverFlight
     public double lean, // the most in the last part, degrees
         speed,
         drift,
-        over; // fuel left
+        over, // fuel left
+        rose, // the most it climbed again on the way into the arms, m
+        lowest = 1e9;
 
     readonly World w = Worlds.Get(true);
     V3 up, along, toTower, rest, goal, r, v, nose, belly, turning, swing;
@@ -66,6 +68,7 @@ public class HoverFlight
             Touch();
             if (time > 30)
                 lean = Math.Max(lean, Lean);
+            Rising();
             if (left ? High < .3 : Held())
                 break;
         }
@@ -74,6 +77,14 @@ public class HoverFlight
         drift = v.Off(up).Mag;
         string end = caught ? "caught" : prop <= 0 ? "out of fuel" : left ? "on the ground" : "still hanging";
         return string.Format("{0} after {1:F0} s, {2:F0} t left, leaned {3:F1} degrees, {4:F1} m/s down, {5:F1} aside", end, time, over, lean, speed, drift);
+    }
+
+    void Rising()
+    {
+        if (left)
+            return;
+        lowest = Math.Min(lowest, High);
+        rose = Math.Max(rose, High - lowest);
     }
 
     void Start()
@@ -234,10 +245,24 @@ static partial class Tests
                         bool soft = s.speed < 2.5 && s.drift < 1 && s.over > 2;
                         Is("FS-57", what + "arms that don't close, it leaves them and lands on the ground", s.left && soft && !s.touched, how);
                     }
+        NoClimbing();
         Is("FS-58", "a flap on an arm 150 m up is no landing", !ShipGuide.Down(true, 150, 3, .5), "");
         Is("FS-58", "nor at walking speed with the engines on", !ShipGuide.Down(true, 30, .2, .5), "");
         Is("FS-58", "touching the ground is", ShipGuide.Down(true, 1, 1.5, .5), "");
         Is("FS-58", "and so is standing still on a roof with the engines off", ShipGuide.Down(true, 30, .1, 0), "");
         Is("FS-58", "flying low is not", !ShipGuide.Down(false, 1, 0, 0), "");
+    }
+
+    static void NoClimbing()
+    {
+        foreach (bool longer in new[] { false, true })
+            foreach (double fuel in new[] { 37.0, 60, 120 })
+                foreach (double aside in new[] { -12.0, 12 })
+                {
+                    var f = new HoverFlight { hull = longer ? Hull.V4 : Hull.V3, fuel = fuel, aside = aside };
+                    string how = f.Fly();
+                    string what = (longer ? "V4, " : "V3, ") + fuel + " t, " + aside + " m aside: ";
+                    Is("FS-72", what + "never climbs again on its way into the arms", f.caught && f.rose < 1, how + ", rose " + f.rose.ToString("F1") + " m");
+                }
     }
 }

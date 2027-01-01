@@ -718,6 +718,7 @@ namespace StarshipAutopilot
         // Near the ground but not over the spot yet: wait at 25 m, or just above a tower's arms, while there's fuel for it.
         // All our own choices, in seconds and metres
         const double Fussy = 20, // after this it takes a little more drift into the arms with it
+            Kept = 2.5, // m: once on its way down it only stops again when it is further off than this
             Patience = 60, // and after this it stops waiting above them
             Hanging = 9, // so long between arms that don't take it
             Opening = 4, // for the arms to open again before it moves
@@ -729,6 +730,7 @@ namespace StarshipAutopilot
             step = .02,
             lastTime = -1,
             leftAt;
+        bool goingIn; // on its way down between the arms
         V3 tower; // the arms it gave up on
 
         /// Once every moment of the landing burn. Game time may run up to four times as fast, in steps that much longer.
@@ -752,11 +754,19 @@ namespace StarshipAutopilot
         /// Still enough to go down between the arms.
         bool InReach(Flight s, double off, double speed)
         {
-            bool fussy = waited < Fussy;
-            if (off < (fussy ? 1.2 : 2) && speed < (fussy ? 1 : 1.5))
+            bool fussy = waited < Fussy && !goingIn;
+            goingIn = off < (goingIn ? Kept : fussy ? 1.2 : 2) && speed < (fussy ? 1 : 1.5) &&
+                      FootOff(s) < (goingIn ? Kept + 1 : !fussy ? 3 : s.hang > 50 ? .7 : 1.5);
+            if (goingIn)
                 return true;
             // no fuel for another place: into the arms as it is
             return waited > Patience && off < 60 && !Leave(s) && off < 3;
+        }
+
+        /// How far its foot is from the middle between the arms, m. A little lean swings a long tail a long way.
+        double FootOff(Flight s)
+        {
+            return (s.r - goal - s.nose * (s.hang / 2)).Off(goal.Unit).Mag;
         }
 
         /// It hangs where the arms should have it by now.

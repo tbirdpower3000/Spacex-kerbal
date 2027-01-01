@@ -200,9 +200,15 @@ namespace StarshipAutopilot
                 BoosterNumbers(B, joined);
             B.status = !B.there ? AwayStatus() : joined ? JoinedStatus(v) : atB && !b.armed && !b.caught ? "You're flying" : b.state;
         }
+        /// The same speed as KSP's own: round the planet when that is set to "Orbit", else over the ground.
+        static void Speed(Side side, Vessel v)
+        {
+            side.orbital = FlightGlobals.speedDisplayMode == FlightGlobals.SpeedDisplayModes.Orbit;
+            side.speed = side.orbital ? v.obt_speed : v.srfSpeed;
+        }
         void BoosterNumbers(Side B, bool joined)
         {
-            B.speed = b.vessel.srfSpeed;
+            Speed(B, b.vessel);
             B.height = b.vessel.altitude;
             B.fuel = b.Fuel();
             B.full = boostFull;
@@ -244,7 +250,7 @@ namespace StarshipAutopilot
             A.lockAuto = pilot != null && !pilot.Steers;
             if (A.there)
             {
-                A.speed = sv.srfSpeed;
+                Speed(A, sv);
                 A.height = sv.altitude;
                 A.full = shipFull;
             }
@@ -260,7 +266,7 @@ namespace StarshipAutopilot
             A.there = A.here = true;
             A.auto = false;
             A.lockAuto = true;
-            A.speed = v.srfSpeed;
+            Speed(A, v);
             A.height = v.altitude;
             A.fuel = 0;
             A.full = 1;

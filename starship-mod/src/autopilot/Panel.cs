@@ -27,6 +27,7 @@ namespace StarshipAutopilot
         public string name, status = "";
         public bool there, here, auto, lockAuto, big;
         public double speed, height, fuel, full = 1, need = -1;
+        public bool orbital; // the speed is the one round the planet, not over the ground
         public int inner, outer, rim;
         public string path = ""; // weight and flight path
         public string air = "";  // drag, measured against expected
@@ -193,6 +194,7 @@ namespace StarshipAutopilot
         {
             const double w = Column;
             p.Text(x, 37, 130, 26, N(s.speed) + " m/s", 20, true, -1, White);
+            p.Text(x + 104, 43, 44, 16, s.orbital ? "orbit" : "surface", 11, false, -1, Soft);
             p.Text(x, 62, 130, 22, High(s.height), 16, false, -1, White);
             Engines(p, s, x + w - 32, 65);
             p.Box(x, 104, w, 8, 2, Key);

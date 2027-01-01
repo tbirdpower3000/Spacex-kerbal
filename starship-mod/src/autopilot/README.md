@@ -92,4 +92,12 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
   - It saves 5 to 14 t of fuel in simulation. If the last burn doesn't come, the ship stays in the safe, uneven orbit it has.
   - Kerbin is unchanged. So are the first stage and the moment Super Heavy lets go.
   - The launch window for meeting a ship waits for the round orbit, so it needs refuel-19. Simulated only, not flown yet.
-- Not yet proven in KSP: the hud-11 landing burn, Starship's catch, Starship's soft landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.
+- Build 28, after the first catch on the real Earth (build 26, V3 Tanker, 13.5 t left). It had stopped twice above the arms and climbed back 14 m in between:
+  - Once it has started down between the arms it only stops again when it is more than 2.5 m off, and while waiting it no longer climbs back up if it is high enough already.
+  - It comes in 12 m on the open side of the tower instead of 8, so it is less often held up above the tower's top.
+  - It waits until the foot is over the gap too, not only the top: a lean of 3 degrees swings a V4's foot 2 m.
+  - In simulation that leaves V4's tail 0.7 m of room instead of almost none. It saves V3 about 1 t with little fuel aboard and 3 t with much; V4 uses about what it did. Not flown yet.
+  - Fly home asks for about 4 t more for a catch: it had said 19 t, and the flight used 26.5 t.
+  - The panel shows the same speed as KSP, over the ground or round the planet, and says which.
+  - After a catch the log no longer says that somebody took over.
+- Not yet proven in KSP: the hud-11 landing burn, Starship's soft landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.
