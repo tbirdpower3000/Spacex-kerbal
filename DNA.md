@@ -213,7 +213,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - It looks like a time lapse, refueling included. **[owner]** Burns and flying through air run at 2x by default (up to 4x), refueling at up to 100x, and lift-off, docking and landing at normal speed. **[ours]**
 - Starbase and Johnson take turns. **[ours]** The owner asked for both at the same time, but KSP deletes a ship in the air that is too far from the one being flown. A ship in orbit is safe, so the next one climbs while the first waits there.
 - Touching a flight key pauses it. It also pauses when a ship is lost, a pad is blocked or a step fails three times. It recovers only its own tankers and used boosters. **[ours]**
-- It can't launch the Moon lander or the depot, which have no climb autopilot.
+- It can also launch the ship to be filled: a refuelable Starship or, from autopilot build hud-29 on, the Moon lander or the depot, which then stay in orbit. A lander that a crewed ship will meet launches empty. **[ours]**
 
 ### Moon trip planner: `mission-planner`
 

@@ -188,8 +188,8 @@ namespace StarshipMissions
                 uint key = Ships.Key(v);
                 panel.goals.Add(new Goal { name = v.GetDisplayName(), key = key, room = Ships.Room(v, key) });
             }
-            Put(panel.tankers, Hands.Rockets(true));
-            Put(panel.firsts, Hands.Rockets(false));
+            Put(panel.tankers, Hands.Tankers());
+            Put(panel.firsts, Hands.Firsts());
             Put(panel.lasts, Hands.Crewed());
         }
         static void Put(List<string> to, List<string> from)

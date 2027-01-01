@@ -11,7 +11,7 @@ Flies a mission of many launches by itself: it launches a tanker, docks, refuels
 A toolbar button (two rockets) opens the window, in flight and at the space center. Choose the ship to fill, the tanker, the launch pad, and press Start mission.
 
 - **Every ship is really flown by KSP**, one after another. Nothing is calculated, skipped or moved. The bot only presses what you would: the autopilot, the launch window, docking, Send, Undock, Fly home.
-- **The ship to fill** is one that is already in orbit, or a refuelable Starship that the bot launches first.
+- **The ship to fill** is one that is already in orbit, or one that the bot launches first: a refuelable Starship, a Moon lander or a depot, V3 or V4. Landers and depots need autopilot build hud-29 or newer; with an older one they are not in the list. A lander that gets a crewed ship at the end launches empty, because its four seats are for that crew.
 - **Then dock** sends one crewed ship up at the end, if you want.
 - **Two pads:** Starbase, Johnson, or taking turns. With turns, a second tanker lifts off from the other pad while the first is in orbit, and the first one up docks first.
 - **Between launches** it recovers its own used tankers and boosters from the pad it needs. Anything else that stands there stops it.
@@ -38,7 +38,8 @@ KSP flies burns faster by taking longer steps. We flew the simulated flights aga
 ## What it can't do
 
 - **Two climbs at the same moment.** KSP flies one place at a time. A ship in the air that is too far from the one you watch is deleted by the game, and the pads are 75 km apart on Kerbin and 1,660 km on the real Earth. Ships in orbit are safe, which is why taking turns works.
-- **Launch the Moon lander or the depot.** They have no climb autopilot yet. Put them in orbit yourself, then let the bot fill them.
+- **Bring a lander or a depot home.** They have no heat shield or flaps, so they stay in orbit.
+- **Fill a lander from a depot.** Tankers fly straight to the ship you choose.
 - **The flight to the Moon.** The bot stops when the ship is full or the crew has docked.
 
 ## Files
@@ -46,6 +47,7 @@ KSP flies burns faster by taking longer steps. We flew the simulated flights aga
 | File | What it does |
 |---|---|
 | `src/Bot.cs` | The decisions, without KSP |
+| `src/Rocket.cs` | Which of our ships a rocket file holds |
 | `src/Lapse.cs` | How fast time may run, and the camera's views |
 | `src/Panel.cs` | The window |
 | `src/Eyes.cs`, `src/Hands.cs` | Reads the game; presses the buttons |

@@ -326,6 +326,30 @@ static class BotTest
             && Lapse.Burns(Stage.Home, true, true, 4000, false, 4) == 1 && Lapse.Burns(Stage.Meet, false, true, 1e5, true, 4) == 1;
         Say("time lapse: normal speed at lift-off, landing, docking and in coasts", ok, "");
     }
+    static string File(params string[] parts) { return "\tpart = " + string.Join("_4294600000\n\tpart = ", parts) + "_4294600000\n"; }
+    static void Sorts()
+    {
+        const string Socket = "StarshipRefuel.portDrogue", Probe = "StarshipRefuel.portProbe", Big = "StarshipRefuel.portProbeBig";
+        bool ok = true;
+        foreach (string v in new[] { "3", "4" })
+        {
+            string moon = v == "3" ? "StarshipMoon" : "StarshipV4", depot = v == "3" ? "StarshipRefuel" : "StarshipV4", ship = "StarshipV" + v + ".shipEngine";
+            ok &= Rocket.Of(File(ship, Probe)) == Sort.Tanker && Rocket.Of(File(ship, Socket)) == Sort.Starship && Rocket.Of(File(ship)) == Sort.Other;
+            ok &= Rocket.Of(File(moon + ".landerEngine", Socket)) == Sort.Lander && Rocket.Of(File(depot + ".depotEngine", Socket, Big)) == Sort.Depot;
+        }
+        ok &= Rocket.First(Sort.Depot, true) && !Rocket.First(Sort.Depot, false) && !Rocket.First(Sort.Lander, false) && Rocket.First(Sort.Starship, false);
+        ok &= !Rocket.First(Sort.Tanker, true) && Rocket.Crewed(File("StarshipV3.shipEngine", Socket, "StarshipCrew.portCrew"));
+        Say("knows tankers, Starships, landers and depots, V3 and V4; no lander or depot without an autopilot for it", ok, "");
+
+        var b = new Bot();
+        b.steps.Add(new Step { kind = Kind.First });
+        b.steps.Add(new Step { kind = Kind.Fill, after = 0 });
+        Flight first = new Flight { step = 0 }, tanker = new Flight { step = 1 }, crew = new Flight { step = 2 };
+        bool alone = !b.Empty(first, Sort.Lander) && b.Empty(tanker, Sort.Tanker);
+        b.steps.Add(new Step { kind = Kind.Visit, after = 0 });
+        Say("a lander flies empty only when a crewed ship follows",
+            alone && b.Empty(first, Sort.Lander) && !b.Empty(first, Sort.Starship) && !b.Empty(crew, Sort.Starship), "");
+    }
     static int Main(string[] a)
     {
         Whole();
@@ -333,6 +357,7 @@ static class BotTest
         Faults();
         Hands();
         Lapses();
+        Sorts();
         Console.WriteLine(bad == 0 ? "ALL AS EXPECTED" : bad + " NOT AS EXPECTED");
         return bad == 0 ? 0 : 1;
     }

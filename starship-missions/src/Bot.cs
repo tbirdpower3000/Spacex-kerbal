@@ -203,6 +203,13 @@ namespace StarshipMissions
         }
         public static string Pretty(string site) { return site == Johnson ? "Johnson" : site; }
 
+        /// Does this one launch without a crew?
+        public bool Empty(Flight f, Sort ship)
+        {
+            if (StepOf(f).kind == Kind.Fill) return true;
+            return ship == Sort.Lander && steps.Exists(p => p.kind == Kind.Visit && p.after == f.step);
+        }
+
         /// The rocket that KSP put on the pad for this flight.
         public void OnPad(uint ship)
         {

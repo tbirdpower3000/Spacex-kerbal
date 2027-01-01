@@ -10,28 +10,20 @@ namespace StarshipMissions
     {
         public static string Crafts { get { return KSPUtil.ApplicationRootPath + "saves/" + HighLogic.SaveFolder + "/Ships/VAB/"; } }
 
-        /// The rockets in this save that the autopilot can fly and that have a docking port: tankers (true) or the others.
-        public static List<string> Rockets(bool tankers)
+        /// The rockets in this save that fit, by what their files hold.
+        static List<string> Rockets(Predicate<string> fits)
         {
             var o = new List<string>();
             if (!Directory.Exists(Crafts)) return o;
             foreach (string file in Directory.GetFiles(Crafts, "*.craft"))
-            {
-                string text = File.ReadAllText(file);
-                if (!text.Contains(".shipEngine_")) continue;
-                bool probe = text.Contains("StarshipRefuel.portProbe");
-                bool other = text.Contains("StarshipRefuel.portDrogue");
-                if (tankers ? probe : other && !probe) o.Add(Path.GetFileNameWithoutExtension(file));
-            }
+                if (fits(File.ReadAllText(file))) o.Add(Path.GetFileNameWithoutExtension(file));
             o.Sort(StringComparer.Ordinal);
             return o;
         }
-
-        /// Rockets with our crew port, which fits the Moon lander's nose.
-        public static List<string> Crewed()
-        {
-            return Rockets(false).FindAll(n => File.ReadAllText(Crafts + n + ".craft").Contains("StarshipCrew.portCrew"));
-        }
+        public static List<string> Tankers() { return Rockets(t => Rocket.Of(t) == Sort.Tanker); }
+        /// The ships that can be launched first and then filled.
+        public static List<string> Firsts() { return Rockets(t => Rocket.First(Rocket.Of(t), Link.Riders)); }
+        public static List<string> Crewed() { return Rockets(Rocket.Crewed); }
 
         public static void Do(Act a, Bot bot, Flight f, List<uint> flown, double keep)
         {
@@ -68,10 +60,11 @@ namespace StarshipMissions
             U.Log("recovering " + v.GetDisplayName());
             ShipConstruction.RecoverVesselFromFlight(v.protoVessel, HighLogic.CurrentGame.flightState);
         }
-        /// Tankers fly empty. The other ships take KSP's usual crew, if they have seats and somebody is free; nobody new is hired.
-        static VesselCrewManifest Crew(ConfigNode craft, Kind kind)
+        /// Tankers fly empty, and so does a Moon lander that a crewed ship will meet: its four seats are for them.
+        /// The other ships take KSP's usual crew, if they have seats and somebody is free; nobody new is hired.
+        static VesselCrewManifest Crew(ConfigNode craft, bool empty)
         {
-            if (kind == Kind.Fill) return VesselCrewManifest.FromConfigNode(craft);
+            if (empty) return VesselCrewManifest.FromConfigNode(craft);
             return HighLogic.CurrentGame.CrewRoster.DefaultCrewForVessel(craft, null, false);
         }
         static void Launch(Bot bot, Flight f)
@@ -79,7 +72,8 @@ namespace StarshipMissions
             string file = Crafts + f.craft + ".craft";
             ConfigNode craft = ConfigNode.Load(file);
             if (craft == null) { U.Log("no rocket file " + f.craft); return; }
-            FlightDriver.StartWithNewLaunch(file, HighLogic.CurrentGame.flagURL, f.site, Crew(craft, bot.StepOf(f).kind));
+            bool empty = bot.Empty(f, Rocket.Of(File.ReadAllText(file)));
+            FlightDriver.StartWithNewLaunch(file, HighLogic.CurrentGame.flagURL, f.site, Crew(craft, empty));
         }
         static void Aim(Bot bot, Flight f)
         {
