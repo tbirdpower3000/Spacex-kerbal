@@ -24,6 +24,7 @@ namespace StarshipMoon
         const double Near = 150; // m under the soles: below this it only goes up
         const double Slow = 60; // m/s along the ground: faster than this it is braking, not coming down
         const double Swap = 30; // m under the soles where the Raptors may take over from the landing engines
+        const double Lift = 1.3; // times the weight: landing engines weaker than this leave it to the Raptors at any height
         const double Most = 20; // m/s2, about 2 g
         const double Rising = 2; // m/s, the least climb when the engines stop
         const double Ease = .4; // 1/s: burns fade out over the last few m/s
@@ -35,6 +36,7 @@ namespace StarshipMoon
         public Way way = Way.Up;
         public string why = ""; // it failed
         public double low, high; // m above the world's radius: the ends of the orbit now
+        readonly Meter meter;
         readonly Moon w;
         readonly double goal; // m from the centre, the lowest point wanted
         readonly bool trial; // this one is itself flown ahead
@@ -46,8 +48,12 @@ namespace StarshipMoon
         bool raptors;
 
         /// plane: across the orbit the ship came from, so that it goes back the way it was going.
-        public Ascent(Moon w, V3 plane)
+        /// meter: what the landing has learned about the engines.
+        /// raptors: the landing engines turned out too weak, and the Raptors are burning already.
+        public Ascent(Moon w, V3 plane, Meter meter, bool raptors)
         {
+            this.raptors = raptors;
+            this.meter = meter;
             this.w = w;
             this.plane = plane.Unit;
             goal = w.radius + w.top + Clear;
@@ -81,7 +87,10 @@ namespace StarshipMoon
         public Order Step(Ship s)
         {
             if (Guide.Usable(w, s))
-                good = Go(s);
+            {
+                meter.Read(s, good);
+                good = Go(meter.True(s));
+            }
             else
             {
                 refused++;
@@ -99,7 +108,7 @@ namespace StarshipMoon
             ahead = V3.Cross(plane, up).Unit;
             low = Orbit.Lowest(w.mu, s.r, s.v) - w.radius;
             high = Orbit.Highest(w.mu, s.r, s.v) - w.radius;
-            raptors |= s.above > Swap;
+            raptors |= s.above > Swap || s.small.thrust < Lift * s.mass * w.G(s.r.Mag);
             Look(s);
             switch (way)
             {

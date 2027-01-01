@@ -23,6 +23,7 @@ namespace StarshipMoon
         {
             public bool blind; // now and then a reading is nonsense
             public double low = -1; // s into coming down upright, for one second: the ground is reported 3 m under the soles
+            public double raptors = 1, ring = 1, weakAt; // shares of the push left, and when that starts, s; nobody tells the ship
             public double push = 1, lag = .3, controls = 1, ground; // ground: m between the measured and the real height
         }
 
@@ -114,6 +115,19 @@ namespace StarshipMoon
             };
         }
 
+        /// In one flight of three some of the push is missing and nobody says so: from the start, or from some time in the last
+        /// five minutes.
+        static void Weaken(Random r, Wrong e, double down)
+        {
+            bool weak = r.Next(3) == 0, late = r.Next(2) == 0;
+            double a = Between(r, .5, 1), b = Between(r, .3, 1), when = down - 300 * r.NextDouble();
+            if (!weak)
+                return;
+            e.raptors = a;
+            e.ring = b;
+            e.weakAt = late ? when : 0;
+        }
+
         static Planner Choose(World w, Ship s, V3 wanted)
         {
             Planner p = new Planner(w.moon, s, wanted, d => d.x > 0);
@@ -146,6 +160,11 @@ namespace StarshipMoon
             c.s.nose = c.s.nose.Turned(c.turning * Dt).Unit;
         }
 
+        static double Left(Craft c, Wrong e)
+        {
+            return c.s.time < e.weakAt ? 1 : c.lit == 2 ? e.ring : e.raptors;
+        }
+
         static void Fly(World w, Craft c, Order o, Wrong e)
         {
             if (o.engines != c.lit && o.engines != 0)
@@ -156,7 +175,7 @@ namespace StarshipMoon
             }
             c.switched += Dt;
             Engines k = c.lit == 2 ? c.s.small : c.s.raptors;
-            double want = o.engines == 0 || c.switched < .3 || c.s.fuel <= 0 ? 0 : o.throttle * k.thrust * e.push;
+            double want = o.engines == 0 || c.switched < .3 || c.s.fuel <= 0 ? 0 : o.throttle * k.thrust * e.push * Left(c, e);
             c.push += (want - c.push) * Math.Min(1, Dt / e.lag);
             Turn(c, o, e);
             V3 a = c.s.nose * (c.push / c.s.mass) - c.s.r.Unit * w.moon.G(c.s.r.Mag);
@@ -260,7 +279,7 @@ namespace StarshipMoon
                     Moon now = new Moon { mu = w.moon.mu, radius = w.moon.radius, spin = w.moon.spin, top = w.moon.top };
                     V3 turned = w.moon.spin * -c.s.time;
                     now.ground = d => w.moon.ground(d.Turned(turned));
-                    a = new Ascent(now, plane);
+                    a = new Ascent(now, plane, g.meter, g.weak);
                     o.from = g.stage;
                     o.began = over;
                     o.along = g.along;
@@ -310,6 +329,7 @@ namespace StarshipMoon
                 double share = r.NextDouble(), last = r.Next(4) == 0 ? 1e9 : 350;
                 if (p.best == null)
                     continue;
+                Weaken(r, e, s.time + p.best.takes);
                 double first = Math.Max(p.best.burnAt - s.time - 20, p.best.takes - last);
                 Back b = Up(w, s, p.best, e, first + (p.best.takes - first) * share);
                 if (b.why == "down already" || b.began < 1)
@@ -371,6 +391,7 @@ namespace StarshipMoon
                     Console.WriteLine("  " + i + " refused: " + p.why);
                     continue;
                 }
+                Weaken(r, e, s.time + p.best.takes);
                 Result o = Land(w, s, p.best, e);
                 if (!o.down)
                 {

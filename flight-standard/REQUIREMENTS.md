@@ -35,8 +35,9 @@ Each requirement has a number, where it comes from, how it is checked, and what 
 | FS-33 | In the Moon landing, a height that jumps by more than 15 m and an eighth of the height is not used for up to 2 s. The height is carried on from the speed instead. | Apollo 11, Luminary 099 | flights | met in simulation, not yet flown |
 | FS-34 | The Moon lander never turns faster than its reaction wheels alone can stop. | ours, a tumble in simulation | flights | met in simulation, not yet flown |
 | FS-35 | A Moon landing can be stopped at any moment, and the ship then flies back to an orbit clear of the highest ground. It is refused when the fuel isn't enough. | Apollo 11, P70 and P71 | flights | met in simulation, not yet flown |
+| FS-36 | The Moon lander lands and goes back to orbit with up to half the Raptors' push and 70 % of the landing engines' push missing without being told. | owner, Apollo 11 | flights | met in simulation, not yet flown |
 
-The numbers from FS-30 on are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`).
+The numbers from FS-30 on are the Moon landing's (`starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`).
 
 ## The guard
 

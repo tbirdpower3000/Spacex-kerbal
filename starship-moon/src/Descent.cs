@@ -267,6 +267,7 @@ namespace StarshipMoon
         const double GateShort = 100; // m before the spot
         const double Still = 16; // m under the soles where it stops steering for the spot and only stands still
         const double Hover = 20; // m under the soles where it waits: for the legs, or to get over the spot
+        const double TooLate = 5; // m under the soles: lower than that it stays on the engines it has
         const double Near = 35; // m from the spot: close enough for that
         const double Early = 60; // s before a burn to be pointing the right way
         const double LeanHigh = .5, LeanLow = .14, LeanLast = .03; // rad the ship may lean: high up, from the last braking on, and in the last 8 m
@@ -277,17 +278,20 @@ namespace StarshipMoon
         public Stage stage = Stage.Wait;
         public string why = ""; // it failed
         public double high, off, down, along; // for the display: soles above the spot, m to it, m/s down and along
+        public readonly Meter meter; // what the engines really push
         readonly Moon w;
         readonly double burnAt; // time of the middle of the lowering burn
         readonly double low; // m from the centre: the lowest point to aim for
         V3 hold; // the way to point while waiting for a burn
         double stood; // s standing still
+        public bool weak; // the landing engines can't stop the ship, so the Raptors land it
         double last = -1;
 
         public Guide(Moon w, double burnAt, double low)
         {
             this.w = w;
             this.burnAt = burnAt;
+            meter = new Meter(w);
             this.low = low;
         }
 
@@ -320,7 +324,8 @@ namespace StarshipMoon
             if (Usable(w, s))
             {
                 gap = 0;
-                good = Go(s);
+                meter.Read(s, good);
+                good = Go(meter.True(s));
                 return good;
             }
             refused++;
@@ -553,6 +558,14 @@ namespace StarshipMoon
             return Math.Min(200, Math.Sqrt(hand * hand + 2 * brake * room));
         }
 
+        /// Is there something to wait for: the legs, or getting over the spot and standing still there?
+        bool Waits(Ship s, double h, bool still)
+        {
+            if (h < 40 && !s.legsDown)
+                return true;
+            return h < 25 && h > 8 && (along > .6 || off > 25 && !still);
+        }
+
         Order Finishing(Ship s, double dt)
         {
             double g = Weight(s), soft = Soft(s, g), h = Height(s);
@@ -565,12 +578,13 @@ namespace StarshipMoon
             double room = Math.Max(0, h - 4 - Math.Max(0, down) * Late);
             double fall = Math.Sqrt(Touch * Touch + 2 * soft * .8 * room);
             // near the ground standing still comes before standing on the exact spot
-            bool still = h < Still && off < Near;
-            bool waiting = h < 40 && !s.legsDown || h < 25 && h > 8 && (along > .6 || off > 25 && !still);
+            bool still = h < Still && off < Near, waiting = Waits(s, h, still);
             // hold a height, not only a speed: engines a little weaker than believed would let it sink all the way
             if (waiting)
                 fall = Steer.Limit((h - Hover) * .2, -1, 0);
-            Order o = Upright(s, fall, waiting ? 0 : room > 0 ? soft * .8 : 0, h < 8 ? LeanLast : LeanLow, still, 2);
+            // landing engines that turn out too weak to stop it in the height left: back to the Raptors, for good
+            weak |= h > TooLate && s.small.thrust / s.mass < 1.05 * g + down * Math.Abs(down) / (2 * (h - 3));
+            Order o = Upright(s, fall, waiting ? 0 : room > 0 ? soft * .8 : 0, h < 8 ? LeanLast : LeanLow, still, weak ? 1 : 2);
             if (s.standing)
                 o.throttle = 0;
             return o;

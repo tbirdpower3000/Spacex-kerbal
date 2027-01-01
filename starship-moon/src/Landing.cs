@@ -174,6 +174,11 @@ namespace StarshipMoon
             return Mathf.Max(Mathf.Abs(a), Mathf.Abs(b));
         }
 
+        public List<ModuleEnginesFX> Burning(int which)
+        {
+            return which == 2 ? new List<ModuleEnginesFX> { ring } : main;
+        }
+
         /// 0 none, 1 Raptors, 2 landing engines. Lights what is needed; an engine at zero throttle burns nothing.
         public void Light(int which)
         {
@@ -203,6 +208,7 @@ namespace StarshipMoon
         internal Planner planner;
         Rig rig;
         Guide guide;
+        BurnCheck check;
         Ascent climb; // the way back up, once the landing is stopped with the abort button
         V3 plane; // across the orbit the landing began from
         Plan plan;
@@ -393,6 +399,7 @@ namespace StarshipMoon
             }
             guide = new Guide(World(rig.v.mainBody), plan.burnAt, plan.low);
             climb = null;
+            check = new BurnCheck();
             plane = V3.Cross(V(rig.v.CoMD - rig.v.mainBody.position), V(rig.v.obt_velocity));
             on = true;
             since = Time.time;
@@ -407,6 +414,15 @@ namespace StarshipMoon
             rig.v.OnPreAutopilotUpdate += Touch;
             rig.v.OnFlyByWire += Fly;
             Log("start");
+        }
+
+        void Check(Ship s)
+        {
+            int e = order.engines;
+            double most = e == 2 ? s.small.thrust : s.raptors.thrust;
+            string line = check.Step(s.time, s.fuel, e, order.throttle, most, rig.Burning(e), guide.meter.Share(e));
+            if (line != null)
+                Log(line);
         }
 
         // ---- back to orbit
@@ -433,7 +449,7 @@ namespace StarshipMoon
                 return;
             }
             Moon m = Mapped(rig.v.mainBody);
-            climb = new Ascent(m, plane);
+            climb = new Ascent(m, plane, guide.meter, guide.weak);
             Log(string.Format("abort in {0}: {1:F0} m up, {2:F1} m/s down, {3:F1} along, fuel {4:F0} t, needs up to {5:F0} t, highest ground {6:F0} m",
                 guide.stage, guide.high, guide.down, guide.along, s.fuel, need, m.top));
         }
@@ -533,6 +549,7 @@ namespace StarshipMoon
             }
             rig.Weigh();
             Ship s = Read();
+            Check(s);
             if (climb != null)
             {
                 Climb(s);
@@ -623,7 +640,7 @@ namespace StarshipMoon
                 return "Looking for flat ground";
             if (!on)
                 return plan != null ? "Landing spot found" : "";
-            return climb != null ? "Going back to orbit" : Doing(guide.stage);
+            return climb != null ? "Going back to orbit" : guide.weak ? "Landing on the Raptors" : Doing(guide.stage);
         }
 
         static string Doing(Stage stage)
@@ -657,7 +674,14 @@ namespace StarshipMoon
             if (guide.stage != Stage.Wait && guide.stage != Stage.Lower)
                 s += Far(guide.high) + " up, " + Far(guide.off) + " to go, "
                     + guide.down.ToString("F1") + " m/s down, " + guide.along.ToString("F0") + " m/s along. ";
-            return s + "Any flight key gives you the ship.";
+            return s + Pushing() + "Any flight key gives you the ship.";
+        }
+
+        /// Said only when the engines push clearly less than they should.
+        string Pushing()
+        {
+            double share = guide.meter.Share(order.engines);
+            return share < .93 ? "The engines give only " + (share * 100).ToString("F0") + " % of their push. " : "";
         }
 
         string Upward()

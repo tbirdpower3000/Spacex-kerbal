@@ -15,7 +15,7 @@ python3 flight-standard/trace.py
 mcs -warn:4 -warnaserror -out:"$T/tests.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Guard.cs flight-standard/src/Plant.cs flight-standard/src/Tests.cs
 mono "$T/tests.exe" > "$T/tests.txt" || { grep -v ^PASS "$T/tests.txt"; exit 1; }
 M=starship-moon/src
-mcs -warn:4 -warnaserror -out:"$T/land.exe" $M/Descent.cs $M/Ascent.cs $M/Planner.cs $M/LandSim.cs
+mcs -warn:4 -warnaserror -out:"$T/land.exe" $M/Descent.cs $M/Meter.cs $M/Ascent.cs $M/Planner.cs $M/LandSim.cs
 echo "tests: $(grep -c ^PASS "$T/tests.txt") passed"
 printf '%s\n' Mun Minmus Moon | xargs -P 3 -I{} sh -c 'mono "$0/land.exe" $1 {} > "$0/{}.log" && tail -1 "$0/{}.log" || { cat "$0/{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 300 || echo 20)"
 [ "$1" = full ] || exit 0
