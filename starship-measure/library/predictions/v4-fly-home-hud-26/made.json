@@ -1,0 +1,14 @@
+{
+ "made": "2027-01-01 02:08 UTC",
+ "flights": 300,
+ "caught": 300,
+ "autopilot": "hud-26",
+ "sources": {
+  "Core.cs": "87f63cd30dee",
+  "Climb.cs": "2c51ca04a95d",
+  "Home.cs": "34e5859e773f",
+  "Ship.cs": "5310edf2e636",
+  "Sim.cs": "9b98da66deac"
+ },
+ "lost": []
+}

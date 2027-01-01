@@ -119,6 +119,8 @@ Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside o
 - **The catch:** the simulator can't touch the tower. V4's longer tail hung between the arms while it waited, and KSP took the contact for a landing. All 300 catches were therefore worth less than they looked.
 - **Not explained:** 60 to 20 km took 380 s, not 400, and the ship was 18 km closer to the tower at 80 km. The flown air figures don't change either.
 
+**Waiting for its flight:** `v4-fly-home-hud-26`, saved 2027-01-01 02:08 UTC from that build's own code, before it was in the repository. It starts from the same orbit and uses the air measured on the flight above. All 300 were caught, with 183 to 201 t left, and pass 40 km at 2,812 to 3,053 m/s. Those catches still don't count contact with the tower.
+
 Limits: the simulator has no tower contact, no flaps that reach their stops, no heating and no wind. Only the way home from orbit is covered. Inside the range means the simulator matches KSP, not the real Starship.
 
 ## The flight library (`library`)
