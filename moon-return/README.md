@@ -2,7 +2,7 @@
 
 Starship comes back from the Moon at about 11 km/s. Braking into low orbit on the engines alone takes more than half of its weight in fuel, and that fuel has to be flown up by tankers first. Here the air does most of the braking, a little at a time. Real spacecraft have done this: [Mars Reconnaissance Orbiter shrank its orbit this way in 2006](https://www.jpl.nasa.gov/news/pace-quickens-for-nasa-spacecraft-orbiting-mars/). Starship doing it is **our own idea**, not a plan SpaceX has published.
 
-**State: simulated only, never flown in KSP.** The [Moon trip autopilot](../starship-trip/README.md) flies it since its build trip-3: it comes home this way by itself and then offers Fly home.
+**State: flown in KSP once, at Kerbin after a Mun flyby: five dips, most heat 6.1 W/cm² ([how it went](../starship-trip/README.md#the-first-flight-in-ksp)). Real Earth: simulated only.** The [Moon trip autopilot](../starship-trip/README.md) flies it since its build trip-3: it comes home this way by itself and then offers Fly home.
 
 ## How it flies
 

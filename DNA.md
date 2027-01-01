@@ -176,8 +176,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Real burns only, and any flight key gives the ship back. **[owner]** Waits are skipped with fast time warp, which can be switched off.
 - It passes ahead of the Moon, so its orbit there runs against the Moon's turning. On the way home it arrives in a 101 km (Kerbin) or 203 km (real Earth) orbit that reaches over Starbase, on engines only. **[ours]** That is how the Moon lander comes back. A Starship with tiles and flaps brakes in the air instead, see "Moon return by dips" below. A switch on the panel turns that off.
 - It weighs waiting against fuel: 25 minutes may cost 1 m/s, as for docking. **[ours]**
-- The first Moon flight is a flyby. **[owner]** A switch on the panel makes the trip one: past the Mun at 100 km, or the real Moon at 2,000 km, and home by the moon's own pull, with no burn there. **[ours]** At the Mun it comes back even without corrections. At Minmus and the real Moon it comes back too, but could then hit the planet. In the simulator 2,250 of 2,250 flybys came home. Not flown.
-- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4, not flown.
+- The first Moon flight is a flyby. **[owner]** A switch on the panel makes the trip one: past the Mun at 100 km, or the real Moon at 2,000 km, and home by the moon's own pull, with no burn there. **[ours]** At the Mun it comes back even without corrections. At Minmus and the real Moon it comes back too, but could then hit the planet. In the simulator 2,250 of 2,250 flybys came home. Flown in KSP once, at the Mun on 2027-01-01: 253.9 t of fuel left, 254.0 ± 0.9 predicted. Fly home then refused the ship as too heavy, which the trip doesn't check yet.
+- In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4. A trip that stops at a moon hasn't flown in KSP.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
@@ -193,7 +193,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Real Earth, 300 t ship: the engines brake 1,126 m/s, about 81 t of fuel instead of about 175 t. The air does the rest, in about 20 dips over 2.5 days, with the tiles at about 1,190 °C. Our tanker sums then need 4 V4 tankers for the trip home instead of 7.
 - The heat limit is 20 W/cm². An earlier choice, 30, would have saved a day, but in KSP's own heat sums it burns up the backup layer of the rear flaps. At 20 no part burns any: 2,100 of 3,000 K at the hottest. A part that gets hotter than 80 % of its limit makes the next dips shallower. **[ours]**
 - At Kerbin it is about 4 dips in 5 hours, and takes about 45 t less fuel than the engines alone, for a 320 t ship.
-- The guidance is `starship-mod/src/autopilot/Dips.cs`. The Moon trip autopilot flies it (`starship-trip/src/Down.cs`), ends in a low orbit and then offers Fly home. Simulated only, never flown in KSP.
+- The guidance is `starship-mod/src/autopilot/Dips.cs`. The Moon trip autopilot flies it (`starship-trip/src/Down.cs`), ends in a low orbit and then offers Fly home. Flown in KSP once, at Kerbin after a Mun flyby. At the real Earth simulated only.
 
 ### Fuel gauge and autosaves: `starship-gauge`
 
@@ -302,12 +302,12 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Launch windows | Used once on Kerbin, in that same flight, and once on the real Earth |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic parking beside another ship | Simulated only |
-| Autopilot for the trip to the Moon and back | Simulated only |
+| Autopilot for the trip to the Moon and back | One flyby of the Mun flown in KSP and back in orbit at home. Stopping at a moon and the real Moon: simulated only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. That is fixed since, not tried in the game yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
-| Moon return by dips into the air | Simulated only, built into the Moon trip autopilot |
+| Moon return by dips into the air | Flown once at Kerbin, after the flyby: five dips. Real Earth: simulated only |
 | Failure practice, Moon trip plan, mission bot | Checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
