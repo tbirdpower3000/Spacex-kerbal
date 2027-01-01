@@ -93,6 +93,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 33 of 37 returns.
 
+### Testing ground against SpaceX's flights: `flight-forecast`
+
+- Every real flight is predicted before it flies, compared afterwards, and the misses are used to improve our simulators. **[owner]** A forecast is made once and never changed. **[ours]**
+- Waiting for their flight: Flight 17 (made 1 January 2027) and the first V4 (made 31 December 2026). **[ours]**
+- Flight 17 should be like Flight 16: the booster lets go at T+2:19, 55 km. V4 should let go at about T+2:09, 40 km.
+- On past flights, our simulation alone did worse than "like the last flight". Started from the last real flight's numbers it does about as well. On V3's first flight every method missed by a lot, so expect surprises from V4.
+- Biggest gap between KSP and the real V3: our ship stops its engines at 203 km, the real ones at 148 to 164 km.
+
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
 - The black-tiled belly is the heat shield. **[owner]** The engine end is bare steel. **[ours]**
@@ -156,7 +164,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Its nose cap swings right back (175 degrees), so it can dock against a flat hull.
 - It can land by itself on worlds without air. **[owner]** From a low orbit it looks for flat ground under its path, flies the whole landing ahead in its own calculation, and offers it only if that lands with 10 % of the fuel to spare. Then it lowers the orbit, brakes along Apollo's published braking curve, comes down upright on the Raptors, and hands over to the landing engines at about 100 m. **[ours]**
 - Real burns only. Any flight key gives the ship back. **[owner]** Limits, all **[ours]**: slope up to 6 degrees, touchdown at 1 m/s, landing engines able to push 1.5 times the ship's weight, a target within 600 m of the path (more on bigger worlds).
-- In our simulator with wrong push, late engines, weak controls and wrong ground height, the last 2,000 random flights (500 on the Mun, 1,000 on Minmus, 500 on the real Moon) lost none. It refused 14 of them, all too heavy. Not flown in KSP.
+- In our simulator with wrong push, late engines, weak controls, wrong ground height and false height readings, the last 3,000 random flights (1,000 each on the Mun, Minmus and the real Moon) lost none and refused none. It doesn't believe a height that suddenly jumps, a check taken from Apollo 11's own landing program. Not flown in KSP.
 
 ### Moon trip autopilot: `starship-trip`
 
@@ -192,7 +200,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
 - Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
-- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 27 when the crewed Starship brings the crew home to Earth.
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 27 when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6 and 13. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
 ### F-104 Starfighter: `f104`
@@ -219,12 +227,13 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 - Accuracy is how close a flight comes to its target or to a real flight. Precision is how alike repeats are, and needs at least three of them.
 - A recorder plugin saves every flight and landing, and only watches. **[ours]**
-- Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb (one flight, partly by hand), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
+- Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb partly flown by hand, and 5.4 and 11.2 % off in two climbs on autopilot (refuelable Starship and tanker), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
 - Three Kerbin climbs scatter by 2 km/h and 9 m after one minute (one standard deviation). That is our first precision score.
+- Drag on the way home from orbit of the real Earth was 1.8 times what the autopilot's table expected (build hud-21) between 70 and 50 km, on both V3 flights, and 1.7 times on the V4 flight. That table was fitted on Kerbin; hud-22 has a corrected one.
 - Every landing, catch, crash and big loose piece is kept with its coordinates and its miss (long or short, left or right), to correct the autopilot's aim. **[owner]**
 - The flight library (`library/`) keeps every flight with its score and only grows.
-- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** Works in the simulator. In build hud-10, not flown yet.
+- The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
 
@@ -239,10 +248,12 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Crewed version | Flown |
 | Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, 0.44 and 0.46 m off centre, the second at 0.6 m/s with 42 t of fuel left |
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
-| Starship's flight home from orbit on autopilot | Flown twice on Kerbin. The first (build hud-9) worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. With the corrected burn (hud-15) the second was caught by the second tower. Flown three times on the real Earth (hud-21): a refuelable V3, a Tanker and a crewed V4 all came down 800 to 1,170 km short and crashed. Corrected in hud-22, not flown yet |
+| Starship's flight home from orbit on autopilot | Flown twice on Kerbin. The first (build hud-9) worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. With the corrected burn (hud-15) the second was caught by the second tower. On the real Earth: see below |
 | Starship's catch by the arms | Flown on Kerbin, one catch: 0.75 m/s, 2.4 m off centre, 3.7 t of fuel left, no parts lost. A soft landing on the ground is checked outside the game only |
-| Flight recorder | Saved a day of flights on Kerbin, with the place of Starship's catch. Its corrected handling of crashes and loose pieces hasn't met one yet |
-| Real-Earth launch | Flown. The first orbit was slightly too low. Later a refuelable V3 and a Tanker both reached orbit, the Tanker at the launch window |
+| Flight recorder | Saved a day of flights on Kerbin, with the place of Starship's catch. It recorded the real-Earth crashes, with the place |
+| Real-Earth launch | Flown four times. The first ended slightly low. The next three, a refuelable Starship, a tanker at the launch window and a crewed V4, reached orbit from Starbase on autopilot |
+| Real-Earth docking and refueling | Flown once: the tanker met the other Starship, docked on its own and gave it 112 t |
+| Real-Earth flight home of Starship | Flown three times with build hud-21, all lost: a refuelable V3 972 km short of the tower, a tanker about 1,170 km and a crewed V4 794 km short. The air slowed them almost twice as hard as the autopilot expected. It also counted height from the tower, so two of them lit no landing engine over high ground. Corrected in hud-22. **On the real Earth don't use Fly home with builds before hud-22; the fix is simulated only, not flown yet** |
 | Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end. On the real Earth 112 t were moved. After undocking the two ships touched when one turned for home, and nothing broke. They back away since refuel-17, not flown yet |
 | Depot, Moon lander | Load in the game, not used in flight |
 | Crewed Starship that refuels, its crew port, docking it with the lander | Checked outside the game only |
@@ -256,8 +267,8 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
 | Starship V4 | A crewed one flew on the real Earth and crashed on its way home, see above. The tanker and cargo ship are checked outside the game only |
 | Failure practice, Moon trip plan | Checked outside the game only |
-| Real-Earth booster catch | Not tried |
-| Real-Earth re-entry | Flown. Nothing was lost to heat on the V3 whose flight we read: 767 K at the hottest, of 3,000 K |
+| Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
+| Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
 
 ## 6. Where it is heading
 
