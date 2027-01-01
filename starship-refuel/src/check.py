@@ -24,6 +24,8 @@ def formulas():
         if l[0] == "S": assert abs(v[1] / (3 * P(v[0])) - 1) < 1e-6
         if l[0] == "T": res["transfers"].append(dict(load=v[0], push_g=v[1], minutes=round(v[2], 1), moved=round(v[3], 2), gas=round(v[4], 2)))
         if l[0] == "P": assert abs(v[3]) < .05, "ships would turn"
+def engines():
+    d = tempfile.mkdtemp(); subprocess.run(["mcs", "-define:CHECK", "-out:" + d + "/e.exe", HERE + "/EnginesSim.cs", HERE + "/Engines.cs"], check=True); subprocess.run(["mono", d + "/e.exe"], check=True)
 def quat(q): x, y, z, w = q; return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 def crafts():
     boxes = {}
@@ -75,4 +77,4 @@ def files():
                 raw = open(os.path.join(r, f), "rb").read(); i = raw.index(b"\x0bdockingNode") + 12; v = struct.unpack_from("<7f", raw, i); Q = quat(v[3:]); assert np.allclose(Q @ (0, 0, 1), (1, 0, 0), atol=1e-6) and np.allclose(Q @ (0, 1, 0), (0, 1, 0), atol=1e-6), "port must face out, up to the nose"
                 i = raw.index(b"\x0bcontrolNode") + 12; Q = quat(struct.unpack_from("<7f", raw, i)[3:]); assert np.allclose(Q @ (0, 1, 0), (1, 0, 0), atol=1e-6)
 if __name__ == "__main__":
-    formulas(); crafts(); files(); clearance(); json.dump(res, open(os.path.join(OUT, "check.json"), "w"), indent=1); print("all checks passed")
+    formulas(); engines(); crafts(); files(); clearance(); json.dump(res, open(os.path.join(OUT, "check.json"), "w"), indent=1); print("all checks passed")
