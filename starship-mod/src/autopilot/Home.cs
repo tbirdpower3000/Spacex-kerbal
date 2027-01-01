@@ -82,6 +82,27 @@ namespace StarshipAutopilot
             return b * (1 - .95 * c * c);
         }
 
+        /// How much harder the air brakes above Mach 5, from KSP's Physics.cfg (DRAG_MULTIPLIER). A return from the real
+        /// Earth's orbit starts at Mach 25; the fit above only saw Kerbin's Mach 7.
+        public static double Fast(double M)
+        {
+            return M < 5 ? 1
+                : M < 10 ? 1 + (M - 5) * .0833
+                : M < 14 ? 1.417 + (M - 10) * .0208
+                : M < 25 ? 1.5 + (M - 14) * .0076
+                : 1.583;
+        }
+
+        /// How much harder it brakes in very thin air, from the same file (DRAG_PSEUDOREYNOLDS). x: density times speed.
+        public static double Thin(double x)
+        {
+            double l = Math.Log10(Math.Max(1e-4, x));
+            return l > 0 ? 1
+                : l > -1 ? 1 + .2 * l * l
+                : l > -2 ? 1.2 - (l + 1) * .8
+                : 2 - (l + 2) * .5;
+        }
+
         public static double Lift(double a, double M)
         {
             double k =
@@ -115,7 +136,7 @@ namespace StarshipAutopilot
             if (q < 1e-7)
                 return acc;
             V3 d = v / s;
-            acc = acc - d * (q * kD * Drag(a, M) / m);
+            acc = acc - d * (q * kD * Drag(a, M) * Fast(M) * Thin(A.rho * s) / m);
             V3 up = (r / R).Off(d);
             if (up.Mag > .02 && a < 1.5707)
                 acc = acc + Turn(up.Unit, d, roll) * (q * kL * Lift(a, M) / m);
@@ -251,7 +272,7 @@ namespace StarshipAutopilot
             double time;
             Fall(r, vb, m, 0, .9, stopAt, out left, out time);
             Fall(r, vb, m, 0, -.9, stopAt, out right, out time);
-            return .3 * (left - right).Mag;
+            return .34 * (left - right).Mag; // two thirds of it, the rest is for steering
         }
 
         /// Follows the orbit until the spot passes under the place the ship would land, near enough to the side. Sets
@@ -362,6 +383,7 @@ namespace StarshipAutopilot
         public void Start()
         {
             way = Way.Wait;
+            lost = false;
             burnAt = -1;
             alpha = bank = 0;
             kD = size;
@@ -508,7 +530,8 @@ namespace StarshipAutopilot
             if (sp > 480 || way == Way.Coast)
                 Glide(s, o, dt);
             else
-                FallFlat(s, o);
+                FallFlat(s, o, dt);
+            asked = o.nose;
             return true;
         }
 
@@ -531,7 +554,7 @@ namespace StarshipAutopilot
 
         /// Lying flat, falling nearly straight down: dips the nose towards where it should go, or lifts it to go
         /// backwards.
-        void FallFlat(Flight s, ShipOrder o)
+        void FallFlat(Flight s, ShipOrder o, double dt)
         {
             V3 up = s.r.Unit,
                 d = s.v.Unit,
@@ -555,6 +578,12 @@ namespace StarshipAutopilot
                 most = q * kL * Lift(Math.PI / 4, M) / s.mass,
                 along = V3.Dot(want, side);
             miss = e.Mag;
+            falls = hit;
+            if (!lost && miss > TooFar(h - (goal.Mag - w.radius)))
+            {
+                lost = true;
+                why = "Too far from Starbase to reach it: landing on the ground here.";
+            }
             double tilt = .5 * Math.Asin(Clamp(along / Math.Max(1e-3, most), -.5, .5));
             V3 there = (aim - hit + carry).Off(d);
             if (there.Mag > 60)
@@ -563,8 +592,25 @@ namespace StarshipAutopilot
                 double ang = Math.Atan2(V3.Dot(c, d), V3.Dot(side, there.Unit));
                 side = Turn(side, d, Clamp(ang, -.35, .35)).Unit;
             }
-            o.nose = (d * Math.Sin(tilt) + side * Math.Cos(tilt)).Unit;
+            o.nose = Towards(asked, (d * Math.Sin(tilt) + side * Math.Cos(tilt)).Unit, Swing * Clamp(dt, 0, 1));
             o.belly = d.Off(o.nose).Unit;
+        }
+
+        /// Falling flat it can still glide about a third of its height. Further off than this, m, it can't get there.
+        static double TooFar(double high)
+        {
+            return 3000 + .5 * Math.Max(0, high);
+        }
+
+        const double Swing = .09; // how fast the wanted direction may turn while falling flat, radians a second
+        V3 asked; // the direction asked for a step ago
+
+        /// From one direction towards another, by at most so many radians. A sudden change can tip the ship over.
+        static V3 Towards(V3 from, V3 to, double most)
+        {
+            V3 n = V3.Cross(from, to);
+            double ang = Math.Atan2(n.Mag, V3.Dot(from, to));
+            return from.Mag < .5 || ang <= most || n.Mag < 1e-9 ? to : Turn(from, n.Unit, most).Unit;
         }
 
         public double fallFor;
@@ -593,11 +639,12 @@ namespace StarshipAutopilot
             if (q < .15 || a < .7 || a > 2)
                 return;
             V3 d = s.v / sp;
-            double full = q * kD * Drag(Math.PI / 2, M) / s.mass;
+            double more = Fast(M) * Thin(A.rho * sp),
+                full = q * kD * Drag(Math.PI / 2, M) * more / s.mass;
             free = free + d * full;
             V3 dv = (s.v - vOld) / dt - free,
                 side = s.nose.Off(d).Unit;
-            double D = -V3.Dot(dv, d) * s.mass / q / Drag(a, M),
+            double D = -V3.Dot(dv, d) * s.mass / q / (Drag(a, M) * more),
                 k = Math.Min(1, dt / (q < 1 ? 8 : 3));
             kD += (Clamp(D, .4, 2.5) - kD) * k;
             double li = Lift(a, M);
@@ -684,8 +731,10 @@ namespace StarshipAutopilot
             return Clamp(Math.Sqrt(1.1 * off), 6, 25);
         }
 
-        /// Not enough fuel left to hover across to the tower: "lost" asks for a landing on the ground right here.
+        /// Too far off, or not enough fuel to hover across to the tower: "lost" asks for a landing on the ground right
+        /// here, whatever its height.
         public bool lost;
+        public V3 falls; // where it comes down, when lost
 
         public void Reach(Flight s, double g, double ve)
         {
@@ -698,6 +747,7 @@ namespace StarshipAutopilot
             if (s.prop < t * s.mass * g / ve * 1.05 + 4)
             {
                 lost = true;
+                falls = s.r;
                 why = "Not enough fuel to reach the tower: landing on the ground here.";
             }
         }
