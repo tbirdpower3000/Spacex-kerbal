@@ -573,8 +573,14 @@ namespace StarshipGauge
         {
             string folder = HighLogic.SaveFolder,
                 dir = KSPUtil.ApplicationRootPath + "saves/" + folder + "/",
-                when = KSPUtil.PrintDateCompact(Planetarium.GetUniversalTime(), true).Replace(":", ".").Replace(",", ""),
+                when = KSPUtil.PrintDateCompact(Planetarium.GetUniversalTime(), true).Replace(",", ""),
                 name = Shelf.Name(kind, v.GetDisplayName().Split('^')[0], when, x => File.Exists(dir + x + ".sfs"));
+            double at = Planetarium.GetUniversalTime();
+            if (shelf.Same(folder, kind, name, at))
+            {
+                Log("no new save " + Watch.Name(kind) + ": there is one from a moment ago");
+                return;
+            }
             GameEvents.onGameAboutToQuicksave.Fire();
             Game game = HighLogic.CurrentGame.Updated(); // a copy: what is running stays as it is
             game.startScene = GameScenes.FLIGHT; // so that loading it goes straight back to the ship
@@ -589,7 +595,7 @@ namespace StarshipGauge
             lastWhat = Watch.Name(kind);
             Log("saved \"" + name + "\"");
             ScreenMessages.PostScreenMessage("Saved " + lastWhat + ". To come back to it: Alt+F9." + (kind == Risk.Docking && docking ? " Then press Dock again." : kind == Risk.Home ? " Then press Fly home again." : ""), 6f);
-            foreach (Shelf.Item old in shelf.Add(new Shelf.Item { folder = folder, file = name, kind = kind, stamp = File.GetLastWriteTimeUtc(dir + name + ".sfs").Ticks }))
+            foreach (Shelf.Item old in shelf.Add(new Shelf.Item { folder = folder, file = name, kind = kind, at = at, stamp = File.GetLastWriteTimeUtc(dir + name + ".sfs").Ticks }))
                 Clear(old);
             try
             {
@@ -600,6 +606,39 @@ namespace StarshipGauge
             {
                 Log("list of autosaves not kept: " + e.Message);
             }
+        }
+
+        /// Gives saves from before 2027 names that KSP can load. Nothing in them changes, and nothing is written over.
+        internal static void Mend()
+        {
+            string list = Folder + "autosaves.txt";
+            if (!File.Exists(list))
+                return;
+            var shelf = new Shelf();
+            shelf.Read(File.ReadAllText(list));
+            List<Shelf.Item> bad = shelf.Broken();
+            if (bad.Count == 0)
+                return;
+            foreach (Shelf.Item i in bad)
+                try
+                {
+                    string dir = KSPUtil.ApplicationRootPath + "saves/" + i.folder + "/",
+                        plain = Shelf.Plain(i.file),
+                        name = plain;
+                    if (!File.Exists(dir + i.file + ".sfs"))
+                        continue;
+                    for (int n = 2; File.Exists(dir + name + ".sfs"); n++)
+                        name = plain + " (" + n + ")";
+                    File.Move(dir + i.file + ".sfs", dir + name + ".sfs");
+                    Log("renamed \"" + i.file + "\" to \"" + name + "\", so that KSP can load it");
+                    if (File.Exists(dir + i.file + ".loadmeta") && !File.Exists(dir + name + ".loadmeta"))
+                        File.Move(dir + i.file + ".loadmeta", dir + name + ".loadmeta");
+                }
+                catch (Exception e)
+                {
+                    Log("couldn't rename \"" + i.file + "\": " + e.Message);
+                }
+            File.WriteAllText(list, shelf.Write());
         }
 
         /// Deletes one of our own old saves. If the file was written again since, someone saved over it: then it is theirs and stays.
@@ -720,6 +759,23 @@ namespace StarshipGauge
                 return false;
             GUIUtility.keyboardControl = 0;
             return true;
+        }
+    }
+
+    /// Once, when the game has loaded: names of older autosaves.
+    [KSPAddon(KSPAddon.Startup.MainMenu, true)]
+    public class NameMender : MonoBehaviour
+    {
+        public void Start()
+        {
+            try
+            {
+                Gauge.Mend();
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[StarshipGauge] older autosaves not renamed: " + e.Message);
+            }
         }
     }
 }

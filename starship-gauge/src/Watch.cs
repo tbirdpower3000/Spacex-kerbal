@@ -146,12 +146,14 @@ namespace StarshipGauge
     /// The list of saves this plugin made, so that it only ever deletes its own.
     public class Shelf
     {
-        public const int Keep = 3; // of each kind, in each saved game
+        public const int Keep = 3; // of each kind for each ship, in each saved game
+        const double Again = 300; // s of game time
 
         public class Item
         {
             public string folder, file;
             public Risk kind;
+            public double at; // game time, s
             public long stamp; // when the file was last written: if that changed, someone saved over it and it isn't ours any more
         }
 
@@ -166,18 +168,50 @@ namespace StarshipGauge
             s = System.Text.RegularExpressions.Regex.Replace(s, " +", " ").Trim();
             if (s.Length > 40)
                 s = s.Substring(0, 40).Trim();
-            string name = "Auto " + Watch.Name(kind) + ", " + (s == "" ? "ship" : s) + ", " + when,
+            string name = Plain("Auto " + Watch.Name(kind) + ", " + (s == "" ? "ship" : s) + ", " + when.Replace(",", "")),
                 a = name;
             for (int i = 2; taken(a); i++)
                 a = name + " (" + i + ")";
             return a;
         }
 
+        /// A file name KSP can load again. Its load window cuts a name at the last dot, twice, and then looks for a file that
+        /// isn't there. It also bans the signs its own save window turns down. So only these signs are let through.
+        public static string Plain(string name)
+        {
+            string s = "";
+            foreach (char c in System.Text.RegularExpressions.Regex.Replace(name, @"(\d)[.:](\d)", "$1h$2"))
+                s += char.IsLetterOrDigit(c) || " -,()".IndexOf(c) >= 0 ? c : ' ';
+            return System.Text.RegularExpressions.Regex.Replace(s, " +", " ").Trim();
+        }
+
+        /// The part of the name that says what for and which ship. Ship names have no comma: see Name.
+        static string Of(string file)
+        {
+            int k = file.LastIndexOf(", ");
+            return k < 0 ? file : file.Substring(0, k);
+        }
+
+        /// Fly home pressed again a moment after such a save, or after loading it: a second one would be the same,
+        /// and would push out an older one that may still be needed.
+        public bool Same(string folder, Risk kind, string file, double at)
+        {
+            return kind == Risk.Home && items.Exists(x => x.folder == folder && x.kind == kind && Of(x.file) == Of(file) && x.at > 0 && at >= x.at - 1 && at - x.at < Again);
+        }
+
+        /// Takes saves with a name KSP can't load off the list, for renaming. They are never cleared away after that.
+        public List<Item> Broken()
+        {
+            var bad = items.FindAll(x => Plain(x.file) != x.file);
+            items.RemoveAll(x => bad.Contains(x));
+            return bad;
+        }
+
         /// Adds a save and returns the old ones to delete.
         public List<Item> Add(Item it)
         {
             items.Add(it);
-            var mine = items.FindAll(x => x.folder == it.folder && x.kind == it.kind);
+            var mine = items.FindAll(x => x.folder == it.folder && x.kind == it.kind && Of(x.file) == Of(it.file));
             var old = mine.GetRange(0, Math.Max(0, mine.Count - Keep));
             items.RemoveAll(x => old.Contains(x));
             return old;
@@ -187,7 +221,7 @@ namespace StarshipGauge
         {
             var b = new System.Text.StringBuilder();
             foreach (Item i in items)
-                b.Append((int)i.kind).Append('|').Append(i.stamp).Append('|').Append(i.folder).Append('|').Append(i.file).Append('\n');
+                b.Append((int)i.kind).Append('|').Append(i.stamp).Append('|').Append(i.folder).Append('|').Append(i.file).Append('|').Append(i.at.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
             return b.ToString();
         }
 
@@ -199,8 +233,9 @@ namespace StarshipGauge
                 string[] a = line.TrimEnd('\r').Split('|');
                 int k;
                 long t;
-                if (a.Length == 4 && int.TryParse(a[0], out k) && k > 0 && k < 5 && long.TryParse(a[1], out t) && a[3].StartsWith("Auto before ") && a[3].IndexOfAny(new[] { '/', '\\' }) < 0 && a[2].IndexOfAny(new[] { '/', '\\' }) < 0 && a[2] != "" && a[2] != "..")
-                    items.Add(new Item { kind = (Risk)k, stamp = t, folder = a[2], file = a[3] });
+                double at = 0;
+                if ((a.Length == 4 || a.Length == 5 && double.TryParse(a[4], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out at)) && int.TryParse(a[0], out k) && k > 0 && k < 5 && long.TryParse(a[1], out t) && a[3].StartsWith("Auto before ") && a[3].IndexOfAny(new[] { '/', '\\' }) < 0 && a[2].IndexOfAny(new[] { '/', '\\' }) < 0 && a[2] != "" && a[2] != "..")
+                    items.Add(new Item { kind = (Risk)k, stamp = t, folder = a[2], file = a[3], at = at });
             }
         }
     }

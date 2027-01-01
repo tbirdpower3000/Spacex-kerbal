@@ -326,14 +326,28 @@ static class Check
         int gone = 0;
         for (int n = 0; n < 10; n++)
             foreach (Risk k in new[] { Risk.Docking, Risk.Entry })
-                gone += shelf.Add(new Shelf.Item { folder = "g", kind = k, file = "Auto before x " + k + n }).Count;
+                gone += shelf.Add(new Shelf.Item { folder = "g", kind = k, file = "Auto before x, Tanker, Y1 " + k + n }).Count;
         Is("keeps the last " + Shelf.Keep + " of each kind", shelf.items.Count == 2 * Shelf.Keep && gone == 14 && shelf.items[0].file.EndsWith("7"), shelf.items.Count + " kept, " + gone + " cleared, oldest kept " + shelf.items[0].file);
         var copy = new Shelf();
         copy.Read(shelf.Write() + "1|5|g|quicksave\n1|5|..|Auto before x\n1|5|g|Auto before ../quicksave\nrubbish\n");
         Is("its list survives a restart and names nothing but its own saves", copy.items.Count == shelf.items.Count && copy.Write() == shelf.Write(), copy.items.Count + " read back");
         var used = new HashSet<string>();
         for (int n = 0; n < 3; n++)
-            used.Add(Shelf.Name(Risk.Docking, "Tanker: \"no. 2\" /..\\", "Y1 D2 03.04", used.Contains));
+            used.Add(Shelf.Name(Risk.Docking, "Tanker: \"no. 2\" /..\\", "Y1 D2, 03:04", used.Contains));
+        bool loads = true;
+        foreach (string u in new List<string>(used) { Shelf.Name(Risk.Home, "S.N. 24 v1.5", "Y1 D05, 06.38:12", x => false), Shelf.Name(Risk.Entry, "...", "1. Jan {5}|<b>*?", x => false), Shelf.Plain("Auto before coming home, Starship V4 Crewed Earth, Y1 D05 06.38") })
+            loads &= System.IO.Path.GetFileNameWithoutExtension(System.IO.Path.GetFileNameWithoutExtension(u + ".sfs")) == u && u.IndexOfAny("\\/.:|*?{}<>\"'#".ToCharArray()) < 0 && Shelf.Plain(u) == u;
+        Is("KSP's load window finds every name again", loads, Shelf.Plain("Auto before coming home, Starship V4 Crewed Earth, Y1 D05 06.38"));
+        var two = new Shelf();
+        for (int n = 0; n < 9; n++)
+            two.Add(new Shelf.Item { folder = "g", kind = Risk.Home, at = 1000 * n + 1, file = "Auto before coming home, " + (n < 2 ? "Crew" : "Tanker") + ", Y1 D0" + n + " 01h00" });
+        Is("another ship's flights don't push out this one's saves", two.items.Count == 5 && two.items.FindAll(x => x.file.Contains("Crew")).Count == 2, two.items.Count + " kept");
+        string once = "Auto before coming home, Tanker, Y1 D08 01h02";
+        Is("Fly home again after loading the save makes no second one", two.Same("g", Risk.Home, once, 8002) && two.Same("g", Risk.Home, once, 8200) && !two.Same("g", Risk.Home, once, 8400) && !two.Same("g", Risk.Docking, once, 8002) && !two.Same("h", Risk.Home, once, 8002), "within 5 minutes of game time");
+        var old = new Shelf();
+        old.Read("2|5|g|Auto before coming home, Jeb, Y1 D05 06.38\n2|5|g|Auto before coming home, Jeb, Y1 D05 06h50|77\n");
+        var bad = old.Broken();
+        Is("older names are found once, then left alone for good", bad.Count == 1 && bad[0].file.EndsWith("06.38") && old.items.Count == 1 && old.items[0].at == 77 && old.Broken().Count == 0, bad.Count + " renamed");
         Is("names are plain and never reused", used.Count == 3 && string.Join("", new List<string>(used).ToArray()).IndexOfAny(new[] { '/', '\\', ':', '"' }) < 0, string.Join(" | ", new List<string>(used).ToArray()));
     }
 

@@ -13,12 +13,16 @@ starship-v4/out/*
 starship-moon/out/*
 !starship-moon/out/plugin/
 !starship-moon/out/mission.json
+starship-trip/out/*
+!starship-trip/out/plugin/
 starship-crew/out/*
 !starship-crew/out/plugin/
 starship-gauge/out/*
 !starship-gauge/out/plugin/
 starship-failures/out/*
 !starship-failures/out/plugin/
+starship-missions/out/*
+!starship-missions/out/plugin/
 starship-measure/out/*
 !starship-measure/out/plugin/
 !starship-measure/out/*.json
