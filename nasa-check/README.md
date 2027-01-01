@@ -86,6 +86,7 @@ These programs are only run. No NASA code is copied into this repository: `jeod/
 - `results.json`: all the figures above.
 - `replay/`: the [3D replay](replay/index.html) of one simulated docking, made from our own ship models: `models.py` (after `sh build.sh`) and `path.py` make the files the page loads, and it has to be opened from a web server.
 - `autopilots/`: our Moon landing and climb next to Apollo's and the Space Shuttle's guidance.
+- `trips/`: 700 whole Moon trips by the autopilot and by GMAT, with accuracy, precision and error propagation. See [its README](trips/README.md).
 
 ## Limits
 

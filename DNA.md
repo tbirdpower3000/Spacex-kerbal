@@ -212,6 +212,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 ### Failure practice: `starship-failures`
 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
+- It can also keep 0 to 8 of Super Heavy's 13 landing engines from lighting for the landing burn, as on real flights. **[owner]** Which ones is left to chance, and they work until then. **[ours]** Not flown in KSP.
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
 - In our simulator, with build hud-26, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
@@ -231,6 +232,17 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
 - With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
+
+### Space economy simulator: `space-economy`
+
+- A web page that plays years of asteroid mining: ships that eat asteroids and melt them, iron first, and a yard that builds a station from it, compared with launching everything from Earth. The idea, iron first, and trying different melting methods are the owner's. **[owner]** The sums, ranges and looks are ours. **[ours]**
+- On paper, small wheel station, V4, middle of 200 runs with the range that holds 90 % of them. Around the Moon: 438 launches all from Earth (385 to 494), 185 with iron first (143 to 253), 141 with fuel first (92 to 203) but about 10 years instead of 4.3. In low Earth orbit it takes 119 launches from Earth, and metal asteroids don't get it done in 40 years; six ships working the easiest dark asteroids do it in 58 launches and about 8.5 years, in 94 % of runs. Around Mars, launching from Earth wins in the setups tried.
+- Launches are spread over pads at Starbase, Kennedy, Cape Canaveral and Louisiana, which was the owner's question. **[owner]** Five pads at one launch each 14 days, within the approved limits, give 103 a year. **[ours]** More pads cut the Mars station from 7.4 to about 5.0 years; after that the Mars window, the trip and the yard's building speed decide.
+- SpaceX's Moon city is in it too. **[owner]** SpaceX has given no size or launch count, so ours are 1,000 people and 50 t of city each. **[ours]** At 100 launches a year it takes about 16 years (10 to 27) when the Moon makes 90 % of it, and over 60 with everything from Earth. Musk's "less than 10 years" needs about 200 launches a year or more.
+- The city can have a launch track (mass driver). **[owner]** It throws left-over oxygen to a catcher at L2, where landers fill up: 6.6 launches for each V4 landing instead of 13.7. **[ours]** At 100 launches a year the city takes 13 years instead of 16, at 50 it takes 21 instead of 53, and at 500 or more it gains nothing. 294 m long at 1,000 g, so cargo only. Catching is unproven. On paper, not in the game.
+- Seven ways to get the iron out. The energy to melt and boil iron, the electric arc and one microwave lab test are published; the rest is estimated. Pulses save no energy, because we found no evidence that they do.
+- The method barely changes the launch count. How tightly cargo packs and how much can be made from local iron matter most.
+- Nobody has mined an asteroid, so there is no real flight to check it against. Nothing of it is in the game.
 
 ### F-104 Starfighter: `f104`
 
@@ -267,6 +279,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Every loop has a fixed limit and nothing calls itself (Power of Ten; loops as such are allowed). The build fails if the library could stop the game.
 - GMAT runs beside the game as its own program, off the game's thread. A missing, slow, crashed or wrong GMAT costs one answer, never the flight: our own sums check each burn first. 40 of 40 burns agree with ours within 0.000004 m/s. Tested outside the game.
 - GMAT plans orbits and burns, not landings.
+- 700 simulated trips planned by the Moon trip autopilot, worked out again by GMAT under KSP's rule of one pull at a time: the lowest point agrees within 0.43 m at worst, and no difference can be told from GMAT's own rounding. A burn off by 0.02 m/s and 0.1 s (our guess) moves it by 0.4 to 41 km, in both alike. In the real sky, uncorrected, the plans pass about 11,500 ± 4,300 km beside their aim at the Moon. Calculated, not flown: `nasa-check/trips`.
 
 ### Flight replay: `flight-replay`
 
@@ -279,7 +292,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 - Rules 12 and 13 in numbers: the definitions and formulas are in `starship-measure/MEASURES.md`, all comparisons so far in `library/measures.csv`. Precision needs at least three similar flights. **[ours]**
 - `library/conditions.csv` is the one table of flights, with the same columns for real, KSP and simulated ones. What wasn't noted is marked unknown. The next recorder saves the conditions by itself; it has not run in KSP yet.
-- A recorder plugin saves every flight and landing, and only watches. **[ours]**
+- A recorder plugin saves every flight and landing, and only watches. When a craft breaks up it keeps the one recording, and stops after about 10 s without anything to read. Before that fix it made a new file at every frame, about 2,100 in 30 s. Checked outside the game. **[ours]**
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb partly flown by hand, and 5.4 and 11.2 % off in two climbs on autopilot (refuelable Starship and tanker), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
 - Three Kerbin climbs scatter by 2 km/h and 9 m after one minute (one standard deviation). That is our first precision score.
@@ -289,7 +302,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
-- Before a flight home from orbit, `starship-measure/src/ranges.py` saves the range of 300 simulated ones. Afterwards it lists what fell outside. A saved prediction is never made again. Checked outside the game; no flight has been scored yet. **[ours]**
+- Before a flight home from orbit, `starship-measure/src/ranges.py` saves the range of 300 simulated ones. Afterwards it lists what fell outside. A saved prediction is never made again. First one scored: V4's flight home with build hud-22 was inside on 11 of 24 figures. The air braked it about 10 % less than predicted, and the catch predicted in all 300 didn't happen, because the simulator can't touch the tower. Second: an empty V4's flight home with hud-26 was inside on 19 of 24, with every speed and the fuel left inside, and it was caught. The simulator still takes 15 to 20 s too long from 60 to 20 km. **[ours]**
 
 ## 5. What has really been tried
 

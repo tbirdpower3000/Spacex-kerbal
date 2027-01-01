@@ -227,4 +227,60 @@ public static class NoteText {
         return line.StartsWith("broke ", StringComparison.Ordinal) && on > 6 ? line.Substring(6, on - 6) : null;
     }
 }
+/// When a recording starts, gets a row and ends, apart from the game so that Check.cs can try it. A craft that breaks up can give no row for a
+/// moment, or for good: that costs rows, never a new file, and it is tried twice a second, not at every frame.
+public class Takes {
+    public const int Limit = 20; // rows in a row that fail before a craft is given up, about 10 s
+    public const float Apart = 5; // s between two files of the same craft
+    readonly Dictionary<Guid, float> began = new Dictionary<Guid, float>();
+    readonly HashSet<Guid> spent = new HashSet<Guid>();
+    Guid craft;
+    double row;
+    float clock = float.MinValue;
+    int faults;
+    public bool Open { get; private set; }
+    /// The open file is another craft's, or the game went back in time.
+    public bool Ends(Guid v, double now) { return Open && (v != craft || now < row); }
+    public bool Due(Guid v, double now, float real, bool quiet) {
+        if (v != craft) {
+            craft = v;
+            faults = 0;
+            clock = float.MinValue;
+        }
+        if (spent.Contains(v))
+            return false;
+        float was;
+        if (!Open)
+            return (faults == 0 || real - clock >= .5f) && (!began.TryGetValue(v, out was) || real - was >= Apart);
+        return now - row >= (quiet ? 10 : .5) && real - clock >= .2f;
+    }
+    public void Began(float real) {
+        Open = true;
+        began[craft] = real;
+    }
+    public void Wrote(double now, float real) {
+        row = now;
+        clock = real;
+        faults = 0;
+    }
+    /// A row failed. True when this craft is given up.
+    public bool Failed(double now, float real) {
+        row = now;
+        clock = real;
+        if (++faults < Limit)
+            return false;
+        spent.Add(craft);
+        return true;
+    }
+    public bool First { get { return faults == 1; } }
+    public void Ended() { Open = false; }
+    /// Another scene, or the same one again: every craft gets a new chance.
+    public void Clear() {
+        Open = false;
+        faults = 0;
+        clock = float.MinValue;
+        began.Clear();
+        spent.Clear();
+    }
+}
 }

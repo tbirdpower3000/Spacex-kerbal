@@ -19,6 +19,7 @@ static class Test
         Saved();
         Shares();
         Surprises();
+        WontLight();
         Endings();
         Console.WriteLine(bad == 0 ? "ALL PASS" : bad + " FAILED");
         return bad;
@@ -53,6 +54,28 @@ static class Test
         now = Nozzles.Shares(was, dead, out left);
         Is("all dead: no push and no nonsense numbers", left == 0 && now[0] == 0);
         Is("the next one to break skips dead ones", Nozzles.Next(0, 3, i => i < 2) == 2 && Nozzles.Next(0, 3, i => true) == -1);
+    }
+
+    static void WontLight()
+    {
+        Is("the burn back is left alone", !NoLight.Now(true, 60000, 300) && !NoLight.Now(true, 60000, -100) && !NoLight.Now(true, 5000, 200));
+        Is("they fail when the landing burn lights, not before", NoLight.Now(true, 2000, -330) && !NoLight.Now(false, 2000, -330));
+        var dice = new Random(3);
+        var hits = new int[13];
+        bool right = true;
+        for (int i = 0; i < 1300; i++)
+        {
+            List<int> p = NoLight.Pick(5, dice, x => x == 4);
+            right &= p.Count == 5 && !p.Contains(4) && new HashSet<int>(p).Count == 5;
+            foreach (int x in p)
+                hits[x]++;
+        }
+        int least = int.MaxValue;
+        for (int i = 0; i < 13; i++)
+            least = i == 4 ? least : Math.Min(least, hits[i]);
+        Is("5 different ones by chance, never one already dead", right && least > 400);
+        Is("no more than there are, and none when none is asked", NoLight.Pick(8, dice, x => x < 9).Count == 4 && NoLight.Pick(0, dice, x => false).Count == 0);
+        Is("nonsense in a saved game counts as none", NoLight.Read("5") == 5 && NoLight.Read(null) == 0 && NoLight.Read("99") == 0 && NoLight.Read("-1") == 0 && NoLight.Read("x") == 0);
     }
 
     static void Surprises()

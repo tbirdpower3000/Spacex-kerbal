@@ -1,0 +1,178 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.ag{max-width:1080px;margin:0 auto;display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ag>*,.ag-card,.ag-three>*{min-width:0}
+.ag h1{font:400 var(--cds-font-size-title)/1.2 var(--font-anthropic-serif);margin:0 0 8px;text-wrap:balance}
+.ag h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.ag p{margin:0;max-width:70ch;line-height:1.5}.ag p+p{margin-top:8px}.ag-mut{color:var(--color-fg-muted)}
+.ag-lead{font-size:var(--cds-font-size-heading)}
+.ag-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--cds-gap-lg)}
+.ag-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.ag-num{font:400 1.75rem/1.25 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.ag-cap{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.45}
+.ag-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ag-key svg{vertical-align:middle;margin-right:6px}
+.ag-plot{position:relative}.ag-plot svg{display:block}
+.ag-plot text{font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);fill:var(--cds-text-secondary)}
+.ag-plot text.who{fill:var(--color-fg)}
+.ag-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.5;max-width:250px;font-variant-numeric:tabular-nums;z-index:2}
+.ag-pick{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:280px}
+.ag-pick select{min-height:40px;width:100%;font-size:16px}
+.ag-wrap{overflow-x:auto;margin-top:10px}.ag-wrap:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.ag table{color:inherit;font-size:var(--cds-font-size-body);border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.ag th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:left;vertical-align:bottom}
+.ag th,.ag td{padding:8px 16px 8px 0;border-bottom:1px solid var(--color-border-line)}.ag td{vertical-align:top}.ag .r{text-align:right;white-space:nowrap}
+.ag td:first-child{min-width:130px}.ag summary{cursor:pointer;min-height:32px}.ag ul{margin:8px 0 0;padding-left:20px;max-width:70ch;line-height:1.5}.ag li+li{margin-top:6px}
+</style>
+<div class="ag">
+<header>
+<h1 id="top">Our Moon trip autopilot against NASA's GMAT</h1>
+<p class="ag-lead">Over <b data-draw="trips" data-source="dots">—</b> simulated trips, both programs put the ship's lowest point in the same place, at worst <b data-draw="worst" data-source="measures">—</b> apart. What matters far more is the burn: a push that is typically only 0.02 m/s and 0.1 s off moves that point by typically <b data-draw="far" data-source="spread">—</b> on the way to the Moon, and both programs say so.</p>
+<p class="ag-mut">That holds under the game's rule that one world pulls at a time. In the real sky the same plans miss their aim beside the Moon by about <b data-draw="real" data-source="sky">—</b>. See the last chart.</p>
+</header>
+<section aria-label="The three measures">
+<label class="ag-pick">Trip<select class="dash-select" id="pick" data-draw="pick" data-source="spread"></select></label>
+<div class="ag-three" style="margin-top:12px">
+<div class="ag-card" id="accuracy"><h2>Accuracy</h2><p class="ag-cap">The average difference in the lowest point, ours minus GMAT's.</p><div class="ag-num" data-draw="n-acc" data-source="measures">—</div><p class="ag-cap" data-draw="c-acc" data-source="measures">—</p></div>
+<div class="ag-card" id="precision"><h2>Precision</h2><p class="ag-cap">How much that difference varies from trip to trip. One standard deviation.</p><div class="ag-num" data-draw="n-pre" data-source="measures">—</div><p class="ag-cap" data-draw="c-pre" data-source="measures">—</p></div>
+<div class="ag-card" id="propagated"><h2>Propagated error</h2><p class="ag-cap">How far a slightly wrong burn moves the lowest point. One standard deviation.</p><div class="ag-num" data-draw="n-pro" data-source="spread">—</div><p class="ag-cap" data-draw="c-pro" data-source="spread">—</p></div>
+</div>
+</section>
+<section class="ag-card" id="growth" data-embeddable data-source="growth">
+<h2>How a slightly wrong burn grows on the way</h2>
+<p class="ag-mut">One trip of the kind picked above, flown 100 times with a burn that is a little off. The line and the circles show how far those flights are from the plan. Each step up the scale is 100 times more.</p>
+<div class="ag-key"><span><svg width="24" height="12" aria-hidden="true"><path d="M1 6H23" style="stroke:var(--k0)" stroke-width="2"/></svg>Wrong burn, our sums</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" style="stroke:var(--k1)" stroke-width="2"/></svg>Wrong burn, GMAT</span><span><svg width="24" height="12" aria-hidden="true"><path d="M1 6H23" style="stroke:var(--k2)" stroke-width="2" stroke-dasharray="5 3"/></svg>Gap between the two programs, same burn</span></div>
+<div class="ag-plot" style="min-height:330px" data-draw="growth"></div>
+</section>
+<section class="ag-card" id="inputs" data-embeddable data-source="inputs">
+<h2>Which mistake counts most</h2>
+<p class="ag-mut">How far each mistake alone moves the lowest point, for the trip picked above. Typical of 100 trips.</p>
+<div class="ag-plot" style="min-height:170px;margin-top:12px" data-draw="inputs"></div>
+</section>
+<section class="ag-card" id="strip" data-embeddable data-source="dots">
+<h2>The gap is as small as GMAT's own rounding</h2>
+<p class="ag-mut">Difference in the lowest point, one dot for each trip. Orange is GMAT against itself, with larger or smaller steps. The two clouds lie at the same size, so we can't tell our sums from GMAT's.</p>
+<div class="ag-key"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" style="fill:var(--k0)"/></svg>Ours against GMAT</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" style="fill:var(--k1)"/></svg>GMAT against itself</span></div>
+<div class="ag-plot" style="min-height:420px" data-draw="strip"></div>
+</section>
+<section class="ag-card" id="sky" data-embeddable data-source="skydots sky">
+<h2>The real sky is different</h2>
+<p class="ag-mut">KSP lets one world pull at a time, and so does the autopilot. Here GMAT flies <span data-draw="skyn" data-source="sky">—</span> of its plans to the real Moon with every real pull. Each dot shows how far beside its aim a ship passes if nobody corrects the course.</p>
+<div class="ag-plot" style="min-height:220px;margin-top:12px" data-draw="sky"></div>
+<div class="ag-wrap" tabindex="0" role="region" aria-label="The real sky"><table data-source="sky" data-row-key="sky"><thead><tr><th data-field="sky">GMAT counts</th><th class="r" data-field="aside">Beside the aim, km</th><th class="r" data-field="aside_s">Precision, ± km</th><th class="r" data-field="hits">Would hit the Moon</th><th class="r" data-field="n">Trips</th><th class="r" data-field="extra">Extra burn needed, m/s</th><th class="r" data-field="extra_s">Precision, ± m/s</th></tr></thead><tbody data-draw="skytable"></tbody></table></div>
+<p class="ag-cap" style="margin-top:10px">The extra burn is small because GMAT finds a slightly different burn at the start, out of about <span data-draw="skyplan" data-source="sky">—</span> m/s. So the plans are a good first guess for the real sky, but not ready to fly there.</p>
+</section>
+<section class="ag-card" id="measures">
+<h2>Every comparison, with all three measures</h2>
+<p class="ag-mut">Each row is 100 trips. "GMAT's own" is how far GMAT moves when its steps change, which is how sure the reference is. Once that is counted, no difference here can be told from zero.</p>
+<div class="ag-wrap" tabindex="0" role="region" aria-label="Every comparison"><table data-source="measures" data-row-key="id"><thead><tr><th data-field="trip">Trip</th><th data-field="what">Measured</th><th data-field="unit">Unit</th><th class="r" data-field="accuracy">Accuracy</th><th class="r" data-field="range95">95% range, ±</th><th class="r" data-field="precision">Precision, ±</th><th class="r" data-field="most">Largest</th><th class="r" data-field="propagated">GMAT's own, ±</th></tr></thead><tbody data-draw="measures"></tbody></table></div>
+</section>
+<section class="ag-card" id="random">
+<h2>Error propagation worked out two ways</h2>
+<p class="ag-mut">The formula moves one thing at a time and adds up the squares. The random flights change everything at once, 1,000 flights for each trip in each program. They should agree within 10%, and they do.</p>
+<div class="ag-wrap" tabindex="0" role="region" aria-label="Error propagation"><table data-source="spread" data-row-key="trip"><thead><tr><th data-field="trip">Trip</th><th class="r" data-field="formula_ours">Formula, ours, km</th><th class="r" data-field="formula_gmat">Formula, GMAT, km</th><th class="r" data-field="random_ours">Random, ours, km</th><th class="r" data-field="random_gmat">Random, GMAT, km</th><th class="r" data-field="off">Formula off by, %</th><th class="r" data-field="apart">Programs apart at most, mm</th></tr></thead><tbody data-draw="spread"></tbody></table></div>
+</section>
+<section class="ag-card" id="how">
+<details><summary>How it was done, and what it doesn't show</summary>
+<ul>
+<li>The autopilot's own files planned the trips. GMAT got the same ship at the same moment and the same burn, then worked out the whole way by itself, also the moon's path. It also looked for the burn itself, starting 1% off.</li>
+<li>Kerbin's trips use KSP's own figures. GMAT's Earth and Moon got the pull of Kerbin and the Mun or Minmus.</li>
+<li>The size of the mistakes, 0.02 m/s along each direction and 0.1 s in time, is our own guess. It hasn't been measured in KSP. Twice the mistake gives about twice the spread.</li>
+<li>These flights were never corrected on the way. The real autopilot checks its course up to three times on each leg, so it ends much closer.</li>
+<li>Both programs count the burn as one instant push. In the game it lasts minutes, and the autopilot steers through it.</li>
+<li>For the real sky the Moon was put where NASA's tables have it at the arrival. One of 40 trips was left out because its arrival time didn't settle.</li>
+<li>Landings, climbs and braking in the air aren't here, because GMAT doesn't do them.</li>
+<li>All of this is calculated outside the game. In KSP itself there is one comparison so far, on 1 January 2027: a plan to fly past the Mun, where both programs found the same burn.</li>
+</ul></details>
+</section>
+<footer class="ag-cap"><p>A fan project, not connected to NASA or SpaceX. GMAT is NASA's open source mission planning program, version R2026a.</p></footer>
+</div>
+<script>
+document.querySelectorAll('.ag').forEach((e) => [0, 1, 2].forEach((i) => e.style.setProperty('--k' + i, dash.colors[i])));
+const rows = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : null; };
+const num = (v) => { const a = Math.abs(v); return a === 0 ? '0' : a >= 1000 ? d3.format(',.0f')(a) : a >= 100 ? a.toFixed(0) : a >= 10 ? a.toFixed(1) : a >= 1 ? a.toFixed(2) : a >= 0.001 ? String(+a.toPrecision(2)) : a.toFixed(5); };
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(v);
+const long = (m) => (m >= 1000 ? num(m / 1000) + ' km' : m >= 1 ? num(m) + ' m' : m >= 0.01 ? num(m * 100) + ' cm' : num(m * 1000) + ' mm');
+const say = (name, id, f) => dash.draw(name, (el) => { const d = rows(id); el.textContent = d ? f(d) : '—'; });
+let trip = 'Past the Mun and home';
+const low = (d) => d.find((r) => r.trip === trip && r.what === 'Lowest point'), mine = (d) => d.find((r) => r.trip === trip);
+say('trips', 'dots', (d) => String(d.length)); say('worst', 'measures', (d) => long(d3.max(d.filter((r) => r.unit === 'mm'), (r) => r.most) / 1000));
+say('far', 'spread', (d) => num(d.find((r) => r.trip === 'To the Moon').random_ours) + ' km'); say('real', 'sky', (d) => d3.format(',.0f')(Math.round(d[d.length - 1].aside / 100) * 100) + ' km');
+say('skyn', 'sky', (d) => String(d[0].n)); say('skyplan', 'sky', (d) => num(d[0].plan));
+say('n-acc', 'measures', (d) => sign(low(d).accuracy) + ' mm'); say('c-acc', 'measures', (d) => `95% sure it is within ±${num(low(d).range95)} mm of this. ${low(d).n} trips.`);
+say('n-pre', 'measures', (d) => '±' + num(low(d).precision) + ' mm'); say('c-pre', 'measures', (d) => `Largest difference ${num(low(d).most)} mm.`);
+say('n-pro', 'spread', (d) => '±' + num(mine(d).random_ours) + ' km'); say('c-pro', 'spread', (d) => `Ours. GMAT says ±${num(mine(d).random_gmat)} km. ${d3.format(',')(mine(d).flights)} flights in each.`);
+dash.draw('pick', (sel) => { const d = rows('spread'); sel.replaceChildren(...(d || []).map((r) => new Option(r.trip, r.trip))); sel.value = trip; sel.onchange = () => { trip = sel.value; ['n-acc', 'c-acc', 'n-pre', 'c-pre', 'n-pro', 'c-pro', 'growth', 'inputs'].forEach((n) => dash.draw(n)); }; });
+
+const cell = (t, c) => { const e = document.createElement('td'); e.textContent = t; if (c) e.className = c; return e; };
+const table = (name, id, key, cells) => dash.draw(name, (el) => el.replaceChildren(...(rows(id) || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r[key]); tr.append(...cells(r).map((c, i) => cell(c, typeof r[key] === 'string' && /^[−+±]?[\d.,]+$/.test(c) ? 'r' : ''))); return tr; })));
+table('skytable', 'sky', 'sky', (r) => [r.sky, num(r.aside), num(r.aside_s), String(r.hits), String(r.n), num(r.extra), num(r.extra_s)]);
+table('measures', 'measures', 'id', (r) => [r.trip, r.what, r.unit, sign(r.accuracy), num(r.range95), num(r.precision), num(r.most), num(r.propagated)]);
+table('spread', 'spread', 'trip', (r) => [r.trip, num(r.formula_ours), num(r.formula_gmat), num(r.random_ours), num(r.random_gmat), sign(r.off), num(r.apart)]);
+
+// ---- charts
+const start = (el, H, label) => {
+  el.replaceChildren(); const W = el.clientWidth || 320;
+  const s = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  const tip = document.createElement('div'); tip.className = 'ag-tip'; tip.hidden = true; el.append(tip);
+  const show = (lines, x, y) => { tip.replaceChildren(...lines.map((t) => { const q = document.createElement('div'); q.textContent = t; return q; })); tip.hidden = false; tip.style.left = Math.max(0, Math.min(x + 12, W - tip.offsetWidth)) + 'px'; tip.style.top = (y + 14 + tip.offsetHeight > H ? Math.max(0, y - tip.offsetHeight - 10) : y + 14) + 'px'; };
+  return {W, s, show, hide: () => { tip.hidden = true; }};
+};
+const rule = (s, x1, x2, y1, y2, c = 'grid') => s.append('line').attr('x1', x1).attr('x2', x2).attr('y1', y1).attr('y2', y2).style('stroke', `var(--cds-chart-${c})`);
+const text = (s, x, y, t, a = 'start', c = '') => s.append('text').attr('x', x).attr('y', y).attr('text-anchor', a).attr('class', c).text(t);
+
+dash.draw('growth', (el) => {
+  const all = rows('growth'); if (!all) { el.textContent = '—'; return; }
+  const d = all.filter((r) => r.trip === trip), H = 330, left = 52, bottom = H - 42, last = d[d.length - 1];
+  const {W, s, show, hide} = start(el, H, `${trip}: at the end a wrong burn puts the ship ${long(last.ours)} off by our sums and ${long(last.gmat)} by GMAT. The programs are ${long(last.gap)} apart.`);
+  const x = d3.scaleLinear([0, last.hours], [left, W - 12]), y = d3.scaleLog([1e-5, 1e6], [bottom, 14]);
+  for (const [v, t] of [[1e-5, '0.01 mm'], [1e-3, '1 mm'], [1e-1, '10 cm'], [10, '10 m'], [1e3, '1 km'], [1e5, '100 km']]) { rule(s, left, W - 12, y(v), y(v)); text(s, left - 6, y(v) + 4, t, 'end'); }
+  const ticks = x.ticks(Math.max(3, Math.floor(W / 110))); ticks.forEach((t) => text(s, x(t), bottom + 18, String(t), 'middle')); text(s, (left + W - 12) / 2, H - 6, 'Hours after the burn', 'middle');
+  const near = d.filter((r) => r.near === 'moon');
+  if (near.length) { const a = x(near[0].hours), b = x(near[near.length - 1].hours); s.insert('rect', ':first-child').attr('x', a).attr('width', Math.max(2, b - a)).attr('y', 14).attr('height', bottom - 14).style('fill', 'var(--cds-chart-muted)').attr('opacity', 0.18); text(s, Math.min(Math.max((a + b) / 2, left + 40), W - 50), y(1.2), 'Near the moon', 'middle'); }
+  const line = (k, c, dash2) => s.append('path').attr('d', d3.line((r) => x(r.hours), (r) => y(Math.max(1e-5, r[k])))(d)).attr('fill', 'none').style('stroke', dash.colors[c]).attr('stroke-width', 2).attr('stroke-dasharray', dash2);
+  line('ours', 0, null); line('gap', 2, '5 3');
+  const few = d.filter((r, i) => i % Math.ceil(d.length / 16) === 0);
+  s.append('g').selectAll('circle').data(few).join('circle').attr('cx', (r) => x(r.hours)).attr('cy', (r) => y(r.gmat)).attr('r', 4.5).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2);
+  const mark = rule(s, 0, 0, 14, bottom, 'reference').attr('visibility', 'hidden');
+  s.append('rect').attr('x', left).attr('y', 0).attr('width', Math.max(0, W - left)).attr('height', bottom).attr('fill', 'transparent')
+    .on('pointermove', (e) => { const [px, py] = d3.pointer(e), r = d[d3.minIndex(d, (q) => Math.abs(x(q.hours) - px))]; mark.attr('x1', x(r.hours)).attr('x2', x(r.hours)).attr('visibility', null); show([`${num(r.hours)} hours after the burn`, `Wrong burn, our sums: ${long(r.ours)}`, `Wrong burn, GMAT: ${long(r.gmat)}`, `Gap between programs: ${long(r.gap)}`], x(r.hours), py); })
+    .on('pointerleave', () => { hide(); mark.attr('visibility', 'hidden'); });
+});
+
+dash.draw('inputs', (el) => {
+  const all = rows('inputs'); if (!all) { el.textContent = '—'; return; }
+  const d = all.filter((r) => r.trip === trip), H = d.length * 42 + 4, label = (r) => `${num(r.ours)} km ours, ${num(r.gmat)} km GMAT`;
+  const {W, s, show, hide} = start(el, H, `${trip}: ` + d.map((r) => `${r.input}, ${label(r)}`).join('; '));
+  const x = d3.scaleLinear([0, d3.max(d, (r) => r.ours)], [0, Math.max(60, W - 210)]);
+  d.forEach((r, i) => {
+    const y = i * 42, g = s.append('g'), w = Math.max(2, x(r.ours)); text(g, 0, y + 14, r.input, 'start', 'who');
+    g.append('path').attr('d', `M0 ${y + 20}h${Math.max(0, w - 4)}q4 0 4 4v6q0 4 -4 4h${-Math.max(0, w - 4)}z`).style('fill', dash.colors[0]);
+    text(g, w + 8, y + 31, label(r)); g.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', 40).attr('fill', 'transparent');
+    g.on('pointermove', (e) => show([r.input, `Ours ${num(r.ours)} km, GMAT ${num(r.gmat)} km`, `At most ${num(r.apart)} mm apart in any trip`], d3.pointer(e, s.node())[0], y)).on('pointerleave', hide);
+  });
+});
+
+/// rows of dots on one scale; each group is a name with one or two clouds under it
+const clouds = (el, groups, x, H, tall, draw) => groups.forEach((g, i) => { const top = i * tall; text(draw.s, 0, top + 14, g.name, 'start', 'who'); g.sets.forEach((set, k) => set.dots.forEach((p, j) => {
+  const cy = top + 30 + k * 17 + ((j * 7) % 11 - 5) * 0.9;
+  draw.s.append('circle').attr('cx', x(p.v)).attr('cy', cy).attr('r', 3.5).style('fill', dash.colors[set.color]).attr('fill-opacity', 0.5).on('pointerenter', () => draw.show(p.say, x(p.v), cy)).on('pointerleave', draw.hide);
+}));});
+dash.draw('strip', (el) => {
+  const d = rows('dots'); if (!d) { el.textContent = '—'; return; }
+  const names = [...new Set(d.map((r) => r.trip))], tall = 62, H = names.length * tall + 46, draw = start(el, H, 'Difference in the lowest point for every trip. Ours against GMAT lies at the same size as GMAT against itself: ' + names.map((n) => `${n}, middle ${num(d3.median(d.filter((r) => r.trip === n), (r) => r.gap))} against ${num(d3.median(d.filter((r) => r.trip === n), (r) => r.own))} mm`).join('; '));
+  const floor = 1e-4, x = d3.scaleLog([floor, 1000], [10, draw.W - 16]).clamp(true);
+  for (const [v, t] of [[1e-4, '0.0001'], [1e-2, '0.01'], [1, '1 mm'], [100, '10 cm']]) { rule(draw.s, x(v), x(v), 18, H - 40); text(draw.s, x(v), H - 24, t, v === 1e-4 ? 'start' : 'middle'); }
+  text(draw.s, draw.W / 2, H - 4, 'Difference, mm. Each line is 100 times more', 'middle');
+  clouds(el, names.map((n) => { const g = d.filter((r) => r.trip === n), words = (r) => [`${n}, trip ${r.number + 1}`, `Ours against GMAT: ${num(r.gap)} mm`, `GMAT against itself: ${num(r.own)} mm`]; return {name: n, sets: [{color: 0, dots: g.map((r) => ({v: Math.max(floor, r.gap), say: words(r)}))}, {color: 1, dots: g.map((r) => ({v: Math.max(floor, r.own), say: words(r)}))}]}; }), x, H, tall, draw);
+});
+dash.draw('sky', (el) => {
+  const d = rows('skydots'), t = rows('sky'); if (!d || !t) { el.textContent = '—'; return; }
+  const tall = 56, H = t.length * tall + 44, draw = start(el, H, 'How far beside the aim: ' + t.map((r) => `${r.sky}, ${num(r.aside)} km on average`).join('; '));
+  const x = d3.scaleLinear([0, d3.max(d, (r) => r.aside)], [8, draw.W - 20]).nice(4);
+  x.ticks(4).forEach((v) => { rule(draw.s, x(v), x(v), 18, H - 38); text(draw.s, x(v), H - 22, d3.format(',')(v), v ? 'middle' : 'start'); }); text(draw.s, draw.W / 2, H - 3, 'Beside the aim, km', 'middle');
+  clouds(el, t.map((q) => ({name: q.sky, sets: [{color: 0, dots: d.filter((r) => r.sky === q.sky).map((r) => ({v: r.aside, say: [`Trip ${r.number + 1}`, `${num(r.aside)} km beside the aim`, r.low < 0 ? 'Would hit the Moon' : `Lowest point ${num(r.low)} km up`]}))}]})), x, H, tall, draw);
+  t.forEach((q, i) => draw.s.append('line').attr('x1', x(q.aside)).attr('x2', x(q.aside)).attr('y1', i * tall + 20).attr('y2', i * tall + 42).style('stroke', 'var(--color-fg)').attr('stroke-width', 2));
+});
+</script>
