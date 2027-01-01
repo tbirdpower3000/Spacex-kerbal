@@ -143,7 +143,7 @@ namespace StarshipTrip
         /// Whether there is time to turn the ship before a burn with its middle at a. A long burn starts well before that.
         bool InTime(double a, double speed)
         {
-            return a - Guide.Long(now, speed) / 2 >= Soonest;
+            return a - Guide.Ahead(now, speed) >= Soonest;
         }
 
         // ---- out to the moon

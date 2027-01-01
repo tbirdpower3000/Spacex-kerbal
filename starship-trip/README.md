@@ -45,6 +45,7 @@ At the real Earth the dips save about 2,000 m/s of engine braking, at Kerbin abo
 - `Sky.cs`: where a coasting ship goes. Like KSP it lets one world pull at a time. `Route.cs`: finds the burn (Lambert's problem on the way out) and aims it exactly. `Guide.cs`: steers. `Trip.cs` and `Pilot.cs` connect them to KSP, `Board.cs` and `Words.cs` are the panel, and `Desk.cs` puts it on the screen. `Down.cs` runs the dips with the autopilot's own `Dips.cs`, and `Shield.cs` reads KSP's air and heat and holds the belly to the air.
 - It aims like real Moon missions do: at a point beside the Moon, in the plane across the path (the "B-plane"), with up to three checks on each leg and a small burn when the lowest point has moved too far.
 - During a burn it works out the speed still to be gained, points there and burns until nothing is left. Every two seconds it works out the path again from where it is, so a weak engine corrects itself.
+- In space it burns the vacuum Raptors only, starts when half the speed will be gained at the planned moment, and turns its nose along during the burn: see "Cheaper burns".
 - Readings that can't be true are refused. A burn that takes over 15 % and 40 m/s more than planned is stopped.
 
 Textbook methods, our own limits. SpaceX hasn't published its guidance.
@@ -112,6 +113,33 @@ Flybys, whole trips again with the same errors. The last two columns brake on th
 Not simulated: KSP's own engine and steering behavior, time warp's small errors, fuel sloshing. The real Moon's figures are written from memory of Real Solar System's and only used in these tests. In the game they are read from KSP. Real flights need more than one world's pull at a time, so don't use this for the real sky.
 
 Run them: `sh flight-standard/run.sh`, or see the top of `src/TripSim.cs`. Requirements: FS-60 to FS-67, and FS-70 to FS-74 for the dips.
+
+## Cheaper burns
+The owner asked for studies on the most efficient burns, and for the right engines on each. What they say, and what we did with it:
+
+| Question | Studies | Here |
+|---|---|---|
+| When to start | Before the node, with the middle of the burn on it: [Singleton, MIT 1971](https://ntrs.nasa.gov/api/citations/19710026702/downloads/19710026702.pdf) centers each burn on the low point | When half the speed will be gained at the node. That is a bit earlier than half the time, because a ship gets lighter and pushes harder |
+| Where to point | A fixed direction is the worst of three ways, along the flight path nearly the best: [Confraria, Lisbon 2020](https://fenix.tecnico.ulisboa.pt/downloadFile/1689244997261336/79157_resumo.pdf) | The nose turns along with the path and still ends on the planned one |
+| One burn or several | Several passes waste less: Confraria 2020 and [Johnson and Rom, NASA](https://ntrs.nasa.gov/api/citations/20190002217/downloads/20190002217.pdf), mostly for weak engines | One burn. Two would save about 2.5 t of 1,600 on the real Earth and cost 3.6 hours |
+| Which engines | Vacuum Raptors get more speed from each tonne (our figures: 380 s against 350 s) but push half as hard | Vacuum only in space. All of them in the air, or when a vacuum engine is out, because only the sea-level ones swivel |
+
+Our test flights with all three changes against the same flights before them, engines all healthy, mean and one standard deviation:
+
+| The trip out | Mun, 171 | Minmus, 171 | Real Moon, 171 |
+|---|---|---|---|
+| Fuel left on arrival, before | 234.7 ± 23.6 t | 238.0 ± 24.3 t | 390.5 ± 39.0 t |
+| Fuel left on arrival, now | 239.4 ± 23.9 t | 242.4 ± 24.6 t | 413.4 ± 40.9 t |
+| Saved on each flight | 4.6 ± 0.3 t | 4.4 ± 0.5 t | 22.9 ± 1.9 t |
+| Burnt above the plan, before | 2.6 ± 2.6 m/s | 3.3 ± 2.4 m/s | 20.1 ± 4.1 m/s |
+| Burnt above the plan, now | 2.1 ± 3.9 m/s | 4.2 ± 5.3 m/s | 15.6 ± 3.2 m/s |
+
+- On the real Earth about 15 t come from the engines with the new start, 8 t from turning the nose.
+- All 720 flights went there and back: 200 to each moon, and 40 each of the Mun by dips, the real Moon by dips and the real Moon flyby.
+- A burn on the vacuum engines takes about twice as long: 7.4 minutes instead of 3.8 on the real Earth with full tanks.
+- The tables above were flown before these changes, on every engine.
+- `burns/burns.py` works out what a burn costs by when it starts, how it points and how often it is split, apart from the autopilot's code. It finds the cheapest nose turning .71 times as fast as the path. The autopilot's .7 (`Behind` in `Guide.cs`) is a different measure, picked from test flights: .6 and .75 do as well, .5 and 1 worse.
+- Only simulated. Not compiled against KSP yet, not flown.
 
 ## Rust and GMAT listen along
 From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.

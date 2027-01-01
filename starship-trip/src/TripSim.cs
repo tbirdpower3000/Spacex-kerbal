@@ -24,7 +24,8 @@ namespace StarshipTrip
         {
             public string name;
             public World world;
-            public double dry, full, thrust, exhaust; // t, t, kN, m/s
+            public double dry, full, thrust, exhaust; // t, t, kN, m/s: every engine
+            public double vacuum, best; // kN and m/s: the vacuum engines alone
             public double low, high, tilt; // m and rad: the orbits to start from
             public bool past; // flies past the moon and home without stopping
             public double landing = .5; // share of the fuel that a landing takes at most
@@ -83,6 +84,8 @@ namespace StarshipTrip
                     full = 1600,
                     thrust = 15820,
                     exhaust = 365 * G0,
+                    vacuum = 8090,
+                    best = 380 * G0,
                     low = 1.8e5,
                     high = 3e5,
                     tilt = 26,
@@ -92,7 +95,8 @@ namespace StarshipTrip
             k.moon = name == "Mun"
                 ? Body(k.mu, 6.5138398e10, 2e5, 2429559.1, 2e4, 1.2e7, 0, 0)
                 : Body(k.mu, 1.7658e9, 6e4, 2247428.4, 2e4, 4.7e7, 0, 6);
-            return new Place { name = name, world = k, dry = 176.2, full = 450, thrust = 8790, exhaust = 343 * G0, low = 8.5e4, high = 1.6e5, tilt = 5.2 };
+            return new Place { name = name, world = k, dry = 176.2, full = 450, thrust = 8790, exhaust = 343 * G0, vacuum = 4500, best = 355 * G0,
+                low = 8.5e4, high = 1.6e5, tilt = 5.2 };
         }
 
         static Moon Body(double planet, double mu, double radius, double edge, double low, double half, double stretch, double tilt)
@@ -126,7 +130,7 @@ namespace StarshipTrip
             public readonly Wrong e;
             readonly Random dice;
             public State s;
-            public double mass, fast, tick; // t, m/s2 now, steps
+            public double mass, fast, tick, gone; // t, m/s2 now, steps, m/s burnt
             public V3 nose = new V3(1, 0, 0), belly = new V3(0, 1, 0);
             public double day = 1, heat, hard, air, late; // the air today, and the worst so far
             double slow;
@@ -140,13 +144,33 @@ namespace StarshipTrip
                 this.dice = dice;
             }
 
+            /// As Trip.cs picks them: the vacuum engines in space, every engine in the air or when some have failed.
+            bool Space
+            {
+                get
+                {
+                    Belly b = p.world.belly;
+                    return e.engines >= 1 && (s.atMoon || b == null || s.r.Mag > b.sky.radius + b.sky.top);
+                }
+            }
+
+            double Push
+            {
+                get { return Space ? p.vacuum : p.thrust; }
+            }
+
+            public double Exhaust
+            {
+                get { return Space ? p.best : p.exhaust; }
+            }
+
             /// clean: without the nonsense now and then.
             public Reading Read(bool clean = false)
             {
                 tick++;
                 Reading a = new Reading { s = s, nose = nose, belly = belly, slow = slow, mass = mass, fuel = mass - p.dry };
-                a.thrust = p.thrust * e.engines;
-                a.exhaust = p.exhaust;
+                a.thrust = Push * e.engines;
+                a.exhaust = Exhaust;
                 if (e.blind && !clean && tick % 900 < 6)
                 {
                     a.s.v = dice.Next(2) == 0 ? new V3(double.NaN, 0, 0) : a.s.v * 3;
@@ -159,11 +183,12 @@ namespace StarshipTrip
             {
                 if (o.point)
                     Turn(o, dt);
-                double have = p.thrust * e.engines, want = Math.Min(o.push * mass / have, 1);
+                double have = Push * e.engines, want = Math.Min(o.push * mass / have, 1);
                 want = mass <= p.dry ? 0 : want * have * e.push / mass;
                 fast += (want - fast) * Math.Min(1, dt / Math.Max(dt, e.lag));
                 V3 way = nose.Turn(V3.Cross(nose, new V3(.3, .5, .8)), e.crooked), a = way * fast;
-                mass -= fast * mass / p.exhaust * dt;
+                mass -= fast * mass / Exhaust * dt;
+                gone += fast * dt;
                 double mu = s.atMoon ? p.world.moon.mu : p.world.mu;
                 a = a + Air(o, dt);
                 V3 g = s.r * (-mu / Math.Pow(s.r.Mag, 3)) + a, mid = s.r + s.v * (dt / 2) + g * (dt * dt / 8);
@@ -269,7 +294,7 @@ namespace StarshipTrip
                 return l;
             }
             Hears(p, route, home);
-            if (!route.best.Enough(ship.mass, ship.mass - p.dry, p.exhaust))
+            if (!route.best.Enough(ship.mass, ship.mass - p.dry, ship.Exhaust))
             {
                 l.refused = true;
                 l.why = "not enough fuel";
@@ -282,10 +307,10 @@ namespace StarshipTrip
                 Checked.Add(Apart(p.world, ship.s, route.best));
             l.planned = route.best.burn + route.best.brake;
             l.wait = route.best.at - ship.s.t;
-            double mass = ship.mass, began = ship.s.t;
+            double was = ship.gone, began = ship.s.t;
             Steer(p, ship, new Guide(p.world, route.best), l);
             Measure(p, ship.s, home || p.past, l);
-            l.spent = p.exhaust * Math.Log(mass / ship.mass);
+            l.spent = ship.gone - was;
             l.fuel = ship.mass - p.dry;
             l.days = (ship.s.t - began) / 86400;
             return l;
@@ -444,6 +469,8 @@ namespace StarshipTrip
                 Spread(l.Select(x => x.low / 1000), "F1"), Spread(l.Select(x => x.high / 1000), "F1"));
             Console.WriteLine("  tilt, degrees {0}", Spread(l.Select(x => x.tilt), "F1"));
             Console.WriteLine("  burns planned, m/s {0}", Spread(l.Select(x => x.planned), "F0"));
+            Console.WriteLine("  burnt above the plan, m/s {0}", Spread(l.Select(x => x.spent - x.planned), "F1"));
+            Console.WriteLine("  fuel left then, t {0}", Spread(l.Select(x => x.fuel), "F2"));
             Console.WriteLine("  burnt above the plan, % {0}", Spread(l.Select(x => 100 * (x.spent / x.planned - 1)), "F2"));
             Console.WriteLine("  km the low point moves for 1 m/s {0}", Spread(l.Select(x => x.grow / 1000).Where(x => !double.IsNaN(x)), "F0"));
             Console.WriteLine("  corrections {0}", Spread(l.Select(x => (double)x.fixes), "F1"));

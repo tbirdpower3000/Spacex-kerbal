@@ -435,7 +435,7 @@ namespace StarshipTrip
                 return;
             }
             rig.Weigh();
-            if (plan.at - Guide.Long(Read(), plan.burn) / 2 - Planetarium.GetUniversalTime() < 60)
+            if (plan.at - Guide.Ahead(Read(), plan.burn) - Planetarium.GetUniversalTime() < 60)
             {
                 Look(true); // it was left standing too long
                 return;
@@ -477,6 +477,7 @@ namespace StarshipTrip
                 return;
             rig.v.OnPreAutopilotUpdate -= Touch;
             rig.v.OnFlyByWire -= Fly;
+            rig.Ready();
             rig.v.ActionGroups.SetGroup(KSPActionGroup.RCS, rcsWas);
             rig.v.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
         }

@@ -86,7 +86,8 @@ namespace StarshipTrip
     {
         const double G0 = 9.80665;
         public readonly Vessel v;
-        readonly List<ModuleEngines> main = new List<ModuleEngines>();
+        const double Same = 1; // s of efficiency: engines this close to the best count as the same kind
+        readonly List<ModuleEngines> main = new List<ModuleEngines>(), use = new List<ModuleEngines>();
         readonly List<ITorqueProvider> turners = new List<ITorqueProvider>();
         readonly PartModule swap; // the Moon lander's switch between Raptors and landing engines
         readonly int parts;
@@ -121,17 +122,43 @@ namespace StarshipTrip
             get { return v != null && v.loaded && v.parts.Count == parts && main.Count > 0; }
         }
 
-        /// The push of every engine that can still burn.
+        static double Vacuum(ModuleEngines e)
+        {
+            return e.atmosphereCurve.Evaluate(0);
+        }
+
+        static bool Works(ModuleEngines e)
+        {
+            return e != null && e.isEnabled && e.maxThrust > 1 && !(e.EngineIgnited && e.flameout);
+        }
+
+        /// Which engines to burn. In space the vacuum Raptors alone: they get more speed out of each tonne, and the wheels turn the ship.
+        /// Every engine in the air, where the ship needs the sea-level ones to steer, and when a vacuum engine is out, because then the
+        /// push is off to one side and only the sea-level engines can swivel against that.
+        void Choose()
+        {
+            double best = 0;
+            foreach (ModuleEngines e in main)
+                best = e == null ? best : Math.Max(best, Vacuum(e));
+            bool all = v.atmDensity > 0;
+            foreach (ModuleEngines e in main)
+                all |= e == null || Vacuum(e) > best - Same && !Works(e);
+            use.Clear();
+            foreach (ModuleEngines e in main)
+                if (Works(e) && (all || Vacuum(e) > best - Same))
+                    use.Add(e);
+        }
+
+        /// The push of the engines it burns.
         public void Weigh()
         {
+            Choose();
             double push = 0, flow = 0;
-            foreach (ModuleEngines e in main)
+            foreach (ModuleEngines e in use)
             {
-                if (e == null || !e.isEnabled || e.EngineIgnited && e.flameout)
-                    continue;
                 double f = e.maxThrust * e.thrustPercentage / 100;
                 push += f;
-                flow += f / (e.atmosphereCurve.Evaluate(0) * G0);
+                flow += f / (Vacuum(e) * G0);
             }
             thrust = push;
             if (flow > 0)
@@ -169,13 +196,27 @@ namespace StarshipTrip
             return Mathf.Max(Mathf.Abs(a), Mathf.Abs(b));
         }
 
-        /// Lights the Raptors. An engine at zero throttle burns nothing.
+        /// Lights the engines it burns and shuts the others down. An engine at zero throttle burns nothing.
         public void Light()
         {
             if (swap != null && swap.Fields["on"] != null && (bool)swap.Fields.GetValue("on"))
                 swap.Events["Swap"].Invoke();
             foreach (ModuleEngines e in main)
-                if (e != null && !e.EngineIgnited)
+            {
+                if (!Works(e) || use.Contains(e) == e.EngineIgnited) // a dead one is left alone: shut down, it would look well again
+                    continue;
+                if (use.Contains(e))
+                    e.Activate();
+                else
+                    e.Shutdown();
+            }
+        }
+
+        /// Hands the ship back with every Raptor ready, as it always did.
+        public void Ready()
+        {
+            foreach (ModuleEngines e in main)
+                if (Works(e) && !e.EngineIgnited)
                     e.Activate();
         }
     }

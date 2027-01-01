@@ -51,6 +51,8 @@ namespace StarshipTrip
         const double Rough = .3; // the same when the engines push it out of the air
         const double Ease = 1.5; // s, over which a burn fades out
         const double Closing = 8; // m/s: from here on the path stays as it is
+        const double Behind = .7; // share of the turn round the planet in the rest of a burn that the nose stays behind
+        const double Leaning = .5; // rad, the most of it
         const double Small = 2; // m/s: from here on the ship keeps its direction
         const double Again = 2; // s between looking ahead in a burn
         const double Level = .02; // rad the orbit at home may be flatter than wanted
@@ -257,9 +259,16 @@ namespace StarshipTrip
             return Math.Max(t, speed / Hard) + Ease;
         }
 
+        /// s before the middle of a burn that the engines start: when half its speed is gained, not half its time is up. A ship gets
+        /// lighter and pushes harder as it burns, so the first half takes longer.
+        public static double Ahead(Reading a, double speed)
+        {
+            return Long(a, speed / 2) - Ease / 2;
+        }
+
         Order Waiting(Reading a)
         {
-            double start = plan.at - Long(a, plan.burn) / 2;
+            double start = plan.at - Ahead(a, plan.burn);
             next = start;
             left = plan.burn;
             if (a.s.t < start - Turn)
@@ -345,13 +354,22 @@ namespace StarshipTrip
                 }
                 path = a.s.Push(gain);
             }
-            Order o = Chase(gain);
+            Order o = Chase(Lean(a, gain));
             if (steering)
                 return o;
             Begin(a.s);
             return new Order();
         }
 
+        /// The way to point in a long burn. Holding one direction wastes fuel: the cheapest burn turns its nose along with the flight path.
+        /// The speed still to gain is about the middle of the directions to come, so the nose starts behind it and catches up as the burn
+        /// runs out. How far behind was picked with test flights (starship-trip/README.md, "Cheaper burns").
+        V3 Lean(Reading a, V3 gain)
+        {
+            V3 spin = V3.Cross(a.s.r, a.s.v);
+            double rate = spin.Mag / V3.Dot(a.s.r, a.s.r), turn = Behind * rate * (Long(a, gain.Mag) - Ease);
+            return gain.Turn(spin.Unit, -Math.Min(turn, Leaning));
+        }
         /// Points along the speed to gain and burns it off. Sets steering to false when nothing is left.
         Order Chase(V3 gain)
         {
@@ -477,7 +495,7 @@ namespace StarshipTrip
             }
             bool final = a.s.atMoon != home && !swing;
             double speed = Conic.Fast(home ? w.mu : w.moon.mu, (home ? w.radius : w.moon.radius) + low, 0) * .5;
-            double start = arrive - Long(a, speed) / 2 - 2 * Turn;
+            double start = arrive - Ahead(a, speed) - 2 * Turn;
             if (final && a.s.t > start)
                 return Arriving(a, speed);
             double at = NextCheck(a.s, final ? start : 1e99);
@@ -583,7 +601,7 @@ namespace StarshipTrip
                 double to = Conic.ToLow(mu, a.s.r, a.s.v);
                 State at = a.s.After(w, to);
                 left = ToRound(mu, at).Mag;
-                double burn = Long(a, left), start = a.s.t + to - burn / 2;
+                double start = a.s.t + to - Ahead(a, left);
                 arrive = a.s.t + to;
                 next = start;
                 bool now = a.s.t >= start || to < 0 || V3.Dot(a.s.r, a.s.v) > 0;

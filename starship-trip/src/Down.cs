@@ -144,7 +144,7 @@ namespace StarshipTrip
             V3 r = a.s.r, v = a.s.v;
             double mu = b.sky.mu, low = Conic.ToLow(mu, r, v), half = Conic.Half(mu, r, v);
             if (d.phase == Dip.Arrive)
-                return a.s.t + low - Guide.Long(a, b.Cost(b.sky.radius + b.park, Conic.Fast(mu, b.sky.radius + b.park, -mu / half))) / 2;
+                return a.s.t + low - Guide.Ahead(a, b.Cost(b.sky.radius + b.park, Conic.Fast(mu, b.sky.radius + b.park, -mu / half)));
             if (half <= 0 || d.phase != Dip.Out && d.phase != Dip.In)
                 return a.s.t;
             double turn = 2 * Math.PI * Math.Sqrt(half * half * half / mu);
