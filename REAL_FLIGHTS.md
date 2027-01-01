@@ -38,8 +38,8 @@ One line per flight, added when its prediction is frozen and filled in when it h
 
 | Flight | Prediction | Dated | Result |
 |---|---|---|---|
-| First Starship V4 flight | `starship-v4/forecast` (pull request 28 until it is merged) | 31 December 2026 | Not flown yet |
-| Flight 17 | Being made | | |
+| First Starship V4 flight | [v4.json](flight-forecast/v4.json) | 31 December 2026 | Not flown yet |
+| Flight 17 | [flight17.json](flight-forecast/flight17.json) | 1 January 2027 | Not flown yet |
 
 No real flight has been predicted in advance and then compared yet. Everything below was worked out after those flights, so it is a check and not a prediction.
 
@@ -53,7 +53,17 @@ No real flight has been predicted in advance and then compared yet. Everything b
 | V3's first flight, from the later ones | 3 of 14 |
 | All V3 flights, from the last V2 flight | 25 of 85 |
 
-So it is good at repeat flights and weak on a new ship's first flight. These numbers were also used to choose the method, so they flatter it. It is too generous on payload: 158 t for V3, where SpaceX states 100 t.
+These numbers were also used to choose the method, so they flatter it. It is too generous on payload: 158 t for V3, where SpaceX states 100 t.
+
+**A harder test: each V3 flight predicted only from the flights before it.** Typical miss, where 1 is how much a number normally changes between two flights:
+
+| Method | V3's first flight (12) | Flight 13 | Flights 14 to 16 |
+|---|---|---|---|
+| Our simulation alone | 3.9 | 2.7 | 1.3 to 1.6 |
+| "Like the last flight", no simulation | 3.1 | 1.8 | 0.4 to 0.7 |
+| Last real flight plus the change we simulate | 3.6 | 1.7 | 0.4 to 0.6 |
+
+So our simulation alone does worse than saying "like the last flight". Started from the last real flight it does about as well, not better. On a new ship's first flight every method misses by a lot, and the V4 forecast is that kind of step. The details are in [flight-forecast](flight-forecast/README.md).
 
 **Our ships against real Flight 16**, as the typical miss in speed during the climb:
 
