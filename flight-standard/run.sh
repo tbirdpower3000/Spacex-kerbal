@@ -20,6 +20,7 @@ M=starship-moon/src
 mcs -warn:4 -warnaserror -out:"$T/land.exe" $M/Descent.cs $M/Meter.cs $M/Ascent.cs $M/Planner.cs $M/LandSim.cs
 echo "tests: $(grep -c ^PASS "$T/tests.txt") passed"
 printf '%s\n' Mun Minmus Moon | xargs -P 3 -I{} sh -c 'mono "$0/land.exe" $1 {} > "$0/{}.log" && tail -1 "$0/{}.log" || { cat "$0/{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 300 || echo 20)"
+sh moon-return/run.sh
 X=starship-trip/src
 R=starship-refuel/src
 # Meet.cs is older than the rules and has two unused variables (219).
