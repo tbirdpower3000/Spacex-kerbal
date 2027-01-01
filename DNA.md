@@ -222,6 +222,14 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
+### Space economy simulator: `space-economy`
+
+- A web page that plays years of asteroid mining: ships that eat asteroids and melt them, iron first, and a yard that builds a station from it, compared with launching everything from Earth. The idea, iron first, and trying different melting methods are the owner's. **[owner]** The sums, ranges and looks are ours. **[ours]**
+- On paper, small wheel station, V4, middle of 200 runs with the range that holds 90 % of them. Around the Moon: 438 launches all from Earth (385 to 494), 185 with iron first (143 to 253), 141 with fuel first (92 to 203) but about 10 years instead of 4.4. In low Earth orbit it takes 119 launches from Earth, and metal asteroids don't get it done in 40 years; six ships working the easiest dark asteroids do it in 58 launches and about 8.5 years, in 94 % of runs. Around Mars, launching from Earth wins in the setups tried.
+- Seven ways to get the iron out. The energy to melt and boil iron, the electric arc and one microwave lab test are published; the rest is estimated. Pulses save no energy, because we found no evidence that they do.
+- The method barely changes the launch count. How tightly cargo packs and how much can be made from local iron matter most.
+- Nobody has mined an asteroid, so there is no real flight to check it against. Nothing of it is in the game.
+
 ### F-104 Starfighter: `f104`
 
 A real-size jet made from the owner's GEO-VR model. It shows how to bring in an existing model.

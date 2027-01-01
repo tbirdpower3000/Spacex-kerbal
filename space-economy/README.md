@@ -1,0 +1,58 @@
+# Space economy simulator
+
+A web page that plays out years of building in space. Mining ships go to asteroids, melt the iron out and bring it to a yard, and the yard builds a station. Four setups run side by side, so you can see when that beats launching everything from Earth.
+
+Open `index.html` in a browser, with `econ.js` beside it. It needs no server. Settings stay in your browser.
+
+**State:** on paper only. Nobody has mined an asteroid, and nothing here is in the game yet.
+
+## What you can change
+
+- What to build (small or large wheel station, or your own weight) and where: low Earth orbit, around the Moon, around Mars.
+- Where the iron comes from: all from Earth, iron first, fuel first, or both together.
+- Ships: Starship V3, V4, or a made-up ship twice V4's size.
+- The asteroid: how easy it is to reach, and metal, stony or dark (with water and carbon).
+- The way to get the iron out, the number of mining ships, launches a year and prices.
+- Whether the yard builds more mining ships, and keeps building for 40 years.
+
+The **melting test bench** feeds the same rock to seven methods and shows the power and equipment each needs, with sliders for the distance from the Sun and for pulsing microwaves and lasers, and a switch to pull the metal out with magnets first.
+
+## Results
+
+Small wheel station (3,886 t), Starship V4, half of it from local iron. The middle of 200 runs, and the range that holds 90 % of them:
+
+| Where | Setup | Launches | Years |
+|---|---|---|---|
+| Moon | Everything from Earth | 438 (385 to 494) | 4.4 |
+| Moon | Iron first, easy metal asteroid | 185 (143 to 253) | 4.3 |
+| Moon | Fuel first | 141 (92 to 203) | 10.0 |
+| Moon | Both together | 166 (117 to 230) | 5.4 |
+| Low Earth orbit | Everything from Earth | 119 | 2.0 |
+| Low Earth orbit | Metal asteroids | most runs not done in 40 years | |
+| Low Earth orbit | Six ships, easiest dark asteroids, melt and split | 58 (47 to 74), done in 94 % of runs | 8.5 |
+| Mars | Everything from Earth | 518 (461 to 605) | 7.5 |
+| Mars | Asteroid iron | most runs not done in 40 years | |
+
+- **Precision:** the ranges above. 200 runs are within 3.5 % of 3,000.
+- **Accuracy:** unknown, because there is no real flight to compare with. Against other people's sums: a 1,300 t asteroid brought home takes 7.57 t of fuel here and 7.7 t in the Keck study (1.7 % lower).
+- **Error propagation:** around the Moon, how tightly cargo packs causes 40 to 50 % of the spread in launches, and the share made from local iron 30 to 40 %. The melting method barely matters.
+
+## Where the figures come from
+
+Each figure in `econ.js` is marked P (published), E (our estimate) or O (our own design).
+
+- **Ships:** the same as the [Moon trip planner](../mission-planner/README.md). "Twice V4" is our invention.
+- **Station:** our own design, in 119 flights by size.
+- **Speed changes:** to the Moon and its orbit, [Wikipedia's delta-v budget](https://en.wikipedia.org/wiki/Delta-v_budget). To Mars and the belt, [Taylor, McDowell and Elvis 2022](https://planet4589.org/jcm/pubs/sci/papers/2022/Taylor22.pdf): 5.45 km/s to Phobos's orbit, 648 days to the belt.
+- **Bringing an asteroid home:** [Keck Institute study, 2012](https://kiss.resources.caltech.edu/uploads/2026/09/final-reports-asteroid-final-report.pdf).
+- **Iron in metal asteroids, 85 %:** [Sanchez and others 2021](https://arxiv.org/abs/2109.13950), two asteroids. Stony: meteorites hold 10 to 30 % metal.
+- **Melting:** iron takes about 354 kWh a tonne in a perfect furnace, electric arcs in steel mills 583 to 667. Microwaves: 900 kJ for 50 g of imitation Moon soil, about 5,000 kWh a tonne, a small test that should improve with size. Boiling iron, which a laser tuned to one element needs first, about 2,400 (our sum). Everything else about the methods is estimated, equipment weight above all. Microwaves can't be tuned to one element, and we found no evidence that pulses save energy, so here they don't.
+- **Price of a launch, $90 million:** what one customer's filing gives for a Starship launch. A mining ship's $500 million is a guess.
+
+## What it leaves out
+
+Fuel that boils away, heat lost by an open pool of molten iron (about 270 kW per square meter, our sum), named asteroids and their dates, breakdowns, crews, the price of the station's own equipment, and metal mined on the Moon.
+
+## Check
+
+`node check.js` compares the ships with the Moon planner, flies mining trips in 2,000 small burns, compares with the sums of others, makes sure no iron or fuel appears or gets lost, and compares 200 runs with 3,000.

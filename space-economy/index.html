@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space economy simulator</title>
+<meta name="claude:search" content="Simulator of building a space station from asteroid iron instead of launching it all from Earth. Pick what to build, where (low Earth orbit, the Moon, Mars), the mining ship, the asteroid and the way to melt it, then play the years and compare four setups by launches, time and cost, each with a range. Has a melting test bench with mirrors, induction, microwaves and arcs. A rust-red scene of Earth, a growing wheel station and mining ships. Like a small space tycoon game built on rocket sums.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171211);--ink:light-dark(#211512,#f5ebe7);--soft:light-dark(#6a5650,#bda9a2);--line:light-dark(#dccfca,#40322d);--rust:light-dark(#8a2f1d,#6b2416);--bar:light-dark(#8a2f1d,#e0826a);--track:light-dark(#f3ebe8,#261d1a);--steel:light-dark(#3f6473,#93bccb);--on:#fff;--dim:#f3cfc4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:18px;font-weight:600}h2{font-size:clamp(25px,3.2vw,34px);line-height:1.1;font-weight:700;text-wrap:balance}h3{font-size:18px;line-height:1.3}p{max-width:68ch}.soft,small{color:var(--soft);font-size:14px}
+#top{background:var(--rust);color:var(--on);padding-bottom:20px}#answer{font-size:clamp(30px,4.4vw,48px);line-height:1.06;font-weight:700;margin:10px 0 8px;max-width:25ch;text-wrap:balance}#why{color:var(--dim)}
+#scene{overflow:visible;display:block;width:100%;height:310px;margin-top:8px}#scene text{font:600 15px Saira,system-ui,sans-serif;fill:#fff}#scene .s{font-weight:400;font-size:14px;fill:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#play{flex-wrap:nowrap;margin-top:12px}#play input{flex:1}#when{min-width:5.2em;text-align:right;font-weight:600}
+button{font:600 15px/1.2 Saira,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:3px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}button:hover{text-decoration:underline}:focus-visible{outline:3px solid var(--steel);outline-offset:2px}#top :focus-visible{outline-color:#fff}
+input[type=range]{width:100%;height:44px;accent-color:var(--bar)}#top input[type=range]{accent-color:#fff}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}#tabs button{text-align:left;font-weight:400;line-height:1.3;padding:8px 12px}#tabs b{display:block}#tabs button[aria-pressed=true]{background:var(--rust);color:#fff;border-color:var(--rust)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}label{display:grid;gap:3px;font-weight:600;font-size:15px;align-content:start}label small{font-weight:400;line-height:1.35}label.tick{display:grid;grid-template-columns:24px 1fr;gap:2px 10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px;margin:0;accent-color:var(--bar)}.tick small{grid-column:2}
+input[type=number],select{font:400 16px Saira,system-ui,sans-serif;height:44px;width:100%;padding:0 10px;border:1.5px solid var(--soft);border-radius:3px;background:var(--bg);color:var(--ink)}
+#cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 34px;margin-top:20px}.b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0}.b .t{grid-column:1/3;height:16px;background:var(--track);position:relative}.t i{position:absolute;inset:0 auto 0 0;background:var(--steel)}.b.on .t i{background:var(--bar)}.t u{position:absolute;top:6px;height:4px;background:var(--ink);opacity:.75}.b.on span{font-weight:600}.b em{font-style:normal;font-weight:700}
+dl{margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 22px}dt{font-size:14px;color:var(--soft);line-height:1.3}dd{margin:0;font-size:clamp(20px,2.4vw,27px);font-weight:700;line-height:1.2}dd small{display:block;font-weight:400}
+#melt{background:var(--track)}#bench{margin-top:18px;display:grid;gap:4px}.w{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:4px 22px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.w .t{height:12px;background:var(--bg);position:relative}.w.on h3::after{content:" · used above";color:var(--bar);font-weight:400;font-size:14px}
+.two{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.two>div{display:grid;gap:10px;align-content:start}ul{margin:0;padding-left:18px;display:grid;gap:7px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+@media(max-width:620px){#tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.w{grid-template-columns:repeat(2,minmax(0,1fr))}.w>div:first-child{grid-column:1/3}#scene{height:270px}}
+</style></head><body>
+<section class="band" id="top"><div class="wrap">
+<h1>Space economy simulator</h1><p id="answer" role="status">Working out the years…</p><p id="why"></p>
+<svg id="scene" role="img" aria-label="Earth, the station being built and the mining ships"></svg>
+<div class="row" id="play"><button type="button" id="go">Play</button><input type="range" id="time" min="0" max="1000" value="620" aria-label="Year"><span id="when"></span></div>
+</div></section>
+<section class="band"><div class="wrap">
+<div class="row" style="justify-content:space-between"><h2>Four setups to play against each other</h2><button type="button" id="reset">Back to the four examples</button></div>
+<div id="tabs" role="group" aria-label="Setup to change"></div>
+<form id="set">
+<label for="build">What to build<select id="build"></select></label>
+<label for="mass" id="massbox">Its weight in tonnes<input type="number" id="mass" min="100" max="50000" step="100"></label>
+<label for="place">Where<select id="place"></select></label>
+<label for="order">Where the iron comes from<select id="order"></select><small id="orderhelp"></small></label>
+<label for="ship">Ships and tankers<select id="ship"></select></label>
+<label for="reach" class="mine">How easy the asteroids are to reach<select id="reach"></select><small id="reachhelp"></small></label>
+<label for="rock" class="mine">Kind of asteroid for iron<select id="rock"></select><small id="rockhelp"></small></label>
+<label for="meltway" class="mine">How the iron gets out<select id="meltway"></select></label>
+<label for="ships" class="mine">Mining ships at the start<input type="range" id="ships" min="1" max="8"><small id="shipshelp"></small></label>
+<label for="local" class="mine">Share made from asteroid iron<input type="range" id="local" min="10" max="90" step="5"><small id="localhelp"></small></label>
+<label for="rate">Launches allowed a year<input type="number" id="rate" min="5" max="2000" step="5"></label>
+<label for="price">Price of one launch, $ million<input type="number" id="price" min="1" max="500" step="1"></label>
+<label for="miner" class="mine">Price of one mining ship, $ million<input type="number" id="miner" min="0" max="10000" step="50"><small>Our guess. Nobody has built one.</small></label>
+<label for="grow" class="tick mine"><input type="checkbox" id="grow">The yard builds more mining ships<small>Hulls from its own iron, up to 8 ships.</small></label>
+<label for="again" class="tick"><input type="checkbox" id="again">Keep building for 40 years<small>Starts the next one when the first is done.</small></label>
+<label for="air" class="tick mine" id="airbox"><input type="checkbox" id="air">Fuel ships brake in Earth's air<small>Saves fuel on the way to low orbit.</small></label>
+</form></div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>How the four compare</h2><div id="cmp"></div><p class="soft" style="margin-top:14px">Bar: the middle of 200 runs. Dark line: where 90 % of them fall.</p>
+<dl id="facts"></dl>
+</div></section>
+<section class="band" id="melt"><div class="wrap">
+<h2>Melting test bench</h2><p style="margin-top:8px">Feed the same rock to seven methods and see what each one needs. The energy to melt and boil iron, the electric arc and the microwaves come from published figures; the rest is our estimate. None of these has been run on an asteroid.</p>
+<form id="bench-set" style="margin-top:16px"><label for="feed">Rock fed in<input type="range" id="feed" min="1" max="100"><small id="feedhelp"></small></label><label for="share">Loose metal in the rock<input type="range" id="share" min="0" max="100" step="5"><small id="sharehelp"></small></label><label for="sun">Distance from the Sun<input type="range" id="sun" min="0.8" max="3" step="0.1"><small id="sunhelp"></small></label><label for="pulse">Microwave and laser pulses: on for<input type="range" id="pulse" min="5" max="100" step="5"><small id="pulsehelp"></small></label><label for="sort" class="tick"><input type="checkbox" id="sort">Pull the metal out with magnets first<small>Crushes the rock, so only a tenth of the stone gets melted. Our estimate.</small></label></form>
+<div id="bench"></div>
+</div></section>
+<section class="band"><div class="wrap two">
+<div><h2>How far to trust it</h2><ul>
+<li><b>Precision:</b> the dark lines. They come from drawing every uncertain input at random, 200 times.</li>
+<li><b>Accuracy:</b> no one has mined an asteroid, so there is no real flight to compare with. Against a <a href="https://kiss.resources.caltech.edu/uploads/2026/09/final-reports-asteroid-final-report.pdf">2012 Keck Institute study</a>, our fuel for bringing a 1,300 t asteroid home is 1.7 % lower.</li>
+<li><b>Error propagation:</b> "What moves it most" above names the inputs that cause most of the range.</li>
+<li>Ships, tankers and stations are this project's own figures. Starship V4 has not flown, and "Twice V4" is our invention.</li></ul></div>
+<div><h2>What it leaves out</h2><ul>
+<li>Fuel that boils away while it waits or travels.</li>
+<li>Heat an open pool of molten iron throws off: about 270 kW from each square meter by our sums, so a real furnace needs a lid.</li>
+<li>Real, named asteroids and their dates. "Easy" and "Harder" stand for groups of them.</li>
+<li>Breakdowns, crews, and the price of the station's own equipment.</li>
+<li>Metal mined on the Moon, which would compete with asteroids.</li>
+<li>Metal asteroids are treated as having no water or carbon, so their fuel comes from Earth or from separate, dark ones.</li></ul></div>
+</div></section>
+<script src="econ.js"></script>
+<script>{
+const E=Econ,$=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString("en-US"),N="ABCD",KEY="space-economy-1";
+const base=E.DEFAULT,FOUR=[{order:"earth"},{order:"iron"},{order:"fuel"},{order:"both"}].map(o=>({...base,...o,local:.5}));
+const BENCH={feed:20,share:85,sun:1,pulse:100,sort:0};let S={q:FOUR.map(q=>({...q})),on:3,bench:{...BENCH}},res=[],film,at=620,playing=0;
+const fill=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<option value="${k}">${v.name||v}</option>`).join("");
+fill("build",E.BUILDS);fill("place",E.PLACES);fill("order",E.ORDER);fill("ship",E.SHIPS);fill("reach",E.REACH);fill("rock",E.ROCK);fill("meltway",E.MELT);
+const PICK={build:"build",place:"place",order:"order",ship:"ship",reach:"reach",rock:"rock",meltway:"melt"},NUM={mass:[100,50000],rate:[5,2000],price:[1,500],miner:[0,10000],ships:[1,8]},TICK=["grow","again","air"];
+const SETS={build:E.BUILDS,place:E.PLACES,order:E.ORDER,ship:E.SHIPS,reach:E.REACH,rock:E.ROCK,melt:E.MELT};
+function clean(d){ // saved state: keep only what the page knows
+  if(!d||!Array.isArray(d.q)||d.q.length!==4)return;const q=d.q.map((o,i)=>{const r={...FOUR[i]};for(const k in SETS)if(Object.hasOwn(SETS[k],o[k]))r[k]=o[k];for(const k in NUM)if(Number.isFinite(o[k]))r[k]=Math.min(NUM[k][1],Math.max(NUM[k][0],o[k]));for(const k of TICK)r[k]=!!o[k];if(Number.isFinite(o.local))r.local=Math.min(.9,Math.max(.1,o.local));return r});
+  const b={...BENCH};for(const k in b){const e=$(k);if(k==="sort"){b.sort=d.bench?.sort?1:0;continue}if(Number.isFinite(d.bench?.[k]))b[k]=Math.min(+e.max,Math.max(+e.min,d.bench[k]))}S={q,on:[0,1,2,3].includes(d.on)?d.on:3,bench:b}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const where={leo:"in low Earth orbit",moon:"around the Moon",mars:"around Mars"},what=q=>q.build==="own"?f(q.mass)+" t":E.BUILDS[q.build].name.toLowerCase();
+const YEARS=r=>r.years[0]>r.q.years?"over 40":r.years[0].toFixed(1);
+const ready=r=>r.finished>=.5;
+function form(){const q=S.q[S.on];for(const id in PICK)$(id).value=q[PICK[id]];for(const id in NUM)$(id).value=q[id];for(const id of TICK)$(id).checked=q[id];$("local").value=q.local*100;for(const k in BENCH)if(k!=="sort")$(k).value=S.bench[k];$("sort").checked=!!S.bench.sort;help()}
+function help(){const q=S.q[S.on],mine=q.order!=="earth";$("massbox").hidden=q.build!=="own";document.querySelectorAll("#set .mine").forEach(e=>e.hidden=!mine);$("airbox").hidden=!mine||q.place!=="leo"||q.order==="iron";
+  $("orderhelp").textContent={earth:"No mining. This is what the others have to beat.",iron:E.ROCK[q.rock].fuel?"Mining ships bring iron and fill their own tanks from the same rock.":"Mining ships bring iron. Their fuel comes from Earth.",fuel:"Fuel ships go first, and the iron ships wait for that fuel.",both:"Half the ships fetch fuel and half fetch iron, from day one."}[q.order];
+  $("reach").disabled=q.place==="mars";$("reachhelp").textContent=q.place==="mars"?"From Mars, ships go to the asteroid belt: 4 km/s each way.":`${E.REACH[q.reach].out[0]} km/s out from low orbit, ${E.REACH[q.reach].back[0]} km/s back.`;
+  $("rockhelp").textContent=`About ${E.ROCK[q.rock].iron[0]*100} % loose iron and nickel.${E.ROCK[q.rock].fuel?" Much more is locked up in minerals: try "+String.fromCharCode(8220)+"Melt and split with current"+String.fromCharCode(8221)+".":""}`;$("shipshelp").textContent=q.ships+(q.ships>1?" ships":" ship")+(q.order!=="iron"&&q.ships<2?", plus one so there is a fuel ship and an iron ship":"");$("localhelp").textContent=`${Math.round(q.local*100)} %, and we allow 15 points either way. The rest still comes from Earth.`;
+  $("tabs").innerHTML=S.q.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.on}"><b>${N[i]}. ${E.ORDER[q.order]}</b>${E.PLACES[q.place].name}, ${E.SHIPS[q.ship].name}</button>`).join("")}
+function bars(title,unit,get,say){const top=Math.max(...res.map(r=>get(r)[2]),1);return `<div><h3>${title}</h3>${res.map((r,i)=>{const v=get(r),no=!ready(r);return `<div class="b ${i===S.on?"on":""}"><span>${N[i]}. ${E.ORDER[r.q.order]}${!no&&r.finished<.95?`<small> done in ${Math.round(r.finished*100)} % of runs</small>`:""}</span><em>${no?"not done in 40 years":say(v[0])+unit}</em><div class="t">${no?"":`<i style="width:${v[0]/top*100}%"></i><u style="left:${v[1]/top*100}%;width:${(v[2]-v[1])/top*100}%"></u>`}</div></div>`}).join("")}</div>`}
+function answer(){const d=res.filter(ready),e=res.find(r=>r.q.order==="earth"),me=res[S.on],same=e&&["build","place","mass","ship"].every(k=>res.every(r=>r.q[k]===e.q[k]));
+  if(same&&ready(e)){const b=d.filter(r=>r.q.order!=="earth").sort((a,b)=>a.launches[0]-b.launches[0])[0];
+    if(b&&b.launches[0]<e.launches[0]){$("answer").textContent=`Asteroid iron cuts ${f(e.launches[0])} launches to ${f(b.launches[0])}`;$("why").textContent=`For the ${what(b.q)} ${where[b.q.place]}, with ${E.SHIPS[b.q.ship].name}. The best of the four is ${N[res.indexOf(b)]}, "${E.ORDER[b.q.order]}", finished after ${YEARS(b)} years. Everything from Earth takes ${YEARS(e)}.`;return}
+    $("answer").textContent=`Here, launching it all from Earth wins`;$("why").textContent=`The ${what(e.q)} ${where[e.q.place]} takes ${f(e.launches[0])} launches from Earth. None of the mining setups does it in fewer within 40 years.`;return}
+  $("answer").textContent=ready(me)?`${f(me.launches[0])} launches and ${YEARS(me)} years`:"Not finished in 40 years";$("why").textContent=`Setup ${N[S.on]}: the ${what(me.q)} ${where[me.q.place]}, "${E.ORDER[me.q.order]}", with ${E.SHIPS[me.q.ship].name}.`}
+function facts(){const r=res[S.on],q=r.q,m=E.run(q,E.middle(q)),mine=q.order!=="earth",rg=v=>`<small>${f(v[1])} to ${f(v[2])}</small>`,w=r.whyLaunches.map(x=>`${x.label} (${Math.round(x.share*100)} %)`).join(", ");
+  const L=[["Launches for one cargo load",m.perLoad.toFixed(1)+`<small>the ship and its tankers</small>`],["Loads from Earth for one",f(m.loads)+`<small>${mine?"packed equipment":"whole station pieces"}</small>`]];
+  if(mine)L.push(["Mining trips made",f(r.trips[0])+rg(r.trips)],["Iron brought to the yard, t",f(r.iron[0])+rg(r.iron)]);if(mine&&q.order!=="iron")L.push(["Fuel brought to the yard, t",f(r.fuel[0])+rg(r.fuel)]);if(mine)L.push(["Iron in a full load, t",f(E.ROCK[q.rock].fuel?m.yard.own:m.yard.iron)+`<small>${E.ROCK[q.rock].fuel?"with fuel made at the asteroid":q.order==="iron"?"with full tanks at the yard":"with fuel from the yard"}</small>`]);if(q.again)L.push(["Built in 40 years",f(r.done[0])+rg(r.done)],["Launches in 40 years",f(r.total[0])+rg(r.total)]);
+  $("facts").innerHTML=`<div style="grid-column:1/-1"><h3>Setup ${N[S.on]} in detail</h3><p>${w?"What moves its launches most: "+w+".":"Its launches don't depend on anything uncertain."}</p></div>`+L.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}
+function work(){res=S.q.map(q=>E.many(q,200));$("cmp").innerHTML=bars("Launches until the first one is finished","",r=>r.launches,f)+bars("Years until the first one is finished","",r=>r.years.map(v=>Math.min(v,40)),v=>v.toFixed(1))+bars("Cost of launches and mining ships"," billion",r=>r.cost.map(v=>v/1000),v=>"$"+(v<10?v.toFixed(1):f(v)));answer();facts();const q=S.q[S.on];film=E.run(q,E.middle(q),true);draw()}
+const hull=(x,y,d,c,o="")=>`<g transform="translate(${x},${y}) scale(${d},1)" ${o}><path d="M-15-4H7Q15-4 18 0 15 4 7 4H-15Z" fill="${c}"/><path d="M-15-4l-4-4h6l3 4zM-15 4l-4 4h6l3-4z" fill="${c}"/><path d="M-15 1H10l-3 3H-15z" fill="#0002"/></g>`;
+const ro=new ResizeObserver(()=>draw());
+function draw(){if(!film)return;const s=$("scene"),W=s.clientWidth||900,H=s.clientHeight||310,F=film.frames,i=Math.min(F.length-1,Math.round(at/1000*(F.length-1))),z=F[i],q=S.q[S.on],nar=W<620,cy=H*.43,yx=q.place==="leo"?W*(nar?.44:.33):W*(nar?.5:.47),ax=W*(nar?.9:.9),ex=nar?-40:-10,er=nar?90:112,R=nar?38:58;let o="";
+  o+=`<circle cx="${ex}" cy="${cy}" r="${er+10}" fill="#fff" opacity=".12"/><clipPath id="ec"><circle cx="${ex}" cy="${cy}" r="${er}"/></clipPath><circle cx="${ex}" cy="${cy}" r="${er}" fill="#f6dfd4"/><g clip-path="url(#ec)"><path d="M${ex+er*.1} ${cy-er}q${er*.5} ${er*.25} ${er*.25} ${er*.6}t${er*.35} ${er*.45}-${er*.2} ${er*.5}q-${er*.5}-${er*.2}-${er*.5}-${er*.9}z" fill="#c98b75"/><ellipse cx="${ex+er*.55}" cy="${cy+er*.72}" rx="${er*.3}" ry="${er*.16}" fill="#c98b75"/><circle cx="${ex+er*.35}" cy="${cy-er*.3}" r="${er*1.15}" fill="none" stroke="#5b1a0d" stroke-opacity=".28" stroke-width="${er*.5}"/></g>`;
+  if(q.place!=="leo")o+=`<circle cx="${yx+R*.95}" cy="${cy-R*1.35}" r="${R*.55}" fill="${q.place==="moon"?"#e9d9d2":"#d9694a"}"/><circle cx="${yx+R*.8}" cy="${cy-R*1.45}" r="${R*.1}" fill="#0002"/><circle cx="${yx+R*1.1}" cy="${cy-R*1.2}" r="${R*.14}" fill="#0002"/>`;
+  const P=(x,y,k)=>`M${x-k} ${y+k*.2}l${k*.5}-${k}${" "+k*.9} ${k*.1} ${k*.55} ${k*.7}-${k*.4} ${k*.8}-${k}${" "+k*.1}z`;
+  if(q.order!=="earth")o+=[[0,-.62,18],[-.05,-.1,24],[.02,.45,20],[.06,.2,8],[-.09,-.38,7]].map(([a,b,k])=>`<path d="${P(ax+a*W*.5,cy+b*H*.5,nar?k*.75:k)}" fill="#3a0f07"/><path d="${P(ax+a*W*.5-1,cy+b*H*.5-2,(nar?k*.75:k)*.55)}" fill="#fff" opacity=".13"/>`).join("");
+  const n=42,C=2*Math.PI*R,b=Math.min(1,z.built);o+=`<g fill="none"><circle cx="${yx}" cy="${cy}" r="${R}" stroke="#fff" stroke-opacity=".25" stroke-width="10" stroke-dasharray="${C/n-1.6} 1.6"/>`+`<g stroke="#fff" stroke-width="10">`+Array.from({length:Math.floor(b*n+.01)},(_,k)=>{const a=k/n*2*Math.PI-Math.PI/2,e=(k+.8)/n*2*Math.PI-Math.PI/2;return `<path d="M${yx+R*Math.cos(a)} ${cy+R*Math.sin(a)}A${R} ${R} 0 0 1 ${yx+R*Math.cos(e)} ${cy+R*Math.sin(e)}"/>`}).join("")+`</g><g stroke="#fff" stroke-width="2.5" stroke-opacity="${.3+.7*b}">${[0,60,120].map(a=>{const c=Math.cos(a/57.3)*(R-5),d=Math.sin(a/57.3)*(R-5);return `<path d="M${yx-c} ${cy-d}L${yx+c} ${cy+d}"/>`}).join("")}</g></g><circle cx="${yx}" cy="${cy}" r="9" fill="#fff"/>`;
+  if(i<F.length-1&&F[Math.min(F.length-1,i+1)].launches>z.launches){const g=(i%8)/8,x0=ex+er+14,x1=yx-R-24;if(x1-x0>20)o+=hull(x0+(x1-x0)*g,cy,nar?.7:1,"#fff")}
+  z.fleet.forEach((m,k)=>{const y=cy+((k%2?1:-1)*(22+15*Math.floor(k/2)))+(k%2?6:-4),x0=yx+R+26,x1=ax-(nar?24:44),c=m.kind==="fuel"?"#ffd9cc":"#fff";let x=x0,d=1;if(m.state==="out")x=x0+(x1-x0)*(1-m.left);else if(m.state==="mine")x=x1;else if(m.state==="back"){x=x1-(x1-x0)*(1-m.left);d=-1}else if(m.state==="ordered"&&z.trips<1)return;if(m.state==="back")o+=m.kind==="iron"?`<circle cx="${x+(nar?20:27)}" cy="${y}" r="${nar?6:8}" fill="#3a0f07" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${x+(nar?20:27)}" cy="${y}" r="${nar?5:7}" fill="none" stroke="#ffd9cc" stroke-width="2.5"/>`;o+=hull(x,y,d*(nar?.75:1),c)});
+  const lab=(x,y,a,t,u)=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text><text class="s" x="${x}" y="${y+18}" text-anchor="${a}">${u}</text>`;
+  o+=lab(4,H-22,"start",nar?"Earth":"Earth",f(z.launches)+" launches")+lab(yx,H-22,"middle",q.again&&z.done?f(z.done)+" finished":`${Math.round(b*100)} % built`,q.order==="earth"?where[q.place]:nar?`${f(z.iron)} t iron`:`${f(z.iron)} t of iron${q.order==="iron"?"":` and ${f(z.fuel)} t of fuel`} in store`);
+  if(q.order!=="earth")o+=lab(W-4,H-22,"end",nar?"Asteroids":"Asteroids",`${z.trips} ${z.trips===1?"trip":"trips"} made`);
+  s.innerHTML=o;$("when").textContent="Year "+z.t.toFixed(1);$("time").value=at}
+function bench(){const b=S.bench,sh=b.share/100;$("feedhelp").textContent=b.feed+" t a day";$("sharehelp").textContent=b.share+" %"+(b.share>=70?", like a metal asteroid":b.share>=10&&b.share<=30?", like a stony one":"");$("sunhelp").textContent=(+b.sun).toFixed(1)+" times Earth's"+(b.sun>=2.1?", in the asteroid belt":"");$("pulsehelp").textContent=b.pulse>=100?"all the time":`${b.pulse} % of the time. The energy stays the same, but the source has to be ${(100/b.pulse).toFixed(1).replace(".0","")} times stronger.`;
+  const R=Object.keys(E.MELT).map(k=>[k,E.MELT[k],E.melt(k,b.feed,sh,+b.sun,b.pulse/100,undefined,!!b.sort)]),mw=Math.max(...R.map(r=>r[2].kW)),mm=Math.max(...R.map(r=>r[2].mass)),n1=v=>v<10?v.toFixed(1):f(v);
+  $("bench").innerHTML=R.map(([k,m,r])=>`<div class="w ${k===S.q[S.on].melt&&S.q[S.on].order!=="earth"?"on":""}"><div><h3>${m.name}</h3><p class="soft">${m.say} ${r.across?`Here the mirror is ${f(r.across)} m across.`:""} Gives ${n1(r.iron)} t of metal a day.</p></div><div><small>Power</small> <b>${f(r.kW)} kW</b><div class="t"><i style="width:${r.kW/mw*100}%"></i></div></div><div><small>Equipment</small> <b>${n1(r.mass)} t</b><div class="t"><i style="width:${r.mass/mm*100}%;background:var(--bar)"></i></div></div></div>`).join("")}
+let wait;const later=()=>{save();clearTimeout(wait);wait=setTimeout(work,120)};
+$("set").addEventListener("input",e=>{const id=e.target.id,q=S.q[S.on];if(PICK[id])q[PICK[id]]=e.target.value;else if(NUM[id]){const v=+e.target.value;if(!e.target.value||!Number.isFinite(v)||v<NUM[id][0]||v>NUM[id][1])return;q[id]=v}else if(TICK.includes(id))q[id]=e.target.checked;else if(id==="local")q.local=e.target.value/100;help();bench();later()});
+$("set").addEventListener("change",e=>{if(NUM[e.target.id])e.target.value=S.q[S.on][e.target.id]});
+document.querySelectorAll("form").forEach(x=>x.addEventListener("submit",e=>e.preventDefault()));
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.on=+b.dataset.i;form();bench();save();work();$("tabs").children[S.on].focus()});
+$("bench-set").addEventListener("input",e=>{S.bench[e.target.id]=e.target.id==="sort"?+e.target.checked:+e.target.value;bench();save()});
+$("reset").addEventListener("click",()=>{S={q:FOUR.map(q=>({...q})),on:3,bench:{...BENCH}};form();bench();save();work()});
+$("time").addEventListener("input",e=>{at=+e.target.value;stop();draw()});
+const stop=()=>{playing=0;$("go").textContent="Play"};let last=0;
+function tick(t){if(!playing)return;if(t-last>40){at=Math.min(1000,at+(last?Math.min(t-last,120):40)/14);last=t;draw();if(at>=1000)return stop()}requestAnimationFrame(tick)}
+$("go").addEventListener("click",()=>{if(playing)return stop();if(at>=1000)at=0;playing=1;last=0;$("go").textContent="Pause";requestAnimationFrame(tick)});
+function start(d){if(d&&d.q)clean(d);else try{clean(JSON.parse(localStorage.getItem(KEY)))}catch{}form();bench();work();ro.observe($("scene"))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
