@@ -623,6 +623,36 @@ namespace StarshipTrip
 
         static int Dropped; // waits it broke off for nothing
 
+        static bool Ours()
+        {
+            Guid ship = Guid.NewGuid();
+            Done none = new Done(), done = new Done(ship, 1000);
+            return !none.Is(ship, 2000) && !none.Is(Guid.Empty, 2000) && done.Is(ship, 1000) && !done.Is(ship, 999) && !done.Is(Guid.NewGuid(), 2000);
+        }
+
+        static bool Theirs()
+        {
+            string[] down = { "Entry", "Flop", "Flip", "Burn" }, not = { "Coast", "InOrbit", "Ready", "Brake", "Down" };
+            return down.All(Words.Landing) && !not.Any(Words.Landing);
+        }
+
+        /// The first flyby in KSP came home with just under 254 t where Fly home takes 225. The empty weight here is only an example.
+        static bool Heavy()
+        {
+            double push = (225 + 180) * 1.3 * 9.81, over = Words.TooHeavy(push, 9.81, 180, 253.8);
+            return Math.Abs(over - 28.8) < 1e-6 && Words.TooHeavy(push, 9.81, 180, 224) == 0 && Words.TooHeavy(0, 9.81, 180, 254) == 0
+                && Words.Burn(over).Contains(" 29 t ") && Words.Burn(0) + Words.Ahead(0) == "";
+        }
+
+        /// After the trip: whose ship it is, and when it is too heavy to land.
+        static bool Ends()
+        {
+            bool ours = Ours(), theirs = Theirs(), heavy = Heavy();
+            if (!ours || !theirs || !heavy)
+                Console.WriteLine("after the trip: FAILED (whose {0}, landing {1}, weight {2})", ours, theirs, heavy);
+            return ours && theirs && heavy;
+        }
+
         static int Main(string[] a)
         {
             int n = a.Length > 0 ? int.Parse(a[0]) : 20, seed = a.Length > 2 ? int.Parse(a[2]) : 1, from = a.Length > 3 ? int.Parse(a[3]) : 0;
@@ -641,7 +671,7 @@ namespace StarshipTrip
             Console.WriteLine("{0}: {1} of {2} there and back, {3} refused for too little fuel, {4} lost", p.name, count[2], n, count[1], count[0]);
             if (Dropped > 0)
                 Console.WriteLine("{0} waits broken off for a reading or two that made no sense", Dropped);
-            return Dropped > 0 || count[0] > 0 || worst > (p.past ? 5000 : 300) ? 1 : 0; // a flyby lets every rounding grow at the moon
+            return !Ends() || Dropped > 0 || count[0] > 0 || worst > (p.past ? 5000 : 300) ? 1 : 0; // a flyby lets every rounding grow at the moon
         }
     }
 }

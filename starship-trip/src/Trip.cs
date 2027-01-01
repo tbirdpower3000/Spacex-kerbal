@@ -282,18 +282,48 @@ namespace StarshipTrip
                 f.SetValue(null, false);
         }
 
+        /// The Starship autopilot's pilot for this ship, flying or not. null: none.
+        static object Main()
+        {
+            Type t = Find("StarshipAutopilot.Hud");
+            FieldInfo f = t == null ? null : t.GetField("pilot", Any);
+            if (f == null)
+                return null;
+            if (hud == null)
+                hud = UnityEngine.Object.FindObjectOfType(t);
+            return hud == null ? null : f.GetValue(hud);
+        }
+
+        /// A value of x by name, or null.
+        static object Of(object x, string name)
+        {
+            FieldInfo f = x == null ? null : x.GetType().GetField(name, Any);
+            PropertyInfo p = x == null || f != null ? null : x.GetType().GetProperty(name, Any);
+            return f != null ? f.GetValue(x) : p != null ? p.GetValue(x, null) : null;
+        }
+
         /// Whether the Starship autopilot is flying home.
         static bool FlyingHome()
         {
-            Type t = Find("StarshipAutopilot.Hud"), u = Find("StarshipAutopilot.ShipPilot");
-            FieldInfo f = t == null ? null : t.GetField("pilot", Any), g = u == null ? null : u.GetField("on", Any);
-            PropertyInfo p = u == null ? null : u.GetProperty("GoingHome", Any);
-            if (f == null || g == null || p == null)
-                return false;
-            if (hud == null)
-                hud = UnityEngine.Object.FindObjectOfType(t);
-            object pilot = hud == null ? null : f.GetValue(hud);
-            return pilot != null && (bool)g.GetValue(pilot) && (bool)p.GetValue(pilot, null);
+            object pilot = Main();
+            return true.Equals(Of(pilot, "on")) && true.Equals(Of(pilot, "GoingHome"));
+        }
+
+        /// Whether the Starship autopilot is bringing the ship down through the air: by Fly home, or because it fell into the air.
+        public static bool Landing()
+        {
+            object pilot = Main(), step = Of(Of(pilot, "order"), "step");
+            return true.Equals(Of(pilot, "on")) && step != null && Words.Landing(step.ToString());
+        }
+
+        /// t of fuel to get rid of before Fly home takes the ship, if it has left t when it gets there and fuel t now. Fly home checks this
+        /// same sum, and its push is read from it. 0: none, or not known, as at a moon, where it gives the push without air.
+        public static double TooHeavy(Vessel v, double fuel, double left)
+        {
+            object push = Of(Of(Main(), "now"), "low6");
+            CelestialBody b = v.mainBody;
+            bool known = push is double && b.atmosphere;
+            return known ? Words.TooHeavy((double)push, b.gravParameter / b.Radius / b.Radius, v.totalMass - fuel, left) : 0;
         }
 
         /// Which one is flying, or null.

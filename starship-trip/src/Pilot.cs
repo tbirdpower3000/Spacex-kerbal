@@ -35,6 +35,7 @@ namespace StarshipTrip
         Shield shield; // null: no tiles, so it brakes on its engines
         static bool dips = true; // the player's switch for braking in the air
         static bool past; // the player's switch for a flyby, for a trip that hasn't begun
+        static Done done; // the ship whose trip home ended in orbit: if it falls into the air after that, it is landing, not between dips
         static string pastShip; // the id of the ship that is on a flyby, kept in a file because a loaded game doesn't know. null: not read yet
         static Ear ear; // the Rust sums and GMAT listening along; null: switched off, or nothing planned yet
         bool heavy; // the nose is too heavy for the flaps
@@ -232,6 +233,8 @@ namespace StarshipTrip
             shield = Shield.Of(v);
             Brakes();
             way = Judge(world, Where(v));
+            if (Others.Landing() || way == Way.OnDips && done.Is(v.id, zero))
+                way = Way.None; // the other autopilot, or the player, is landing it
         }
 
         static Way AtMoon(World w, State s, double low, double high)
@@ -497,6 +500,7 @@ namespace StarshipTrip
             g.Say = Note;
             guide = g;
             plan = null;
+            done = new Done();
             swung = !g.swing;
             if (!g.home)
                 Remember(rig.v, g.swing);
@@ -608,16 +612,27 @@ namespace StarshipTrip
             if (guide.stage == Stage.Failed)
                 End("Trip stopped: " + guide.why + ". The ship is yours.");
             else if (guide.stage == Stage.There)
-            {
-                arrived = true;
-                landing = guide.home && Others.CanFlyHome;
-                End(string.Format("In orbit round {0}, {1:F0} by {2:F0} km, with {3:F0} t of fuel left.{4}",
-                    Name(rig.v.mainBody), rig.v.orbit.PeA / 1000, rig.v.orbit.ApA / 1000, a.fuel, landing ? " Fly home can take it from here." : ""));
-            }
+                Arrive(a.s.t, a.fuel);
             else if (a.fuel < .1)
                 End("Out of fuel. The ship is yours.");
             else
                 Wait(a.s.t);
+        }
+
+        /// In orbit, there or at home.
+        void Arrive(double now, double fuel)
+        {
+            arrived = true;
+            landing = guide.home && Others.CanFlyHome;
+            if (guide.home)
+                done = new Done(rig.v.id, now);
+            double over = landing ? Others.TooHeavy(rig.v, fuel, fuel) : 0;
+            End(string.Format("In orbit round {0}, {1:F0} by {2:F0} km, with {3:F0} t of fuel left.{4}", Name(rig.v.mainBody),
+                rig.v.orbit.PeA / 1000, rig.v.orbit.ApA / 1000, fuel, landing && over <= 0 ? " Fly home can take it from here." : ""));
+            if (over <= 0)
+                return;
+            Note(Words.Burn(over));
+            Log("too heavy for Fly home by " + Words.Num(over, "F1") + " t");
         }
 
         bool swung; // no flyby, or the moon is passed already
@@ -873,7 +888,11 @@ namespace StarshipTrip
             if (plan != null && rig.v != null)
             {
                 if (b.Planned(plan, Planetarium.GetUniversalTime(), rig.v.totalMass, rig.Fuel(), rig.exhaust))
+                {
                     b.Key("Go", true, Go);
+                    if (plan.swing)
+                        b.Full(Words.Ahead(Others.TooHeavy(rig.v, rig.Fuel(), b.left)));
+                }
                 b.Key("Plan again", false, () => Look(false));
                 return b;
             }
@@ -903,6 +922,17 @@ namespace StarshipTrip
                 Look(false);
         }
 
+        /// Home again: on to the ground, or first lighter.
+        void Home(Board b)
+        {
+            double fuel = rig.Fuel();
+            string burn = Words.Burn(Others.TooHeavy(rig.v, fuel, fuel));
+            if (burn == "")
+                b.Key("Fly home", true, () => landing = !Others.FlyHome());
+            else
+                b.note += " " + burn;
+        }
+
         /// Nothing is planned or flying: what it can do, and how the last trip ended.
         void Idle(Board b, string place)
         {
@@ -916,7 +946,7 @@ namespace StarshipTrip
             if (note.Length > 0)
                 b.Said(note, arrived, again);
             if (landing && !again)
-                b.Key("Fly home", true, () => landing = !Others.FlyHome());
+                Home(b);
             if (Offered() != null)
                 b.Key(again ? "Carry on" : "Plan the trip", !landing || again, () => Look(false));
         }

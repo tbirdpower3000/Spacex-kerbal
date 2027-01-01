@@ -4,6 +4,25 @@ using System.Globalization;
 
 namespace StarshipTrip
 {
+    /// The ship whose trip home ended in orbit, and when. If it falls into the air after that it is landing, not between two dips. A game
+    /// loaded from before that moment doesn't count.
+    public struct Done
+    {
+        readonly Guid ship;
+        readonly double at; // s, game time
+
+        public Done(Guid ship, double at)
+        {
+            this.ship = ship;
+            this.at = at;
+        }
+
+        public bool Is(Guid which, double now)
+        {
+            return ship != Guid.Empty && ship == which && now >= at;
+        }
+    }
+
     public static class Words
     {
         public static string Num(double x, string form)
@@ -135,5 +154,32 @@ namespace StarshipTrip
         }
 
         public const string Help = "Flies from a low orbit to the moon and brakes into a low orbit there, or flies home the same way.";
+
+        /// Whether the Starship autopilot, at this step of its own, is bringing a ship down.
+        public static bool Landing(string step)
+        {
+            return step == "Entry" || step == "Flop" || step == "Flip" || step == "Burn";
+        }
+
+        /// t of fuel too much to land with, for six engines that push this many kN at the ground: Fly home wants 1.3 times the weight.
+        public static double TooHeavy(double push, double gravity, double dry, double left)
+        {
+            double most = Math.Max(0, push / (1.3 * gravity) - dry);
+            return push > 0 && left > most ? left - most : 0;
+        }
+
+        /// What to do about that, in orbit at home. Empty: nothing.
+        public static string Burn(double tooHeavy)
+        {
+            return tooHeavy <= 0 ? ""
+                : "It is " + Num(Math.Ceiling(tooHeavy), "F0") + " t too heavy for Fly home. Burn that much first and keep the low point above the air.";
+        }
+
+        /// The same before the trip. Empty: nothing.
+        public static string Ahead(double tooHeavy)
+        {
+            return tooHeavy <= 0 ? ""
+                : "It will come home about " + Num(Math.Ceiling(tooHeavy), "F0") + " t too heavy for Fly home. That can be burnt off in orbit.";
+        }
     }
 }

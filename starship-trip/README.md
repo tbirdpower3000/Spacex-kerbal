@@ -2,7 +2,7 @@
 
 Flies a Starship from a low orbit to the Moon and into a low orbit there, and flies it home again. It fills the gap between refueling and the automatic landing.
 
-**State:** build trip-5 flew its first flyby of the Mun in KSP on 2027-01-01. By the game's log the burn out, the correction, the braking at home and the first dips worked; how it ended wasn't known yet when this was written. Time warp stuttered between the dips. Trip-6 should fix that and is simulated only. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
+**State:** build trip-5 flew its first flyby of the Mun in KSP on 2027-01-01. By the game's log it went round the Mun, came home by dips and ended in an orbit of 80 by 96 km with 254 t of fuel. Time warp stuttered between the dips, and the ship was 29 t too heavy for Fly home, which the panel didn't say. Later it took the ship back while the main autopilot was landing it. Trip-7 should fix these and is simulated only. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
 Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
@@ -15,7 +15,7 @@ The picture is drawn outside the game by the panel's own code (`Board.cs`), with
 1. Be in a low orbit with the booster gone and nothing docked. The "Moon trip" panel appears.
 2. Press "Plan the trip". After a few seconds it says when the burn is, what fuel the trip takes, and whether enough is left to come back. For another moon, such as Minmus, set it as your target first.
 3. Press "Go". It waits, burns, corrects its course and brakes into a 20 km orbit (100 km at the real Moon). Then use the automatic landing.
-4. In a low orbit of the Moon the panel offers the way home. A Starship with tiles and flaps brakes in the air, dip by dip, and ends in an orbit about 80 km up at Kerbin or 200 km at the real Earth. Then the panel offers Fly home. The Moon lander has no tiles, so it brakes on its engines into a 101 km or 203 km orbit.
+4. In a low orbit of the Moon the panel offers the way home. A Starship with tiles and flaps brakes in the air, dip by dip, and ends in an orbit about 80 km up at Kerbin or 200 km at the real Earth. Then the panel offers Fly home, or says how much fuel to burn first when the ship is too heavy to land. The Moon lander has no tiles, so it brakes on its engines into a 101 km or 203 km orbit.
 5. "Brake in the air at home" switches the dips off. Then every ship brakes on its engines, which takes more fuel but less time.
 6. Long waits run in fast time when the flight display's "Auto time warp" is on, up to 45 s before the engines start. The ship turns to the burn first. Stop the warp to look around, and "Skip to the burn" takes you on.
 7. Any flight key, or "Stop", gives you the ship. "Carry on" takes the trip up again, also after loading a saved game.
@@ -23,7 +23,7 @@ The picture is drawn outside the game by the panel's own code (`Board.cs`), with
 On the real Earth the cheapest start can be days away: 4.6 days on average in our simulator, 13 at most. In a low orbit KSP limits how fast time can go, so that wait takes a while.
 
 ## Fly past, without stopping
-![The panel on a flyby, in four states](pictures/panel-flyby.png)
+![The panel on a flyby, in five states](pictures/panel-flyby.png)
 
 Switch on "Fly past, don't stop" before you press "Go". The ship swings round the back of the Mun 100 km up (2,000 km at the real Moon), and the Mun's pull sends it home. There is no burn at the Mun. A good first trip: if the engines never light again at the Mun, the ship still comes back to Kerbin.
 
@@ -40,7 +40,8 @@ At the real Earth the dips save about 2,000 m/s of engine braking, at Kerbin abo
 - The ship turns its belly to the air before each dip and holds it there with flaps, wheels and thrusters. It pumps fuel forward or back first when it is out of balance, and brakes on its engines when it can't be balanced.
 - In the air KSP allows 4 times normal speed at most. The autopilot uses it only while the belly is square to the air.
 - The panel shows the dip, the heat, how hot the hottest part is, and how much the air really brakes. A part above 80 % of its limit makes the next dips shallower.
-- "Stop" or a flight key in the air leaves the ship on its path through the air. Press "Carry on" to have it caught again.
+- "Stop" or a flight key in the air leaves the ship on its path through the air. Press "Carry on" to have it caught again. It isn't offered while the main autopilot lands the ship, or once the trip has ended in orbit at home: falling after that is a landing.
+- Fly home takes only so much fuel. Before a flyby the panel says if the ship will come home with more. It reads the limit from the main autopilot, so for a trip home from a moon it can only tell on arrival.
 
 ## How it works
 - `Sky.cs`: where a coasting ship goes. Like KSP it lets one world pull at a time. `Route.cs`: finds the burn (Lambert's problem on the way out) and aims it exactly. `Guide.cs`: steers. `Trip.cs` and `Pilot.cs` connect them to KSP, `Board.cs` and `Words.cs` are the panel, and `Desk.cs` puts it on the screen. `Down.cs` runs the dips with the autopilot's own `Dips.cs`, and `Shield.cs` reads KSP's air and heat and holds the belly to the air.

@@ -53,6 +53,7 @@ namespace StarshipTrip
         public string from = "", to = "", world = ""; // names at the ends of the line, and the moon's as it stands in a sentence
         public bool home; // the planet is at the right end
         public double along = -1; // share of the way, below zero: not under way
+        public double left; // t of fuel when it is over
         public double there, back, all; // t: fuel to get there, to come back and in the tanks. all 0: no bar
         public bool skip, small; // the switch for time warp; only the title shows
         public bool air, heavy; // the switch for braking in the air; it can't, because the nose is too heavy for the flaps
@@ -194,7 +195,8 @@ namespace StarshipTrip
         /// A plan that waits for Go. t, t, m/s.
         public bool Planned(Plan q, double now, double mass, double fuel, double exhaust)
         {
-            double arrives = mass * Math.Exp(-(q.burn + q.brake) / exhaust), left = fuel - (mass - arrives);
+            double arrives = mass * Math.Exp(-(q.burn + q.brake) / exhaust);
+            left = fuel - (mass - arrives);
             bool enough = q.Enough(mass, fuel, exhaust);
             title = enough ? "Ready to go" : "Not enough fuel";
             alarm = !enough;
@@ -203,7 +205,7 @@ namespace StarshipTrip
             Row("Burn in", Words.Long(q.at - now), White);
             if (q.swing)
             {
-                Swinging(q, now, fuel, left, enough);
+                Swinging(q, now, fuel, enough);
                 return enough;
             }
             Row("In orbit there in", Words.Long(q.arrive - now + q.round), White);
@@ -221,8 +223,14 @@ namespace StarshipTrip
             return enough;
         }
 
+        /// It comes home with more fuel than it can land with.
+        public void Full(string text)
+        {
+            note = text.Length > 0 ? text : note;
+        }
+
         /// A flyby: past the moon and home.
-        void Swinging(Plan q, double now, double fuel, double left, bool enough)
+        void Swinging(Plan q, double now, double fuel, bool enough)
         {
             Row("Past " + world + " in", Words.Long(q.pass - now), White);
             Row("Nearest to the ground", Words.Num(q.passHeight / 1000, "N0") + " km", White);
