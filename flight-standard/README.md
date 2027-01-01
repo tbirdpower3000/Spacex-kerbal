@@ -44,7 +44,7 @@ NASA sorts software into classes A (carries people in space) to F (office use). 
 | Starship, `Ship.cs` | 67 | 15 | meets the rules |
 | KSP side, `Autopilot.cs` and `Hud.cs`, now 12 files | 46 and 96 | 15 | meets the rules since build hud-24. It can only be tested inside KSP, and it has not been flown since the split |
 | Onboard systems (`FlightComputer.cs` and the files in [SPACECRAFT.md](SPACECRAFT.md)) | new | 15 | meet the rules. Not flown in KSP |
-| Moon landing, `starship-moon/src`: `Descent.cs`, `Planner.cs`, `LandSim.cs`, `Landing.cs` | new | 14 | meets them. Not flown in KSP |
+| Moon landing, `starship-moon/src`: `Descent.cs`, `Meter.cs`, `Ascent.cs`, `Planner.cs`, `LandSim.cs`, `Landing.cs` | new | 14 | meets them. Not flown in KSP |
 | Test flights, `Sim.cs` | 71 | same | does not meet them. The accuracy tools read this file, so both change together |
 | Docking and launch windows, `starship-refuel/src` | 75 | same | do not meet them. Written before this standard, so their state on the day it started is the baseline |
 
