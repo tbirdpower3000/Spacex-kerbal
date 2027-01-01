@@ -201,7 +201,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
 - Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
-- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 27 when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6 and 13. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
 ### F-104 Starfighter: `f104`
@@ -218,10 +218,19 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
 - Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Not flown in the game yet.
 
+### Checked with NASA's programs: `nasa-check`
+
+- The owner asked for NASA's open source code as an outside check on our sums. **[owner]** JEOD flies our orbits and dockings again, GMAT our Moon trips. We also compared our tests with Trick and our autopilot's checks with the Core Flight System. They are only run or read; no NASA code is in the mod. **[ours]**
+- Orbits agree to a fraction of a millimetre, whole dockings as far as our simulator's 0.02 s steps allow, and 3,000 of 3,000 new simulated dockings worked. Calculated, not flown.
+- KSP pulls a ship towards one point, also in the real-Earth copy. The real Earth's bulge would turn a parked ship's orbit by about 8 degrees a day. The Moon planner counts that for the real Moon, so its launch times there don't fit the game.
+- Our guidance was flown next to NASA's published guidance in the same simulated ships (`nasa-check/autopilots`, the owner's ask **[owner]**). Moon landing, 1,000 flights each: ours burns 253 t and lands within 3 m, Apollo's method set up for Starship burns 270 t and stops 12 m short. Climb, 300 each: the same fuel within 0.1 t, but the Shuttle's ends within 0.1 km of the wanted height and ours within 4 km. It also showed a fault in our landing when it comes in over ground 8 km or more above the spot; a fix is written and landed 1,050 of 1,050. Simulated, not flown.
+- Found in the planner, fixed in pull request 35: on the real Earth it lets a parked ship go about 26 m/s too fast for its height, so the burn for the Moon looks that much too cheap. With all real pulls, 12 trips cost 29 to 56 m/s more than planned, and the way home 18 to 23. The planner's 5 % extra covers that.
+
 ### Flight replay: `flight-replay`
 
-- A web page that plays our KSP flights next to the real Flight 16, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
-- It opens recordings from the game's flight recorder directly. Flight 16's side is webcast readings, not SpaceX data.
+- A web page that plays three flights side by side: a real one (Flights 12 to 16), one of ours in KSP, and the same flight in our simulator, from launch to booster catch and from re-entry to touchdown. The replay is the owner's pick; how it looks and works is ours. **[ours]**
+- It opens recordings from the game's flight recorder directly. The real side is webcast readings, not SpaceX data. Our saved forecast of Flight 17 can be picked there too, with its likely range shaded.
+- `live.py` follows a real flight while it happens, from SpaceX's public tracker file, when SpaceX fills it. Tested with a made-up flight only. Its recordings stay off the public repository. **[ours]**
 - "Scaled to the planet" divides speed by low-orbit speed over the ground (7,363 m/s on Earth, 2,041 m/s on Kerbin) and height by 100 km or 70 km. **[ours]**
 
 ### Accuracy and precision: `starship-measure`
@@ -237,6 +246,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
+- Before a flight home from orbit, `starship-measure/src/ranges.py` saves the range of 300 simulated ones. Afterwards it lists what fell outside. A saved prediction is never made again. Checked outside the game; no flight has been scored yet. **[ours]**
 
 ## 5. What has really been tried
 
