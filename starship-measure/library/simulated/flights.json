@@ -26,9 +26,9 @@
   "v4": true,
   "cargo_t": 0,
   "orbit_km": 200,
-  "separation_s": 127.5,
-  "engines_off_s": 436.9,
-  "fuel_left_t": 281.7,
+  "separation_s": 128.5,
+  "engines_off_s": 437.4,
+  "fuel_left_t": 285.5,
   "booster_caught": true,
   "ship_caught": true
  }
