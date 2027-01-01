@@ -54,6 +54,7 @@ Without Mono it skips the docking check and says so. Compiling the plugins also 
 - "Checked outside the game" is not "flown in the game". Never claim the second without a flight that shows it.
 - Never commit KSP's own files, saves, logs, names, emails or computer paths. This repository is public.
 - No logos and no art from other mods.
+- Predict a SpaceX flight before it launches, with the date. Never change a prediction afterwards: compare it, say what was wrong, and improve the simulator. Always report accuracy, precision and error propagation. Follow [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
 - Changes go to `main` as pull requests, and the owner merges them.
 
 ## Keep the pages true

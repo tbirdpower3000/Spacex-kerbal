@@ -29,12 +29,15 @@ It is unofficial and fan-made.
 2. **Real sizes. [owner]** 9 m wide, 124.4 m tall stacked. Parts don't have to line up with KSP's own.
 3. **Our own models, from code. [owner]** Every model, texture, setting and rocket file is made by a script that gives the same result every time. Never edit a finished file by hand: change the script and rebuild.
 4. **Real science and engineering. [owner]** Figures come from published sources. Say which are published, which are estimates and which are our own design.
-5. **Keep to orbital mechanics. [owner]** Ships move by burning fuel. No teleporting, no edited orbits, no free fuel. One exception is described under the tanker: the gentle push during a fuel transfer in fast time warp. A trip has to add up on paper.
+5. **Keep to orbital mechanics. [owner]** Ships move by burning fuel. No teleporting, no edited orbits, no free fuel. A trip has to add up on paper.
 6. **Works on both worlds. [owner]** Kerbin figures are the default. Real-Earth figures switch on when Real Solar System and Module Manager are installed.
 7. **By hand or on autopilot. [owner]** Starship and Super Heavy each have their own switch, and the pilot can always take over. Touching a flight key hands Starship back.
 8. **KSP's Vehicle Assembly Building stays as it is. [owner]** The full rocket doesn't fit in it, so it comes as a ready-made rocket launched from the launch pad's own list.
 9. **Say what has been tried. [ours]** "Checked on paper", "loads in the game" and "flown in the game" are three different things. Never write one when you mean another.
 10. **Copy nothing. [ours]** No art from other mods, no logos, no KSP files in this repository. Other Starship mods may be all rights reserved.
+11. **A testing ground against SpaceX's real flights. [owner]** Predict each flight before it launches, compare once it has flown, and use what we got wrong to improve the simulator and the KSP setup. Every prediction carries its date and is never changed afterwards, and the page says openly what was wrong. **[ours]** How it works, and the scorecard: [REAL_FLIGHTS.md](REAL_FLIGHTS.md).
+12. **Measure it properly. [owner]** Every prediction and comparison reports accuracy, precision and error propagation. Repeat the same flight at least three times to measure precision. With too few flights, say "not enough flights" instead of guessing.
+13. **Keep every flight. [owner]** Real flights, KSP flights and simulator runs go into one table with their full conditions: rocket, fuel, cargo, launch site, orbit, autopilot version, autopilot or by hand, settings and result. Nothing gets deleted.
 
 ## 3. Look and feel
 
@@ -88,7 +91,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 30 of 32 returns.
+- Simulated only: the booster was caught in all 6 launches, the ship in 33 of 37 returns.
 
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
@@ -113,6 +116,10 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - "Fly home" brings Starship back from orbit by real burns, into the arms of the first free tower: Starbase, then the second pad. If neither is free, it lands on the ground nearby. **[ours]**
 - Starship lands on its three sea-level engines when they push more than 1.5 times its weight. A heavier ship starts on six and drops to three once three can finish. Near the ground a vacuum engine burns as much as a sea-level one for a third of the push, which used up nearly all the fuel at the first tower catch. Since build hud-18, tested in the simulator, not yet flown in KSP. **[ours]**
 - Super Heavy's catch in wind: at most 12 degrees of lean near the end of the burn, a wait beside the arms until the drift has stopped, and a correction for steady wind. Since build hud-19, tested in the simulator, not yet flown in KSP. **[ours]**
+- Fly home on the real Earth: three Starships came down 800 to 1,170 km short on 2026-12-31 and crashed (build hud-21), however much fuel they had. Our drag figures came from Kerbin's slower returns, and KSP brakes 1.4 to 1.6 times harder above Mach 10 and up to 3 times harder in very thin air. Build hud-22 plans with KSP's own curves. Tested in the simulator, not yet flown in KSP. **[ours]**
+- Both ships use the measured distance to the ground, not the height above the tower. **[owner]** A ship that can't get back to its place lands softly on the ground below it. Since build hud-22, not yet flown in KSP. **[ours]**
+- Fly home doesn't turn or burn while another ship is close. It backs away first, and holds the braking burn if that would pass within 50 m. Since build hud-22, not yet flown in KSP. **[ours]**
+- Before the fall, Fly home pumps fuel down to the main tank, so that the flaps can hold the nose. A nearly empty Tanker tipped over at 22 km on the real Earth, with its flaps at the end of their travel. Fitted to two falls, since build hud-22, not yet flown in KSP. **[ours]**
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
@@ -135,9 +142,10 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - The method comes from our study: dock back to back, push the pair gently at 0.0001 g so the fuel settles, and move it by tank pressure. **[ours]**
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
-- Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin burns their fuel and changes the orbit by the speed they would have given, about 2.4 m/s for a full transfer. It is the only place where the mod sets an orbit. **[ours]**
+- Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin counts the settling push and burns their fuel for it, but leaves the orbit exactly as it is. **[owner]** The push left out would be up to 2.3 m/s for 200 t. Since refuel-18, not yet flown in KSP.
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
 - Automatic parking, for ships that work beside another one without docking: it stops 150 m ahead or behind on the other ship's own orbit and turns its doors to it. **[ours]** 300 of 300 worked in simulation. Not flown in KSP.
+- After undocking at our ports, the ship you fly backs away by itself on its thrusters, until neither ship can reach the other by turning, and then takes an orbit that keeps them apart. Any flight key takes over. Why: in a real-Earth flight on 2026-12-31 the two ships were about a metre apart after undocking and touched when one began to turn for home. Since refuel-17, 300 of 300 got clear in simulation. Not flown in KSP. **[ours]**
 - On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 19 degrees on the real Earth (simulated only).
 
 ### Moon lander: `starship-moon`
@@ -223,29 +231,30 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Crewed version | Flown |
 | Automatic climb and separation, booster caught live by the arms | Flown on Kerbin, two catches, 0.44 and 0.46 m off centre, the second at 0.6 m/s with 42 t of fuel left |
 | Heat shield, belly first from low Kerbin orbit | Flown, nothing lost to heat |
-| Starship's flight home from orbit on autopilot | Flown twice on Kerbin. The first (build hud-9) worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. With the corrected burn (hud-15) the second was caught by the second tower |
+| Starship's flight home from orbit on autopilot | Flown twice on Kerbin. The first (build hud-9) worked down to 5 km and chose the free second tower. Then the landing burn fell 1.4 km short, the fuel ran out 311 m from the tower, and the ship hit the ground at 29.5 m/s. With the corrected burn (hud-15) the second was caught by the second tower. Flown three times on the real Earth (hud-21): a refuelable V3, a Tanker and a crewed V4 all came down 800 to 1,170 km short and crashed. Corrected in hud-22, not flown yet |
 | Starship's catch by the arms | Flown on Kerbin, one catch: 0.75 m/s, 2.4 m off centre, 3.7 t of fuel left, no parts lost. A soft landing on the ground is checked outside the game only |
 | Flight recorder | Saved a day of flights on Kerbin, with the place of Starship's catch. Its corrected handling of crashes and loose pieces hasn't met one yet |
-| Real-Earth launch | Flown once, orbit slightly too low |
-| Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end |
+| Real-Earth launch | Flown. The first orbit was slightly too low. Later a refuelable V3 and a Tanker both reached orbit, the Tanker at the launch window |
+| Tanker and refueling ports | Flown on Kerbin. 208 t of fuel moved from the tanker to another Starship, with the settling rules switched off. Realistic settling and pumping hasn't been seen through to the end. On the real Earth 112 t were moved. After undocking the two ships touched when one turned for home, and nothing broke. They back away since refuel-17, not flown yet |
 | Depot, Moon lander | Load in the game, not used in flight |
 | Crewed Starship that refuels, its crew port, docking it with the lander | Checked outside the game only |
-| Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. Then it backed off, and the ports caught only after the game was loaded again. That is fixed since, not flown yet |
-| Launch windows | Used once on Kerbin, in that same flight |
+| Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. Then it backed off, and the ports caught only after the game was loaded again. That is fixed since. Flown once on the real Earth, where it docked |
+| Launch windows | Used once on Kerbin, in that same flight, and once on the real Earth |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic parking beside another ship | Simulated only |
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. No such save has been loaded back yet |
 | Fuel gauge | Loaded and ran for that flight without errors. Its figures were not compared with the flight |
-| Starship V4, and autopilot build hud-21 made for it | Checked outside the game only |
+| Starship V4 | A crewed one flew on the real Earth and crashed on its way home, see above. The tanker and cargo ship are checked outside the game only |
 | Failure practice, Moon trip plan | Checked outside the game only |
-| Real-Earth Starbase, booster catch and re-entry | Not tried |
+| Real-Earth booster catch | Not tried |
+| Real-Earth re-entry | Flown. Nothing was lost to heat on the V3 whose flight we read: 767 K at the hottest, of 3,000 K |
 
 ## 6. Where it is heading
 
 1. Done or being tested: Starship V3 with Super Heavy, then the tanker and depot, then the Moon lander. **[owner]**
-2. Starship V4: built beside V3, not flown in the game yet. **[owner]**
-3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. **[ours]**
+2. Starship V4: built beside V3, flown once in the game. **[owner]**
+3. Starship returning to Starbase by itself. **[owner]** The flight home has been flown twice on Kerbin: a crash, then a catch by the tower's arms. On the real Earth three flights home crashed. The fix is not flown yet. **[ours]**
 4. VR: started, in a separate copy of the game. **[owner]** It should stay an optional extra. **[ours]**
 5. A web page for what KSP can't simulate, starting with heat across the tiles. **[owner]**
 6. Later: other SpaceX craft, as updates. **[owner]**
