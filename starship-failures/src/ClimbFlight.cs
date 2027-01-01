@@ -43,7 +43,7 @@ public class ClimbFlight
         separated = t;
         s.fault = fault.Copy();
         s.fault.on = s.fault.sl + s.fault.vac > 0;
-        double limit = t + 1500;
+        double limit = t + 4000; // the Earth's climb ends with a burn half a turn later
         for (; t < limit; t += .02)
         {
             ShipOrder o = guide.Go(s.Told(s.Height, t));

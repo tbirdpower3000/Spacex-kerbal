@@ -345,7 +345,8 @@ namespace StarshipAutopilot
             PrepareReturn(s, g);
             climb.Ends(s.r, s.v, out o.low, out o.high);
             // clear of the air, and the last burn finished: at 97 % KSP still called it sub-orbital
-            bool round = o.low > w.top * 1.02 && !(climb.leg == Leg.Insert && s.throttle > .03 && !home);
+            bool round = o.low > w.top * 1.02 && !(climb.leg == Leg.Insert && s.throttle > .03 && !home) &&
+                         !(climb.Rounding && !home && s.prop > 0); // the short burn that makes it round is still to come
             if (s.ground)
             {
                 OnGround(s, o, up);
@@ -442,7 +443,7 @@ namespace StarshipAutopilot
                 landing = burning = false;
                 set = 0;
             }
-            else if (home || vy < -30 && s.throttle < .02)
+            else if (home || vy < -30 && s.throttle < .02 && !climb.Rounding)
                 landing = true;
         }
 

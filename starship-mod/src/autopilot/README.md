@@ -87,4 +87,9 @@ Launch from Starbase and the tower catches the booster. Launch from anywhere els
   - The height above the ground is counted from the ship's foot. KSP gives it from the nose part, so it was 20 to 30 m too much, and a landing on the ground would have been too fast.
   - Super Heavy's landing burn is shorter: it uses the engines' push more fully.
   - `flight-standard/src/Hover.cs` flies the last 700 m with the real steering law and solid arms: V3 and V4, normal and fast physics. Simulated only, not flown yet.
+- Build 27, a gentler and lower climb for Starship on the real Earth, the owner's choice:
+  - Starship's own burn stays under 4 g (before: 5.6 g for V3, 6.6 g for V4) and stops the engines at 160 km, 20 km above the air, as on real Flights 13 to 16. The ship coasts up to 203 km and makes the orbit round there with about 13 m/s. The climb ends about 51 minutes after liftoff instead of 8.
+  - It saves 5 to 14 t of fuel in simulation. If the last burn doesn't come, the ship stays in the safe, uneven orbit it has.
+  - Kerbin is unchanged. So are the first stage and the moment Super Heavy lets go.
+  - The launch window for meeting a ship waits for the round orbit, so it needs refuel-19. Simulated only, not flown yet.
 - Not yet proven in KSP: the hud-11 landing burn, Starship's catch, Starship's soft landing on autopilot, and flying the booster by hand. Our simulator says nothing about how the flaps balance the ship in KSP.

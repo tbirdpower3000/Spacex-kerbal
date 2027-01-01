@@ -19,6 +19,11 @@ namespace StarshipRefuel
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class Watcher : MonoBehaviour
     {
+        // On the real Earth the engines stop at 160 km; the climb ends half a turn later, with the burn that makes the orbit round
+        static bool Round(Vessel v)
+        {
+            return v.orbit.PeR > v.mainBody.Radius + v.mainBody.atmosphereDepth && v.orbit.ApR - v.orbit.PeR < 12000;
+        }
         internal double at = double.NaN; Vessel target, ship; Launch plan; V3 parts; double due, heading; bool onPad, climbing, following; double left, lat, lon, quiet; static bool said;
         static V3 V(Vector3d a) { return new V3(a.x, a.y, a.z); }
         internal static void Oops(Exception e) { if (!said) { said = true; Debug.LogWarning("[StarshipRefuel] launch window: " + e); } }
@@ -60,8 +65,8 @@ namespace StarshipRefuel
             }
             if (climbing)
             {   // measure this climb, so the next window fits this ship better
-                if (now - left > 1500 || v.mainBody != ship.mainBody) { climbing = false; following = false; return; }
-                bool up = v.situation == Vessel.Situations.ORBITING && v.orbit.PeR > v.mainBody.Radius + v.mainBody.atmosphereDepth && v.ctrlState.mainThrottle < .01f; quiet = up ? quiet + .5 : 0; if (quiet < 4) return; climbing = following = false; Learn(v, now);
+                if (now - left > 4500 || v.mainBody != ship.mainBody) { climbing = false; following = false; return; }
+                bool up = v.situation == Vessel.Situations.ORBITING && Round(v) && v.ctrlState.mainThrottle < .01f; quiet = up ? quiet + .5 : 0; if (quiet < 4) return; climbing = following = false; Learn(v, now);
             }
         }
         void Words(double now)
@@ -74,17 +79,20 @@ namespace StarshipRefuel
 
         // ---- how the climb goes: the height it ends at and how far behind the pad's direction the ship is then
         static string Path { get { return KSPUtil.ApplicationRootPath + "GameData/StarshipRefuel/PluginData/climbs.txt"; } }
+        // climbs measured before hud-27 don't count on the real Earth
+        static string Name(CelestialBody b) { return b.Radius > 3e6 ? b.name + "-low" : b.name; }
         static void Climbs(CelestialBody b, out double height, out double lag)
         {   // the autopilot's own height; measured in two flights on Kerbin, and in its simulator for the real Earth
-            height = b.Radius + 1.45 * b.atmosphereDepth; lag = (b.Radius > 3e6 ? 19 : 27.5) / 57.29578;
-            try { if (File.Exists(Path)) foreach (string l in File.ReadAllLines(Path)) { var p = l.Split(' '); double h, g; if (p.Length == 3 && p[0] == b.name && double.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out h) && double.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out g)) { height = b.Radius + h; lag = g / 57.29578; } } } catch (Exception e) { Oops(e); }
+            // the Earth's was 19 before hud-27's low climb, which gains 1.1 degrees on the way up
+            height = b.Radius + 1.45 * b.atmosphereDepth; lag = (b.Radius > 3e6 ? 17.9 : 27.5) / 57.29578;
+            try { if (File.Exists(Path)) foreach (string l in File.ReadAllLines(Path)) { var p = l.Split(' '); double h, g; if (p.Length == 3 && p[0] == Name(b) && double.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out h) && double.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out g)) { height = b.Radius + h; lag = g / 57.29578; } } } catch (Exception e) { Oops(e); }
         }
         void Learn(Vessel v, double now)
         {
             CelestialBody b = v.mainBody; V3 r = V(v.CoMD - b.position), u = V(v.obt_velocity), h = V3.Cross(r, u).Unit, spin = V(b.angularVelocity), pad = V(b.GetWorldSurfacePosition(lat, lon, 0) - b.position).Turn(spin, -spin.Mag * (now - left)).Off(h).Unit, q = r.Unit;
             double an = Math.Atan2(V3.Dot(V3.Cross(pad, q), h), V3.Dot(pad, q)); if (an < 0) an += 2 * Math.PI; double a = v.orbit.semiMajorAxis, lag = Math.Sqrt(b.gravParameter / (a * a * a)) * (now - left) - an; lag = Math.Atan2(Math.Sin(lag), Math.Cos(lag)); double top = a - b.Radius, was, old; Climbs(b, out was, out old); was -= b.Radius;
             Debug.Log("[StarshipRefuel] climb measured: " + (now - left).ToString("F0") + " s, orbit " + (top / 1000).ToString("F1") + " km, lag " + (lag * 57.3).ToString("F2") + " deg"); if (Math.Abs(lag - old) * 57.3 > 15 || Math.Abs(top - was) > .15 * was) return;      // flown some other way: don't learn from it
-            string l = b.name + " " + ((top + was) / 2).ToString("F0", CultureInfo.InvariantCulture) + " " + ((lag + old) / 2 * 57.29578).ToString("F3", CultureInfo.InvariantCulture); string all = l + "\n"; if (File.Exists(Path)) foreach (string k in File.ReadAllLines(Path)) if (k.Trim() != "" && !k.StartsWith(b.name + " ")) all += k + "\n"; Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)); File.WriteAllText(Path, all);
+            string l = Name(b) + " " + ((top + was) / 2).ToString("F0", CultureInfo.InvariantCulture) + " " + ((lag + old) / 2 * 57.29578).ToString("F3", CultureInfo.InvariantCulture); string all = l + "\n"; if (File.Exists(Path)) foreach (string k in File.ReadAllLines(Path)) if (k.Trim() != "" && !k.StartsWith(Name(b) + " ")) all += k + "\n"; Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)); File.WriteAllText(Path, all);
         }
     }
 }

@@ -518,7 +518,7 @@ namespace StarshipAutopilot
         {
             if (o.step == Step.Coast)
             {
-                Say("Coasting", "Relight in " + S(o.wait), (me ? "Engines off. " : "") + "One last burn makes it an orbit. " + path,
+                Say("Coasting", "Relight in " + S(o.wait), (me ? "Engines off. " : "") + "One last burn makes the orbit round. " + path,
                     me && o.wait < 10);
                 return;
             }

@@ -91,7 +91,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-26).
+- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-27).
 
 ### Testing ground against SpaceX's flights: `flight-forecast`
 
@@ -99,7 +99,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Waiting for their flight: Flight 17 (made 1 January 2027) and the first V4 (made 31 December 2026). **[ours]**
 - Flight 17 should be like Flight 16: the booster lets go at T+2:19, 55 km. V4 should let go at about T+2:09, 40 km.
 - On past flights, our simulation alone did worse than "like the last flight". Started from the last real flight's numbers it does about as well. On V3's first flight every method missed by a lot, so expect surprises from V4.
-- Biggest gap between KSP and the real V3: our ship stops its engines at 203 km, the real ones at 148 to 164 km.
+- Biggest gap between KSP and the real V3 in the flights so far: our ship stopped its engines at 203 km, the real ones at 148 to 164 km. Build hud-27 stops at 160 km. Not flown yet.
 
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
@@ -134,6 +134,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The autopilot has the onboard systems of a real spacecraft: it reads mass, speed, flight path and fuel and changes the plan with them, compares expected with actual drag, checks its readings, engines and tanks, and plans on several processor cores. The tower's heading is a rotation tensor, the ship's mass an inertia tensor, and place and path are also kept in spherical coordinates. **[owner]** Compared with real vehicles in [SPACECRAFT.md](flight-standard/SPACECRAFT.md). Since build hud-24, not yet flown in KSP. **[ours]**
 - An "Auto time warp" switch lets the autopilot and automatic docking speed up the waits. It is off until the player turns it on. **[ours]**
 - On the real Earth the autopilot climbs the first stage at 95 % throttle, because at full power our climb ran ahead of the real flights. **[owner]** Flying by hand, the ship's own burn and Kerbin are unchanged.
+- On the real Earth Starship's own burn stays under 4 g and stops the engines at 160 km, 20 km above the air. The path then rises by itself to 203 km, where a burn of about 13 m/s makes the orbit round, 44 minutes later. **[owner]** Real Flights 13 to 16 peaked at 3.3 to 4.0 g and stopped at 148 to 164 km; ours reached 5.6 g (V3) and 6.6 g (V4). It saves 5 to 14 t of fuel in simulation (V3 and V4, with and without cargo). The idea comes from Oberth (1923) and Sänger (1933): less time spent holding the ship up. Kerbin is unchanged. In build hud-27, not flown yet.
 - Falling tail first with engines lit, the ship's drag area is about 70 + 170 sin²b m² and its side force area about 330 sin 2b + 80 sin b m², where b is the lean from tail first. Measured on one flight on Kerbin.
 - Past 55 km, KSP stops simulating the booster, so the same guidance finishes its flight as a calculation.
 - After separation the upper stage never coasts before it is clear, and the booster doesn't turn or light its engines behind it with less than 60 m of room, unless 15 s have passed. Starship burns straight ahead until it has gained 45 m/s. This came from a flight on 2026-12-31 where Super Heavy knocked a heavy Starship. Since build hud-14. Flown once on Kerbin with hud-15, with 61 m of room. **[ours]**
@@ -158,7 +159,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
 - Automatic parking, for ships that work beside another one without docking: it stops 150 m ahead or behind on the other ship's own orbit and turns its doors to it. **[ours]** 300 of 300 worked in simulation. Not flown in KSP.
 - After undocking at our ports, the ship you fly backs away by itself on its thrusters, until neither ship can reach the other by turning, and then takes an orbit that keeps them apart. Any flight key takes over. Why: in a real-Earth flight on 2026-12-31 the two ships were about a metre apart after undocking and touched when one began to turn for home. Since refuel-17, 300 of 300 got clear in simulation. Not flown in KSP. **[ours]**
-- On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 19 degrees on the real Earth (simulated only).
+- On the pad, a refueling port shows when to launch to meet a ship in orbit. During the climb the ship falls about 27.5 degrees behind on Kerbin (measured on three flights) and 17.9 degrees on the real Earth (simulated only; 19 before build hud-27's lower climb).
 
 ### Moon lander: `starship-moon`
 
@@ -206,7 +207,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - In flight, the player can switch off engines or jam a flap, by choice or at a random moment, to see whether the autopilot copes. It is off until switched on, off again every flight, and everything can be mended. **[owner]**
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
-- In our simulator, with build hud-26, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
+- In our simulator, with build hud-27, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
 
 ### Mission bot: `starship-missions`
 

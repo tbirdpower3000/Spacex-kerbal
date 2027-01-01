@@ -48,7 +48,7 @@ static class Sim {
         World w = Planet(earth); Booster b = earth ? new Booster { dry = 275, f1Sl = 2451.7, f1Vac = 2576.8, ispSl = 333, ispVac = 350 } : new Booster(); double la = Lat(earth), ship = (earth ? 100 : 180) + cargo, fuel = earth ? 1600 : 450, prop = earth ? 3650 : 1500, q, t = 0, dt = .05; V3 up0 = new V3(Math.Cos(la), 0, Math.Sin(la)), r = up0 * (w.radius + Ground(earth) + 80), v = new V3(0, 0, 0), nose = up0;
         double slF = earth ? 2451.7 : 1300, slI0 = earth ? 350 : 330, slI1 = earth ? 333 : 300, vF = earth ? 2697 : 1500, vI0 = earth ? 380 : 355, vI1 = earth ? 120 : 100; if (!earth) slF = 1300;
         var g = new Guide(w, b) { target = up0 * (w.radius + Ground(earth) + 66), away = new V3(up0.z, 0, -up0.x) }; var c = new Climb(w, r) { push = Climb.Push(w) }; V3 plane0 = Rot(c.normal, up0 * (tilt * Math.PI / 180)); double check = 0, need = 1e9, maxq = 0, sep = 0, worst = 0; Case back = null;
-        for (; t < 1500; t += dt) {
+        for (; t < 6000; t += dt) {
             double h = r.Mag - w.radius, p = h < w.top ? w.air(h).p / 101.325 : 0, F, ve, m; bool on = back == null; if (on) { F = b.Thrust(33, p * 101.325); ve = b.Isp(p * 101.325) * Guide.G0; m = ship + fuel + b.dry + prop; } else { double f1 = 3 * slF / slI1 * slI0, i1 = slI0 + (slI1 - slI0) * p, f2 = 3 * vF, i2 = vI0 + (vI1 - vI0) * p, d1 = f1 / slI0, d2 = f2 / vI0; F = d1 * i1 + d2 * i2; ve = F / (d1 + d2) * Guide.G0; m = ship + fuel; }
             if (tilt != 0)
                 c.Follow(Rot(plane0, w.spin * -t)); // a plane fixed among the stars

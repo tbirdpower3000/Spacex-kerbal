@@ -57,6 +57,7 @@ static partial class Tests
         Systems();
         Release();
         Hover();
+        LowClimb();
         Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");
         return failed == 0 ? 0 : 1;
     }

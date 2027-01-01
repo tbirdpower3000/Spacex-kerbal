@@ -24,7 +24,7 @@ What is simplified in fast warp: KSP switches thrusters off there. The plugin st
 ## Launch windows
 - On the pad of a world with air, with a ship in orbit set as target (or else the nearest one whose port fits), a refueling port's right-click menu and the HUD show when to launch, e.g. "Launch in 12 min for Starship V3 Refuelable", the heading, and "Skip to the launch window", which warps to 30 s before.
 - `Launch.cs` weighs three things: the pad passing under the other ship's orbit, the other ship being the right distance ahead when the climb ends, and the wait (25 minutes count as 1 m/s of fuel). It aims to arrive about 15 km behind.
-- How far the ship falls behind during the climb: 27.5 degrees on Kerbin, measured in two recorded autopilot flights (27.2 and 28.0); 19 degrees on the real Earth, from the autopilot's simulator only. The plugin measures each later climb and adjusts (`PluginData/climbs.txt`).
+- How far the ship falls behind during the climb: 27.5 degrees on Kerbin, measured in two recorded autopilot flights (27.2 and 28.0); 17.9 degrees on the real Earth, from the autopilot's simulator only (19 before hud-27's lower climb). The plugin measures each later climb and adjusts (`PluginData/climbs.txt`).
 - Check (`LaunchSim.cs`): 90 of 90 met the other ship. Kerbin: about 125 m/s after a window, about 500 m/s after launching due east at a random time.
 - In KSP (2026-12-31, Kerbin): lifted off 2 s before the window and reached orbit 241 km from the target, on a plan of 10 m/s to meet it. Lag measured: 27.2 degrees.
 

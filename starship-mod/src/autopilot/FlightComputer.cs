@@ -62,8 +62,11 @@ namespace StarshipAutopilot
                     q,
                     dt = c.leg == Leg.Insert && c.togo < 12 ? .25 : 1;
                 Order o = c.Step(r, v, m, F, s.ve, false);
-                if (c.leg == Leg.Orbit)
-                    return new Forecast { height = orbit, orbit = true, left = prop, time = t };
+                if (c.leg == Leg.Orbit || c.Rounding)
+                { // half a turn with the engines off, and the short burn after it, need no flying ahead
+                    double round = c.Rounding ? (dry + prop) * (1 - Math.Exp(-c.RoundOff(r, v) / s.ve)) : 0;
+                    return new Forecast { height = orbit, orbit = true, left = Math.Max(0, prop - round), time = t };
+                }
                 if (r.Mag - w.radius < .3 * w.top && V3.Dot(v, r) < 0)
                     break;
                 nose = Toward(nose, o.nose, TurnRate * dt);
@@ -95,7 +98,7 @@ namespace StarshipAutopilot
         const int Sure = 3; // looks in a row that have to agree before the plan changes
         const double Low = 1.15; // the lowest orbit, times the height of the air
         const int Orbits = 5; // orbits it tries at once: the planned one down to the lowest, evenly spread
-        const double Spare = 3; // t of fuel to spare before it calls a lower orbit good
+        const double Spare = .3; // t of fuel to spare before it calls a lower orbit good; going lower saves about 1.3 t
         const double Upright = 1.5; // push over weight on the ground that it gets rid of fuel for
 
         /// Fuel thrown out through the engines when the ship is too heavy to land, t/s: about what all six burn. The

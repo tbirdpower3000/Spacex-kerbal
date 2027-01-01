@@ -5,6 +5,9 @@
 // to reach orbital speed, then the vertical push that arrives at the right height, level, at that moment.
 // On a small planet the ship gets there too soon for one long burn, so it raises its path first, coasts up, and uses
 // the same law for the last burn.
+// On a planet the Earth's size the long burn stays under 4 g and ends lower, 20 km above the air, as SpaceX's flights do
+// (3.3 to 4.0 g and 148 to 164 km on Flights 13 to 16). The path then rises by itself to the planned height, half a turn
+// round the planet later, where a short burn makes it round. Less time spent holding the ship up saves fuel.
 // Published: the law itself. Our own choices: heights, angles and limits.
 using System;
 
@@ -39,6 +42,12 @@ namespace StarshipAutopilot
         public double wait; // s until the last burn
         public double push = 1; // the first stage's throttle, 0 to 1
         public bool twoBurns; // small planets: coast between two burns
+        public double stop; // height where the long burn ends, m; never above the orbit
+        public double gentle; // the most the ship's own engines may push, m/s2
+        bool parked; // the long burn ended low: rising to the orbit's height
+        double peak; // height where the short burn began, m
+        const double AboveAir = 20000, // m
+            Gentle = 4 * 9.80665; // m/s2
         double lean = 0; // of the last burn, radians above level
 
         public Climb(World w, V3 r)
@@ -49,6 +58,8 @@ namespace StarshipAutopilot
             turnEnd = .5 * w.top;
             lowest = Lowest(w, 1);
             twoBurns = !big;
+            stop = big ? w.top + AboveAir : 1e9;
+            gentle = big ? Gentle : 1e9;
             V3 up = r.Unit;
             normal = V3.Cross(up, V3.Cross(w.spin, up).Unit).Unit;
             padAlt = r.Mag - w.radius;
@@ -66,6 +77,22 @@ namespace StarshipAutopilot
             double turn = w.spin.Mag * seconds;
             if (follows && turn > 0)
                 normal = Home.Turn(normal, w.spin.Unit, -turn);
+        }
+
+        /// In a safe but uneven orbit, on the way to the short burn that makes it round.
+        public bool Rounding
+        {
+            get { return parked && leg < Leg.Orbit; }
+        }
+
+        /// What that burn takes from the path it's on now, m/s.
+        public double RoundOff(V3 r, V3 v)
+        {
+            double low,
+                high;
+            Ends(r, v, out low, out high);
+            double top = w.radius + high;
+            return Math.Max(0, Math.Sqrt(w.mu / top) - Math.Sqrt(w.mu * (2 / top - 2 / (2 * w.radius + low + high))));
         }
 
         bool follows; // a plane was given
@@ -102,7 +129,8 @@ namespace StarshipAutopilot
             double h = r.Mag - w.radius;
             Air A = h < w.top ? w.air(h) : new Air { sound = 300 };
             q = .5 * A.rho * V3.Dot(v, v) / 1000;
-            wantV = Math.Sqrt(Math.Max(0, w.mu * (2 / r.Mag - 1 / (w.radius + orbit))));
+            double end = parked ? orbit : Math.Min(stop, orbit); // where this burn ends; the path's other side is the orbit
+            wantV = Math.Sqrt(Math.Max(0, w.mu * (2 / r.Mag - 1 / (w.radius + (end + orbit) / 2))));
             haveV = V3.Dot(vo, fwd);
             if (leg == Leg.Orbit || leg == Leg.Dry)
                 return new Order { nose = fwd };
@@ -121,12 +149,14 @@ namespace StarshipAutopilot
             else
             {
                 double a = thrust / Math.Max(1, mass);
+                if (parked)
+                    return Round(r, vo, a);
                 if (twoBurns && leg != Leg.Insert)
                     o = RaiseAndCoast(r, v, vo, aim, a);
                 else
                     leg = Leg.Insert;
                 if (leg == Leg.Insert)
-                    o = Insert(r, vo, fwd, a, mass * ve / Math.Max(1, thrust), ve);
+                    o = Insert(r, vo, fwd, a, end, ve);
                 if (leg == Leg.Orbit)
                     return o;
             }
@@ -220,9 +250,46 @@ namespace StarshipAutopilot
             return o;
         }
 
-        /// The last burn: quadratic guidance to the right height, level, at orbital speed. full: seconds the ship
-        /// could burn at full push before its mass was gone.
-        Order Insert(V3 r, V3 vo, V3 fwd, double a, double full, double ve)
+        /// Up to the orbit's height with the engines off, then a short level burn. Missed it? The orbit it's in is clear
+        /// of the air, so it stays there. Along the way it really flies: the plane of the climb was set when the planet
+        /// was turned eleven degrees less.
+        Order Round(V3 r, V3 vo, double a)
+        {
+            const double Early = 3, // s before the top: half of the burn
+                Missed = 1000; // m below the top: about four minutes after it
+            V3 level = vo.Off(r.Unit);
+            haveV = level.Mag;
+            double dv = wantV - haveV,
+                h = r.Mag - w.radius;
+            var o = new Order { nose = level.Unit };
+            if (leg == Leg.Coast)
+            {
+                wait = untilBurn = Math.Max(0, ToTop(r, vo) - Early);
+                if (wait > 0)
+                    return o;
+                leg = Leg.Insert;
+                peak = h;
+            }
+            if (dv < .3 || h < peak - Missed)
+            {
+                leg = Leg.Orbit;
+                return o;
+            }
+            o.throttle = Math.Max(.04, Math.Min(Math.Min(1, gentle / a), dv / a / 1.5));
+            return o;
+        }
+
+        /// Seconds to gain dv: flat out at first, later held to the limit. a: push flat out now, m/s2.
+        double Burn(double dv, double a, double ve)
+        {
+            double free = a < gentle ? ve * Math.Log(gentle / a) : 0; // speed gained before the limit
+            return dv < free
+                ? ve / a * (1 - Math.Exp(-dv / ve))
+                : (a < gentle ? ve / a * (1 - a / gentle) : 0) + (dv - free) / gentle;
+        }
+
+        /// The long burn: quadratic guidance to the height where it ends, level, at the speed the path needs there.
+        Order Insert(V3 r, V3 vo, V3 fwd, double a, double end, double ve)
         {
             V3 up = r.Unit;
             double dv = wantV - haveV,
@@ -231,20 +298,24 @@ namespace StarshipAutopilot
                 vy = V3.Dot(vo, up);
             if (dv < .3)
             {
-                leg = Leg.Orbit;
+                parked = !twoBurns && orbit - h > 3000;
+                leg = parked ? Leg.Coast : Leg.Orbit;
+                wait = parked ? ToTop(r, vo) : wait;
                 return new Order { nose = fwd };
             }
-            togo = full * (1 - Math.Exp(-dv / ve)) / Math.Max(.5, Math.Cos(lean));
+            togo = Burn(dv, a, ve) / Math.Max(.5, Math.Cos(lean));
+            double most = Math.Min(1, gentle / Math.Max(.1, a));
+            a *= most;
             double T = Math.Max(8, togo),
                 g = w.mu / r.Mag / r.Mag - vh * vh / r.Mag,
-                ay = 6 * (orbit - h) / (T * T) - 4 * vy / T + g,
+                ay = 6 * (end - h) / (T * T) - 4 * vy / T + g,
                 sin = Math.Max(-.35, Math.Min(.85, ay / Math.Max(.1, a)));
             lean = Math.Asin(sin);
             double sideways = Sideways(r, vo, .15);
             return new Order
             {
                 nose = (up * sin + fwd * Math.Cos(lean) + normal * sideways).Unit,
-                throttle = Math.Max(.04, Math.Min(1, dv / a / 1.5)),
+                throttle = Math.Max(.04, most * Math.Min(1, dv / a / 1.5)),
             };
         }
 
