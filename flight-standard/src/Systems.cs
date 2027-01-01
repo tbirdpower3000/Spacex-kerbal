@@ -353,14 +353,14 @@ static partial class Tests
             Climbed c = AfterSeparation(earth, 20, 0, 0, 1, true, false, true),
                 ship = AfterSeparation(earth, 20, 0, 0, 1, true);
             bool good = c.end == "orbit" && !c.turned && c.computer.plan == Plan.Orbit && !c.computer.say.Contains("land");
-            Is("FS-73", where + ": a ship that can't come home goes to orbit", good, Tell(c) + " " + c.computer.say);
-            Near("FS-73", where + ": exactly as Starship does, t left", c.left, ship.left, 0);
+            Is("FS-101", where + ": a ship that can't come home goes to orbit", good, Tell(c) + " " + c.computer.say);
+            Near("FS-101", where + ": exactly as Starship does, t left", c.left, ship.left, 0);
         }
         Climbed few = AfterSeparation(false, 20, 0, 0, .3, true, false, true);
-        Is("FS-73", "little fuel: it keeps none back for a landing", few.end == "orbit" && !few.turned && few.computer.keep <= 0, Tell(few));
+        Is("FS-101", "little fuel: it keeps none back for a landing", few.end == "orbit" && !few.turned && few.computer.keep <= 0, Tell(few));
         Climbed weak = AfterSeparation(true, 20, 0, 7, 1, true, false, true);
         bool keeps = !weak.turned && weak.computer.plan == Plan.Stay;
-        Is("FS-73", "too weak for orbit: it doesn't dump fuel or turn to land", keeps, Tell(weak) + " " + weak.computer.say);
+        Is("FS-101", "too weak for orbit: it doesn't dump fuel or turn to land", keeps, Tell(weak) + " " + weak.computer.say);
     }
 
     static void LowerOrbit()
@@ -407,6 +407,12 @@ static partial class Tests
         Flight f = s.Told(s.Height, 0);
         c.Step(g, ref f);
         Is("FS-49", "a healthy ship may come to the tower", c.NoCatch(f) == "", c.NoCatch(f));
+        f.docked = true;
+        f.low3 *= 2;
+        c.Step(g, ref f);
+        f = s.Told(s.Height, .01);
+        c.Step(g, ref f);
+        Is("FS-49", "nor does undocking from another ship turn it away", c.NoCatch(f) == "", c.NoCatch(f));
         s.fault = new Fault { sl = 1, on = true };
         f = s.Told(s.Height, .02);
         Is("FS-49", "one with a dead landing engine may not", c.NoCatch(f) != "", c.NoCatch(f));

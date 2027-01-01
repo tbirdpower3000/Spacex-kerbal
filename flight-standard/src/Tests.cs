@@ -57,6 +57,10 @@ static partial class Tests
         Systems();
         Release();
         Hover();
+        Beside();
+        Dumping();
+        Planned();
+        TurningBack();
         LowClimb();
         DeadEngines();
         Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");

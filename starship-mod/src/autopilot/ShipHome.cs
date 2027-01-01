@@ -107,25 +107,61 @@ namespace StarshipAutopilot
                 return guide != null && guide.ret != null && guide.ret.way != Way.None;
             }
         }
-        public string ComeHome(double keep)
+        public readonly FuelDump dumping = new FuelDump();
+
+        /// The most fuel it can land with, t.
+        public double Most
+        {
+            get { return FuelDump.Most(now.mass - Fuel(), now.low6, world.mu / world.radius / world.radius); }
+        }
+
+        /// Fuel the Dump button would stop at. Below 0: no button.
+        public double StopAt(double need)
+        {
+            return Returns && booster == null && v.mainBody.atmosphere ? FuelDump.Stop(Fuel(), Most, Math.Max(need, 0)) : -1;
+        }
+
+        void Overboard()
+        {
+            double over = dumping.Step(Fuel(), FlightComputer.Dumping, TimeWarp.fixedDeltaTime);
+            if (over > 0)
+                Vehicle.Dump(v, over);
+            else
+                U.Log("fuel dump done: " + Fuel().ToString("F0") + " t left");
+        }
+
+        /// Too little fuel to land with, or too much. Empty: neither.
+        string Unfit(double have, double keep, double least)
+        {
+            double most = Most;
+            if (keep > 0 && have < least)
+                return "Not enough fuel to fly home: it needs " + least.ToString("F0") + " t and has " + have.ToString("F0") +
+                       " t.";
+            if (have > most)
+                return "Too heavy to land: press Dump fuel, or burn some, until " + Math.Max(0, most).ToString("F0") +
+                       " t is left. You have " + have.ToString("F0") + " t.";
+            return "";
+        }
+
+        /// Short of fuel for the arms: it comes down beside the tower first, whatever the switch says, and lands there if it must.
+        public bool sparing;
+
+        public string ComeHome(double keep, double least)
         { // empty: on its way. Otherwise the reason it can't
             if (!Returns)
                 return "This ship has no flaps or heat shield: it can't come home through the air.";
             if (booster != null || guide == null || guide.climb == null || v.mainBody != FlightGlobals.GetHomeBody() ||
                 !Spot(v.mainBody))
                 return "Starship can only fly home to Starbase, and there's none here.";
-            double have = Fuel(), safe = keep * 1.2, g = world.mu / world.radius / world.radius,
-                   most = now.low6 / (1.3 * g) - (now.mass - have);
-            if (keep > 0 && have < safe)
-                return "Not enough fuel to fly home: it needs " + safe.ToString("F0") + " t and has " + have.ToString("F0") +
-                       " t.";
-            if (have > most)
-                return "Too heavy to land: burn or dump fuel until " + Math.Max(0, most).ToString("F0") +
-                       " t is left. You have " + have.ToString("F0") + " t.";
-            guide.ret = new Home(world);
+            double have = Fuel();
+            bool falls = Falls; // then there is no choice left about coming down, only about where
+            string unfit = Unfit(have, falls ? 0 : keep, least);
+            if (unfit != "")
+                return unfit;
+            sparing = keep > 0 && have < keep * 1.2;
             if (hold != null)
                 hold.leaving = false;
-            guide.ret.Start();
+            SetOut(falls);
             Read();
             if (!GoingHome)
             {
@@ -133,44 +169,131 @@ namespace StarshipAutopilot
                 guide.ret = null;
                 return why == "" ? "Can't work out a way home from here." : why;
             }
-            U.Log("flying home with " + have.ToString("F0") + " t, needs about " + keep.ToString("F0") + " t: braking in " +
-                  guide.ret.wait.ToString("F0") + " s by " + guide.ret.brakeV.ToString("F0") + " m/s, Starbase " +
-                  (guide.ret.sideMiss / 1000).ToString("F0") + " km to the side, reach " + (guide.ret.cap / 1000).ToString("F0") +
-                  " km");
+            U.Log("flying home with " + have.ToString("F0") + " t, needs about " + keep.ToString("F0") + " t: " +
+                  (falls ? "on its way down already" : Braking(guide.ret)));
             return "";
+        }
+
+        void SetOut(bool falls)
+        {
+            guide.ret = new Home(world);
+            if (falls)
+                guide.ret.StartDown();
+            else
+                guide.ret.Start();
+        }
+
+        static string Braking(Home h)
+        {
+            return "braking in " + h.wait.ToString("F0") + " s by " + h.brakeV.ToString("F0") + " m/s, Starbase " +
+                   (h.sideMiss / 1000).ToString("F0") + " km to the side, reach " + (h.cap / 1000).ToString("F0") + " km";
+        }
+
+        /// Its path ends in the air, and it goes round the planet rather than past it: it comes down whatever it does.
+        bool Falls
+        {
+            get {
+                return !now.ground && v.orbit.eccentricity < 1 && v.orbit.ApR < 2 * world.radius && v.orbit.PeR < world.radius + world.top;
+            }
+        }
+
+        /// On autopilot and coming down without Fly home: it heads for Starbase too. Where that is out of reach and the fuel
+        /// won't bring it there, it still lands where it comes down.
+        void HeadForHome()
+        {
+            bool down = on && guide.ret == null && guide.landing && order.step == Step.Entry && now.v.Mag > 1000 && Falls;
+            if (!down || !Returns || booster != null || v.mainBody != FlightGlobals.GetHomeBody() || !Spot(v.mainBody))
+                return;
+            sparing = now.prop < 1.2 * guide.Reserve(now, v.altitude, v.altitude);
+            SetOut(true);
+            U.Log("coming down with " + now.prop.ToString("F0") + " t: heading for Starbase");
         }
         /// The next moment time has to run normally again, if nothing needs doing before it: the relight on the way up, turning
         /// to brake, or the top of the air on the way down. -1: no wait now.
         public double Until()
         {
-            if (!on || order == null || v.altitude < world.top || now.throttle > .01)
+            if (!on || order == null || now.throttle > .01)
                 return -1;
-            if (order.step == Step.Coast && order.wait > 0)
-                return now.time + order.wait - 45;
-            if (!GoingHome)
+            if (now.ground)
+                return waiting && !double.IsNaN(Window.Launch) ? Window.Launch - Ignition - Calm : -1;
+            if (v.altitude < world.top)
                 return -1;
-            var h = guide.ret;
-            if (h.way == Way.Wait && h.burnAt > 0)
-                return h.burnAt - 95;
-            if (h.way == Way.Coast)
-            {
-                double t = v.orbit.GetNextTimeOfRadius(now.time, world.radius + world.top);
-                if (t > now.time && t < now.time + 20000)
-                    return t - 60;
+            if (BurnNext && order.wait > 0)
+                return Facing ? now.time + order.wait - Calm : Turned ? now.time + order.wait - ToTurn : -1;
+            double t = Air;
+            return t > 0 ? now.time + t - 60 : -1; // it turns its heat shield forward first
+        }
+        const double Calm = 45, // time runs normally again this long before the engines start, s.
+            ToTurn = 95; // and this long if it doesn't point the way the burn needs, s
+        double turnFrom = -1; // since when it has been turning to the burn
+        /// It is waiting for the burn at the top of the climb, or for the one that takes it home.
+        bool BurnNext
+        {
+            get {
+                return order.step == Step.Coast || GoingHome && guide.ret.way == Way.Wait && guide.ret.burnAt > 0 ||
+                       GoingHome && guide.ret.way == Way.Up && order.step == Step.Ready;
             }
-            return -1;
-        }        /// The flaps' share of travel it takes to hold it flat on the way down. More than 1: they can't.
+        }
+        /// Already pointing the way the next burn needs.
+        bool Facing
+        {
+            get {
+                return V3.Dot(now.nose, order.nose) > .97;
+            }
+        }
+        /// It had a minute to turn there. Then the wait starts anyway, and ends sooner.
+        bool Turned
+        {
+            get {
+                if (v.packed)
+                    return true;
+                if (turnFrom < 0 || now.time < turnFrom || now.time > turnFrom + 200)
+                    turnFrom = now.time;
+                return now.time > turnFrom + 60;
+            }
+        }
+        /// Seconds until it falls into the air. -1: it doesn't, or is in it.
+        public double Air
+        {
+            get {
+                bool falls = order != null && (order.step == Step.Entry || GoingHome && guide.ret.way == Way.Coast);
+                if (!falls || v.altitude < world.top || v.orbit.PeR > world.radius + world.top)
+                    return -1;
+                double t = v.orbit.GetNextTimeOfRadius(now.time, world.radius + world.top);
+                return t > now.time && t < now.time + 20000 ? t - now.time : -1;
+            }
+        }
+        /// The flaps' share of travel it takes to hold it flat on the way down. More than 1: they can't.
         public double Effort
         {
             get {
                 return Fuels.Effort();
             }
         }
+        /// When the engines start next, s of game time, or -1.
+        public double Fires
+        {
+            get {
+                if (!on || order == null || now.throttle > .01)
+                    return -1;
+                if (now.ground)
+                    return waiting && !double.IsNaN(Window.Launch) ? Window.Launch - Ignition : -1;
+                return order.wait > 0 && (BurnNext || GoingHome && guide.ret.way == Way.Turn) ? now.time + order.wait : -1;
+            }
+        }
+        /// Letting go now could lose the ship: engines running on the way up, or already on the way down.
+        public bool Busy
+        {
+            get {
+                return on && order != null && order.step != Step.Pad && order.step != Step.Coast && order.step != Step.InOrbit &&
+                       order.step != Step.Ready && order.step != Step.Down;
+            }
+        }
         /// On its way home, but the braking burn hasn't started.
         public bool BeforeBurn
         {
             get {
-                return GoingHome && guide.ret.way < Way.Brake;
+                return GoingHome && guide.ret.way >= Way.Wait && guide.ret.way < Way.Brake;
             }
         }
         public bool Turning

@@ -309,8 +309,26 @@ namespace StarshipAutopilot
         {
             if (world == null)
                 world = U.Planet(vessel.mainBody);
-            var b = own.Copy();
-            return new Guide(world, b) { towerCatch = OnTower, still = 4, tol = 2.2, upright = .988 };
+            var q = new Guide(world, own.Copy()) { towerCatch = OnTower, still = 4, tol = 2.2, upright = .988 };
+            Approach(q);
+            return q;
+        }
+        /// The safe approach or straight to the tower, as the panel's switch says, until the landing burn.
+        void Approach(Guide q)
+        {
+            if (OnTower && Hud.Beside)
+                q.Careful(Guide.Beside, Lower);
+            else
+                q.Straight();
+            q.hold = tower == null || tower.root == null ? "the tower isn't there" : tower.Free(vessel) ? "" : "something stands at the tower";
+        }
+        /// How much lower it stands on the ground beside the tower than it hangs in the arms, m.
+        double Lower
+        {
+            get {
+                var h = Home();
+                return Math.Max(0, Math.Min(90, h[2] - Math.Max(0, vessel.mainBody.TerrainAltitude(h[0], h[1], true)) - engineArm - 3));
+            }
         }
         void Aim(Guide q, double comAbove)
         { // the target moves with the planet, so it's worked out afresh every step

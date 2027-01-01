@@ -1,4 +1,4 @@
-// The gentle, low climb on a planet the Earth's size, from separation to the round orbit (FS-65 to FS-67).
+// The gentle, low climb on a planet the Earth's size, from separation to the round orbit (FS-96 to FS-98).
 using System;
 using StarshipAutopilot;
 
@@ -105,17 +105,17 @@ static partial class Tests
         {
             string ship = v4 ? "V4" : "V3";
             Rise c = Fly(true, v4, true);
-            Is("FS-65", ship + ": hardest push under 4 g", c.most > 3.5 && c.most < 4.02, c.most.ToString("F2") + " g");
-            Near("FS-65", ship + ": the long burn stops at, km", c.stop / 1000, 160, 2);
-            Near("FS-65", ship + ": lowest point of the orbit, km", c.low / 1000, 203, 3);
-            Near("FS-65", ship + ": highest point of the orbit, km", c.high / 1000, 203, 3);
-            Is("FS-66", ship + ": in orbit only after the short burn", c.there && !c.early && !c.landing, "");
+            Is("FS-96", ship + ": hardest push under 4 g", c.most > 3.5 && c.most < 4.02, c.most.ToString("F2") + " g");
+            Near("FS-96", ship + ": the long burn stops at, km", c.stop / 1000, 160, 2);
+            Near("FS-96", ship + ": lowest point of the orbit, km", c.low / 1000, 203, 3);
+            Near("FS-96", ship + ": highest point of the orbit, km", c.high / 1000, 203, 3);
+            Is("FS-97", ship + ": in orbit only after the short burn", c.there && !c.early && !c.landing, "");
             Rise dead = Fly(true, v4, false);
             bool safe = dead.there && !dead.landing && dead.low > 150e3;
-            Is("FS-66", ship + ": no relight, it stays in its orbit", safe, (dead.low / 1000).ToString("F0") + " km");
+            Is("FS-97", ship + ": no relight, it stays in its orbit", safe, (dead.low / 1000).ToString("F0") + " km");
         }
         Rise k = Fly(false, false, true);
         bool same = k.there && k.stop <= 0 && Math.Abs(k.low - 101500) < 3000;
-        Is("FS-67", "Kerbin: no low stop, same orbit", same, (k.low / 1000).ToString("F1") + " km");
+        Is("FS-98", "Kerbin: no low stop, same orbit", same, (k.low / 1000).ToString("F1") + " km");
     }
 }

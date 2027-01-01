@@ -163,6 +163,7 @@ namespace StarshipAutopilot
             public double three, six; // the center three and all, here
             public double low3, low6; // the same at the ground
             public double isp3;
+            public double real; // what the engines that are on really push now
         }
         Power Engines()
         {
@@ -176,6 +177,7 @@ namespace StarshipAutopilot
                         continue;
                     double f = Push(one, p, out isp);
                     e.lit += f;
+                    e.real += one.finalThrust;
                     e.flow += f / isp;
                 }
             foreach (var one in sl)
@@ -237,6 +239,7 @@ namespace StarshipAutopilot
                                 f3 = Math.Max(1, e.three),
                                 f6 = Math.Max(1, e.six),
                                 low3 = e.low3,
+                                real = Math.Max(.01, e.real),
                                 low6 = e.low6,
                                 ve3 = e.isp3 * Guide.G0,
                                 height = height,
@@ -248,6 +251,7 @@ namespace StarshipAutopilot
                                 size = size,
                                 sets = 1 + vac.Count / 3.0,
                                 booster = booster != null,
+                                docked = sl.Count > 3,
                                 time = Planetarium.GetUniversalTime(),
                                 ground = v.situation == Vessel.Situations.PRELAUNCH || v.Splashed || v.Landed && (booster != null ||
                                          ShipGuide.Down(true, height, v.srfSpeed, thr)) };
@@ -262,6 +266,7 @@ namespace StarshipAutopilot
             if (hold == null)
                 hold = hull.FindModuleImplementing<ModuleShipCatch>();
             guide.push = on ? Climb.Push(world) : 1;
+            guide.safe = Hud.Beside;
             guide.plane = Window.Plane();
             guide.arms = hold != null && booster == null && body == FlightGlobals.GetHomeBody() && Tower.Find(body) != null;
             var told = now;
@@ -286,7 +291,10 @@ namespace StarshipAutopilot
             if (guide.ret != null)
                 Homeward(guide.ret);
             else
+            {
                 order = Guarded();
+                HeadForHome();
+            }
         }
         // ------------------------------------------------ the onboard systems
         public FlightComputer computer;
@@ -305,9 +313,12 @@ namespace StarshipAutopilot
                 computer.health.Restart(now);
                 U.Log(Vehicle.Tell(v));
             }
+            computer.button = dumping.On;
             computer.Step(guide, ref now);
             if (computer.dump && on)
                 Vehicle.Dump(v, FlightComputer.Dumping * TimeWarp.fixedDeltaTime);
+            if (dumping.On)
+                Overboard();
             string news = computer.warning != "" ? computer.warning : computer.plan.ToString();
             if (kind == news.Substring(0, Math.Min(12, news.Length)))
                 return;
@@ -350,7 +361,7 @@ namespace StarshipAutopilot
                 Spherical s = g.From(now.r, now.v);
                 g.Range(s, guide.ret.goal, out along, out right);
                 string side = Math.Abs(right) < 100 ? "" : ", " + Panel.High(Math.Abs(right)) + (right > 0 ? " to the right" : " to the left"),
-                       stage = guide.ret.arms && !guide.ret.narrow ? " Aiming beside the tower first." : "";
+                       stage = guide.ret.arms && (!guide.ret.narrow || guide.ret.Outside) ? " Aiming beside the tower first." : "";
                 return Panel.High(along) + " to go" + side + "." + stage;
             }
         }
@@ -391,6 +402,7 @@ namespace StarshipAutopilot
             if (v.altitude < world.top)
                 U.Log("way home: " + v.altitude.ToString("F0") + " m, " + v.srfSpeed.ToString("F0") + " m/s, " + Told(h));
         }
+        double nextFree;
         /// The place moves with the planet, so it is worked out afresh every step.
         void Point(Home h)
         {
@@ -399,6 +411,14 @@ namespace StarshipAutopilot
             h.arms = goal.t != null;
             if (!h.arms)
                 return;
+            if (h.way < Way.Land)
+                h.check = Hud.Beside || sparing;
+            if (now.time > nextFree)
+            {
+                nextFree = now.time + .5;
+                h.hold = hold == null || goal.t.root == null ? "The tower can't take it" : !goal.t.Free(v) ? "Something stands at the tower"
+                                                                                       : computer.NoCatch(now);
+            }
             h.away = U.V(body.GetWorldSurfacePosition(goal.lat2, goal.lon2, goal.alt) - g).Off(h.goal.Unit).Unit;
             if (h.way >= Way.Coast)
                 now.height = Up(now.height, now.r, h.goal);

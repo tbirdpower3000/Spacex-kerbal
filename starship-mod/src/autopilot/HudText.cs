@@ -81,7 +81,7 @@ namespace StarshipAutopilot
                 p.want = b.last.engines > 0 ? b.last.throttle : 0;
                 hull = b.part.partTransform;
             }
-            else if (pilot != null && pilot.order != null && pilot.order.aim && !Dock.On)
+            else if (pilot != null && pilot.order != null && pilot.order.aim && !Dock.On && other == null)
             {
                 nose = pilot.order.nose;
                 p.want = pilot.order.throttle;
@@ -140,6 +140,9 @@ namespace StarshipAutopilot
             bool atB = AtBooster(v), joined = b != null && !b.Alone;
             p.clock = Clock(v);
             p.keys = new List<Press>();
+            p.brief = "";
+            p.bare = Bare;
+            Pages(v);
             BoosterSide(v, atB, joined);
             ShipSide(v, atB, joined);
             p.plan = pilot != null ? pilot.Outlook : "";
@@ -149,9 +152,11 @@ namespace StarshipAutopilot
             var A = p.ship;
             bool low = keep > 0 && A.there && A.fuel < keep;
             string kept = "Keep " + keep.ToString("F0") + " t to brake, flip and land. You have " + A.fuel.ToString("F0") + " t.";
-            if (pilot != null)
+            string theirs = Theirs(joined || atB);
+            if (theirs == "" && pilot != null)
                 Orbiting(joined, low, kept);
-            p.foot = low ? "Low on landing fuel. " + kept : note != "" ? note : Foot(atB, joined);
+            p.wind = Wind(v);
+            p.foot = low ? "Low on landing fuel. " + kept : note != "" ? note : theirs != "" ? theirs : Foot(atB, joined);
         }
         /// What is happening and what to do.
         void Now(Vessel v, bool atB, bool joined)
@@ -203,14 +208,31 @@ namespace StarshipAutopilot
         }
         /// The same speed as on KSP's nav ball, whichever of its three it shows. The nav ball is about the ship being
         /// flown, so for the other one "Target" means nothing and its speed over the ground is given.
-        static void Speed(Side side, Vessel v)
+        void Speed(Side side, Vessel v)
         {
+            if (p.speeds > 0)
+            {
+                // KSP has no wind: the air turns with the planet, so the speed over the ground is the speed through the air
+                side.against = Panel.Speeds[p.speeds].ToLowerInvariant();
+                side.speed = p.speeds == 1 ? v.obt_speed : v.srfSpeed;
+                return;
+            }
             var mode = FlightGlobals.speedDisplayMode;
             bool orbit = mode == FlightGlobals.SpeedDisplayModes.Orbit;
             bool target = mode == FlightGlobals.SpeedDisplayModes.Target && v == FlightGlobals.ActiveVessel;
             side.against = target ? "target" : orbit ? "orbit" : "surface";
             side.speed = target ? FlightGlobals.ship_tgtSpeed : orbit ? v.obt_speed : v.srfSpeed;
         }
+        /// Mach number, how hard the air pushes, and the speed a pilot's dial would show: the one that pushes as hard at sea
+        /// level.
+        static string Wind(Vessel v)
+        {
+            double push = v.dynamicPressurekPa;
+            return push < .001 ? "No air to speak of here"
+                               : string.Format(U.C, "Mach {0:F2}, air pushes {1:F1} kPa, dial {2:F0} m/s", v.mach, push,
+                                               Math.Sqrt(2000 * push / SeaLevel));
+        }
+        const double SeaLevel = 1.225; // kg/m3, the standard air every dial is set to
         void BoosterNumbers(Side B, bool joined)
         {
             Speed(B, b.vessel);
@@ -265,7 +287,7 @@ namespace StarshipAutopilot
                        : riding      ? "Waits at separation until you come back"
                                      : "Not in this flight";
         }
-        static void OtherShip(Vessel v, Side A)
+        void OtherShip(Vessel v, Side A)
         {
             A.name = "YOUR SHIP";
             A.there = A.here = true;
@@ -303,6 +325,7 @@ namespace StarshipAutopilot
         {
             var f = pilot.now;
             f.prop = fuel;
+            least = pilot.guide.Least(f, o.low, o.high > 0 ? o.high : 1e8);
             return pilot.guide.Reserve(f, o.low, o.high > 0 ? o.high : 1e8);
         }
         /// In orbit: docking, and a warning when the landing fuel is all that's left.
@@ -311,7 +334,7 @@ namespace StarshipAutopilot
             bool orbit = pilot.order != null && pilot.order.step == Step.InOrbit;
             if (low && orbit)
                 Say("In orbit",
-                    p.ship.fuel < keep * .67 ? "Not enough fuel left to land" : "Down to your landing fuel: come home now", kept,
+                    p.ship.fuel < least ? "Not enough fuel left to land" : "Down to your landing fuel: come home now", kept,
                     true);
             if (!joined && Dock.On)
             {
@@ -352,7 +375,8 @@ namespace StarshipAutopilot
         {
             if (!pilot.GoingHome)
                 return "";
-            return pilot.ToArms ? "Heading for the arms of " + pilot.Where + ". " : "Landing on " + pilot.Where + ". ";
+            string way = pilot.guide.ret.Outside ? "Heading beside " : "Heading for the arms of ";
+            return pilot.ToArms ? way + pilot.Where + ". " : "Landing on " + pilot.Where + ". ";
         }
         void FillBooster(Vessel v)
         {
@@ -457,7 +481,7 @@ namespace StarshipAutopilot
                 p.keys.Add(new Press("Wait for the window", () => pilot.waiting = !pilot.waiting, pilot.waiting));
                 p.keys.Add(new Press("Lift off now", pilot.LiftOff, false, !pilot.waiting));
             }
-            if (left > 45)
+            if (left > 60)
                 p.keys.Add(new Press("Skip ahead", Window.Skip));
             string how = pilot.on ? pilot.waiting ? " It lifts off by itself." : "" : " Full throttle, then Space.";
             Say("Launch window", offer, Window.Detail + how);
@@ -476,6 +500,33 @@ namespace StarshipAutopilot
                 FillHome(v, me, o);
             else
                 FillLanding(v, me, o);
+            if (!joined)
+                DumpKey(me, o);
+        }
+        /// Too heavy to land: a button that throws out what is too much. Also while the autopilot falls with too much.
+        void DumpKey(bool me, ShipOrder o)
+        {
+            FuelDump d = pilot.dumping;
+            if (o.step < Step.InOrbit || o.step >= Step.Flip || pilot.v.packed || !OneHull(pilot.v))
+            {
+                d.Halt();
+                return;
+            }
+            double fuel = pilot.Fuel(), now = Planetarium.GetUniversalTime(), stop = pilot.StopAt(keep);
+            if (d.On)
+            {
+                string left = Math.Ceiling(d.ToGo(fuel)).ToString("F0") + " t";
+                Say("Dumping fuel", "Dumping fuel: " + left + " to go",
+                    "It stops by itself at the most Starship can land with. Stop dumping keeps the rest.");
+            }
+            else if (stop < 0 || !me && !o.tooHeavy)
+                return;
+            else if (o.step == Step.InOrbit)
+                Say("In orbit", "Too heavy to land", "You have " + fuel.ToString("F0") + " t of fuel. It can land with " +
+                    stop.ToString("F0") + " t, so the rest has to go before you fly home.");
+            p.keys.RemoveAll(k => k.label == "Fly home"); // it would only say no
+            string word = d.On ? "Stop dumping" : d.Asking(now) ? "Sure? Press again" : "Dump " + (fuel - stop).ToString("F0") + " t";
+            p.keys.Insert(0, new Press(word, () => d.Press(Planetarium.GetUniversalTime(), pilot.StopAt(keep)), d.On, !d.On));
         }
         void EngineKeys()
         {
@@ -535,6 +586,8 @@ namespace StarshipAutopilot
             {
                 Say("Coasting", "Relight in " + S(o.wait), (me ? "Engines off. " : "") + "One last burn makes the orbit round. " + path,
                     me && o.wait < 10);
+                if (!me)
+                    SkipKey();
                 return;
             }
             bool nearly = pilot.guide.climb != null && pilot.guide.climb.leg == Leg.Orbit;
@@ -559,29 +612,55 @@ namespace StarshipAutopilot
         void FillHome(Vessel v, bool me, ShipOrder o)
         {
             var h = pilot.guide.ret;
+            if (Again(h, o))
+                return;
             if (o.step == Step.Ready)
             {
                 Say("Going home", o.wait < 1 ? "Turning to brake" : "Brake in " + S2(o.wait),
                     "Starbase will pass " + Panel.High(Math.Abs(h.sideMiss)) + " to the side, close enough to steer to.");
-                if (o.wait > 130 && TimeWarp.CurrentRateIndex == 0)
-                    p.keys.Add(new Press("Skip ahead", Skip, false, true));
+                SkipKey();
             }
             else if (o.step == Step.Brake)
                 Say("Going home", "Braking out of orbit",
                     "Until the way down ends at Starbase." + (h.miss < 1e7 ? " Now " + Panel.High(h.miss) + " too far." : ""));
             else if (pilot.GoingHome)
+            {
+                if (h.way == Way.Coast && !me)
+                    SkipKey();
                 Say("Coming home",
                     h.way == Way.Coast ? "Falling towards Starbase" : me ? "Heat shield first, follow the dot" : "Steering to Starbase",
-                    (me ? Dot(o) + Roll(o) : "") + Aimed(h) + "Down in " + S2(h.fallFor) + ".");
+                    (me ? Dot(o) + Roll(o) : "") + InAir() + Aimed(h) + "Down in " + S2(h.fallFor) + ".");
+            }
             else
                 Say("Coming down", me ? "Heat shield first" : "Holding heat shield first",
-                    Dot(o) + Roll(o) + (o.tooHeavy ? Heavy(v) : "Don't let the nose drop: in thick air it's hard to lift again."));
+                    InAir() + Dot(o) + Roll(o) + (o.tooHeavy ? Heavy() : "Don't let the nose drop: in thick air it's hard to lift again."));
+        }
+        /// The way down misses Starbase, and there is fuel to do something about it.
+        bool Again(Home h, ShipOrder o)
+        {
+            if (h == null || h.way != Way.Up && h.way != Way.Fix)
+                return false;
+            if (h.way == Way.Fix)
+                Say("Going home", "Pushing the way down to Starbase", "It would have come down too far away.");
+            else if (o.step == Step.Ready)
+            {
+                Say("Going home", "Back up: last burn in " + S2(o.wait), "Then it waits for a pass over Starbase.");
+                SkipKey();
+            }
+            else
+                Say("Going home", "Going back up to orbit", "This way down misses Starbase. It comes down on a later pass.");
+            return true;
+        }
+        string InAir()
+        {
+            double t = pilot.Air;
+            return t > 0 ? "Reaches the air in " + S2(t) + ". " : "";
         }
         string Aimed(Home h)
         {
             if (h.miss < 0 || h.miss >= 1e7)
                 return "";
-            string place = !pilot.ToArms ? "the landing spot" : h.narrow ? "the arms" : "its aim beside the tower";
+            string place = !pilot.ToArms ? "the landing spot" : h.narrow && !h.Outside ? "the arms" : "its aim beside the tower";
             return "Heading for " + Panel.High(h.miss) + " from " + place + ". ";
         }
         void FillLanding(Vessel v, bool me, ShipOrder o)
@@ -594,7 +673,7 @@ namespace StarshipAutopilot
                     : o.wait >= 0 && o.wait < 60 ? "Flip in " + S(o.wait)
                     : me                         ? "Stay flat, belly down"
                                                  : "Holding flat",
-                    o.tooHeavy ? Heavy(v) : Dot(o) + Roll(o) + "Flip at " + Panel.High(o.flipAt) + " above the ground.",
+                    o.tooHeavy ? Heavy() : Dot(o) + Roll(o) + "Flip at " + Panel.High(o.flipAt) + " above the ground.",
                     o.tooHeavy || o.wait < 6);
                 break;
             case Step.Flip:
@@ -617,7 +696,11 @@ namespace StarshipAutopilot
         {
             bool arms = pilot.GoingHome && pilot.ToArms;
             string off = pilot.GoingHome ? ", " + pilot.Near.Aside.ToString("F0") + " m off centre" : "";
-            Say("Landing burn", me ? "Stay on the dot: " + Pct(o.throttle) : arms ? "Down into the arms" : "Landing burn",
+            string doing = !arms ? "Landing burn"
+                : pilot.guide.ret.Outside ? "Down beside the tower"
+                : pilot.guide.ret.check ? "In between the arms"
+                : "Down into the arms";
+            Say("Landing burn", me ? "Stay on the dot: " + Pct(o.throttle) : doing,
                 Panel.High(Math.Max(0, pilot.now.height)) + (arms ? " above the arms" : " up") + off + ", falling " +
                     (-v.verticalSpeed).ToString("F0") + " m/s, drifting " + v.horizontalSrfSpeed.ToString("F0") + " m/s." +
                     (o.engines == 3 && pilot.Lit == 3 && me ? " Use only the 3 centre engines." : ""),
@@ -626,11 +709,6 @@ namespace StarshipAutopilot
         static string S2(double t)
         {
             return t < 90 ? S(t) : t < 5400 ? (t / 60).ToString("F0") + " min" : (t / 3600).ToString("F1") + " hours";
-        }
-        void Skip()
-        {
-            if (pilot != null && pilot.GoingHome && pilot.guide.ret.wait > 130)
-                TimeWarp.fetch.WarpTo(pilot.guide.ret.burnAt - 95);
         }
         void FlyHome()
         {
@@ -646,17 +724,23 @@ namespace StarshipAutopilot
                 note = "Stop time warp first.";
                 return;
             }
+            if (!OneHull(pilot.v))
+            {
+                note = "Undock first: Fly home brings one Starship down, not two.";
+                return;
+            }
             leaver = pilot.v;
             leave.Press();
         }
         void StartHome()
         {
-            string why = pilot.ComeHome(keep);
+            string why = pilot.ComeHome(keep, least);
             double effort = pilot.Effort;
             U.Log("flaps for the fall: " + (effort * 100).ToString("F0") + " % of their travel");
             note = why == "" && effort > Balance.Most
                        ? "Careful: with this cargo the nose is too heavy for the flaps. Starship may tip over on the way down."
-                       : why;
+                       : why != "" || !pilot.sparing ? why
+                       : "Tight on fuel: if there isn't enough for the arms, it lands on the ground beside the tower.";
             if (why == "")
             {
                 pilot.dropped = "";
@@ -665,10 +749,10 @@ namespace StarshipAutopilot
             else
                 U.Log("not flying home: " + why);
         }
-        string Heavy(Vessel v)
+        string Heavy()
         {
-            double g = 9.81, most = pilot.now.f6 / (1.25 * g) - (v.totalMass - pilot.Fuel());
-            return " Burn or dump fuel until " + Math.Max(0, most).ToString("F0") + " t is left; you have " +
+            string how = pilot.StopAt(keep) >= 0 ? " Press Dump, or burn fuel, until " : " Burn fuel until ";
+            return how + Math.Max(0, pilot.Most).ToString("F0") + " t is left; you have " +
                    pilot.Fuel().ToString("F0") + " t.";
         }
         string Roll(ShipOrder o)

@@ -223,11 +223,29 @@ namespace StarshipAutopilot
         public double height; // above the target, m
         public double need; // fuel needed to get home, t
         public string why = ""; // why it was lost
-        public double sideStep = 15; // it aims this far to the side of the tower until the last burn, m
+        public double sideStep = Near; // it aims this far to the side of the tower until the last burn, m
         public double slowFrom = 105; // height where the slow part of the landing burn starts, m
         const double Foot = 3.5; // falling speed 8 m above the arms, m/s
         const double Touch = .5; // and at the arms, m/s
         const double CloseIn = 3; // once the engines burn it aims this far to the side of the tower's middle, m
+        const double Near = 15; // m
+        public const double Beside = 40; // m, for the safe approach
+        public bool check; // the safe approach: it stays lined up beside the tower until the engines have proved themselves
+        public string hold = ""; // why the tower can't take it now; empty: it can
+        double lower; // how much lower the ground beside the tower is than the place where the arms hold it, m
+        bool going; // the checks are passed: in between the arms
+        double slid, // s since then
+            weak, // s the engines have pushed too little
+            waited; // s it has stood ready beside the tower
+        const double Level = 8; // so far above the place where the arms hold it it goes in, m
+        const double From = 65; // it starts on its way in no higher than this, m
+        const double Lead = 1; // the booster leans so much later than it is told to, s
+        const double InFor = 15; // and that takes so long, s
+        const double Proof = .3; // the engines may take so long to come up to their push, s
+        const double Detour = 9; // fuel the way round by the side takes, t
+        const double Further = 60; // m
+        const double WayIn = 27; // and so many seconds of hovering it still takes from there until the arms have it
+        const double Patient = 8; // and it waits so long for a tower that isn't ready, s
         public double tol = 1.6; // how far off the middle the arms accept, m
         double slope = .1; // the boostback burn points this much above level, as a share; below zero: downwards
         bool sloped; // settled for this flight
@@ -255,6 +273,90 @@ namespace StarshipAutopilot
             this.w = w;
             this.b = b;
             cda0 = b.cda;
+        }
+
+        /// The safe approach. SpaceX's booster comes down in the sea unless everything is well. Here the place is clear
+        /// ground beside the tower: this far from the arms' middle, and this much lower than where they hold it, m.
+        public void Careful(double beside, double drop)
+        {
+            if (phase >= Phase.Landing13 || here)
+                return;
+            check = true;
+            sideStep = beside;
+            lower = drop;
+        }
+
+        /// Straight to the tower, as before.
+        public void Straight()
+        {
+            if (phase >= Phase.Landing13 || here)
+                return;
+            check = false;
+            sideStep = Near;
+        }
+
+        /// Is it waiting beside the tower, or on its way in?
+        public bool Outside
+        {
+            get { return check && !here && !going; }
+        }
+
+        /// Beside the tower, just above the height where the arms hold it: may it go in? All of the push the plan needs
+        /// has to be there, the three engines for the last part have to be able to hold it, and the tower has to be free
+        /// and working. Too little push while it is still high up: it stays beside the tower for good.
+        void GoOrStay(Craft s, Moment m, double dt)
+        {
+            if (!check || here)
+                return;
+            bool strong = !late && b.well3 > .6 && Math.Max(m.F3, .5 * m.F13) > 1.05 * m.g * s.mass;
+            weak = strong ? 0 : weak + dt;
+            V3 off = (s.r - Aim).Off(Up);
+            bool still = height < From && off.Mag < 4 && s.v.Off(Up).Mag < 2;
+            waited += still && height < Level + 3 ? dt : 0;
+            if (!going)
+                Decide(s, still);
+            slid += going ? dt : 0;
+        }
+
+        void Decide(Craft s, bool still)
+        {
+            if (weak > Proof)
+                StayBeside("the landing engines push too little");
+            else if (hold != "" && waited > Patient)
+                StayBeside(hold);
+            else if (still && s.prop < WayIn * s.mass / b.Isp(100) + 3)
+                StayBeside("too little fuel left to go in");
+            else
+                going = still && weak <= 0 && hold == "";
+        }
+
+        /// How fast to go down to the height it waits at beside the tower.
+        double Waiting
+        {
+            get { return height > Level ? Math.Sqrt(2 * SlowRate * (height - Level)) : (height - Level) * .3; }
+        }
+
+        /// The way in between the arms: smoothly from rest to rest. Where its aim is, how fast that moves and how the
+        /// movement changes, from the arms' middle outward.
+        void Slide(out double at, out double speed, out double push)
+        {
+            double x = Math.Min(1, slid / InFor),
+                y = 1 - x;
+            at = check && !here ? sideStep * (1 - x * x * x * (10 - 15 * x + 6 * x * x)) : 0;
+            speed = check && !here ? -sideStep * 30 * x * x * y * y / InFor : 0;
+            x = Math.Min(1, (slid > 0 ? slid + Lead : 0) / InFor);
+            y = 1 - x;
+            push = check && !here ? -sideStep * 60 * x * y * (1 - 2 * x) / (InFor * InFor) : 0;
+        }
+
+        void StayBeside(string reason)
+        {
+            here = true;
+            towerCatch = false;
+            V3 clear = height > 500 ? Aim + away * Further : Aim; // it may not stop in time: well away from the tower
+            target = clear.Unit * (target.Mag - lower);
+            away = new V3(0, 0, 0);
+            why = reason + ", landing beside the tower";
         }
 
         /// Flown by hand for a while, or taken back from it: pick up from where the booster really is, not from where
@@ -481,7 +583,7 @@ namespace StarshipAutopilot
                 double used = BoostbackFuel(r0, v0, guess, F, ve);
                 if (used < 0)
                     return need = 1e9;
-                need = used + F * .12 / ve * 10 + burnFuel * 1.12 + 65 + 3 * (13 - b.countOn); // 3 t spare for each it may lack
+                need = used + F * .12 / ve * 10 + burnFuel * 1.12 + 65 + 3 * (13 - b.countOn) + (check ? Detour : 0); // 3 t spare for each it may lack
                 need *= 1.03;
                 if (Math.Abs(need - guess) < 5)
                     break;
@@ -528,6 +630,7 @@ namespace StarshipAutopilot
             return (axis * Math.Sqrt(Math.Max(0, 1 - sin * sin)) + side.Unit * sin).Unit;
         }
 
+        bool late; // at full push the 13 engines would stop it only below the arms
         double f13 = .85;
 
         double Speed(double h)
@@ -573,6 +676,7 @@ namespace StarshipAutopilot
                 case Phase.Landing13:
                 case Phase.Landing3:
                 case Phase.Hold:
+                    GoOrStay(s, m, dt);
                     bool slow = height < 50 || -m.vy < SlowSpeed + 4;
                     return phase == Phase.Landing13 && !slow ? AimBurn(s, m) : SetDown(s, m, dt);
                 default:
@@ -816,12 +920,13 @@ namespace StarshipAutopilot
                     slope = (harder.Mag - hit.Mag) / (f13 * .04);
                 if (slope > 1)
                     f13 = Math.Max(.15, Math.Min(1, f13 - Math.Max(-.1, Math.Min(.1, over / slope))));
+                late = f13 > .97 && hit.Mag < target.Mag;
                 fall = Math.Max(2.5, time);
                 miss = (Aim - hit).Off(Up).Mag;
             }
             V3 back = -s.v.Unit,
                 e = Miss.Off(back);
-            if (inPhase > 1)
+            if (!check && inPhase > 1)
                 sideStep = Math.Min(sideStep, CloseIn); // the engines burn, so it may come in towards the tower
             double go = Math.Max(5, fall),
                 sin = 5 * e.Mag / (go * go) * s.mass / Math.Max(1, f13 * m.F13),
@@ -850,11 +955,17 @@ namespace StarshipAutopilot
                 po = off + s.nose.Off(up) * s.pivot,
                 pv = s.v.Off(up) + turn.Off(up) * s.pivot;
             lastDt = dt;
-            double want = LineUp(off, s.v.Off(up), s.nose.Off(up), dt),
-                ay = Upward(s, m, want);
-            V3 wantV = (po * -.16 - sum * .006).Cap(Math.Min(off.Mag > 40 ? 9 : 7, Math.Sqrt(1.6 * po.Mag))),
-                al = ((wantV - pv) * .5).Cap((off.Mag > 15 ? .2 : .12) * ay),
-                a = up * ay + al;
+            double aside,
+                moving,
+                shift;
+            Slide(out aside, out moving, out shift);
+            V3 wide = off; // from the arms' middle; from here on "off" counts from where it should be now
+            off = off - away * aside;
+            po = po - away * aside;
+            pv = pv - away * moving;
+            double want = LineUp(off, s.v.Off(up) - away * moving, s.nose.Off(up), dt),
+                ay = Upward(s, m, Math.Min(want, aside > .5 ? Waiting : want));
+            V3 a = up * ay + Across(off, po, pv, ay) + away * shift;
             double thrust = a.Mag * s.mass;
             if (phase == Phase.Landing13 && thrust < .97 * m.F3)
                 Go(Phase.Landing3);
@@ -870,8 +981,15 @@ namespace StarshipAutopilot
                 nose = a.Unit,
                 engines = engines,
                 throttle = Math.Max(0, Math.Min(1, thrust / (engines == 13 ? m.F13 : m.F3))),
-                closeArms = height < 14 && off.Mag < 2.5,
+                closeArms = height < 14 && wide.Mag < 2.5,
             };
+        }
+
+        /// The sideways push to ask for, m/s2, to come to rest where it should be.
+        V3 Across(V3 off, V3 po, V3 pv, double ay)
+        {
+            V3 want = (po * -.16 - sum * .006).Cap(Math.Min(off.Mag > 40 ? 9 : 7, Math.Sqrt(1.6 * po.Mag)));
+            return ((want - pv) * .5).Cap((off.Mag > 15 ? .2 : .12) * ay);
         }
 
         double sink; // builds up while it sinks faster or slower than asked, because the push or the weight is a few % off

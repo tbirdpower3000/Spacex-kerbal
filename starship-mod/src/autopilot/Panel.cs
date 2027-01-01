@@ -27,7 +27,7 @@ namespace StarshipAutopilot
         public string name, status = "";
         public bool there, here, auto, lockAuto, big;
         public double speed, height, fuel, full = 1, need = -1;
-        public string against = "surface"; // what the speed is measured against, as KSP names it: surface, orbit or target
+        public string against = "surface"; // what the speed is measured against, as KSP names it: surface, orbit or target; or ground or air
         public int inner, outer, rim;
         public string path = ""; // weight and flight path
         public string air = "";  // drag, measured against expected
@@ -51,7 +51,7 @@ namespace StarshipAutopilot
     }
     public class Panel
     {
-        public const double W = 900, H = 208, TabW = 380, TabH = 26;
+        public const double W = 900, H = 232, TabW = 380, TabH = 26;
         public Side boost = new Side { name = "SUPER HEAVY", big = true }, ship = new Side { name = "STARSHIP" };
         public string clock = "", phase = "", big = "", small = "", foot = "";
         public string plan = ""; // what the flight computer expects
@@ -62,6 +62,17 @@ namespace StarshipAutopilot
         public Action fold;
         public bool warp;
         public Action<bool> setWarp; // warp: the autopilot may speed up time in long waits
+        public bool safe = true; // both ships come down beside the tower and go in only when all is well
+        public Action<bool> setSafe;
+        public bool ears, sounds, voice; // the sounds plugin is there, and its two switches
+        public Action<bool> setSounds, setVoice;
+        public int speeds; // which speed is shown, an index into Speeds
+        public Action<int> setSpeeds;
+        public static readonly string[] Speeds = { "As nav ball", "Orbit", "Ground", "Air" };
+        public readonly Story story = new Story(); // the tab on top
+        public string brief = ""; // one line on who flies it, for the small form; empty: you do
+        public bool bare;         // nothing but that line to show: another autopilot flies a ship this panel doesn't know
+        public string wind = ""; // Mach number and the air's push on the ship being flown
         static readonly Ink Back = new Ink(0x0B1118, .86f), Line = new Ink(0x2C3A48), Soft = new Ink(0x9FB0C0),
                             White = new Ink(0xF2F6FA), Go = new Ink(0x5BD6C0), Hot = new Ink(0xFFB454), Dark = new Ink(0x0B1118),
                             Key = new Ink(0x22303D);
@@ -80,10 +91,13 @@ namespace StarshipAutopilot
         }
         public void Draw(IPen p)
         {
-            if (mini)
+            story.Draw(p);
+            if (mini || bare)
             {
                 p.Box(0, 0, TabW, TabH, 6, Back);
-                p.Text(10, 0, TabW - 40, TabH, clock + "  " + (alert ? big : phase), 13, true, -1, alert ? Hot : White);
+                p.Text(10, 0, TabW - 40, TabH, clock + "  " + (alert ? big : brief != "" ? brief : phase), 13, true, -1, alert ? Hot : White);
+                if (bare)
+                    return;
                 p.Text(TabW - 30, 0, 24, TabH, "+", 18, true, 0, Soft);
                 if (p.Click(TabW - 30, 0, 30, TabH))
                     fold();
@@ -92,11 +106,12 @@ namespace StarshipAutopilot
             p.Box(0, 0, W, H, 10, Back);
             if (alert)
                 p.Box(236, 0, W - 472, 3, 0, Hot);
-            p.Box(235, 14, 1, H - 48, 0, Line);
-            p.Box(W - 236, 14, 1, H - 48, 0, Line);
+            p.Box(235, 14, 1, H - 72, 0, Line);
+            p.Box(W - 236, 14, 1, H - 72, 0, Line);
             One(p, boost, 14);
             One(p, ship, W - 221);
             Dial(p);
+            Hearing(p);
             Handle(p);
             Words(p);
             Buttons(p);
@@ -121,6 +136,16 @@ namespace StarshipAutopilot
             }
             else
                 p.Text(cx - 50, cy + R + 3, 100, 16, "No aim now", 12, false, 0, Soft);
+        }
+        /// Sounds and the spoken voice, each with its own switch, above the dial.
+        void Hearing(IPen p)
+        {
+            if (!ears)
+                return;
+            if (Flat(p, 242, 70, "Sounds: " + (sounds ? "on" : "off"), sounds, 6) && setSounds != null)
+                setSounds(!sounds);
+            if (Flat(p, 316, 70, "Voice: " + (voice ? "on" : "off"), voice, 6) && setVoice != null)
+                setVoice(!voice);
         }
         /// The throttle, and the mark to aim for.
         void Handle(IPen p)
@@ -163,12 +188,29 @@ namespace StarshipAutopilot
         }
         void Bottom(IPen p)
         {
-            p.Box(14, H - 25, W - 28, 1, 0, Line);
-            p.Box(14, H - 21, 124, 17, 5, warp ? Go : Key);
-            p.Text(14, H - 21, 124, 17, "Auto time warp: " + (warp ? "on" : "off"), 11, true, 0, warp ? Dark : White);
-            if (setWarp != null && p.Click(14, H - 21, 124, 17))
+            p.Box(14, H - 49, W - 28, 1, 0, Line);
+            if (Flat(p, 14, 128, "Auto time warp: " + (warp ? "on" : "off"), warp) && setWarp != null)
                 setWarp(!warp);
-            p.Text(146, H - 23, W - 160, 19, foot, 12, false, 0, Soft);
+            if (Flat(p, 148, 190, safe ? "Tower: beside first, then in" : "Tower: straight in", safe) && setSafe != null)
+                setSafe(!safe);
+            p.Text(352, H - 44, 44, 17, "Speed", 12, false, -1, Soft);
+            double sx = 394;
+            for (int i = 0; i < Speeds.Length; i++)
+            {
+                double wide = Speeds[i].Length * 6 + 16;
+                if (Flat(p, sx, wide, Speeds[i], speeds == i) && setSpeeds != null)
+                    setSpeeds(i);
+                sx += wide + 3;
+            }
+            p.Text(sx + 6, H - 44, W - 14 - sx - 6, 17, wind, 12, false, 1, Soft);
+            p.Text(14, H - 23, W - 28, 19, foot, 12, false, 0, Soft);
+        }
+        /// A small switch, in the row under the panel unless y says otherwise. True when it was clicked.
+        static bool Flat(IPen p, double x, double w, string s, bool on, double y = H - 44)
+        {
+            p.Box(x, y, w, 17, 5, on ? Go : Key);
+            p.Text(x, y, w, 17, s, 11, true, 0, on ? Dark : White);
+            return p.Click(x, y, w, 17);
         }
         void One(IPen p, Side s, double x)
         {

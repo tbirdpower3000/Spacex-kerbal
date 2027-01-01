@@ -82,7 +82,7 @@ namespace StarshipAutopilot
             return new Forecast { height = orbit, left = Math.Max(0, prop), time = t };
         }
 
-        static V3 Toward(V3 nose, V3 want, double most)
+        internal static V3 Toward(V3 nose, V3 want, double most)
         {
             double angle = Math.Atan2(V3.Cross(nose, want).Mag, V3.Dot(nose, want)),
                 step = Math.Min(angle, most);
@@ -112,6 +112,7 @@ namespace StarshipAutopilot
         public Forecast ahead = new Forecast(); // the last look ahead, on the plan that's flown now
         public double keep; // fuel the landing needs, t
         public bool dump; // throw fuel out now
+        public bool button; // fuel is being thrown out because the player asked
         public string say = ""; // the plan in words, for the panel and the log
         public string warning = ""; // what is wrong; empty while all is well
         public readonly Background<Forecast> work = new Background<Forecast>();
@@ -140,7 +141,8 @@ namespace StarshipAutopilot
             nav.Check(ref s.r, ref s.v, ref s.nose, dt);
             if (Check.Reading(s, w) != null)
                 return; // Guard.cs deals with it
-            sound = Math.Max(sound, s.low3);
+            if (!s.docked) // with the other ship's engines counted in, its own would look broken once it has undocked
+                sound = Math.Max(sound, s.low3);
             double area = DragWatch.ShipArea(s.nose, s.v, air.Mach(s.r, s.v), air.Pressure(s.r, s.v), s.Size);
             air.Watch(s.r, s.v, s.mass, s.nose * (s.thrust * s.throttle), area, dt);
             if (s.booster || s.ground)
@@ -175,7 +177,7 @@ namespace StarshipAutopilot
 
         void Watch(ShipGuide g, Flight s, double dt)
         {
-            health.thrownOut = dump ? Dumping : 0;
+            health.thrownOut = dump || button ? Dumping : 0;
             health.Watch(s, dt);
             alone += dt;
             if (plan == Plan.Land && !g.home && s.prop > 0)

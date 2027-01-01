@@ -266,7 +266,10 @@ namespace StarshipAutopilot
             {
                 wait = untilBurn = Math.Max(0, ToTop(r, vo) - Early);
                 if (wait > 0)
+                {
+                    o.nose = wait > 60 ? LevelAtTop(r, vo, o.nose) : o.nose;
                     return o;
+                }
                 leg = Leg.Insert;
                 peak = h;
             }
@@ -277,6 +280,15 @@ namespace StarshipAutopilot
             }
             o.throttle = Math.Max(.04, Math.Min(Math.Min(1, gentle / a), dv / a / 1.5));
             return o;
+        }
+
+        /// The way to point at the top of this orbit: along the path there. It turns to that before the long coast, so time
+        /// can run fast until shortly before the burn.
+        V3 LevelAtTop(V3 r, V3 vo, V3 otherwise)
+        {
+            V3 n = V3.Cross(r, vo),
+                low = V3.Cross(vo, n) / w.mu - r.Unit; // points to the lowest point, as long as the orbit is out of round
+            return low.Mag < 1e-4 ? otherwise : V3.Cross(n, -low).Unit;
         }
 
         /// Seconds to gain dv: flat out at first, later held to the limit. a: push flat out now, m/s2.

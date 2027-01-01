@@ -24,11 +24,15 @@ static class Catch {
     static Booster Make(bool e, double dry, double push, double isp) { return e ? new Booster { dry = dry, f1Sl = 2451.7 * push, f1Vac = 2576.8 * push, ispSl = 333 * isp, ispVac = 350 * isp } : new Booster { dry = dry, f1Sl = 1300 * push, f1Vac = 1430 * push, ispSl = 300 * isp, ispVac = 330 * isp }; }
     // ---- landing engines that don't light: a bit for each of the 13, the 3 in the center first. The autopilot counts them when they should be lit, as in the game
     static double Alive(int dead, int n) { int a = 0; for (int i = 0; i < n; i++) a += dead >> i & 1 ^ 1; return Math.Max(.01, a / (double)n); }
-#if NOW // dead.py and landings.py fly the mod's own autopilot. The copies in this folder are older and can't count dead engines
+#if NOW // dead.py and landings.py fly the mod's own autopilot. The copies in this folder are older and can't count dead engines or come down beside the tower
     static void Plan(Booster think, Row c) { think.countOn = (int)c.Or("plan", 13); }
+    static void Beside(Guide g, Row c) { if (c.Or("beside", 0) > 0) g.Careful(c["beside"], 33); }
+    static string At(Guide g) { return g.here ? g.why.Replace(",", ";") : g.phase.ToString(); }
     static void Count(Booster b, Booster think, int dead) { b.well3 = think.well3 = Alive(dead, 3); b.well13 = think.well13 = Alive(dead, 13); }
 #else
     static void Plan(Booster think, Row c) { }
+    static void Beside(Guide g, Row c) { }
+    static string At(Guide g) { return g.phase.ToString(); }
     static void Count(Booster b, Booster think, int dead) { throw new InvalidOperationException("dead engines need the mod's autopilot: use dead.py"); }
 #endif
     static V3 Tip(int dead, int n, double F, V3 side, V3 third, V3 nose) { V3 at = new V3(0, 0, 0); int a = 0; for (int i = 0; i < n; i++) if ((dead >> i & 1) == 0) { double k = (i < 3 ? new[] { 0, 108, 252 }[i] : 18 + 36 * (i - 3)) * Math.PI / 180, R = i < 3 ? 1.1 : 2.5; at = at + side * (R * Math.Cos(k)) + third * (R * Math.Sin(k)); a++; } return a == 0 ? at : V3.Cross(at, nose * (F / a)); }
@@ -38,7 +42,7 @@ static class Catch {
     // ---- the launch, until the autopilot lets the booster go
     static string Climb(Row c) {
         bool earth = c["earth"] > 0; World w = Planet(earth, null); Booster b = Make(earth, c["dry"], c["push"], c["isp"]), think = Make(earth, c["dry"] + c["dryErr"], 1, 1); Plan(think, c); double la = Lat(earth), ship = c["ship"] + c["cargo"], fuel = c["sfuel"], prop = c["bfuel"], q, t = 0, dt = .05; V3 up0 = new V3(Math.Cos(la), 0, Math.Sin(la)), r = up0 * (w.radius + Ground(earth) + 80), v = new V3(0, 0, 0), nose = up0;
-        var g = new Guide(w, think) { target = up0 * (w.radius + Ground(earth) + 66), away = new V3(up0.z, 0, -up0.x) }; var truth = new Guide(w, b) { target = g.target }; var cl = new Climb(w, r) { push = StarshipAutopilot.Climb.Push(w) }; double check = 0;
+        var g = new Guide(w, think) { target = up0 * (w.radius + Ground(earth) + 66), away = new V3(up0.z, 0, -up0.x) }; Beside(g, c); var truth = new Guide(w, b) { target = g.target }; var cl = new Climb(w, r) { push = StarshipAutopilot.Climb.Push(w) }; double check = 0;
         for (; t < 400; t += dt) {
             double h = r.Mag - w.radius, p = h < w.top ? w.air(h).p : 0, Fo = b.Thrust(33, p), ve = b.Isp(p) * Guide.G0, m = ship + fuel + b.dry + prop; Order o = cl.Step(r, v, m, Fo, ve, true); double turn = Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(nose, o.nose)))), step = Math.Min(turn, .07 * dt); if (turn > 1e-6) nose = (nose * Math.Cos(step) + o.nose.Off(nose).Unit * Math.Sin(step)).Unit;
             Fo *= o.throttle; v = v + (truth.Accel(r, v, m, 45 * c["climbDrag"], out q) + nose * (Fo / m)) * dt; r = r + v * dt; prop -= Fo / ve * dt;
@@ -51,7 +55,7 @@ static class Catch {
         bool earth = c["earth"] > 0; Weather wx = c["weather"] >= 0 ? all[(int)c["weather"]] : null; World w = Planet(earth, wx), std = Planet(earth, null); Booster b = Make(earth, c["dry"], c["push"], c["isp"]), think = Make(earth, c["dry"] + c["dryErr"], 1, 1); Plan(think, c); int dead = (int)c.Or("dead", 0); var rnd = new Random((int)c["seed"]);
         double la = Lat(earth), comUp = 27, prop = c["prop"], dt = .02, cda = c["cda"], wk = c["windK"]; V3 up0 = new V3(Math.Cos(la), 0, Math.Sin(la)), east = new V3(0, 1, 0), north = V3.Cross(up0, east), target = up0 * (w.radius + Ground(earth) + 6 + 33 + comUp), away = -north;
         V3 up = (up0 + east * (c["range"] / w.radius)).Unit, r = up * (w.radius + c["alt"]), v = east.Off(up).Unit * c["vh"] + up * c["vv"], nose = v.Unit, side = V3.Cross(nose, up).Unit, om = new V3(0, 0, 0), u = new V3(0, 0, 0);
-        var g = new Guide(std, think) { target = target, away = away, still = 4, tol = 2.2, upright = .988 }; if (c["strict"] > 0) { g.still = 1.5; g.tol = 1.6; g.upright = .996; } var phys = new Guide(w, b) { target = target };      // the same catch limits as in the game
+        var g = new Guide(std, think) { target = target, away = away, still = 4, tol = 2.2, upright = .988 }; if (c["strict"] > 0) { g.still = 1.5; g.tol = 1.6; g.upright = .996; } Beside(g, c); var phys = new Guide(w, b) { target = target };      // the same catch limits as in the game
         V3 pe = new V3(Gauss(rnd) * c["posErr"], Gauss(rnd) * c["posErr"], Gauss(rnd) * c["upErr"]), ve = new V3(Gauss(rnd), Gauss(rnd), Gauss(rnd)) * c["velErr"], tiltErr = side * Gauss(rnd) * c["tiltErr"] + up * Gauss(rnd) * c["tiltErr"]; V3 crook = new V3(Gauss(rnd), 0, Gauss(rnd)) * c["crook"];      // sensors: east, north, up
         var guard = new Guard(); double t = 0, arms = 0, thr = 0, minGap = 99, minTruss = 99, maxq = 0, ign = 0, vign = 0, tign = 0, xw = 0, gu = 0, gv = 0, near = 1e9, w10 = 0; int lit = 0; Phase last = Phase.Wait; string end = ""; double swing = 0, waitT = 0, firstOff = -1; double endOff = 0, endH = 0, endV = 0, endTilt = 0, hoverT = 0, passed = 0, landMiss = 0, finsMiss = 0; bool below = false;
         const double drift = 30; double ka = Math.Exp(-.02 / drift), kb = Math.Sqrt(1 - ka * ka);
@@ -61,6 +65,7 @@ static class Catch {
             if (dead > 0 && g.phase >= Phase.Landing13) Count(b, think, dead); double seen = Math.Max(0, prop + c["fuelErr"]), mSeen = think.dry + seen; var s = new Craft { r = r + east * pe.x + north * pe.y + up0 * pe.z, v = v + east * ve.x + north * ve.y + up0 * ve.z, nose = c["tiltErr"] > 0 ? Rot(nose, tiltErr).Unit : nose, mass = mSeen, prop = seen, pivot = c["guess"] * I / mass / comUp }; Order o = guard.Step(g, s, dt);
             if (g.phase != last) { if (g.phase == Phase.Landing13 && last == Phase.Fins) { ign = hgt; vign = v.Mag; tign = t; finsMiss = g.miss; } last = g.phase; }
             if (g.phase == Phase.Lost) { end = g.why.Contains("fuel") ? "fuel" : "below"; break; }
+            if (r.Mag - target.Mag < -32.9) { end = v.Mag < 4 && V3.Dot(nose, up0) > .98 ? "beside" : "crashed"; break; }      // the ground in front of the tower
             arms = Math.Max(0, Math.Min(1, arms + (o.closeArms ? dt / 5 : -dt / 5))); V3 off = (r - target).Off(up0); double ax = Math.Abs(V3.Dot(off, east)), lean = V3.Dot(nose, up0);
             if (arms >= 1 && hgt < .4 && hgt > -1.6 && off.Mag < g.tol && v.Mag < g.still && lean > g.upright) { end = "caught"; break; }
             if (g.phase >= Phase.Landing13 && hgt < 63) { for (int z = -26; z <= 44; z += 10) { V3 pt = (r + nose * z - target).Off(up0); double zz = hgt + z; if (zz < 76 && Math.Abs(V3.Dot(pt, east)) < 12) minTruss = Math.Min(minTruss, 21 - 4.5 + V3.Dot(pt, away)); if (zz > 38 && zz < 48 && arms < .02 && ax < 20 && Math.Abs(V3.Dot(pt, away)) < 25) minGap = Math.Min(minGap, 10.9 - 4.5 - Math.Abs(V3.Dot(pt, east))); } if (minTruss < 0) { end = "tower"; break; } if (minGap < 0) { end = "arm"; break; } hoverT += dt; }
@@ -83,7 +88,7 @@ static class Catch {
             if (tr != null && (int)(t * 50 + .5) % 25 == 0) tr.WriteLine(string.Join(",", new[] { t, h, v.Mag, V3.Dot(v, up0), hgt, V3.Dot(off, east), V3.Dot(off, north), prop, lit, thr, q, Math.Acos(Math.Min(1, lean)) * 57.3, V3.Dot(wind, east), V3.Dot(wind, north), (double)g.phase, arms, g.b.cda }.Select(F)));
         }
         if (end == "") end = "time"; { V3 off = (r - target).Off(up0); endOff = off.Mag; endH = r.Mag - target.Mag; endV = v.Mag; endTilt = Math.Acos(Math.Min(1, V3.Dot(nose, up0))) * 57.3; }
-        return end + "," + g.phase + "," + string.Join(",", new[] { t, prop, endOff, endH, endV, endTilt, maxq, ign, vign, tign > 0 ? t - tign : 0, finsMiss, minGap, minTruss, hoverT, swing, waitT, firstOff }.Select(F));
+        return end + "," + At(g) + "," + string.Join(",", new[] { t, prop, endOff, endH, endV, endTilt, maxq, ign, vign, tign > 0 ? t - tign : 0, finsMiss, minGap, minTruss, hoverT, swing, waitT, firstOff }.Select(F));
     }
     static int Main(string[] a) {
         if (a[0] == "climb") { using (var o = new StreamWriter(a[2])) { o.WriteLine("id,tsep,alt,vh,vv,range,prop,need"); foreach (var c in Row.Read(a[1])) o.WriteLine(F(c["id"]) + "," + Climb(c)); } return 0; }

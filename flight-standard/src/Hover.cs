@@ -42,7 +42,9 @@ public class HoverFlight
     public double fuel = 40, // t, when the last 700 m begin
         step = .02, // s. KSP makes it four times as long at four times the speed
         aside = 25; // m
-    public bool stuck; // the arms never close
+    public bool stuck, // the arms never close
+        check, // it comes in beside the tower first
+        weak; // its engines push too little from the start
     public bool caught, // what came of it
         touched,
         left; // it gave up on the arms
@@ -100,7 +102,7 @@ public class HoverFlight
         belly = toTower;
         turning = swing = new V3(0, 0, 0);
         g = new ShipGuide(w, r) { landing = true, burning = true, home = true, arms = true };
-        g.ret = new Home(w) { way = Way.Land, arms = true, narrow = true };
+        g.ret = new Home(w) { way = Way.Land, arms = true, narrow = true, check = check };
     }
 
     double Lean
@@ -144,6 +146,7 @@ public class HoverFlight
             ve = 3250,
             ve3 = 3250,
             f3 = three,
+            real = throttle * three * (weak ? .6 : 1),
             low3 = three,
             f6 = three + hull.vacuum,
             low6 = three + hull.vacuum,
@@ -262,7 +265,7 @@ static partial class Tests
                     var f = new HoverFlight { hull = longer ? Hull.V4 : Hull.V3, fuel = fuel, aside = aside };
                     string how = f.Fly();
                     string what = (longer ? "V4, " : "V3, ") + fuel + " t, " + aside + " m aside: ";
-                    Is("FS-72", what + "never climbs again on its way into the arms", f.caught && f.rose < 1, how + ", rose " + f.rose.ToString("F1") + " m");
+                    Is("FS-100", what + "never climbs again on its way into the arms", f.caught && f.rose < 1, how + ", rose " + f.rose.ToString("F1") + " m");
                 }
     }
 }
