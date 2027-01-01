@@ -10,7 +10,7 @@ CASES = (("Mun", "kerbin", 0, .2, .6), ("Minmus", "kerbin", 0, .2, .6), ("Moon",
 def source(world, w, cargo, lo, hi):
     a, b, isp = engines(w); dry, tank = moon4.dry(w) + cargo, stats.TUNE[w]["ship_prop"]; t = open(os.path.join(SRC, "LandSim.cs")).read(); i = t.index(f'name = "{world}"'); j = t.index("orbitLow", i); q = t[i:j]
     q, n = re.subn(r"dry = [^,]+, tank = [^,]+, raptors = [^,]+,", f"dry = {dry:.1f}, tank = {tank}, raptors = {a + b:.1f},", q); assert n == 1; q, n = re.subn(r"exhaust = \d+ \* G0", f"exhaust = {isp:.1f} * G0", q); assert n == 1; t = t[:i] + q + t[j:]
-    t = one(t, "52 * 52", f"{LONG} * {LONG}", t.count("52 * 52")); t = one(t, "feet = 26", f"feet = {FEET}"); t = one(t, "c.push * .5 * .259 * 20", f"c.push * {a / (a + b):.3f} * {sin(radians(GIMBAL)):.4f} * {ARM:.1f}")
+    t = one(t, "52 * 52", f"{LONG} * {LONG}", t.count("52 * 52")); t = one(t, "feet = 26", f"feet = {FEET}", t.count("feet = 26")); t = one(t, "c.push * .5 * .259 * 20", f"c.push * {a / (a + b):.3f} * {sin(radians(GIMBAL)):.4f} * {ARM:.1f}")
     return one(t, 'Between(r, w.name == "Moon" ? .25 : .23, w.name == "Moon" ? .4 : .7)', f"Between(r, {lo}, {hi})")
 def main():
     d = tempfile.mkdtemp(); runs = []

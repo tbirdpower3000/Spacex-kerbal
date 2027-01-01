@@ -103,8 +103,8 @@ On the real Moon, with V4 tankers that hand over 192 t each, in KSP with Real So
 
 ### Before it works in the game
 - It needs a Moon lander plugin from moon-8 on, or there is no landing panel and the switch to the landing engines leaves the Raptors running.
-- It needs an autopilot and fuel gauge that know both names, planned for build hud-29. With older ones the booster doesn't fly home after it lets go of them, and the gauge stays away.
-- Neither has an autopilot for the climb, just like V3's lander and depot. So the mission bot can't launch them, but it can fill them once they are in orbit.
+- It needs an autopilot and fuel gauge that know both names, which start with build hud-29. With older ones the booster doesn't fly home after it lets go of them, and the gauge stays away.
+- Builds before hud-29 have no autopilot for their climb. In our simulator hud-29 takes both to orbit with full tanks and the booster is caught. The mission bot can't launch them, but it can fill them once they are in orbit.
 - When a V4 and a V3 ship dock side by side, the lower plates meet and the upper rods miss, because one is 18 m longer. Fuel still flows, since it goes through the lower plates.
 
 ## Install (KSP closed)
