@@ -217,6 +217,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
+- Before a flight home from orbit, `starship-measure/src/ranges.py` saves the range of 300 simulated ones. Afterwards it lists what fell outside. A saved prediction is never made again. Checked outside the game; no flight has been scored yet. **[ours]**
 
 ## 5. What has really been tried
 

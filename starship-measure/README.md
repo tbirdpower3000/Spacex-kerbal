@@ -91,6 +91,18 @@ Suggestions only. No ship, autopilot or simulator has been changed.
 - Starship's first full flight home (2026-12-31, hud-9) came down short of the second tower, hovered at about 135 m until its fuel ran out, and crashed 330 m short at about 30 m/s. Its line in `landings.csv` was added by hand from the recording.
 - Starship's next flight home, a tanker with build hud-15 on the same day, was caught by the second tower at 0.75 m/s, 2.0 m short and 1.3 m left, with 3.7 t of fuel left. The arms accept up to 2.2 m by the autopilot's own measure, which read 2.2 m.
 
+## Scored against a range saved beforehand (`src/ranges.py`)
+
+NASA compared Perseverance's landing on Mars with 8,001 simulated ones and looked at what fell outside ([paper](https://ntrs.nasa.gov/citations/20210024480)). `ranges.py` does the same for our flights home from orbit, on a smaller scale.
+
+1. `python src/ranges.py predict <name>` flies `library/predictions/<name>/plan.json` 300 times in the autopilot's own simulator. It starts from the orbit in the saved game, with KSP's air as measured on earlier flights. Each flight draws its own drag, lift, engine push, fuel and waiting time.
+2. It keeps a 95 % range for 25 figures or so: speed at ten heights, distance to go, times, hardest air, fuel, the miss. `ranges.csv` has them, `flights.csv` has every simulated flight and `made.json` the time and the sources used. It refuses to run twice for one name.
+3. After the flight, `python src/ranges.py score <name> <flight id> <recording.csv> <landings.csv>` says which figures were inside, outside, or beyond every simulated flight, and adds them to `library/range_scores.csv`.
+
+What falls outside shows which part of the model to look at. With a good model about 1 figure in 20 is outside by chance, but the figures hang together, so one wrong input can push several out at once. The spreads in `plan.json` are our own judgement.
+
+Limits: the simulator has no tower contact, no flaps that reach their stops, no heating and no wind. Only the way home from orbit is covered. Inside the range means the simulator matches KSP, not the real Starship.
+
 ## The flight library (`library`)
 
 `library/drag` holds the expected and actual drag of the flights home that have it. Add one with `src/drag.py add`.
