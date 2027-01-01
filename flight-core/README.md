@@ -17,6 +17,15 @@ Unofficial fan project, not connected to NASA. "To NASA's rules" means we follow
 | Four threads at once | the same answers to the last bit |
 | Speed for 100,000 paths, on the Linux machine that ran the tests | C# 80 ms, **Rust 111 ms**. On four threads 21 and 31 ms |
 
+The three measures of [MEASURES.md](../starship-measure/MEASURES.md), for the size of the burn, ours minus GMAT's, 20 burns each:
+
+| | Accuracy | Precision | Propagated error |
+|---|---|---|---|
+| Kerbin | -0.00000008 m/s | 0.0000002 m/s | up to 0.00001 m/s |
+| Earth | below 0.000000001 m/s | 0.000000006 m/s | up to 0.000001 m/s |
+
+The propagated error comes from GMAT stopping its search within 1 cm of the goal along each axis. The differences are smaller than that, so they say nothing against either program. Against C# there is no precision to give: both give the same answer every time. This compares programs with each other, not with a flight.
+
 Rust is not faster here: it flies every path once more to check it before giving it out. The gain is in what can't go wrong, not in speed.
 
 ## The rules and who checks them

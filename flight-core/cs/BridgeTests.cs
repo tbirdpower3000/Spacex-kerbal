@@ -150,14 +150,38 @@ public static class BridgeTests
         Check("after three bad answers GMAT is left alone until asked back", rests && desk.Ask(ask));
     }
 
+    /// How much the burn's size may differ because GMAT stops looking once it is within 1 cm of the goal along each axis.
+    static double Propagated(BurnAsk ask)
+    {
+        double sum = 0;
+        foreach (V3 off in new[] { new V3(.01, 0, 0), new V3(0, .01, 0), new V3(0, 0, .01) })
+        {
+            V3 more, less, end, h = V3.Cross(ask.r, ask.v);
+            FlightCore.Lambert(ask.mu, ask.r, ask.goal + off, ask.flight, h, 0, false, out more, out end);
+            FlightCore.Lambert(ask.mu, ask.r, ask.goal - off, ask.flight, h, 0, false, out less, out end);
+            double share = ((more - ask.v).Mag - (less - ask.v).Mag) / 2;
+            sum += share * share;
+        }
+        return Math.Sqrt(sum);
+    }
+
+    /// The three measures of starship-measure/MEASURES.md, for the size of the burn: ours minus GMAT's.
+    static void Measures(List<double> errors, double propagated)
+    {
+        double mean = errors.Average(), spread = Math.Sqrt(errors.Sum(e => (e - mean) * (e - mean)) / (errors.Count - 1));
+        Console.WriteLine("     size of the burn, ours minus GMAT: accuracy {0:E1} m/s, precision {1:E1} m/s (n = {2}), propagated error up to {3:E1} m/s",
+            mean, spread, errors.Count, propagated);
+    }
+
     static void Real(string program)
     {
         const int Each = 20;
         var q = new Random(3);
         foreach (bool earth in new[] { false, true })
         {
-            double apart = 0, miss = 0, took = 0;
+            double apart = 0, miss = 0, took = 0, propagated = 0;
             int good = 0;
+            var errors = new List<double>();
             for (int i = 0; i < Each; i++)
             {
                 V3 ours;
@@ -169,12 +193,16 @@ public static class BridgeTests
                     continue;
                 }
                 good++;
+                errors.Add(ours.Mag - plan.burn.Mag);
+                propagated = Math.Max(propagated, Propagated(ask));
                 apart = Math.Max(apart, (plan.burn - ours).Mag);
                 miss = Math.Max(miss, plan.miss);
                 took += plan.took / Each;
             }
             Check("GMAT and the Rust sums agree, " + (earth ? "Earth" : "Kerbin"), good == Each && apart < .01,
                 string.Format("{0} of {1} burns, at most {2:E1} m/s apart, {3:F2} m from the goal, {4:F2} s each", good, Each, apart, miss, took));
+            if (good > 1)
+                Measures(errors, propagated);
         }
     }
 
