@@ -132,7 +132,7 @@ Starship V3 Refuelable from a 100 km orbit round Kerbin with 428 t of fuel, past
 - **Accuracy:** every figure within 1.4 standard deviations. **Precision:** one flight can't tell; the ± is the simulator's. **Error growth:** 1 m/s too much in the burn out moves the lowest point at home by 242 km, simulated and not measured here.
 - KSP's air braked the ship 7 to 9 % less than our drag figures in the first four dips. That fits the extra dip.
 - The pilot took over once on the way out and pressed "Carry on", and it stayed a flyby.
-- What went wrong: the trip ended with "Fly home can take it from here", but Fly home lands a ship with 225 t of fuel at most, and refused. The pilot burnt fuel by hand. Until the panel checks this, switch "Brake in the air at home" off when the plan leaves more than 225 t.
+- What went wrong: the trip ended with "Fly home can take it from here", but Fly home lands a ship with 225 t of fuel at most, and refused. The pilot burnt fuel by hand, which brought the ship down early. The main autopilot then landed it on its engines, 124 km from Starbase, at 2.3 m/s with 22 t left. That part had no prediction and is not in the table. Until the panel checks this, switch "Brake in the air at home" off when the plan leaves more than 225 t.
 
 ## Rust and GMAT listen along
 From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.
