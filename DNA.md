@@ -88,7 +88,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 33 of 37 returns.
+- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-23).
 
 ### Heat shield: `starship-mod/src/shield.py`, `StarshipTiles.cs`
 
