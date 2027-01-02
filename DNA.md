@@ -230,7 +230,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - The autopilots make sounds, and a voice reads out important information. Each has its own off button on the flight display. The voice is Emma, a British woman's voice. **[owner]**
 - Which moments get a sound or a line, and the words, are our choice: 7 tones and 50 lines, four of them for the fuel dump and the ways back to the tower in the build after hud-31. Warnings go first. **[ours]**
-- It only listens: it never steers, burns or warps. Checked outside the game on pretend flights, not tried in KSP. The buttons need an autopilot build with the patch in `starship-sounds/for-autopilot`.
+- It only listens: it never steers, burns or warps. Its first flight, 2 January 2027, was silent: it read the copies of the autopilot's classes in the fuel gauge, and stopped. Fixed since, checked outside the game only. The buttons need an autopilot build with the patch in `starship-sounds/for-autopilot`.
 
 ### Moon trip planner: `mission-planner`
 

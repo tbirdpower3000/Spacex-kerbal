@@ -54,13 +54,36 @@ namespace StarshipSounds
                 Look(find, s, older);
         }
 
+        // the class that only the plugin itself has, for each of them
+        static readonly string[] Owners = { "StarshipAutopilot.Hud", "StarshipRefuel.Docking", "StarshipTrip.Trip", "StarshipMoon.Landing" };
+
+        /// The type in the plugin that owns it. The fuel gauge and the Moon trip have copies of the autopilot's classes built in, under
+        /// the same names: those belong to other objects, and reading the real ones with them fails.
+        public static Type In(IEnumerable<Assembly> all, string name)
+        {
+            string owner = Array.Find(Owners, o => o.StartsWith(name.Substring(0, name.LastIndexOf('.') + 1)));
+            foreach (Assembly a in all)
+                if (owner != null && a.GetType(owner, false) != null)
+                    return a.GetType(name, false);
+            return null;
+        }
+
+        /// The type of what a name gives, for the test. Null when it isn't there.
+        public Type Gives(string name)
+        {
+            MemberInfo m;
+            if (!found.TryGetValue(name, out m))
+                return null;
+            return m is FieldInfo ? ((FieldInfo)m).FieldType : m is PropertyInfo ? ((PropertyInfo)m).PropertyType : ((MethodInfo)m).ReturnType;
+        }
+
         void Look(Func<string, Type> find, string line, List<string> gaps)
         {
             string[] parts = line.Split(new[] { ": " }, StringSplitOptions.None);
             string kind = parts[0].Substring(parts[0].LastIndexOf('.') + 1);
             if (kind == "Pilot")
                 kind = "MoonPilot";
-            Type t = find(parts[0]) ?? TypeOf(parts[0]);
+            Type t = find(parts[0]) ?? Gives(parts[0]);
             if (t == null)
             {
                 gaps.Add(parts[0]);
@@ -75,16 +98,6 @@ namespace StarshipSounds
                 else
                     found[kind + "." + name] = m;
             }
-        }
-
-        /// The type of a field that was found before, whatever it is called.
-        Type TypeOf(string member)
-        {
-            MemberInfo m;
-            found.TryGetValue(member, out m);
-            var f = m as FieldInfo;
-            var p = m as PropertyInfo;
-            return f != null ? f.FieldType : p != null ? p.PropertyType : null;
         }
 
         public Type Kind(string kind)

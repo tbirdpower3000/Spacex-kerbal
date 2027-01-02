@@ -1,5 +1,6 @@
 // Reads what the autopilots are doing. It only looks: nothing in here steers, burns or warps.
 using System;
+using System.Linq;
 using UnityEngine;
 using StarshipHelm;
 
@@ -24,13 +25,7 @@ namespace StarshipSounds
 
         static Type Find(string name)
         {
-            foreach (AssemblyLoader.LoadedAssembly a in AssemblyLoader.loadedAssemblies)
-            {
-                Type t = a.assembly.GetType(name, false);
-                if (t != null)
-                    return t;
-            }
-            return null;
+            return Wires.In(AssemblyLoader.loadedAssemblies.Select(a => a.assembly), name);
         }
 
         public Moment Look(Vessel v)

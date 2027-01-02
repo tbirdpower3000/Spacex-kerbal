@@ -10,5 +10,5 @@ mcs -warnaserror -out:"$T/t.exe" Callouts.cs Wires.cs SoundsTest.cs
 mono "$T/t.exe" words "$T/lines"
 [ -z "$M" ] && exit 0
 cp "$M"/Assembly*.dll "$M"/Unity*.dll ../../starship-mod/out/plugin/StarshipAutopilot.dll ../../starship-refuel/out/plugin/StarshipRefuel.dll \
-  ../../starship-trip/out/plugin/StarshipTrip.dll ../../starship-moon/out/plugin/StarshipMoon.dll "$T"
-mono "$T/t.exe" names "$T"/Starship*.dll
+  ../../starship-trip/out/plugin/StarshipTrip.dll ../../starship-moon/out/plugin/StarshipMoon.dll ../../starship-gauge/out/plugin/StarshipGauge.dll "$T"
+mono "$T/t.exe" names "$T/StarshipGauge.dll" "$T"/Starship[!G]*.dll

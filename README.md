@@ -59,7 +59,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
 | `starship-failures` | [Failure practice: switch off an engine or jam a flap in flight](starship-failures/README.md), off by default, not tried in the game yet |
 | `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md), not tried in the game yet |
-| `starship-sounds` | [Sounds and a spoken voice for the autopilots](starship-sounds/README.md), not tried in the game yet |
+| `starship-sounds` | [Sounds and a spoken voice for the autopilots](starship-sounds/README.md). Silent in its first flight, fixed since, not heard in the game yet |
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `space-economy` | [Space economy simulator](space-economy/README.md): a web page that compares building a station from Earth with building it from asteroid iron, and seven ways to melt the iron out. On paper only |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |

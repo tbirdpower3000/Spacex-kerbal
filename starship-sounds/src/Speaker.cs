@@ -74,7 +74,7 @@ namespace StarshipSounds
         float next, voiceAt;
         AudioClip waiting; // the words that follow the tone
         Rank rank;
-        bool paused, broken;
+        bool paused, broken, told;
 
         public static void Log(string s)
         {
@@ -127,7 +127,9 @@ namespace StarshipSounds
                 if (Time.realtimeSinceStartup >= next)
                 {
                     next = Time.realtimeSinceStartup + Often;
-                    foreach (Cue c in callouts.Hear(watch.Look(FlightGlobals.ActiveVessel)))
+                    Moment m = watch.Look(FlightGlobals.ActiveVessel);
+                    Once();
+                    foreach (Cue c in callouts.Hear(m))
                         line.Add(c, Time.realtimeSinceStartup);
                 }
                 Play();
@@ -137,6 +139,16 @@ namespace StarshipSounds
                 broken = true; // silent for the rest of this flight. The autopilot doesn't notice
                 Log("stopped: " + e);
             }
+        }
+
+        /// In the log, so that a silent flight can be explained afterwards.
+        void Once()
+        {
+            if (told)
+                return;
+            told = true;
+            Log("listening. Sounds " + (Sounds.Effects ? "on" : "off") + ", voice " + (Sounds.Voice ? "on" : "off") + ", KSP's volumes: all "
+                + GameSettings.MASTER_VOLUME + ", voice " + GameSettings.VOICE_VOLUME + ", buttons " + GameSettings.UI_VOLUME);
         }
 
         bool Busy
@@ -173,6 +185,8 @@ namespace StarshipSounds
             voice.Stop();
             waiting = null;
             rank = c.rank;
+            if (c.voice != null)
+                Log("says " + c.voice + (Sounds.Voice ? "" : ", but the voice is off"));
             voiceAt = Time.realtimeSinceStartup;
             AudioClip t = Sounds.Effects ? Clip("Tones/", c.tone) : null;
             if (t != null)

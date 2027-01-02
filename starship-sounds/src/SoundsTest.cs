@@ -305,13 +305,36 @@ static class SoundsTest
         return bad;
     }
 
+    /// What one name gives is what the next one reads from, in the order of Watch.cs. The game loads the fuel gauge first, and it
+    /// has the autopilot's classes built in: with those nothing could be read (first flight, 2 January 2027).
+    static void Fits(Wires w, Assembly[] all)
+    {
+        string[] twice = { "StarshipAutopilot.ShipOrder" };
+        Ok(twice.All(n => all.Count(a => a.GetType(n, false) != null) > 1), "a second plugin with the autopilot's classes is in this test");
+        string[] own = { "StarshipAutopilot.Hud", "StarshipRefuel.Docking", "StarshipTrip.Trip", "StarshipMoon.Landing" };
+        Ok(own.All(n => all.Count(a => a.GetType(n, false) != null) == 1), "only one plugin has each of the classes that tell them apart");
+        var bad = new List<string>();
+        foreach (string s in new[] { "Hud.pilot ShipPilot", "Hud.b ModuleBoosterReturn", "ShipPilot.order ShipOrder", "ShipPilot.now Flight",
+                                     "ShipPilot.hold ModuleShipCatch", "ShipPilot.computer FlightComputer", "ModuleBoosterReturn.g Guide",
+                                     "ShipPilot.guide ShipGuide", "ShipGuide.ret Home", "Docking.me Docker", "Landing.me MoonPilot",
+                                     "MoonPilot.rig Rig" })
+        {
+            string[] a = s.Split(' ');
+            Type gives = w.Gives(a[0]), reads = w.Kind(a[1]);
+            if (reads != null && (gives == null || !reads.IsAssignableFrom(gives)))
+                bad.Add(s);
+        }
+        Ok(bad.Count == 0, "every name is read from the plugin that it belongs to " + string.Join(", ", bad.ToArray()));
+    }
+
     static int Names(IEnumerable<string> files)
     {
         Assembly[] all = files.Select(f => Assembly.LoadFrom(f)).ToArray();
-        var w = new Wires(n => all.Select(a => a.GetType(n, false)).FirstOrDefault(t => t != null));
+        var w = new Wires(n => Wires.In(all, n));
         Ok(w.missing.Count == 0, "the autopilot has every name " + string.Join(" ", w.missing.ToArray()));
         Ok(w.without.Count == 0, "docking, the Moon trip and the landing have every name " + string.Join(" ", w.without.ToArray()));
         Console.WriteLine("not in this autopilot yet: " + string.Join(" ", w.older.ToArray()));
+        Fits(w, all);
         string code = File.ReadAllText("Callouts.cs");
         foreach (string kind in new[] { "Step", "Phase" })
         {
