@@ -55,6 +55,19 @@ speed_max_ms,number,m/s,greatest speed over the ground
 g_max,number,g,greatest load
 air_max_kpa,number,kPa,greatest air pressure from speed
 hottest_pct,number,%,"hottest part, as a share of what it can take"
+over_3g_s,number,s,time above 3 g. Recordings from before the recorder counted it: from the load twice a second
+over_4g_s,number,s,"time above 4 g, the same way"
+margin_least_t,number,t,"smallest fuel margin: fuel there will be minus fuel the way home needs, as the autopilot saw it. Below 0: short"
+margin_least_ms,number,m/s,that margin as a change of speed
+engines_bad,number,engines,most engines at once that gave less than 90 % of what they should
+push_least_pct,number,%,"smallest push of all burning engines together, of what they should give at that throttle and air pressure"
+leak_max_ts,number,t/s,most fuel lost without being burnt
+off_aim_rms_deg,number,degrees,"typical angle between the nose and where the autopilot wanted it, root mean square"
+off_aim_max_deg,number,degrees,greatest such angle
+turn_max_degs,number,degrees/s,fastest turning
+drift_up_m,number,m,"climb: greatest distance from the planned path, above is plus"
+drift_right_m,number,m,"the same to the side, right is plus"
+drift_ahead_m,number,m,"the same along the path, ahead is plus"
 end,text,,"how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, still flying"
 booster_end,text,,how it ended for the booster of a climb
 end_fuel_t,number,t,main engine fuel aboard when the recording stops

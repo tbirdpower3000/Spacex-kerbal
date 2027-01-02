@@ -13,6 +13,7 @@ def crafts():
     for w, folder in (("kerbin", "crafts"), ("earth", "crafts-real-earth")):
         T = m.table(w); t = stats.TUNE[w]
         for f in sorted(os.listdir(os.path.join(OUT, folder))):
+            if "Moon Lander" in f or "Depot" in f: continue      # checkmoon4.py checks those
             C = m.parse(open(os.path.join(OUT, folder, f)).read()); ps = {get(v, "part"): v for a, v in C if a == "PART"}; kids = [e[1] for v in ps.values() for e in v if e[0] == "link"]
             assert len(kids) == len(set(kids)) == len(ps) - 1 and set(kids) <= set(ps), f; ids = [get(v, "persistentId") for v in ps.values()]; assert len(set(ids)) == len(ids)
             for u, v in ps.items():

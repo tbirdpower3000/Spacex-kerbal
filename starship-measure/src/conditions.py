@@ -73,6 +73,19 @@ COLUMNS = dict(
     g_max=(NUMBER, "g", "greatest load"),
     air_max_kpa=(NUMBER, "kPa", "greatest air pressure from speed"),
     hottest_pct=(NUMBER, "%", "hottest part, as a share of what it can take"),
+    over_3g_s=(NUMBER, "s", "time above 3 g. Recordings from before the recorder counted it: from the load twice a second"),
+    over_4g_s=(NUMBER, "s", "time above 4 g, the same way"),
+    margin_least_t=(NUMBER, "t", "smallest fuel margin: fuel there will be minus fuel the way home needs, as the autopilot saw it. Below 0: short"),
+    margin_least_ms=(NUMBER, "m/s", "that margin as a change of speed"),
+    engines_bad=(NUMBER, "engines", "most engines at once that gave less than 90 % of what they should"),
+    push_least_pct=(NUMBER, "%", "smallest push of all burning engines together, of what they should give at that throttle and air pressure"),
+    leak_max_ts=(NUMBER, "t/s", "most fuel lost without being burnt"),
+    off_aim_rms_deg=(NUMBER, "degrees", "typical angle between the nose and where the autopilot wanted it, root mean square"),
+    off_aim_max_deg=(NUMBER, "degrees", "greatest such angle"),
+    turn_max_degs=(NUMBER, "degrees/s", "fastest turning"),
+    drift_up_m=(NUMBER, "m", "climb: greatest distance from the planned path, above is plus"),
+    drift_right_m=(NUMBER, "m", "the same to the side, right is plus"),
+    drift_ahead_m=(NUMBER, "m", "the same along the path, ahead is plus"),
     end=(TEXT, "", "how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, still flying"),
     booster_end=(TEXT, "", "how it ended for the booster of a climb"),
     end_fuel_t=(NUMBER, "t", "main engine fuel aboard when the recording stops"),
@@ -89,6 +102,9 @@ REAL_ONLY = ("liftoff_utc", "booster_no", "ship_no")
 GAME_ONLY = ("game_time_s", "started_from", "other_ship", "warp_max", "cheats", "reentry_heat", "drag_setting", "game_mode", "ksp_version", "other_mods")
 GAME_ONLY += ("engine_limit_pct", "autopilot", "ship_build", "docking", "gauge", "failure_build", "recorder", "parts_lost", "recording")
 NOT_SIMULATED = ("when", "crew", "pad", "start_lat", "start_lon", "start_height_m", "orbit_aim", "hottest_pct", "miss_m", "down_ms")
+WATCHED = ("over_3g_s", "over_4g_s", "margin_least_t", "margin_least_ms", "engines_bad", "push_least_pct", "leak_max_ts", "off_aim_rms_deg")
+WATCHED += ("off_aim_max_deg", "turn_max_degs", "drift_up_m", "drift_right_m", "drift_ahead_m")
+NOT_SIMULATED += WATCHED
 VARIANT = {"Refuelable": "refuelable", "Tanker": "tanker", "Crewed": "crewed", "Moon Lander": "moon lander", "Depot": "depot", "Wheel Station": "station test"}
 WIKI = "Wikipedia, List of Starship launches, read 2027-01-01 (page of 2026-12-28)"
 SITES = {(-5.2325, -79.5410): ("Starbase", "first tower")}
@@ -171,6 +187,36 @@ def flown_by(rows):
     return dict(pilot="autopilot" if share >= 95 else "hand" if share <= 5 else "mixed", autopilot_share_pct=f"{share:.0f}")
 
 
+def over(rows, level):
+    """seconds above a load: counted by the recorder at every step, or from the rows of an older recording"""
+    told = numbers(rows, f"over_{level}g_s")
+    if told:
+        return max(told)
+    steps = [(float(b["t_s"]) - float(a["t_s"]), float(a["g"] or 0)) for a, b in zip(rows, rows[1:])]
+    return sum(dt for dt, g in steps if g > level and dt < 2)
+
+
+def watched(rows):
+    """the worst of what an agency also watches: fuel margin, engines, pointing, load on the crew, drift from the plan"""
+    o = {f"over_{level}g_s": f"{over(rows, level):.1f}" for level in (3, 4)}
+    pick = dict(margin_least_t=("margin_t", min, 1), margin_least_ms=("margin_ms", min, 0), engines_bad=("engines_bad", max, 0))
+    pick.update(push_least_pct=("push_pct", min, 1), leak_max_ts=("leak_ts", max, 2), off_aim_max_deg=("off_aim_deg", max, 2))
+    pick.update(turn_max_degs=("turn_degs", max, 2), off_aim_rms_deg=("off_aim_deg", rms, 2))
+    pick.update({k: (k, furthest, 0) for k in ("drift_up_m", "drift_right_m", "drift_ahead_m")})
+    for k, (key, which, digits) in pick.items():
+        x = numbers(rows, key)
+        o[k] = f"{which(x):.{digits}f}" if x else UNKNOWN
+    return o
+
+
+def rms(x):
+    return (sum(a * a for a in x) / len(x)) ** 0.5
+
+
+def furthest(x):
+    return max(x, key=abs)
+
+
 def from_recording(rows, name):
     """everything the recording itself shows. The weight is 0 for a moment after loading, so the first real one counts."""
     a, z = rows[0], rows[-1]
@@ -182,6 +228,7 @@ def from_recording(rows, name):
     o.update(seconds=f"{float(z['t_s']) - float(a['t_s']):.1f}", height_max_km=top("altitude_m", 1e-3, 2), speed_max_ms=top("speed_ms"))
     o.update(g_max=top("g", 1, 2), air_max_kpa=top("air_kpa"), hottest_pct=top("hottest_pct", 1, 0), wind_ms=0, end=resting(z))
     o.update(liftoff(rows, o))
+    o.update(watched(rows))
     return o
 
 
@@ -419,8 +466,22 @@ def test():
     early = dict(craft="Starship", world="Earth", when="2027-01-02 11:00:00", t_s="900", end="lost", parts_lost="0", miss_m="3", down_ms="0")
     lost = landing(dict(craft="Starship", world="Earth", when="2027-01-02 10:00:00"), [dict(t_s="905")], [early])
     assert lost == dict(end="lost", miss_m=NA, down_ms=NA), "a false landing in the air is no miss"
+    test_watched()
     shutil.rmtree(T)
     print("ALL AS EXPECTED")
+
+
+def test_watched():
+    """the worst of each measurement, and the time above a load of an older recording"""
+    row = lambda t, g, **more: dict(t_s=str(t), g=str(g), **more)
+    old = watched([row(0, 2), row(0.5, 3.5), row(1, 4.5), row(1.5, 1), row(100, 5), row(200, 1)])
+    assert (old["over_3g_s"], old["over_4g_s"], old["margin_least_t"]) == ("1.0", "0.5", UNKNOWN), old
+    a = dict(margin_t="12", margin_ms="300", off_aim_deg="3", drift_up_m="-900", over_3g_s="7", over_4g_s="0", push_pct="", engines_bad="0")
+    b = dict(margin_t="-2.5", margin_ms="-60", off_aim_deg="4", drift_up_m="400", over_3g_s="9.25", over_4g_s="0", push_pct="97.2", engines_bad="1")
+    new = watched([row(0, 1, **a), row(1, 1, **b)])
+    want = dict(margin_least_t="-2.5", margin_least_ms="-60", off_aim_rms_deg="3.54", off_aim_max_deg="4.00", drift_up_m="-900")
+    want.update(over_3g_s="9.2", push_least_pct="97.2", engines_bad="1", turn_max_degs=UNKNOWN)
+    assert {k: new[k] for k in want} == want, new
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["test"]:

@@ -1,0 +1,8 @@
+{
+ "note": "Our simulator, not KSP. Guidance as in starship-refuel/src/Dock.cs.",
+ "docked": 300,
+ "flown": 300,
+ "longest_min": 15.4,
+ "most_fuel_t": 11.18,
+ "fastest_touch_ms": 0.08
+}

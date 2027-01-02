@@ -114,6 +114,11 @@ public class Conditions {
         notes.Say(v, "site", v.launchedFrom);
     }
     // ---- while it flies
+    /// The engines in the order of the column engine_pct, again whenever that changes.
+    public void Engines(Vessel v, string names) {
+        if (notes != null)
+            notes.Say(v, "engines", names);
+    }
     public void Watch(Vessel v) {
         var w = TimeWarp.fetch;
         if (notes == null || w == null || Time.unscaledTime < next)

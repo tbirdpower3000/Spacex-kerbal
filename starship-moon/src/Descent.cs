@@ -153,7 +153,7 @@ namespace StarshipMoon
     /// the engines start. What is left of the turn then is small.
     public class Turned
     {
-        public const double Early = 45; // s before the engines start, where the wait ends. Brian's figure, the same in all our systems
+        public const double Early = 45; // s before the engines start, where the wait ends. The owner's figure, the same in all our systems
         const double Straight = .05; // rad from the wanted direction that counts as turned
         const double Slow = 120; // s it is given to turn
         const double Later = 150; // s before the engines start, where the wait ends for a ship that couldn't turn in that time
