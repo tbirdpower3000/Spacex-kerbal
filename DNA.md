@@ -107,8 +107,12 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - The black-tiled belly is the heat shield. **[owner]** The engine end is bare steel. **[ours]**
 - KSP heats a part as a whole, so our plugin works out how much of the surface facing the air is tiled.
-- Tiles take 3,000 K and let in a tenth of the heat. Bare steel takes 1,800 K.
-- A thin backup layer burns above 2,400 K. Its weight comes out of the part's own.
+- **On Kerbin** KSP's own heat is used. Tiles take 3,000 K and let in a tenth of the heat. Bare steel takes 1,800 K. A thin backup layer burns above 2,400 K. Its weight comes out of the part's own. **[ours]**
+- **On the real Earth** our own heat replaces KSP's on the hull and flaps (`HeatMath.cs`). **[owner]** KSP read far too low there: 1,136 K at the nose on the flight of 1 January 2027, mostly because our older setting let in only 2 % of the heat.
+  - Eight points on the tiles of each hull part, with their weights worked out beforehand, and two on its bare steel. Each point has the heating of Sutton and Graves's published formula, the glow, and the heat soaking through a tile into the steel. It runs on its own processor thread.
+  - Tiles melt at 1,978 K (published for the Shuttle's LI-900 tile; Starship's aren't). The spot is then bare steel, which melts at 1,670 K, and then the part is lost. The backup layer does nothing there.
+  - Simulated on the recorded flight of 1 January 2027, 281 t: nose tip 1,841 K, average over the nose 835 K, steel under the tiles 489 K. The belly is about 1,340 K. Our error there is about 150 K either way, from the tiles' coating and the nose tip's radius, which aren't published. **[ours]**
+  - Engines, legs, thrusters and the crew port keep KSP's heat.
 - On paper, returns from low Kerbin orbit, the Mun and low Earth orbit work. A return from the Moon to the real Earth does not.
 
 ### Lights: `starship-mod/src/lights.py`, `StarshipLights.cs`
@@ -365,7 +369,8 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Failure practice, Moon trip plan | Checked outside the game only |
 | Mission bot | Run once in KSP on the real Earth with missions-2: two tankers launched, one docked and moved 195 t, then the filled ship was lost at undocking. The fix, missions-3, is checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
-| Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
+| Real heat on the real Earth | Checked outside the game only |
+| Real-Earth re-entry | Flown, with the older heat. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
 
 ## 6. Where it is heading
 
