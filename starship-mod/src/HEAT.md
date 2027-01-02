@@ -17,7 +17,7 @@ On the real Earth our own sums replace KSP's heat on Starship's hull and flaps. 
 ## How good it is
 
 - **Eight spots against every patch of the nose**, on two flights: hottest within 3 K, average within 9 K. Turned other ways: the hottest within about 15 K. Eight spread evenly over the whole ship miss the hottest tile by up to 354 K.
-- **Against reality:** a Starship V3 peaked at [about 1,450 °C on Flight 12](https://gizmodo.com/starship-v3s-heat-shield-was-the-real-star-of-flight-12-2000763407), said by Chris Hadfield without naming the spot. We get 1,426 °C at the nose tip on Flight 16's path. Different flights, so that is no measure of accuracy.
+- **Against reality:** a Starship V3 peaked at [about 1,450 °C on Flight 12](https://gizmodo.com/starship-v3s-heat-shield-was-the-real-star-of-flight-12-2000763407) (1,723 K), said by Chris Hadfield without naming the spot or how it was measured. On Flight 12's own path we get 1,733 K at the nose tip (1,719 to 1,746 K with the ship leaning 70 to 50 degrees), so 10 K more. One number of unknown error, so it fits, but it can't give an accuracy figure. The webcast readings have gaps of 20 s high up.
 - **Error, carried through:** the coating's share (0.6 to 1) moves the hottest figure by about -100 to +130 K, and a nose tip radius of 0.5 to 1 m by about +75 to -80 K. Together about 150 K either way at 1,841 K. Repeated runs give the same number, so precision says little here.
 
 ## Where the figures come from
@@ -30,7 +30,19 @@ On the real Earth our own sums replace KSP's heat on Starship's hull and flaps. 
 | Steel melts at 1,670 K | Textbook, 304 steel |
 | Tile thickness 50 mm, nose tip radius 0.7 m, flaps, heat on the lee side, glow in space, link behind the steel | Our estimates |
 
+## What SpaceX seems to aim for (our estimate)
+
+| | Hottest nose tip, our sums | Heat |
+|---|---|---|
+| Flight 12, real path | 1,733 K | 49.7 W/cm² |
+| Flight 16, real path | 1,699 K | 46.1 W/cm² |
+| Our Fly home of 1 January 2027, 281 t | 1,841 K | 63.7 W/cm² |
+
+- Only these two real re-entries are recorded all the way down, so they are the whole sample. Both come in near 1,700 K, and errors in the sums shift all three rows alike.
+- **Reusable up to about 1,850 K** is our guess for the tiles. SpaceX flies them at 1,700 K, and NASA's best published reusable tile, [TUFROC](https://www.nasa.gov/general/thermal-protection-materials-branch-reusable-materials), takes 2,900 °F (1,866 K), and [at least 3,600 °F](https://ntrs.nasa.gov/citations/20190030273) (2,255 K) once. Nobody has said that Starship uses it. The limit in the game stays the Shuttle tile's 1,978 K, which lies between the two.
+- Heat goes with the square root of the weight, since a heavier ship slows down in thicker air. At 165 t instead of 281 t our flight would reach about 1,720 K by that rule, not simulated.
+
 ## Files
 
-`HeatMath.cs` the sums and the other thread. `StarshipTiles.cs` the part of it that talks to KSP. `shield.py` picks the points. `sh heattest.sh` tests it, `heatflights/` holds the two flights (seconds, m/s, kg/m³, degrees from nose to motion): ours from KSP, and Flight 16 from [Flight Replay](https://github.com/egnaro9/flight-replay) (MIT, Erik Hill).
+`HeatMath.cs` the sums and the other thread. `StarshipTiles.cs` the part of it that talks to KSP. `shield.py` picks the points. `sh heattest.sh` tests it, `heatflights/` holds the three flights (seconds, m/s, kg/m³, degrees from nose to motion): ours from KSP, and Flights 12 and 16 from [Flight Replay](https://github.com/egnaro9/flight-replay) (MIT, Erik Hill).
 A melted spot comes back when the game is loaded again.
