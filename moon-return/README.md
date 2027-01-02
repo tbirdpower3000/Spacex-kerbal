@@ -39,6 +39,8 @@ In whole Moon trips it takes a few more, 19 dips and 2.6 days.
 - **At 20 W/cm²** nothing burns. The hottest skin reaches about 2,100 K of the 3,000 K it can take.
 - **At 14.5 W/cm²** it is about 1,650 K at the real Earth and 1,400 K at Kerbin.
 
+**Since the real heat** (`starship-mod/src/HeatMath.cs`) these figures are only for Kerbin. At the real Earth the deepest dip now gives 1,588 K at the nose tip at 20 W/cm², and 1,464 K at 14.5. Tiles melt at 1,978 K. At 20 that is 80 % of the limit, just where the autopilot starts to fly shallower dips, so a return can take a few dips more. Worked out with `heattest.sh`, not flown.
+
 In the game the autopilot also reads the parts' real temperatures. If one goes over 80 % of its limit, the next dips are shallower. The heat limit is one number: `heatMost` in `Dips.cs`.
 
 ## Can it hold its belly to the air?

@@ -12,7 +12,7 @@ This repository is an unofficial, fan-made mod for Kerbal Space Program (KSP) 1.
 | Path | What it holds |
 |---|---|
 | `ready-to-install/` | The finished mod. Made by `build.sh`, so never edit it by hand |
-| `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/` |
+| `starship-mod/src/` | Starship and Super Heavy: sizes in `spec.py`, weights and thrust in `stats.py`, shapes in `parts.py`, game settings in `kspparts.py`, the autopilot in `autopilot/`. Real re-entry heat: `HEAT.md`; run `heattest.sh` after changing `HeatMath.cs` or `shield.py` |
 | `starbase-jsc/`, `starship-refuel/`, `starship-moon/` | Starbase, tanker and depot, Moon lander. Each has a README |
 | `starship-trip/` | Autopilot for the trip to the Moon and back, its own plugin. It compiles `Dock.cs` and `Meet.cs` from `starship-refuel/src`, and `Dips.cs`, `Tanks.cs` and the files they need from the autopilot, and the listener from `flight-core/cs`, in unchanged: rebuild it when those change |
 | `starship-helm/` | Who has the controls: the shared notice, the list of what the autopilots do and why, and the rules for waits. Compiled unchanged into every autopilot's plugin: rebuild them all when it changes. Run `sh starship-helm/src/check.sh` |
