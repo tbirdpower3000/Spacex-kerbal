@@ -246,6 +246,12 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Never undock until time warp has fully ended: KSP's warp index reads 0 while the ships are still on rails. In the first run in KSP (missions-2) the bot undocked too early and KSP deleted the Moon lander it had filled. Fixed in missions-3. **[ours]**
 - It can also launch the ship to be filled: a refuelable Starship or, from autopilot build hud-29 on, the Moon lander or the depot, which then stay in orbit. A lander that a crewed ship will meet launches empty. **[ours]**
 
+### Sounds and voice: `starship-sounds`
+
+- The autopilots make sounds, and a voice reads out important information. Each has its own off button on the flight display. The voice is Emma, a British woman's voice. **[owner]**
+- Which moments get a sound or a line, and the words, are our choice: 7 tones and 50 lines, four of them for the fuel dump and the ways back to the tower in the build after hud-31. Warnings go first. **[ours]**
+- It only listens: it never steers, burns or warps. Its first flight, 2 January 2027, was silent: it read the copies of the autopilot's classes in the fuel gauge, and stopped. Fixed since: later that day it spoke in the game, from launch to the booster turning back. Its two buttons are on the flight display.
+
 ### Moon trip planner: `mission-planner`
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**

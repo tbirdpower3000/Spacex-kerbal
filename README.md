@@ -59,6 +59,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), both used in the game |
 | `starship-failures` | [Failure practice: switch off an engine or jam a flap in flight](starship-failures/README.md), off by default, not tried in the game yet |
 | `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md). Its first run in the game lost the ship it was filling; the fix isn't flown yet |
+| `starship-sounds` | [Sounds and a spoken voice for the autopilots](starship-sounds/README.md). Silent in its first flight, fixed since, and heard in the game from launch to the booster turning back |
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `space-economy` | [Space economy simulator](space-economy/README.md): a web page that compares building a station from Earth with building it from asteroid iron, and seven ways to melt the iron out. On paper only |
 | `starship-vr` | [The inside of the crewed Starship, with working screens, also for a VR headset](starship-vr/cabin/README.md), not tried in the game yet |
@@ -100,5 +101,6 @@ The pictures need Blender's Python package, `bpy` 4.2. Each folder's notes give 
 
 - Flight telemetry in `starship-sim/data`, `flight-replay/flights.js`, `starship-measure` and the flight recorder: [Flight Replay](https://github.com/egnaro9/flight-replay) by Erik Hill, [MIT licence](starship-sim/data/LICENSE-flight-replay.txt).
 - Starship sizes: [spacecraft-models/starship](https://github.com/spacecraft-models/starship/blob/main/dimensions.md). The F-104's shape comes from the GEO-VR project by the same owner, [Apache 2.0 licence](f104/src/LICENSE-geo-vr.txt). Other sources are named in each folder's notes.
+- The spoken lines were made with the open speech model [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0 licence. The model itself is not in the mod.
 
 No licence has been chosen for the mod yet.

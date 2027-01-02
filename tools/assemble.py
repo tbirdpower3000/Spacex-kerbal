@@ -20,6 +20,7 @@ os.makedirs(os.path.join(G, "StarshipGauge", "Plugins")); shutil.copy(os.path.jo
 os.makedirs(os.path.join(G, "StarshipFailures", "Plugins")); shutil.copy(os.path.join(R, "starship-failures/out/plugin/StarshipFailures.dll"), os.path.join(G, "StarshipFailures", "Plugins"))
 os.makedirs(os.path.join(G, "StarshipTrip", "Plugins")); shutil.copy(os.path.join(R, "starship-trip/out/plugin/StarshipTrip.dll"), os.path.join(G, "StarshipTrip", "Plugins"))
 os.makedirs(os.path.join(G, "StarshipMissions", "Plugins")); shutil.copy(os.path.join(R, "starship-missions/out/plugin/StarshipMissions.dll"), os.path.join(G, "StarshipMissions", "Plugins"))
+cp("starship-sounds/out/GameData/StarshipSounds", os.path.join(G, "StarshipSounds")); cp("starship-sounds/out/plugin", os.path.join(G, "StarshipSounds", "Plugins"))
 cp("starship-measure/out/plugin", os.path.join(G, "StarshipMeasure", "Plugins")); flight16.write(os.path.join(G, "StarshipMeasure", "PluginData"))
 kept = 0
 for d, _, fs in os.walk(N):
