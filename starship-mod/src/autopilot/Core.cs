@@ -100,6 +100,17 @@ namespace StarshipAutopilot
         public double top; // height where the air ends, m
         public V3 spin; // turning of the planet, rad/s
         public Func<double, Air> air; // the air at a height in metres
+        public double flat; // how much its own spin flattens it: 1.5 J2 mu R2, m5/s2. 0: a ball, as every planet is in plain KSP
+
+        /// What the flattening adds to the pull at r, seen from the planet's center, m/s2.
+        public V3 Bulge(V3 r)
+        {
+            V3 axis = spin.Unit;
+            double d2 = V3.Dot(r, r),
+                up = V3.Dot(r, axis),
+                k = flat / (d2 * d2 * Math.Sqrt(d2));
+            return r * (k * (5 * up * up / d2 - 1)) - axis * (2 * k * up);
+        }
     }
 
     public class Booster
