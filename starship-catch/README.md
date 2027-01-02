@@ -17,6 +17,8 @@ The same 1,000 real-Earth flights with newer builds, flown on 2027-01-01 (simula
 | hud-24 | 983 | 97.3 to 99.0 % | 62 t |
 | hud-25, lower path home | 984 | 97.4 to 99.1 % | 63 t |
 | hud-26, shorter landing burn too | 985 | 97.5 to 99.2 % | 75 t |
+| hud-33, straight in | 985 | 97.5 to 99.2 % | 75 t |
+| hud-33, beside the tower first (the default) | 986 | 97.7 to 99.2 % | 73 t |
 
 hud-26 misses none that the other two caught. hud-29, with its higher landing burn switched off, gives the same counts. 300 of 300 were caught on Kerbin. The rest of this page is about hud-13.
 
