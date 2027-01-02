@@ -27,6 +27,7 @@ namespace StarshipAutopilot
         V3 nose;
         bool turning; // the axes stand still among the stars, so the ground turns under them
         double blind; // s since the last good reading
+        double before; // length of the game's last step, s. 0: not known
         V3 oddR; // the last reading that was thrown out
         V3 oddV;
         int odd; // such readings in a row that fit each other
@@ -49,27 +50,32 @@ namespace StarshipAutopilot
                 return; // the same moment, asked for twice
             if (!have || dt > Gap)
             {
+                before = 0;
                 if (Whole(at, speed, points))
                     Restart(at, speed, points);
                 return;
             }
-            string bad = Judge(at, speed, points, dt);
+            // The game's clock is one step ahead of the ship: since the last reading the ship has moved by the step before
+            // this one. That only shows while the game changes its speed, when each step is longer or shorter than the last.
+            double moved = before > 0 ? before : dt;
+            before = dt;
+            string bad = Judge(at, speed, points, dt, moved);
             if (bad == null)
             {
-                Accept(at, speed, points, dt);
+                Accept(at, speed, points, moved);
                 return;
             }
             refused++;
             fault = bad;
             blind += dt;
-            if (Whole(at, speed, points) && Settled(at, speed, dt))
+            if (Whole(at, speed, points) && Settled(at, speed, moved))
             {
                 Restart(at, speed, points);
                 return;
             }
             if (blind > Longest)
                 return; // too long: the reading goes on as it is, and Guard.cs decides
-            Reckon(dt);
+            Reckon(moved);
             at = r;
             speed = v;
             points = nose;
@@ -103,7 +109,16 @@ namespace StarshipAutopilot
             return from + go * dt;
         }
 
-        string Judge(V3 at, V3 speed, V3 points, double dt)
+        /// How far a place is from where the ship should be dt after the last good one, m.
+        double Away(V3 at, V3 speed, double dt, out bool still)
+        {
+            double withGround = (at - Next(r, (v + speed) * .5, dt, false)).Mag,
+                withStars = (at - Next(r, (v + speed) * .5, dt, true)).Mag;
+            still = withStars < withGround;
+            return Math.Min(withGround, withStars);
+        }
+
+        string Judge(V3 at, V3 speed, V3 points, double dt, double moved)
         {
             if (!Whole(at, speed, points))
                 return "a reading that is not a number";
@@ -111,10 +126,12 @@ namespace StarshipAutopilot
                 most = Hardest * (dt + blind) + 1;
             if (jump > most)
                 return "speed that jumped by " + jump.ToString("F0") + " m/s";
-            double withGround = (at - Next(r, (v + speed) * .5, dt, false)).Mag,
-                withStars = (at - Next(r, (v + speed) * .5, dt, true)).Mag;
-            residual = Math.Min(withGround, withStars);
-            turning = withStars < withGround;
+            bool still,
+                stillNow;
+            double late = Away(at, speed, moved, out still),
+                now = Away(at, speed, dt, out stillNow); // read where the clock isn't ahead
+            residual = Math.Min(late, now);
+            turning = late <= now ? still : stillNow;
             double room = Slack + .5 * Hardest * (dt + blind) * (dt + blind);
             return residual > room ? "place that jumped by " + residual.ToString("F0") + " m" : null;
         }
