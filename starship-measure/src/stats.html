@@ -36,7 +36,7 @@
 </header>
 <section class="st-two" aria-label="The three measures">
 <div class="st-card" id="accuracy" data-embeddable><h2>Accuracy</h2><p class="st-cap">How far we are from the real flight. Ours minus real, so plus means too fast or too high.</p><div class="st-num"><span data-draw="n-acc" data-source="measures" data-field="accuracy_pct" data-where="id=ksp-d856b54c-v120">—</span></div><p class="st-cap">Speed after two minutes, refuelable Starship in KSP against Flight 16</p></div>
-<div class="st-card" id="precision" data-embeddable><h2>Precision</h2><p class="st-cap">How much repeats of the same flight differ from each other. It needs at least three similar flights.</p><div class="st-num"><span data-draw="n-pre" data-source="measures" data-field="precision" data-where="id=repeat-ksp-kerbin-1-v60">—</span></div><p class="st-cap">Speed after one minute, three climbs from Kerbin in KSP. On the real Earth we have only one similar flight of each ship.</p></div>
+<div class="st-card" id="precision" data-embeddable><h2>Precision</h2><p class="st-cap">How much repeats of the same flight differ from each other. It needs at least three similar flights.</p><div class="st-num"><span data-draw="n-pre" data-source="measures" data-field="precision" data-where="id=ksp-5c5ce494-v120">—</span></div><p class="st-cap">Speed after two minutes, three launches from the real Earth in KSP with Principia. In plain KSP we have only one similar flight of each ship there.</p></div>
 <div class="st-card" id="propagated" data-embeddable><h2>Propagated error</h2><p class="st-cap">How unsure the result is, because we don't know the weights, engine push and drag exactly.</p><div class="st-num"><span data-draw="n-pro" data-source="measures" data-field="propagated" data-where="id=sim-v-120">—</span></div><p class="st-cap">Speed after two minutes, in the simulator. One standard deviation.</p></div>
 </section>
 <section class="st-card" id="chart" data-embeddable data-source="measures">
@@ -71,7 +71,7 @@ const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + size(v);
 const pct = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
 const word = (name, id, f) => dash.draw(name, (el) => { const d = rows('measures'), r = d && d.find((x) => x.id === id); el.textContent = r ? f(r) : '—'; });
 word('lead-sim', 'sim-v-120', (r) => size(r.accuracy)); word('lead-u', 'sim-v-120', (r) => size(r.error_u)); word('lead-ksp', 'ksp-d856b54c-v120', (r) => size(r.accuracy));
-word('n-acc', 'ksp-d856b54c-v120', (r) => pct(r.accuracy_pct)); word('n-pre', 'repeat-ksp-kerbin-1-v60', (r) => '±' + size(r.precision) + ' km/h'); word('n-pro', 'sim-v-120', (r) => '±' + size(r.propagated) + ' km/h');
+word('n-acc', 'ksp-d856b54c-v120', (r) => pct(r.accuracy_pct)); word('n-pre', 'ksp-5c5ce494-v120', (r) => '±' + size(r.precision) + ' km/h'); word('n-pro', 'sim-v-120', (r) => '±' + size(r.propagated) + ' km/h');
 
 const cell = (text, cls) => { const e = document.createElement('td'); e.textContent = text; if (cls) e.className = cls; return e; };
 const line = (key, cells) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(key); tr.append(...cells); return tr; };

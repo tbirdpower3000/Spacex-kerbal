@@ -365,7 +365,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Failure practice, Moon trip plan | Checked outside the game only |
 | Mission bot | Run once in KSP on the real Earth with missions-2: two tankers launched, one docked and moved 195 t, then the filled ship was lost at undocking. The fix, missions-3, is checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
-| Real Earth with the mod Principia, all worlds pulling at once, in its own copy of the game | Two launches of a refuelable V3 reached orbit on autopilot. Fly home, which reckons with the Earth's pull alone, would have missed Starbase both times and turned back. One ship was then braked by hand and set down on the sea by the autopilot at 1.7 m/s. No live booster catch. After 47.5 days in low orbit our sums with all worlds were 570 km off, with the Earth's pull alone 10,089 km (one coast) |
+| Real Earth with the mod Principia, all worlds pulling at once, in its own copy of the game | Three launches of a refuelable V3 reached orbit on autopilot, alike to 1.1 km/h after two minutes. Fly home up to hud-32, which reckons with the Earth's pull alone, would have missed Starbase each time and turned back. One ship was then braked by hand and set down on the sea by the autopilot at 1.7 m/s. No live booster catch. After 66.8 days in low orbit our sums with all worlds were 818 km off, with the Earth's pull alone 7,245 km (one coast) |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
 
 ## 6. Where it is heading
