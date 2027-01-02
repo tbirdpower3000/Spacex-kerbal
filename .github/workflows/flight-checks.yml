@@ -7,13 +7,18 @@ on:
 permissions:
   contents: read
 jobs:
+  # Three parts side by side: together they took longer than 25 minutes. run.sh full runs all of them.
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rules, trips, flights]
     steps:
       - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y mono-mcs mono-runtime
-      - run: sh flight-standard/run.sh full
+      - run: sh flight-standard/run.sh ${{ matrix.part }}
   # The flight sums in Rust: rules, tests, and then the very file KSP would load, on a real Windows.
   flight-core:
     runs-on: ubuntu-24.04
