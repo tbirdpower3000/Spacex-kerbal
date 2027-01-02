@@ -231,8 +231,10 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Every ship is really flown by KSP, one after another. None is calculated. **[owner]**
 - It looks like a time lapse, refueling included. **[owner]** Burns and flying through air run at 2x by default (up to 4x), refueling at up to 100x, and lift-off, docking and landing at normal speed. **[ours]**
 - Starbase and Johnson take turns. **[ours]** The owner asked for both at the same time, but KSP deletes a ship in the air that is too far from the one being flown. A ship in orbit is safe, so the next one climbs while the first waits there.
-- Touching a flight key pauses it. It also pauses when a ship is lost, a pad is blocked or a step fails three times. It recovers only its own tankers and used boosters. **[ours]**
-- It can't launch the Moon lander or the depot, which have no climb autopilot.
+- Touching a flight key pauses it. It also pauses when a ship is lost, a pad is blocked or a step fails three times. **[ours]**
+- Used boosters and tankers are cleared from the pads by themselves, or after a short wait. **[owner]** The bot does both: 15 seconds to look, then KSP's Recover before the next ship needs the place. Only ships its mission launched, never one with a crew. **[ours]**
+- Never undock until time warp has fully ended: KSP's warp index reads 0 while the ships are still on rails. In the first run in KSP (missions-2) the bot undocked too early and KSP deleted the Moon lander it had filled. Fixed in missions-3. **[ours]**
+- It can also launch the ship to be filled: a refuelable Starship or, from autopilot build hud-29 on, the Moon lander or the depot, which then stay in orbit. A lander that a crewed ship will meet launches empty. **[ours]**
 
 ### Moon trip planner: `mission-planner`
 
@@ -343,7 +345,8 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Fuel gauge | Loaded and ran without errors. Compared with one flight so far, a V3 tanker coming home on the real Earth with build hud-26: the figure behind it was about 19 t, so green from about 23 t, and the flight used 26.5 t. Too hopeful by about 7 t. Two pauses above the tower's arms cost about 9 t of that |
 | Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker, cargo ship, Moon lander and depot are checked outside the game only |
 | Moon return by dips into the air | Flown once at Kerbin, after the flyby: five dips. Real Earth: simulated only |
-| Failure practice, Moon trip plan, mission bot | Checked outside the game only |
+| Failure practice, Moon trip plan | Checked outside the game only |
+| Mission bot | Run once in KSP on the real Earth with missions-2: two tankers launched, one docked and moved 195 t, then the filled ship was lost at undocking. The fix, missions-3, is checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
 | Real-Earth re-entry | Flown. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
 
