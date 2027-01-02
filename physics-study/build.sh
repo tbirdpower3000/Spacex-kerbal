@@ -15,7 +15,7 @@ python3 make_tripsim.py "$T/TripSim.cs" "$W/TripSimN.cs"
 python3 make_tripsim.py "$T/TripSim.cs" "$W/trial/TripSimN.cs" trial
 build() {
   mcs -nowarn:219 -optimize+ -out:"$1" $R/Dock.cs $R/Meet.cs $A/Core.cs $A/Climb.cs $A/Guard.cs $A/Home.cs $A/Ship.cs $A/Dips.cs \
-    "$C/FlightCore.cs" "$C/Gmat.cs" "$C/Listener.cs" -main:StarshipTrip.TripSim \
+    "$C/FlightCore.cs" "$C/Gmat.cs" "$C/RealSky.cs" "$C/Listener.cs" -main:StarshipTrip.TripSim \
     "$2/Sky.cs" "$2/Route.cs" "$2/Guide.cs" "$3/TripSimN.cs" "$T/Ear.cs" "$T/Down.cs" "$T/Skies.cs" "$T/Words.cs" "$T/Board.cs" "$T/Preview.cs" NBody.cs
 }
 build "$W/trip-nbody.exe" "$T" "$W"

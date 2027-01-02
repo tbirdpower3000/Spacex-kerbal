@@ -9,5 +9,5 @@ A=../../starship-mod/src/autopilot
 C=../../flight-core/cs
 # Meet.cs is older than the rules and has two unused variables (219).
 mcs -warn:4 -warnaserror -nowarn:219 -optimize+ -out:"$T" $R/Dock.cs $R/Meet.cs $A/Core.cs $A/Climb.cs $A/Guard.cs $A/Home.cs $A/Ship.cs $A/Dips.cs \
-  $C/FlightCore.cs $C/Gmat.cs $C/Listener.cs \
+  $C/FlightCore.cs $C/Gmat.cs $C/RealSky.cs $C/Listener.cs \
   -main:StarshipTrip.${2:-TripSim} Sky.cs Route.cs Ear.cs Guide.cs Down.cs Skies.cs TripSim.cs Words.cs Board.cs Preview.cs
