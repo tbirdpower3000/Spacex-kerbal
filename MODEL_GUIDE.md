@@ -210,7 +210,8 @@ A game start takes minutes and these take seconds. Run the ones that fit, and wr
 | `gimbalcheck.py` | Does each steering engine really steer? |
 | `turncheck.py`, `rcscheck.py` | Does it turn and slide at a sensible rate? |
 | `balance.py` | Can the flaps hold the belly flop? |
-| `heatcheck.py` | How hot does it get coming home? |
+| `heatcheck.py` | How hot does it get coming home, in KSP's own sums? |
+| `heattest.sh` | And with our real heat, on recorded flights? |
 | `f104/src/check.py` | Do all faces look outward, are left and right mirrored, do the wheels touch together, does it fly? |
 
 `sh build.sh` runs the ones that need nothing but the repository.

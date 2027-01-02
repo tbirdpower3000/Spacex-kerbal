@@ -50,6 +50,16 @@ namespace StarshipV3
         [KSPField(guiActive = true, guiName = "Skin", guiFormat = "0", guiUnits = " K")] public float skin;
         [KSPField(guiActive = true, guiName = "Skin limit", guiFormat = "0", guiUnits = " K")] public float limit;
 
+        // Real heat (HeatMath.cs), on when a part has points: only on the real Earth. Kerbin keeps KSP's own sums, made for its lower speeds.
+        [KSPField] public string points = "";                  // see HeatSkin.Parse
+        [KSPField] public float area = 0f;                     // m2, tiles and steel together
+        [KSPField] public float spaceGlow = .6f;               // black tiles and bare steel together, in space: estimate
+        [KSPField(guiActive = false, guiName = "Average skin", guiFormat = "0", guiUnits = " K")] public float average;
+        [KSPField(guiActive = false, guiName = "Steel under the tiles", guiFormat = "0", guiUnits = " K")] public float wall;
+        [KSPField(guiActive = false, guiName = "Heat from the air", guiFormat = "0.0", guiUnits = " W/cm2")] public float heating;
+        [KSPField(guiActive = false, guiName = "Spots without tiles", guiFormat = "0")] public int lost;
+        HeatSkin real; HeatWorker worker; double linkIn, linkSkin; bool failed; int told;
+
         float[] ring; ModuleStarshipFlap flap; bool started;
 
         public override void OnStart(StartState state)
@@ -58,7 +68,10 @@ namespace StarshipV3
             // and when KSP's own ground anchor on the root part lets go, Unity reports the break to every joint there and the thrusters drop off.
             if (part.PhysicsSignificance == 1) part.autoStrutMode = Part.AutoStrutMode.Off;
             ring = TileMath.Parse(rings); flap = part.FindModuleImplementing<ModuleStarshipFlap>(); started = true;
-            share = 1f; if (HighLogic.LoadedSceneIsFlight && Applies()) Set();
+            linkIn = part.skinInternalConductionMult; linkSkin = part.skinSkinConductionMult; real = HeatSkin.Parse(points); if (area <= 0) real = null;
+            if (points != "" && real == null) Debug.LogError("[StarshipV3] can't read the heat points of " + part.name);
+            foreach (string f in new[] { "average", "wall", "heating", "lost" }) Fields[f].guiActive = real != null;
+            share = 1f; if (HighLogic.LoadedSceneIsFlight && Applies()) { Set(); if (real != null) LetGo(); }
         }
 
         Transform Hull { get { return (shape == "hull" || part.parent == null) ? part.partTransform : part.parent.partTransform; } }
@@ -85,10 +98,44 @@ namespace StarshipV3
             part.skinMaxTemp = limit = Mathf.Lerp(steelLimit, tileLimit, share * share);
         }
 
+        // ---- Real heat. KSP's own flows in and out of this part's skin are off meanwhile. It is told the temperature of the point closest to its limit,
+        // so its gauges, its glow and its "too hot" rule work as always, and the autopilots read the right thing.
+        void Take()
+        {
+            worker = new HeatWorker(real, part.skinTemperature, part.temperature); told = worker.Last.lost;
+        }
+        void Hold()
+        {
+            part.heatConvectiveConstant = 0; part.emissiveConstant = 0; part.absorptiveConstant = 0; part.skinInternalConductionMult = 1e-6; part.skinSkinConductionMult = 1e-6;
+        }
+        void LetGo()
+        {
+            if (worker != null) { part.skinTemperature = worker.Last.average; worker = null; real = HeatSkin.Parse(points); }
+            heating = 0; part.skinInternalConductionMult = linkIn; part.skinSkinConductionMult = linkSkin; Set(); part.emissiveConstant = part.absorptiveConstant = spaceGlow; average = (float)part.skinTemperature;
+        }
+        // true: KSP's own sums have nothing to do this time
+        bool Real()
+        {
+            if (real == null || failed) return false;
+            bool air = vessel.atmDensity > 0 && !vessel.LandedOrSplashed;
+            if (worker == null) { if (!air || vessel.srfSpeed < 700) { if (!air) { average = skin; return true; } return false; } Take(); }
+            else if (!air || (vessel.srfSpeed < 300 && worker.Last.skin < 400)) { LetGo(); return true; }
+            if (worker.Wrong != null) { failed = true; Debug.LogError("[StarshipV3] real heat stopped on " + part.name + ", KSP's own takes over: " + worker.Wrong); LetGo(); return false; }
+            Vector3 v = ((Vector3)vessel.srf_velocity).normalized; Transform hull = Hull; if (flap != null) v = flap.Unfold(v);
+            HeatResult r = worker.Last;
+            worker.Next(new HeatAir { speed = vessel.srfSpeed, density = vessel.atmDensity, outside = vessel.atmosphericTemperature, belly = Vector3.Dot(v, hull.right), along = Vector3.Dot(v, hull.up), side = Vector3.Dot(v, hull.forward) }, part.temperature, TimeWarp.fixedDeltaTime);
+            Hold(); part.skinTemperature = r.skin; part.skinMaxTemp = r.limit; part.AddThermalFlux(r.into * area * .001);
+            skin = (float)r.skin; limit = (float)r.limit; average = (float)r.average; wall = (float)r.wall; heating = (float)(r.heating * 1e-4); lost = r.lost;
+            if (r.lost > told) { told = r.lost; Debug.Log(string.Format("[StarshipV3] {0}: a tile melted at {1:0} m and {2:0} m/s, {3} of {4} spots without tiles", part.name, vessel.altitude, vessel.srfSpeed, r.lost, real.points.Length)); }
+            return true;
+        }
+
         public void FixedUpdate()
         {
+            if (worker != null && vessel != null && vessel.packed) LetGo();      // fast time warp: KSP cools the part
             if (!started || !HighLogic.LoadedSceneIsFlight || vessel == null || !vessel.loaded || vessel.packed || !Applies()) return;
             skin = (float)part.skinTemperature;
+            if (Real()) return;
             if (vessel.srfSpeed < 50 || vessel.atmDensity <= 0) return;
             share = Mathf.MoveTowards(share, Want(((Vector3)vessel.srf_velocity).normalized), .7f * TimeWarp.fixedDeltaTime); Set();
             double over = part.skinTemperature - tileLimit * backupFrom;
