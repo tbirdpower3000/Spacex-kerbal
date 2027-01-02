@@ -60,3 +60,6 @@ ksp-a56aa998,failures,none,the game's log has no failure
 ksp-a56aa998,booster_end,home by calculation,the game's log
 ksp-a56aa998,ksp_version,1.12.4,the game's log
 ksp-a56aa998,parts_lost,12,the game's log
+ksp-15fa55a8,end,lost,it broke up at 2.6 km; 30 more recordings began in the same minute
+ksp-6d28b1cf,pilot,autopilot,the Moon trip autopilot's own log; the recorder only knows Starship's autopilot
+ksp-6d28b1cf,autopilot_share_pct,unknown,not recorded for the Moon trip autopilot

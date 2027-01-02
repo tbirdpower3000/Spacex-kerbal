@@ -1,0 +1,34 @@
+t_s,ut,what,value
+0.00,109595.09,version,V3
+0.00,109595.09,start_mass_t,2425.1
+0.00,109595.09,booster_fuel_t,1498.5
+0.00,109595.09,ship_fuel_t,450.0
+0.00,109595.09,engine_limit_pct,100
+0.00,109595.09,crew,4
+0.00,109595.09,other_ship,none
+0.00,109595.09,cheats,none
+0.00,109595.09,reentry_heat,1
+0.00,109595.09,drag_setting,8
+0.00,109595.09,game_mode,sandbox
+0.00,109595.09,ksp_version,1.12.4
+0.00,109595.09,other_mods,Kopernicus-1.4.5-4
+0.00,109595.09,build F104.dll,d5f49d899630
+0.00,109595.09,build StarbaseJSC.dll,9b973ebfaa90
+0.00,109595.09,build Starlab.dll,ebbdbd79e874
+0.00,109595.09,build StarshipCrew.dll,647e670bfa65
+0.00,109595.09,build StarshipFailures.dll,11a1acccf096
+0.00,109595.09,build StarshipGauge.dll,de278c72c439
+0.00,109595.09,build StarshipMeasure.dll,fc9ec6f8bfe3
+0.00,109595.09,build StarshipMissions.dll,b864e55cb7a9
+0.00,109595.09,build StarshipMoon.dll,ccc57dfb8d1c
+0.00,109595.09,build StarshipRefuel.dll,0a715ff6d7e4
+0.00,109595.09,build StarshipTrip.dll,a6e658ca8c03
+0.00,109595.09,build StarshipAutopilot.dll,61365c1bb9dd
+0.00,109595.09,build StarshipV3.dll,070f592c24f5
+0.00,109595.09,build StationBuild.dll,8fcb517a7010
+0.00,109595.09,build StationInside.dll,473803e4eaaf
+0.00,109595.09,build StationRobots.dll,6faaf8492981
+0.00,109595.09,build WheelStation.dll,92c2bd054099
+0.00,109595.09,started_from,launch
+0.00,109595.09,site,Starbase
+0.02,109595.11,situation,flying

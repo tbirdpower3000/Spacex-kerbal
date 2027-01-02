@@ -301,9 +301,10 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### Accuracy and precision: `starship-measure`
 
 - Rules 12 and 13 in numbers: the definitions and formulas are in `starship-measure/MEASURES.md`, all comparisons so far in `library/measures.csv`. Precision needs at least three similar flights. **[ours]**
-- `library/conditions.csv` is the one table of flights, with the same columns for real, KSP and simulated ones. What wasn't noted is marked unknown. The next recorder saves the conditions by itself; it has not run in KSP yet.
+- `library/conditions.csv` is the one table of flights, with the same columns for real, KSP and simulated ones. What wasn't noted is marked unknown. The recorder saves the conditions by itself since 31 December 2026, 22:00; the thirteen flights since then have them.
 - A recorder plugin saves every flight and landing, and only watches. When a craft breaks up it keeps the one recording, and stops after about 10 s without anything to read. Before that fix it made a new file at every frame, about 2,100 in 30 s. Checked outside the game. **[ours]**
 - Results so far, as typical misses in speed: KSP is 5.2 % off real Flight 16 in the climb partly flown by hand, and 5.4 and 11.2 % off in two climbs on autopilot (refuelable Starship and tanker), and the simulator is 2.2 % off KSP. The re-entry model is 2.5 % off Flight 12, which it had not seen.
+- At the tower on the real Earth, flown in KSP: Starship V4 was caught in 2 of 4 tries, 0.50 and 0.19 m off the middle, and V3 in 1 of 2, 0.53 m off. The two V4 losses and the V3 one were with builds before hud-26. Too few flights yet for a precision.
 - On the real flights' own paths at full power, our Starship ends up 8 to 17 % too fast.
 - Three Kerbin climbs scatter by 2 km/h and 9 m after one minute (one standard deviation). That is our first precision score.
 - Drag on the way home from orbit of the real Earth was 1.8 times what the autopilot's table expected (build hud-21) between 70 and 50 km, on both V3 flights, and 1.7 times on the V4 flight. That table was fitted on Kerbin; hud-22 has a corrected one.
