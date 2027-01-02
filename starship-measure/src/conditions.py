@@ -22,6 +22,7 @@ COLUMNS = dict(
     liftoff_utc=(TEXT, "UTC", "real flights: date and time of liftoff"),
     kind=(TEXT, "", "real, KSP or simulator"),
     world=(TEXT, "", "Earth or Kerbin"),
+    gravity=(TEXT, "", "how gravity works there: real, one world at a time (plain KSP, our simulator) or all worlds at once (KSP with the mod Principia)"),
     part=(TEXT, "", "what was recorded: climb, booster flight, ship flight, jet flight, whole flight"),
     craft=(TEXT, "", "Starship, Super Heavy, F-104 or other"),
     version=(TEXT, "", "V2, V3 or V4"),
@@ -315,6 +316,14 @@ def keep(recording, name):
         save(L / f"notes/{name}.csv", ("t_s", "ut", "what", "value"), notes)
 
 
+PLAIN, PRINCIPIA = "one world at a time", "all worlds at once (Principia)"
+
+
+def gravity(row):
+    """the recorder names the other mods. Recordings without that are older than our Principia game."""
+    return PRINCIPIA if "principia" in row.get("other_mods", "").lower() else PLAIN
+
+
 def wind(row):
     """plain KSP has no wind; a wind mod would"""
     return UNKNOWN if any(m in row["other_mods"] for m in NO_WIND) else "0"
@@ -348,7 +357,7 @@ def same_place(land, row):
 def real_rows():
     for r in table(H / "data/real_conditions.csv"):
         fixed = dict(when=NA, crew="0", world="Earth", part="climb", craft="Starship", variant="standard")
-        fixed.update(failures="see note", pilot="autopilot", autopilot_share_pct="100")
+        fixed.update(gravity="real", failures="see note", pilot="autopilot", autopilot_share_pct="100")
         yield merge(blank("real"), {**fixed, **from_track(r["id"]), **r, "source": WIKI})
 
 
@@ -380,7 +389,7 @@ def sim_rows(flights):
         weight = b + s + float(r["cargo_t"]) + empty_weight(r["world"], r["version"])
         load = dict(booster_fuel_t=b, ship_fuel_t=s, start_fuel_t=b + s, start_mass_t=f"{weight:.0f}", start_s=0)
         fixed = dict(craft="Starship", variant="standard", pilot="autopilot", autopilot_share_pct="100", failures="none", wind_ms="0")
-        fixed.update(site="Starbase", cargo="none" if float(r["cargo_t"]) == 0 else UNKNOWN)
+        fixed.update(gravity=PLAIN, site="Starbase", cargo="none" if float(r["cargo_t"]) == 0 else UNKNOWN)
         fixed.update(orbit_aim_km=AIR_TOP[r["world"]] * 1.45e-3, source="our simulator's settings")
         yield merge(blank("simulator"), {**fixed, **load, **r})
 
@@ -391,7 +400,7 @@ BEFORE_PRACTICE = "2026-12-31 14:26"  # failure practice went into the game then
 def game_row(f, old, landings, name="", known=None):
     """one flight in KSP, from its recording, the recorder's notes and its line in flights.csv"""
     say = {k: f[k] or UNKNOWN for k in ("id", "when", "world", "part", "craft", "autopilot", "ship_build", "cargo_t")}
-    say.update(note=f["note"], recording=NA, source="the game's log", wind_ms="0")
+    say.update(gravity=PLAIN, note=f["note"], recording=NA, source="the game's log", wind_ms="0")
     if f["when"] < BEFORE_PRACTICE:
         say["failures"] = "none"
     rows = table(L / f"recordings/{f['id']}.csv")
@@ -402,7 +411,7 @@ def game_row(f, old, landings, name="", known=None):
     say.update(from_recording(rows, name), recording=f"recordings/{f['id']}.csv", source=source)
     say.update(landing(f, rows, landings))
     say.update(from_notes(notes, known or {}))
-    say.update(wind_ms=wind({"other_mods": say.get("other_mods", "")}), throttle_limit_pct=limit(say, rows))
+    say.update(wind_ms=wind({"other_mods": say.get("other_mods", "")}), throttle_limit_pct=limit(say, rows), gravity=gravity(say))
     row = merge(old or blank("KSP"), say)
     row["cargo_t"] = cargo(row) if row["cargo_t"] == UNKNOWN else row["cargo_t"]
     row["cargo"] = "none" if row["cargo"] == UNKNOWN and row["cargo_t"] == "0" else row["cargo"]
@@ -457,6 +466,7 @@ def test():
     climb = [fly(0, "stack", "autopilot", 100, 0, 1), fly(1, "stack", "autopilot", 110, 20, 1), fly(99, "ship", "autopilot", 2e5, 7800, 0)]
     p.write_text(head + "".join(climb + [fly(t, "ship", "hand", 2e5, 7800, 1) for t in range(100, 400, 50)]))
     noted = ("0,100,save,Somebody's save", "5,105,broke,sea-level Raptor 2", "9,109,warp,50", "20,120,warp,1000", "0,100,crew,3")
+    noted += ("0,100,other_mods,Kopernicus; Principia",)
     (T / "notes" / p.name).write_text("\n".join(("t_s,ut,what,value",) + noted) + "\n")
     flight = "ksp-a,2027-01-02 10:00:00,KSP,Earth,climb,Starship,hud-22,,,\n"
     (L / "flights.csv").write_text("id,when,kind,world,part,craft,autopilot,ship_build,cargo_t,note\n" + flight)
@@ -465,6 +475,7 @@ def test():
     r = next(r for r in fill({"ksp-a": "Starship V3 Refuelable"}) if r["id"] == "ksp-a")
     want = dict(pilot="autopilot", variant="refuelable", warp_max="1000", failures="sea-level Raptor 2", crew="3")
     want.update(started_from="save: named", start_mass_t="5650.0", throttle_limit_pct="95", site="Starbase")
+    want.update(gravity=PRINCIPIA)
     want.update(end="in orbit", reentry_heat=UNKNOWN, booster_no=NA)
     assert {k: r[k] for k in want} == want, {k: (r[k], v) for k, v in want.items() if r[k] != v}
     assert "Somebody" not in "".join(q.read_text() for q in L.rglob("*.csv")), "a private name got in"

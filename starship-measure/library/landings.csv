@@ -1,16 +1,18 @@
-when,craft,role,world,end,target,pilot,autopilot,miss_m,past_m,right_m,east_m,north_m,lat,lon,height_m,course_deg,down_ms,sideways_ms,lean_deg,fuel_t,parts_lost,t_s
-2026-12-31,Super Heavy,booster,Kerbin,caught,tower,,hud-3,0.44,,,,,,,,,0.7,0.07,0.2,40.2,0,
-2026-12-31 11:58:31,Super Heavy,booster,Kerbin,caught,tower,,hud-9,0.46,0.35,0.30,-0.33,0.32,-5.232540,-79.541024,148.2,272.8,0.60,0.06,0.2,42.3,0,349.7
-2026-12-31 12:09:52,Starship,ship,Kerbin,lost,tower,autopilot,hud-9,326.98,-310.78,101.65,-308.77,-107.60,-5.236805,-79.604858,88.5,88.9,29.52,5.83,2.2,0.0,2,2525.5
-2026-12-31 14:22:14,Starship,ship,Kerbin,caught,tower,autopilot,hud-15,2.38,-2.02,-1.25,-2.02,1.25,-5.226411,-79.575454,146.4,89.8,0.75,0.52,3.2,3.7,0,21766.5
-2026-12-31 17:56:17,Starship,ship,Earth,lost,tower,autopilot,hud-21,972227.53,-971732.81,31011.65,-970927.86,50253.95,26.449125,-106.872524,2297.6,94.8,140.19,108.06,68.9,272.1,23,90962.9
-2026-12-31 18:15:16,Starship,ship,Earth,lost,landing spot,autopilot,hud-21,1525.01,-1054.20,1101.96,-1226.81,-905.86,26.121213,-108.957539,78.4,99.8,13.06,8.71,8.0,26.5,23,114185.9
-2026-12-31 18:37:20,Starship V4,ship,Earth,lost,tower,autopilot,hud-21,794123.42,-793871.01,20020.48,-792888.29,44273.71,26.395343,-105.091126,1817.6,94.6,121.69,88.87,70.5,268.6,26,91034.1
-2026-12-31 20:31:08,Starship V4,ship,Earth,lost,tower,autopilot,hud-22,2.96,0.76,-2.87,0.38,2.94,25.997206,-97.157776,151.8,82.6,-0.05,4.23,18.1,36.3,0,91241.4
-2026-12-31 22:18:46,Starship,ship,Earth,caught,tower,autopilot,hud-26,0.52,-0.38,0.37,-0.27,-0.45,25.997176,-97.157773,104.7,75.7,1.40,0.04,0.4,13.5,0,108537.9
-2026-12-31 22:40:33,Starship V4,ship,Earth,caught,tower,autopilot,hud-26,0.50,-0.50,-0.05,-0.50,0.01,25.997180,-97.157775,104.5,84.9,1.26,0.12,0.2,198.6,0,85396.7
-2027-01-01 17:42:17,Starship V4,ship,Earth,landed,,autopilot,hud-31,,,,,,25.994811,-97.155716,60.6,,1.69,0.57,0.5,61.4,0,170195.2
-2027-01-01 18:11:12,Starship V4,ship,Earth,caught,tower,autopilot,hud-31,0.19,0.10,0.16,0.08,-0.17,25.997179,-97.157779,103.6,96.7,0.47,0.08,0.1,179.1,0,96424.8
-2026-12-31 22:53:32,Starship,lander,Kerbin,lost,,,hud-28,,,,,,-5.237174,-79.727825,170.8,,134.05,59.68,19.5,430.3,0,39.5
-2027-01-01 15:04:36,Starship,ship,Kerbin,lost,,hand,hud-30,,,,,,4.090499,148.299836,19.6,,281.45,66.18,17.7,20.3,23,20988.4
-2027-01-01 16:02:42,Starship,ship,Kerbin,landed,,autopilot,hud-30,,,,,,5.316567,-74.198336,380.3,,2.26,0.12,0.2,22.3,0,75907.5
+when,craft,role,world,gravity,end,target,pilot,autopilot,miss_m,past_m,right_m,east_m,north_m,lat,lon,height_m,course_deg,down_ms,sideways_ms,lean_deg,fuel_t,parts_lost,t_s
+2026-12-31,Super Heavy,booster,Kerbin,one world at a time,caught,tower,,hud-3,0.44,,,,,,,,,0.7,0.07,0.2,40.2,0,
+2026-12-31 11:58:31,Super Heavy,booster,Kerbin,one world at a time,caught,tower,,hud-9,0.46,0.35,0.30,-0.33,0.32,-5.232540,-79.541024,148.2,272.8,0.60,0.06,0.2,42.3,0,349.7
+2026-12-31 12:09:52,Starship,ship,Kerbin,one world at a time,lost,tower,autopilot,hud-9,326.98,-310.78,101.65,-308.77,-107.60,-5.236805,-79.604858,88.5,88.9,29.52,5.83,2.2,0.0,2,2525.5
+2026-12-31 14:22:14,Starship,ship,Kerbin,one world at a time,caught,tower,autopilot,hud-15,2.38,-2.02,-1.25,-2.02,1.25,-5.226411,-79.575454,146.4,89.8,0.75,0.52,3.2,3.7,0,21766.5
+2026-12-31 17:56:17,Starship,ship,Earth,one world at a time,lost,tower,autopilot,hud-21,972227.53,-971732.81,31011.65,-970927.86,50253.95,26.449125,-106.872524,2297.6,94.8,140.19,108.06,68.9,272.1,23,90962.9
+2026-12-31 18:15:16,Starship,ship,Earth,one world at a time,lost,landing spot,autopilot,hud-21,1525.01,-1054.20,1101.96,-1226.81,-905.86,26.121213,-108.957539,78.4,99.8,13.06,8.71,8.0,26.5,23,114185.9
+2026-12-31 18:37:20,Starship V4,ship,Earth,one world at a time,lost,tower,autopilot,hud-21,794123.42,-793871.01,20020.48,-792888.29,44273.71,26.395343,-105.091126,1817.6,94.6,121.69,88.87,70.5,268.6,26,91034.1
+2026-12-31 20:31:08,Starship V4,ship,Earth,one world at a time,lost,tower,autopilot,hud-22,2.96,0.76,-2.87,0.38,2.94,25.997206,-97.157776,151.8,82.6,-0.05,4.23,18.1,36.3,0,91241.4
+2026-12-31 22:18:46,Starship,ship,Earth,one world at a time,caught,tower,autopilot,hud-26,0.52,-0.38,0.37,-0.27,-0.45,25.997176,-97.157773,104.7,75.7,1.40,0.04,0.4,13.5,0,108537.9
+2026-12-31 22:40:33,Starship V4,ship,Earth,one world at a time,caught,tower,autopilot,hud-26,0.50,-0.50,-0.05,-0.50,0.01,25.997180,-97.157775,104.5,84.9,1.26,0.12,0.2,198.6,0,85396.7
+2027-01-01 17:42:17,Starship V4,ship,Earth,one world at a time,landed,,autopilot,hud-31,,,,,,25.994811,-97.155716,60.6,,1.69,0.57,0.5,61.4,0,170195.2
+2027-01-01 18:11:12,Starship V4,ship,Earth,one world at a time,caught,tower,autopilot,hud-31,0.19,0.10,0.16,0.08,-0.17,25.997179,-97.157779,103.6,96.7,0.47,0.08,0.1,179.1,0,96424.8
+2026-12-31 22:53:32,Starship,lander,Kerbin,one world at a time,lost,,,hud-28,,,,,,-5.237174,-79.727825,170.8,,134.05,59.68,19.5,430.3,0,39.5
+2027-01-01 15:04:36,Starship,ship,Kerbin,one world at a time,lost,,hand,hud-30,,,,,,4.090499,148.299836,19.6,,281.45,66.18,17.7,20.3,23,20988.4
+2027-01-01 16:02:42,Starship,ship,Kerbin,one world at a time,landed,,autopilot,hud-30,,,,,,5.316567,-74.198336,380.3,,2.26,0.12,0.2,22.3,0,75907.5
+2027-01-01 19:34:50,Starship,ship,Earth,all worlds at once (Principia),splashed,,autopilot,hud-32,,,,,,-21.803525,105.029043,38.4,,1.69,0.39,0.3,22.0,0,3684.8
+2027-01-01 21:24:39,Starship,ship,Earth,all worlds at once (Principia),caught,tower,autopilot,hud-34,0.14,0.14,0.02,0.14,-0.02,25.997180,-97.157779,103.4,89.5,0.47,0.19,0.6,127.5,0,85226.7
