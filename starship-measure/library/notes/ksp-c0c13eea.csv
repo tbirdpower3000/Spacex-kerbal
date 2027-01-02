@@ -1,0 +1,55 @@
+t_s,ut,what,value
+0.00,3864.88,version,V3
+0.00,3864.88,start_mass_t,5612.7
+0.00,3864.88,booster_fuel_t,3636.6
+0.00,3864.88,ship_fuel_t,1600.0
+0.00,3864.88,engine_limit_pct,100
+0.00,3864.88,crew,0
+0.00,3864.88,other_ship,none
+0.00,3864.88,cheats,none
+0.00,3864.88,reentry_heat,1
+0.00,3864.88,drag_setting,8
+0.00,3864.88,game_mode,sandbox
+0.00,3864.88,ksp_version,1.12.4
+0.00,3864.88,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; Principia; RealSolarSystem; RSS-Textures
+0.00,3864.88,build StarbaseJSC.dll,9b973ebfaa90
+0.00,3864.88,build Starlab.dll,ebbdbd79e874
+0.00,3864.88,build StarshipCabin.dll,30c6f4b80798
+0.00,3864.88,build StarshipCrew.dll,647e670bfa65
+0.00,3864.88,build StarshipFailures.dll,ca6892651f12
+0.00,3864.88,build StarshipGauge.dll,e68a7df8fd05
+0.00,3864.88,build StarshipMeasure.dll,6f033926c6ef
+0.00,3864.88,build StarshipMoon.dll,f081874ea508
+0.00,3864.88,build StarshipRefuel.dll,c4eed5e9afc1
+0.00,3864.88,build StarshipSounds.dll,f068f123eb52
+0.00,3864.88,build StarshipTrip.dll,e819bc02fae4
+0.00,3864.88,build StarshipAutopilot.dll,862877614686
+0.00,3864.88,build StarshipV3.dll,070f592c24f5
+0.00,3864.88,build StationBuild.dll,8fcb517a7010
+0.00,3864.88,build StationInside.dll,473803e4eaaf
+0.00,3864.88,build StationRobots.dll,6faaf8492981
+0.00,3864.88,build WheelStation.dll,92c2bd054099
+0.00,3864.88,started_from,launch
+0.00,3864.88,site,Starbase
+0.00,3864.88,engines,All33 nozzle 1; All33 nozzle 2; All33 nozzle 3; All33 nozzle 4; All33 nozzle 5; All33 nozzle 6; All33 nozzle 7; All33 nozzle 8; All33 nozzle 9; All33 nozzle 10; All33 nozzle 11; All33 nozzle 12; All33 nozzle 13; All33 nozzle 14; All33 nozzle 15; All33 nozzle 16; All33 nozzle 17; All33 nozzle 18; All33 nozzle 19; All33 nozzle 20; All33 nozzle 21; All33 nozzle 22; All33 nozzle 23; All33 nozzle 24; All33 nozzle 25; All33 nozzle 26; All33 nozzle 27; All33 nozzle 28; All33 nozzle 29; All33 nozzle 30; All33 nozzle 31; All33 nozzle 32; All33 nozzle 33; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+0.00,3864.92,situation,flying
+132.06,3996.96,engines,Center3 nozzle 1; Center3 nozzle 2; Center3 nozzle 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+132.58,3997.48,engines,Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+264.30,4129.20,situation,sub_orbital
+456.98,4321.88,situation,orbiting
+460.78,4325.68,orbit_high_km,202.0
+460.78,4325.68,orbit_low_km,160.0
+488.18,4356.03,warp,1000
+3093.04,6957.97,warp,10
+39559.09,74727.71,warp,6E+06
+4104465.88,4108364.31,warp,10000
+4152469.13,4156334.01,warp,100000
+4245635.83,4252641.09,warp,1E+06
+5773047.66,5776912.56,warp,10000
+5809787.65,5813654.31,warp,1000
+5815332.97,5819197.87,situation,sub_orbital
+5815344.95,5819210.17,warp,100
+5816270.54,5820135.46,situation,flying
+5816289.28,5820154.19,physics warp,4
+5817635.22,5821500.18,situation,sub_orbital
+5820860.60,5824725.48,physics warp,3

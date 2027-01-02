@@ -1,0 +1,42 @@
+t_s,ut,what,value
+3194.78,3342.10,version,V3
+3194.78,3342.10,start_mass_t,286.9
+3194.78,3342.10,booster_fuel_t,0.0
+3194.78,3342.10,ship_fuel_t,186.2
+3194.78,3342.10,engine_limit_pct,100
+3194.78,3342.10,crew,0
+3194.78,3342.10,other_ship,none
+3194.78,3342.10,cheats,none
+3194.78,3342.10,reentry_heat,1
+3194.78,3342.10,drag_setting,8
+3194.78,3342.10,game_mode,sandbox
+3194.78,3342.10,ksp_version,1.12.4
+3194.78,3342.10,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; Principia; RealSolarSystem; RSS-Textures
+3194.78,3342.10,build StarbaseJSC.dll,9b973ebfaa90
+3194.78,3342.10,build Starlab.dll,ebbdbd79e874
+3194.78,3342.10,build StarshipCabin.dll,30c6f4b80798
+3194.78,3342.10,build StarshipCrew.dll,647e670bfa65
+3194.78,3342.10,build StarshipFailures.dll,ca6892651f12
+3194.78,3342.10,build StarshipGauge.dll,e68a7df8fd05
+3194.78,3342.10,build StarshipMeasure.dll,6f033926c6ef
+3194.78,3342.10,build StarshipMoon.dll,f081874ea508
+3194.78,3342.10,build StarshipRefuel.dll,c4eed5e9afc1
+3194.78,3342.10,build StarshipSounds.dll,3ca8798a2b9b
+3194.78,3342.10,build StarshipTrip.dll,fdf6024c23ca
+3194.78,3342.10,build StarshipAutopilot.dll,862877614686
+3194.78,3342.10,build StarshipV3.dll,070f592c24f5
+3194.78,3342.10,build StationBuild.dll,8fcb517a7010
+3194.78,3342.10,build StationInside.dll,473803e4eaaf
+3194.78,3342.10,build StationRobots.dll,6faaf8492981
+3194.78,3342.10,build WheelStation.dll,92c2bd054099
+3194.78,3342.10,site,Starbase
+3194.78,3342.10,engines,Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+3194.80,3342.14,situation,orbiting
+3194.80,3342.14,orbit_high_km,214.6
+3194.80,3342.14,orbit_low_km,190.8
+3214.52,3361.82,situation,sub_orbital
+3249.66,3396.96,warp,1000
+3360.71,3510.01,warp,100
+3375.19,3522.49,situation,flying
+3375.97,3523.27,physics warp,4
+3684.96,3832.28,situation,splashed

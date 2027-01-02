@@ -63,3 +63,5 @@ ksp-a56aa998,parts_lost,12,the game's log
 ksp-15fa55a8,end,lost,it broke up at 2.6 km; 30 more recordings began in the same minute
 ksp-6d28b1cf,pilot,autopilot,the Moon trip autopilot's own log; the recorder only knows Starship's autopilot
 ksp-6d28b1cf,autopilot_share_pct,unknown,not recorded for the Moon trip autopilot
+ksp-c0c13eea,booster_end,home by calculation,the autopilot's log: worked out from 92 km up while the game followed the ship, then put on the tower
+ksp-e6530816,booster_end,home by calculation,the autopilot's log: worked out from 92 km up while the game followed the ship, then put on the tower

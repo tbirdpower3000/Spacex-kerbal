@@ -47,9 +47,11 @@ The owner's rule: every prediction and every comparison carries all three. [MEAS
 | KSP, refuelable Starship against Flight 16, speed after 2 minutes | -154 km/h (-3.2 %) | not enough flights (1 of 3) | not worked out | not sure yet |
 | KSP, tanker against Flight 16, speed after 2 minutes | -386 km/h (-8.0 %) | not enough flights (1 of 3) | not worked out | not sure yet |
 | Three similar climbs from Kerbin in KSP, speed after 1 minute | no real flight to compare with | 1.7 km/h, 3 flights | not worked out | repeats are very alike |
+| KSP with Principia, three refuelable Starships against Flight 16, speed after 2 minutes | -161 km/h (-3.3 %) | 1.1 km/h, 3 flights | not worked out | a real difference, repeats are very alike |
+| Our sums with all worlds pulling against KSP with Principia, place after 66.8 days in low orbit | 818 km off | not enough flights (1 of 3) | not worked out | not sure yet |
 | Super Heavy caught by the tower on Kerbin | 0.45 m off | not enough flights (2 of 3) | not worked out | not sure yet |
 
-The biggest gap is repeats on the real Earth: two more launches of the refuelable Starship on autopilot, without cargo, would give the first precision there.
+The biggest gap is repeats on the real Earth in plain KSP: two more launches of the refuelable Starship on autopilot, without cargo, would give the first precision there. With Principia there is one since 1 January 2027.
 
 ## The conditions of every flight
 
@@ -64,6 +66,32 @@ The biggest gap is repeats on the real Earth: two more launches of the refuelabl
 `python src/library.py add <PluginData folder>` takes new flights in, with their conditions. Then run `python src/measures.py`.
 
 `python src/statspage.py <folder>` then makes the files behind the statistics web page; the page itself is `src/stats.html`.
+
+### Flights in the game with Principia
+
+The mod Principia lets every world pull at once. Its flights are kept apart from plain KSP: the column `gravity` in `conditions.csv` and `landings.csv` says which it was, and flights with different gravity never count as similar. The recorder's note of the other mods decides it.
+
+- Six recordings of 1 January 2027 are in the library. The first four: three launches of the refuelable Starship on autopilot, and the first ship again from a save, set down on the Indian Ocean at 1.7 m/s. Fly home failed on all three launches, because its sums knew only the Earth's own pull, and the ships were flown by hand afterwards. None of them came back to Starbase.
+- **The first catch there** is in the last two: with the corrected Fly home (build hud-34) the first ship was flown again from its save, and the second tower caught it on the first try. **Accuracy:** 0.14 m off the middle, 0.47 m/s down, 127.5 t of fuel left. **Precision:** not enough flights (1 of 3). **Propagated error:** not worked out.
+- Nobody had predicted that flight: the saved predictions are for two other saves and stay untested. Our simulator, flown afterwards, came within 0.3 t of fuel and 23 s (`library/predictions/principia-fly-home-hud-34/first-catch-2027-01-02.md`).
+- **The climb, accuracy:** the three launches differ from real Flight 16 by 5.6 % in speed, the same ship in plain KSP by 5.4 % (`ksp-d856b54c`, an older autopilot). **Precision, the first on the real Earth:** 1.1 km/h and 12 m after two minutes, 0.9 km/h and 2 m after one (one standard deviation, 3 flights). **Propagated error:** not worked out. So the autopilot repeats itself far more closely than it matches the real flight.
+- **No booster catch:** no Super Heavy was caught live. On the second and third launch KSP stopped simulating it 92 km up, and the mod worked out the rest and put it on the tower. For the first launch nobody kept the log, so how its booster ended is unknown.
+- **67 days of coasting, and two shorter coasts** (`library/coasts.csv`): how far our sums were from the ship in Principia. Nearly all of the error is along the path.
+
+| Time in low orbit | All worlds pulling, our sums | Only the Earth's pull, as plain KSP has it |
+|---|---|---|
+| 34 minutes | 0.7 km | 23 km |
+| 37 minutes, third launch | 0.8 km | 28 km |
+| 22 hours, before the catch | 13 km | 1,133 km |
+| 1.9 days, third launch | 24 km | 2,332 km |
+| 4.3 days | 45 km | 4,994 km |
+| 19.5 days | 219 km | 12,215 km |
+| 47.5 days | 570 km | 10,089 km |
+| 66.8 days | 818 km | 7,245 km |
+
+**Accuracy:** the table. **Precision:** not enough flights (2 of 3 at about half an hour, 1 later on); several moments of one coast are not repeats. **Propagated error:** not worked out. The right column stops growing because the ship can't be further away than the other side of its orbit.
+
+The next Fly home there is predicted, with the date: `library/predictions/principia-fly-home-hud-34`.
 
 ## Results so far
 

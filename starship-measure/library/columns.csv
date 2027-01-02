@@ -4,6 +4,7 @@ when,text,local time,when it was flown on the owner's computer
 liftoff_utc,text,UTC,real flights: date and time of liftoff
 kind,text,,"real, KSP or simulator"
 world,text,,Earth or Kerbin
+gravity,text,,"how gravity works there: real, one world at a time (plain KSP, our simulator) or all worlds at once (KSP with the mod Principia)"
 part,text,,"what was recorded: climb, booster flight, ship flight, jet flight, whole flight"
 craft,text,,"Starship, Super Heavy, F-104 or other"
 version,text,,"V2, V3 or V4"
