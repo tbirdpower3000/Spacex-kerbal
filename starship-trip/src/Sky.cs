@@ -1,7 +1,8 @@
 // The planet, its moon and the paths between them. Plain maths, no KSP.
 // KSP pulls a ship towards one world at a time: inside a moon's sphere of influence only the moon counts, outside it only the
 // planet. These sums do the same, so they say exactly where the game will take a coasting ship. The real Moon's pull doesn't stop
-// at an edge like that, so don't use them for a real flight.
+// at an edge like that, so don't use them for a real flight. With Principia in the game every world pulls all the time: then Moon.real is
+// set, and the paths come from Heavens.cs.
 // Lambert's problem and the vectors come from starship-refuel/src/Meet.cs and Dock.cs, used unchanged.
 // Metres, seconds, radians. One set of axes that never turns, with the planet or the moon in the middle.
 using System;
@@ -19,6 +20,7 @@ namespace StarshipTrip
         public double pass = 1e5; // m above the ground, how near a flyby comes
         public V3 r0, v0; // m and m/s from the planet, at the time t0
         public double t0; // s
+        public Heavens real; // all worlds pull at once (Principia). null: KSP's own gravity
 
         /// m above the ground for a flyby. Nearer costs more speed and lets errors grow more. 2,000 km at the real Moon, else 100 km.
         public static double Pass(double radius)
@@ -28,6 +30,11 @@ namespace StarshipTrip
 
         public void At(double planet, double t, out V3 r, out V3 v)
         {
+            if (real != null)
+            {
+                real.Moon(t, out r, out v);
+                return;
+            }
             r = r0;
             v = v0;
             Conic.Coast(planet, ref r, ref v, t - t0);
@@ -77,6 +84,8 @@ namespace StarshipTrip
         public State After(World w, double seconds)
         {
             State s = this;
+            if (w.moon.real != null)
+                return w.moon.real.After(s, seconds);
             Conic.Coast(atMoon ? w.moon.mu : w.mu, ref s.r, ref s.v, seconds);
             s.t = t + seconds;
             return s;
@@ -228,11 +237,20 @@ namespace StarshipTrip
     {
         const int Most = 600; // steps, so that the search always ends
         const double Near = 1; // m from the edge that is near enough
+        const double Leaving = 40 * 86400; // s, the longest way out of the moon's pull
+
+        /// The ship just before its lowest point round this world. In KSP's gravity any point of the path tells the same, so there it stays.
+        public static State Lowest(World w, State s)
+        {
+            return w.moon.real != null ? w.moon.real.Lowest(s) : s;
+        }
 
         /// The state at the moment a ship round the planet reaches the moon's pull. false: it doesn't within that many seconds.
         public static bool Enter(World w, State s, double within, out State at)
         {
             at = s;
+            if (w.moon.real != null)
+                return w.moon.real.Cross(s, within, w.moon.edge, out at);
             double t = 0;
             for (int i = 0; i < Most && t < within; i++)
             {
@@ -257,6 +275,8 @@ namespace StarshipTrip
         public static bool Leave(World w, State s, out State at)
         {
             at = s;
+            if (w.moon.real != null)
+                return w.moon.real.Cross(s, Leaving, w.moon.edge, out at);
             double wait = Conic.ToRise(w.moon.mu, s.r, s.v, w.moon.edge);
             if (double.IsNaN(wait))
                 return false;
@@ -285,6 +305,7 @@ namespace StarshipTrip
             at = m;
             if (!meets)
                 return null;
+            m = Lowest(w, m);
             double left2 = V3.Dot(m.v, m.v) - 2 * w.moon.mu / m.r.Mag;
             if (left2 <= 0)
                 return null;
@@ -309,6 +330,7 @@ namespace StarshipTrip
             double[] past = MoonMiss(w, s, by, w.moon.pass, out m);
             if (past == null || !Leave(w, m, out p))
                 return null;
+            p = Lowest(w, p);
             double want = w.radius + w.park, side = V3.Dot(V3.Cross(p.r, p.v), V3.Cross(w.moon.r0, w.moon.v0)) < 0 ? -1 : 1;
             return new[] { side * Math.Sqrt(Orbits.Low(w.mu, p.r, p.v) * want) - want, past[0], past[1] };
         }
@@ -320,6 +342,7 @@ namespace StarshipTrip
             State p = s;
             if (s.atMoon && !Leave(w, s, out p))
                 return null;
+            p = Lowest(w, p);
             double low = w.radius + w.park;
             V3 h = V3.Cross(p.r, p.v);
             return new[] { Orbits.Low(w.mu, p.r, p.v) - low, (h.Angle(w.axis) - w.Lean) * low };

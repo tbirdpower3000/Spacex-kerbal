@@ -32,15 +32,26 @@ namespace StarshipRefuel
         internal bool Shown { get { return onPad && target != null && plan != null && plan.found; } }
 
         static void At(Vessel w, double t, out V3 r, out V3 u) { r = V(w.orbit.getRelativePositionAtUT(t).xzy); u = V(w.orbit.getOrbitalVelocityAtUT(t).xzy); }
+        // The target when the ship is to lift off. With Principia its orbit has turned by then, which KSP's own orbit doesn't know
+        void AtDue(out V3 r, out V3 u)
+        {
+            double now = Planetarium.GetUniversalTime();
+            bool flat = plan != null && plan.bulge.much > 0;
+            At(target, flat ? now : due, out r, out u);
+            if (flat)
+                Drift.Ahead(plan.mu, plan.bulge, ref r, ref u, due - now);
+        }
         // KSP's axes turn with the planet near the ground, so the plane is kept as parts along the target's own orbit
-        void Keep(V3 n) { V3 r, u; At(target, due, out r, out u); V3 a = r.Unit, h = V3.Cross(r, u).Unit, b = V3.Cross(h, a); parts = new V3(V3.Dot(n, a), V3.Dot(n, h), V3.Dot(n, b)); }
-        V3 Back() { V3 r, u; At(target, due, out r, out u); V3 a = r.Unit, h = V3.Cross(r, u).Unit, b = V3.Cross(h, a); return (a * parts.x + h * parts.y + b * parts.z).Unit; }
+        void Keep(V3 n) { V3 r, u; AtDue(out r, out u); V3 a = r.Unit, h = V3.Cross(r, u).Unit, b = V3.Cross(h, a); parts = new V3(V3.Dot(n, a), V3.Dot(n, h), V3.Dot(n, b)); }
+        V3 Back() { V3 r, u; AtDue(out r, out u); V3 a = r.Unit, h = V3.Cross(r, u).Unit, b = V3.Cross(h, a); return (a * parts.x + h * parts.y + b * parts.z).Unit; }
         internal double[] Normal() { if (!(Shown || following) || target == null) return null; V3 n = Back(); return new[] { n.x, n.y, n.z }; }
 
         void Work(Vessel v, Vessel w, double now)
         {
             CelestialBody b = v.mainBody; V3 r, u, spin = V(b.angularVelocity), pad = V(v.CoMD - b.position); At(w, now, out r, out u); double height, lag; Climbs(b, out height, out lag);
-            var l = new Launch { mu = b.gravParameter, height = height, lag = lag, axis = spin.Unit, spin = spin.Mag }; if (!l.Find(pad, r, u, 60, 4)) { plan = null; at = double.NaN; return; }
+            var l = new Launch {
+                mu = b.gravParameter, height = height, lag = lag, axis = spin.Unit, spin = spin.Mag, bulge = new Oblate(StarshipHelm.Shape.Of(b),
+                V((Vector3d)b.bodyTransform.up)) }; if (!l.Find(pad, r, u, 60, 4)) { plan = null; at = double.NaN; return; }
             plan = l; target = w; at = now + l.wait; due = at; heading = l.Heading(pad, V((Vector3d)b.transform.up)); Keep(l.plane);
             Debug.Log("[StarshipRefuel] launch window for " + w.GetDisplayName() + ": in " + (l.wait / 60).ToString("F1") + " min, heading " + heading.ToString("F1") + ", planes " + (l.miss * 57.3).ToString("F2") + " deg apart, target " + (l.phase * 57.3).ToString("F1") + " deg ahead, lag " + (lag * 57.3).ToString("F1") + " deg");
         }

@@ -25,6 +25,8 @@ namespace StarshipTrip
         const long Slice = 6; // ms of planning in each picture
         internal bool on;
         internal Route route;
+        Search search; // finds the plan on another core; null in plain KSP, where it is quick
+        readonly Parked parked = new Parked();
         Rig rig;
         Guide guide;
         Plan plan;
@@ -52,12 +54,19 @@ namespace StarshipTrip
             UnityEngine.Debug.Log("[StarshipTrip] " + s);
         }
 
-        /// Settings in GameData/StarshipTrip/PluginData/listen.cfg, which needn't be there: listen = false, gmat = <its console program>.
+        internal static ConfigNode Settings()
+        {
+            string file = KSPUtil.ApplicationRootPath + "GameData/StarshipTrip/PluginData/listen.cfg";
+            return System.IO.File.Exists(file) ? ConfigNode.Load(file) : null;
+        }
+
+        /// Settings in GameData/StarshipTrip/PluginData/listen.cfg, which needn't be there: listen = false, gmat = <its console program>,
+        /// and gravity = one or all (Sums.cs).
         static Ear Listen()
         {
             string data = KSPUtil.ApplicationRootPath + "GameData/", mine = data + "StarshipTrip/PluginData/", gmat = "";
             bool listen = true;
-            ConfigNode c = System.IO.File.Exists(mine + "listen.cfg") ? ConfigNode.Load(mine + "listen.cfg") : null;
+            ConfigNode c = Settings();
             if (c != null)
             {
                 c.TryGetValue("listen", ref listen);
@@ -68,6 +77,8 @@ namespace StarshipTrip
 
         void Tell(Route done)
         {
+            if (world.moon.real != null)
+                return; // they work with one world at a time, so they would only find fault with a right plan
             ear = ear ?? Listen();
             if (ear != null)
                 ear.Hear(world, done.From, done.best, Offer(way));
@@ -103,6 +114,7 @@ namespace StarshipTrip
         {
             if (on)
                 Release();
+            Quit();
             GameEvents.onHideUI.Remove(Hide);
             GameEvents.onShowUI.Remove(Show);
             if (Trip.me == this)
@@ -193,7 +205,7 @@ namespace StarshipTrip
                 radius = p.Radius,
                 floor = air + 5000,
                 park = Orbit(p),
-                axis = a.In(p.angularVelocity).Unit,
+                axis = a.In(Gravity.Spin(p)).Unit,
                 tilt = (p.Radius > World.Big ? 26.5 : 5.5) * Math.PI / 180, // Starbase's latitude and a bit, so Fly home can reach it
                 moon = new Moon
                 {
@@ -205,6 +217,7 @@ namespace StarshipTrip
                     r0 = a.In(moon.orbit.getRelativePositionAtUT(t0).xzy),
                     v0 = a.In(moon.orbit.getOrbitalVelocityAtUT(t0).xzy),
                     t0 = t0,
+                    real = Gravity.Sky(moon, a, t0),
                 },
             };
         }
@@ -376,6 +389,8 @@ namespace StarshipTrip
             Hears();
             if (route != null)
                 Plans();
+            else if (search != null)
+                Quit();
             else if (!on && (Time.realtimeSinceStartup > looked + 1 || Time.realtimeSinceStartup < looked))
             {
                 looked = Time.realtimeSinceStartup;
@@ -386,7 +401,43 @@ namespace StarshipTrip
                     plan = null;
                 if (way != before)
                     note = "";
+                if (way != Way.None && !(FlightGlobals.ActiveVessel.ctrlState.mainThrottle > 0))
+                    parked.Look(FlightGlobals.ActiveVessel, world, moon, zero);
             }
+        }
+
+        /// Forgets a search that nobody waits for any more.
+        void Quit()
+        {
+            if (search != null)
+                search.Stop();
+            search = null;
+        }
+
+        /// Goes on with the search. True when it is over.
+        bool Found()
+        {
+            if (world.moon.real == null)
+            {
+                Stopwatch clock = Stopwatch.StartNew();
+                while (!route.done && clock.ElapsedMilliseconds < Slice)
+                    route.Work();
+                return route.done;
+            }
+            if (search == null || search.Of != route)
+            {
+                Quit();
+                search = new Search(route);
+            }
+            if (!search.Ready)
+                return false;
+            if (search.Broke.Length > 0)
+            {
+                Log("the search broke: " + search.Broke);
+                route.Drop("The search for a trip failed");
+            }
+            search = null;
+            return true;
         }
 
         void Plans()
@@ -394,12 +445,10 @@ namespace StarshipTrip
             if (rig.v != FlightGlobals.ActiveVessel || !Fits(rig.v))
             {
                 route = null;
+                Quit();
                 return;
             }
-            Stopwatch clock = Stopwatch.StartNew();
-            while (!route.done && clock.ElapsedMilliseconds < Slice)
-                route.Work();
-            if (!route.done)
+            if (!Found())
                 return;
             plan = route.best;
             if (plan != null)
@@ -843,7 +892,7 @@ namespace StarshipTrip
         {
             double now = Planetarium.GetUniversalTime();
             if (route != null)
-                return "This takes a few seconds.";
+                return world.moon.real != null ? "This can take a minute, because all worlds pull." : "This takes a few seconds.";
             if (on)
                 return Words.Detail(guide, now);
             if (plan == null || note.Length > 0)

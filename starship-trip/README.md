@@ -44,7 +44,7 @@ At the real Earth the dips save about 2,000 m/s of engine braking, at Kerbin abo
 - Fly home takes only so much fuel. Before a flyby the panel says if the ship will come home with more. It reads the limit from the main autopilot, so for a trip home from a moon it can only tell on arrival.
 
 ## How it works
-- `Sky.cs`: where a coasting ship goes. Like KSP it lets one world pull at a time. `Route.cs`: finds the burn (Lambert's problem on the way out) and aims it exactly. `Guide.cs`: steers. `Trip.cs` and `Pilot.cs` connect them to KSP, `Board.cs` and `Words.cs` are the panel, and `Desk.cs` puts it on the screen. `Down.cs` runs the dips with the autopilot's own `Dips.cs`, and `Shield.cs` reads KSP's air and heat and holds the belly to the air.
+- `Sky.cs`: where a coasting ship goes. Like KSP it lets one world pull at a time, except [with Principia](#with-principia-every-world-pulls-at-once). `Route.cs`: finds the burn (Lambert's problem on the way out) and aims it exactly. `Guide.cs`: steers. `Trip.cs` and `Pilot.cs` connect them to KSP, `Board.cs` and `Words.cs` are the panel, and `Desk.cs` puts it on the screen. `Down.cs` runs the dips with the autopilot's own `Dips.cs`, and `Shield.cs` reads KSP's air and heat and holds the belly to the air.
 - It aims like real Moon missions do: at a point beside the Moon, in the plane across the path (the "B-plane"), with up to three checks on each leg and a small burn when the lowest point has moved too far.
 - During a burn it works out the speed still to be gained, points there and burns until nothing is left. Every two seconds it works out the path again from where it is, so a weak engine corrects itself.
 - In space it burns the vacuum Raptors only, starts when half the speed will be gained at the planned moment, and turns its nose along during the burn: see "Cheaper burns".
@@ -112,7 +112,7 @@ Flybys, whole trips again with the same errors. The last two columns brake on th
 - The step-by-step calculation agrees within 60 m at the Mun and the real Moon with dips, 700 m at the real Moon with engines, and 2.1 km at Minmus (12 plans each).
 - Trips that stop at the moon fly exactly as before: 96 of them came out the same to the last digit as with build trip-4.
 
-Not simulated: KSP's own engine and steering behavior, time warp's small errors, fuel sloshing. The real Moon's figures are written from memory of Real Solar System's and only used in these tests. In the game they are read from KSP. Real flights need more than one world's pull at a time, so don't use this for the real sky.
+Not simulated: KSP's own engine and steering behavior, time warp's small errors, fuel sloshing. The real Moon's figures are written from memory of Real Solar System's and only used in these tests. In the game they are read from KSP. Real flights need more than one world's pull at a time, so don't use plain KSP's sums for the real sky.
 
 Run them: `sh flight-standard/run.sh`, or see the top of `src/TripSim.cs`. Requirements: FS-60 to FS-67, and FS-70 to FS-74 for the dips.
 
@@ -171,6 +171,30 @@ From build trip-4, each finished plan also goes to the [flight core](../flight-c
 - The Rust sums need `GameData/StarshipCore`. Without it the log says so, and the trip flies as before.
 - Settings go in `GameData/StarshipTrip/PluginData/listen.cfg`, which you make yourself: `gmat = <path of GMAT's console program>`, and `listen = false` to switch both off.
 - In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. With the real GMAT, 30 more trips: all 60 plans within 0.0000013 m/s. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
+
+## With Principia: every world pulls at once
+For a separate copy of the game with the mod [Principia](https://github.com/mockingbirdnest/Principia) in it. Plain KSP stays enough: there none of this runs, and trips come out as before, digit for digit.
+
+- The autopilot looks whether Principia is loaded. `gravity = one` or `gravity = all` in `listen.cfg` (see above) overrules that. `KSP.log` says which one it uses, on a line with "gravity:".
+- Principia tells other mods nothing about the time to come. So the autopilot reads where the planet, its moons and the star are now, and moves them and the ship on step by step (`Heavens.cs`). The real Earth is flattened too. Left out: the other planets, and the finer bumps in the gravity of Earth and Moon.
+- The guidance stays the same: the same aims, burns and checks. Only the sums under it change. Lambert's problem knows one world, so in a burn it finds the speed still to gain by trying instead.
+- Planning takes up to a minute, on another core, so the game doesn't stop. The Rust sums and GMAT don't listen along here, because they work with one world at a time.
+- Tested in a sky that knows more than the guidance (`Truth.cs`): finer steps, more bumps, and for the real Moon and Sun NASA's DE440 places (`physics-study/worlds.py` writes the table, `TRIP_TABLE=<moon.txt>` reads it). Put `All` behind a name, such as `MoonDipsAll`.
+
+20 random trips each, with the same troubles as above (seed 21). "Real" here is that fuller sky, still outside KSP:
+
+| | Mun | Minmus | Real Moon |
+|---|---|---|---|
+| There and back, home on the engines | 20 of 20 | 20 of 20 | 20 of 20 |
+| There and back, home by dips | 20 of 20 | 20 of 20 | 20 of 20 |
+| Flyby, home by dips | 20 of 20 | **17 of 20**: two found no way and never left, one stopped in the burn | 20 of 20 |
+| Low point at home, on the engines (aim 101.5 and 203 km) | 101.6 ± 0.7 km | 102.1 ± 0.7 km | 208.6 ± 1.3 km |
+| Burnt above the plan, way home on the engines | 0.36 ± 0.14 % | 0.55 ± 0.27 % | 0.24 ± 0.03 % |
+
+- **Accuracy** is how far the mean is from the aim: 5.6 km high at the real Earth, where its flattening moves the low point while the ship brakes. **Precision** is the ±, over 20 trips. **Error growth:** as in plain KSP, a small error in the burn grows on the way, so the checks on the way stay needed.
+- Flybys that brake on the engines at home: 20 of 20 at the Mun. Don't fly past Minmus in this gravity. Trips that stop there work.
+
+- **First test in the game: a parked ship.** A ship that coasts is compared with these sums every 30 minutes of game time, in `KSP.log` on lines with "parked". **It fits** (KSP with Principia, 2027-01-02): 12.6 km off after 22 hours, where one world's pull alone was 1,133 km off, and 23.7 km after 46 hours. No trip has been flown there yet.
 
 ## For other plugins
 `StarshipTrip.Trip` has static `Offer()`, `Begin()`, `Stop()`, `On`, `Title`, `Detail` and `Ended` (how the last trip ended).

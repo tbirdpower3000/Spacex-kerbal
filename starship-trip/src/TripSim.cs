@@ -1,8 +1,9 @@
 // Test flights for the Moon trip, without KSP: from a low orbit to the moon, into a low orbit there, and home again. The pull is
-// KSP's (one world at a time). The ship turns slowly, its engines are weak or strong, late and a bit crooked, and now and then a
+// KSP's (one world at a time) unless asked otherwise. The ship turns slowly, its engines are weak or strong, late and a bit crooked, and now and then a
 // reading is nonsense. The guidance is told none of that.
 //   sh sim.sh trip.exe && mono trip.exe [flights per world] [Mun, Minmus, Moon, MunDips, MinmusDips or MoonDips] [seed] [number of the first flight]
 // The same names with Past behind them, such as MunDipsPast, are flybys: past the moon without stopping, and home.
+// The same names with All behind them, such as MoonDipsPastAll, fly with every world pulling at once, as in a game with Principia (Truth.cs).
 // The ones with Dips come home by dips into the air (Down.cs). There the real drag is 10 % under to 30 % over the plan's, the air is
 // 15 % thicker or thinner from dip to dip (one standard deviation), and the ship has to turn round for every burn.
 // Metres, seconds, tonnes, kN, radians.
@@ -27,6 +28,7 @@ namespace StarshipTrip
             public double dry, full, thrust, exhaust; // t, t, kN, m/s: every engine
             public double vacuum, best; // kN and m/s: the vacuum engines alone
             public double low, high, tilt; // m and rad: the orbits to start from
+            public Truth truth; // every world pulls. null: KSP's own gravity
             public bool past; // flies past the moon and home without stopping
             public double landing = .5; // share of the fuel that a landing takes at most
         }
@@ -53,6 +55,14 @@ namespace StarshipTrip
         // KSP's own figures. The real Moon: Real Solar System's, from memory of its files, so not exact. Ships: starship-moon/src/figures.py
         static Place Make(string name)
         {
+            if (name.EndsWith("All", StringComparison.Ordinal))
+            {
+                Place a = Make(name.Substring(0, name.Length - 3));
+                bool mun = name.StartsWith("Mun", StringComparison.Ordinal);
+                a.name = name;
+                a.truth = a.world.radius > World.Big ? Truth.Of(a.world) : Truth.Of(a.world, mun ? Minmus(a.world.mu) : Mun(a.world.mu));
+                return a;
+            }
             if (name.EndsWith("Past", StringComparison.Ordinal))
             {
                 Place f = Make(name.Substring(0, name.Length - 4));
@@ -92,11 +102,19 @@ namespace StarshipTrip
                 };
             }
             World k = new World { mu = 3.5316e12, radius = 6e5, park = 1.013e5, floor = 7.5e4, tilt = 5.5 * Rad };
-            k.moon = name == "Mun"
-                ? Body(k.mu, 6.5138398e10, 2e5, 2429559.1, 2e4, 1.2e7, 0, 0)
-                : Body(k.mu, 1.7658e9, 6e4, 2247428.4, 2e4, 4.7e7, 0, 6);
+            k.moon = name == "Mun" ? Mun(k.mu) : Minmus(k.mu);
             return new Place { name = name, world = k, dry = 176.2, full = 450, thrust = 8790, exhaust = 343 * G0, vacuum = 4500, best = 355 * G0,
                 low = 8.5e4, high = 1.6e5, tilt = 5.2 };
+        }
+
+        static Moon Mun(double planet)
+        {
+            return Body(planet, 6.5138398e10, 2e5, 2429559.1, 2e4, 1.2e7, 0, 0);
+        }
+
+        static Moon Minmus(double planet)
+        {
+            return Body(planet, 1.7658e9, 6e4, 2247428.4, 2e4, 4.7e7, 0, 6);
         }
 
         static Moon Body(double planet, double mu, double radius, double edge, double low, double half, double stretch, double tilt)
@@ -191,6 +209,11 @@ namespace StarshipTrip
                 gone += fast * dt;
                 double mu = s.atMoon ? p.world.moon.mu : p.world.mu;
                 a = a + Air(o, dt);
+                if (p.truth != null)
+                {
+                    s = p.truth.Move(s, a, dt, p.world.moon.edge);
+                    return;
+                }
                 V3 g = s.r * (-mu / Math.Pow(s.r.Mag, 3)) + a, mid = s.r + s.v * (dt / 2) + g * (dt * dt / 8);
                 V3 g2 = mid * (-mu / Math.Pow(mid.Mag, 3)) + a;
                 s.r = s.r + s.v * dt + g2 * (dt * dt / 2);
@@ -256,9 +279,14 @@ namespace StarshipTrip
             public void Warp(double until)
             {
                 State at;
+                fast = 0;
+                if (p.truth != null)
+                {
+                    p.truth.Cross(s, until - s.t, p.world.moon.edge, out s);
+                    return;
+                }
                 bool change = s.atMoon ? Path.Leave(p.world, s, out at) : Path.Enter(p.world, s, until - s.t, out at);
                 s = change && at.t < until ? at : s.After(p.world, until - s.t);
-                fast = 0;
             }
         }
 
@@ -282,9 +310,17 @@ namespace StarshipTrip
                 Console.Error.WriteLine(s);
         }
 
+        /// What the game would show the guidance now, when every world pulls.
+        static void Tell(Place p, Ship ship)
+        {
+            if (p.truth != null)
+                p.truth.Tell(p.world, ship.s.t);
+        }
+
         static Leg Fly(Place p, Ship ship, bool home)
         {
             Leg l = new Leg();
+            Tell(p, ship);
             Route route = new Route(p.world, ship.Read(true), p.past);
             for (int i = 0; i < 1000000 && !route.done; i++)
                 route.Work();
@@ -303,7 +339,7 @@ namespace StarshipTrip
             if (!home && !p.past)
                 l.back = Back(p.world, ship.s, route.best);
             l.grow = p.past ? Spoilt(p.world, ship.s, route.best) : Grow(p.world, ship.s, route.best);
-            if (Checked.Count < 12)
+            if (Checked.Count < 12 && p.truth == null)
                 Checked.Add(Apart(p.world, ship.s, route.best));
             l.planned = route.best.burn + route.best.brake;
             l.wait = route.best.at - ship.s.t;
@@ -330,6 +366,7 @@ namespace StarshipTrip
                 if (Loaded(ship, g, began + l.wait))
                 {
                     l.pass = Math.Max(l.pass, g.passHeight);
+                    Tell(p, ship);
                     g = new Guide(p.world, g.home, g.stage == Stage.Dips, g.swing);
                     continue;
                 }

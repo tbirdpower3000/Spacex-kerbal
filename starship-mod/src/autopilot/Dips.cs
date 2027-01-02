@@ -58,6 +58,7 @@ namespace StarshipAutopilot
         public int count; // dips so far
         public double saved; // speed the air has taken, m/s
         public double spent; // speed the engines have taken, m/s
+        public Func<V3, double, V3> more; // what else pulls, m/s2, at a place so many seconds from now. null: only the planet, as in plain KSP
         public Pass plan; // the next dip, or this one
         public string why = "";
         public double left; // speed still to burn, m/s
@@ -190,7 +191,7 @@ namespace StarshipAutopilot
                 return;
             }
             V3 along = v.Off(r.Unit).Unit;
-            double shallow = w.top,
+            double shallow = more == null ? w.top : 1.3 * w.top, // other worlds and a flat planet can take the near end down by kilometres
                 deep = .2 * w.top;
             for (int i = 0; i < 26; i++)
             {
@@ -341,10 +342,11 @@ namespace StarshipAutopilot
             return wind * (-.5 * a.rho * s * area / 1000 / m);
         }
 
-        V3 Pull(V3 r, V3 v, double m, double k, out double heat)
+        V3 Pull(V3 r, V3 v, double t, double m, double k, out double heat)
         {
             double R = r.Mag;
-            return r * (-w.mu / (R * R * R)) + Slow(r, v, m, k, out heat);
+            V3 g = r * (-w.mu / (R * R * R)) + Slow(r, v, m, k, out heat);
+            return more == null ? g : g + more(r, t);
         }
 
         /// Step of the calculation, s: small in the air and close to it.
@@ -381,14 +383,14 @@ namespace StarshipAutopilot
                 p.low = Math.Min(p.low, h);
                 p.slowed += Slow(r, v, m, k, out heat).Mag * dt;
                 p.heat = Math.Max(p.heat, heat);
-                V3 a1 = Pull(r, v, m, k, out unused),
+                V3 a1 = Pull(r, v, p.time, m, k, out unused),
                     r2 = r + v * (dt / 2),
                     v2 = v + a1 * (dt / 2),
-                    a2 = Pull(r2, v2, m, k, out unused),
+                    a2 = Pull(r2, v2, p.time + dt / 2, m, k, out unused),
                     v3 = v + a2 * (dt / 2),
-                    a3 = Pull(r + v2 * (dt / 2), v3, m, k, out unused),
+                    a3 = Pull(r + v2 * (dt / 2), v3, p.time + dt / 2, m, k, out unused),
                     v4 = v + a3 * dt,
-                    a4 = Pull(r + v3 * dt, v4, m, k, out unused);
+                    a4 = Pull(r + v3 * dt, v4, p.time + dt, m, k, out unused);
                 r = r + (v + 2 * v2 + 2 * v3 + v4) * (dt / 6);
                 v = v + (a1 + 2 * a2 + 2 * a3 + a4) * (dt / 6);
                 p.time += dt;
