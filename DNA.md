@@ -282,7 +282,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 - Against the real Artemis II, KSP's gravity misses by 186 km after a 12-hour coast and all worlds pulling at once by 2.1 km (11 coasts). Calculated, not flown.
 - In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The trial is not in the game.
-- NASA's GMAT flew two real coasts from the Principia game again, from their recorded start: 0.2 km off after 46 hours and 9 km after 47.5 days, which is about what the recording's rounding explains. With only the pulls our autopilot knows it is 25 and 587 km off. What is missing is the Earth's lumps. The Moon trip autopilot repairs that by itself: 80 of 80 simulated trips in a sky with the lumps. So GMAT checks and doesn't steer. The coasts were flown in the game, the rest is calculated. **[ours]**
+- NASA's GMAT flew two real coasts from the Principia game again, from their recorded start: 0.2 km off after 46 hours and 9 km after 47.5 days, which is about what the recording's rounding explains. With only the pulls our autopilot knows it is 25 and 587 km off. What is missing is the Earth's lumps. The Moon trip autopilot repairs that by itself: 100 of 100 simulated trips in a sky with the lumps. So GMAT checks and doesn't steer. The coasts were flown in the game, the rest is calculated. **[ours]**
 - Plain KSP stays enough: Principia would only be for a separate copy of the game. **[ours]**
 
 ### Checked with NASA's programs: `nasa-check`

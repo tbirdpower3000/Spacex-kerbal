@@ -44,6 +44,7 @@ The start is fitted to the recording's first rows (3 rows over 20 s, and 7 over 
 |---|---|---|
 | There and back, home on the engines | 40 of 40 | 40 of 40 |
 | There and back, home by dips | not flown again | 40 of 40 |
+| Flyby, home by dips | not flown again | 20 of 20 |
 | Burnt above the plan, out | 15.7 ± 2.5 m/s | 15.8 ± 2.6 m/s |
 | Burnt above the plan, home on the engines | 9.6 ± 1.5 m/s | 9.7 ± 1.5 m/s |
 | Low point at home, on the engines | 208.5 ± 1.2 km | 208.5 ± 1.8 km |
