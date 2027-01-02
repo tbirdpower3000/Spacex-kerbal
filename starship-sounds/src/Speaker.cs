@@ -65,12 +65,14 @@ namespace StarshipSounds
     {
         const string Folder = "StarshipSounds/";
         const float Often = .1f; // s between looks
+        const int Together = 2;
         const float Quiet = .6f; // the tones, against the voice
 
         readonly Callouts callouts = new Callouts();
         readonly Line line = new Line();
         Watch watch;
-        AudioSource tone, voice;
+        AudioSource tone;
+        readonly AudioSource[] voice = new AudioSource[Together]; // the same words from each at once: one alone can't go over the engines
         float next, voiceAt;
         AudioClip waiting; // the words that follow the tone
         Rank rank;
@@ -84,7 +86,8 @@ namespace StarshipSounds
         void Awake()
         {
             tone = Source();
-            voice = Source();
+            for (int i = 0; i < Together; i++)
+                voice[i] = Source();
             watch = new Watch();
             GameEvents.onGamePause.Add(Pause);
             GameEvents.onGameUnpause.Add(Resume);
@@ -108,14 +111,16 @@ namespace StarshipSounds
         {
             paused = true;
             tone.Pause();
-            voice.Pause();
+            foreach (AudioSource v in voice)
+                v.Pause();
         }
 
         void Resume()
         {
             paused = false;
             tone.UnPause();
-            voice.UnPause();
+            foreach (AudioSource v in voice)
+                v.UnPause();
         }
 
         void Update()
@@ -153,22 +158,20 @@ namespace StarshipSounds
 
         bool Busy
         {
-            get { return waiting != null || tone.isPlaying || voice.isPlaying; }
+            get { return waiting != null || tone.isPlaying || voice[0].isPlaying; }
         }
 
         void Play()
         {
             if (waiting != null && Time.realtimeSinceStartup >= voiceAt)
             {
-                voice.clip = waiting;
+                Speak(waiting);
                 waiting = null;
-                voice.volume = GameSettings.VOICE_VOLUME;
-                voice.Play();
             }
             if (!Sounds.Voice)
             {
                 waiting = null;
-                voice.Stop();
+                Hush();
             }
             if (!Sounds.Effects)
                 tone.Stop();
@@ -179,10 +182,29 @@ namespace StarshipSounds
                 Begin(c);
         }
 
+        /// As loud as KSP's voice volume says, times two, but never past full loudness.
+        void Speak(AudioClip words)
+        {
+            double start = AudioSettings.dspTime + .05; // both at the same instant, or they would sound hollow
+            float all = Mathf.Min(Together * GameSettings.VOICE_VOLUME, 1 / Mathf.Max(GameSettings.MASTER_VOLUME, 1f / Together));
+            foreach (AudioSource v in voice)
+            {
+                v.clip = words;
+                v.volume = all / Together;
+                v.PlayScheduled(start);
+            }
+        }
+
+        void Hush()
+        {
+            foreach (AudioSource v in voice)
+                v.Stop();
+        }
+
         void Begin(Cue c)
         {
             tone.Stop();
-            voice.Stop();
+            Hush();
             waiting = null;
             rank = c.rank;
             if (c.voice != null)
