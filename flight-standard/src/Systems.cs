@@ -1,6 +1,7 @@
 // Tests of the onboard systems: flight computer, navigation check, engine and fuel monitoring, tower frame, mass tensor.
 // The flights use the ship of the failure practice (starship-failures/src/ShipBody.cs), which has six separate engines.
 using System;
+using System.Linq;
 using StarshipAutopilot;
 
 static partial class Tests
@@ -11,6 +12,7 @@ static partial class Tests
         MassSpread();
         TensorTurns();
         Reckoning();
+        Pace();
         ShortPush();
         Leaks();
         Air();
@@ -150,6 +152,54 @@ static partial class Tests
         nav = new Navigator(w);
         Orbiting(nav, w, (i, r) => i > 200 ? r + off : r, 260, out truth, out told);
         Near("FS-43", "a ship that really was moved is believed after a few readings, m", (told - truth - off).Mag, 0, 1e-6);
+    }
+
+    /// The game goes from normal speed to four times and back, in steps that grow and shrink. Its clock is already one step
+    /// ahead of the ship when the readings are taken, so the ship has moved by the step before. Returns the longest time
+    /// without a good reading, s.
+    static double Paced(Navigator nav, World w, Func<int, V3, V3> spoil)
+    {
+        var fall = new Guide(w, new Booster());
+        V3 r = new V3(w.radius + 78000, 0, 0),
+            v = new V3(0, 7390, 0),
+            nose = new V3(0, 1, 0);
+        double step = .02,
+            before = .02,
+            blind = 0,
+            worst = 0;
+        for (int i = 0; i < 1500; i++)
+        {
+            double q,
+                want = i / 300 % 2 == 1 ? .08 : .02;
+            if (i % 2 == 0) // the game changes its speed once a picture, and a picture is two steps here
+                step = Math.Abs(want - step) < 1e-4 ? want : step + (want - step) * .24;
+            V3 a = fall.Accel(r, v, 300, 0, out q);
+            r = r + v * before + a * (.5 * before * before);
+            v = v + a * before;
+            V3 at = spoil(i, r),
+                speed = v,
+                points = nose;
+            int had = nav.refused;
+            nav.Check(ref at, ref speed, ref points, step);
+            blind = nav.refused > had ? blind + step : 0;
+            worst = Math.Max(worst, blind);
+            before = step;
+        }
+        return worst;
+    }
+
+    static void Pace()
+    {
+        World w = Worlds.Get(true);
+        var nav = new Navigator(w);
+        double blind = Paced(nav, w, (i, r) => r);
+        Is("FS-104", "no reading is refused while the game changes its speed", nav.refused == 0,
+           nav.refused + " refused, " + blind.ToString("F2") + " s in a row");
+        nav = new Navigator(w);
+        V3 off = new V3(300, -200, 100);
+        Paced(nav, w, (i, r) => i > 250 && i % 40 < 3 ? r + off * (1 + i % 40) : r);
+        int wrong = Enumerable.Range(251, 1249).Count(i => i % 40 < 3);
+        Is("FS-104", "false places are still refused then, and only those", nav.refused == wrong, nav.refused + " of " + wrong);
     }
 
     // ---- engines and fuel
