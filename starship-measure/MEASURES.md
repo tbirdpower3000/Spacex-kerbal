@@ -37,7 +37,7 @@ Sample standard deviation of repeats:
 - The seconds of one flight are not repeats. Never divide by the square root of the number of seconds.
 - The simulator gives the same answer every time, so it has no precision of its own. Write "n/a". Runs with inputs drawn at random belong to the propagated error, not here.
 
-**Similar flights** have the same planet, rocket version (V3 or V4), cargo within 5 t, fuel at liftoff within 1 %, the same pilot (autopilot or hand), the same throttle limit, and no failures switched on. The conditions are in `library/conditions.csv`. "On autopilot" means at least 95 % of the time with engines burning, until the ship is in space. A change of autopilot build is allowed if it did not touch that part of the flight; say so.
+**Similar flights** have the same planet, the same gravity (plain KSP, or all worlds pulling at once with the mod Principia), rocket version (V3 or V4), cargo within 5 t, fuel at liftoff within 1 %, the same pilot (autopilot or hand), the same throttle limit, and no failures switched on. The conditions are in `library/conditions.csv`. "On autopilot" means at least 95 % of the time with engines burning, until the ship is in space. A change of autopilot build is allowed if it did not touch that part of the flight; say so.
 
 ## 3. Propagated error
 

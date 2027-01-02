@@ -35,7 +35,7 @@ The reference is Artemis II as it was flown in April 2026: NASA's best estimate 
 
 - On the real Moon 31 of the 40 stopped before leaving, because the orbit no longer fitted the plan. That is the safe way to fail.
 - `prototype.py` is the trial rewrite: about a dozen small changes to copies of `Sky.cs`, `Route.cs` and `Guide.cs`, plus `NBody.cs`. Steering, burns and checks stay as they are.
-- The trial knows exactly the gravity it is flown in. Principia has finer pulls (a lumpy Earth and Moon), and the game must be asked where the Moon and the Sun will be: not done yet. Principia no longer has a link for other mods, so we would work that out ourselves.
+- The trial knows exactly the gravity it is flown in. Principia has finer pulls (a lumpy Earth and Moon), and the game must be asked where the Moon and the Sun will be: the finished rewrite in [`starship-trip`](../starship-trip/README.md#with-principia-every-world-pulls-at-once) does both, since Principia no longer has a link for other mods.
 
 ## Low orbits round the real Earth
 
@@ -54,7 +54,7 @@ The reference is Artemis II as it was flown in April 2026: NASA's best estimate 
 pip install numpy scipy jplephem naif-de440
 python3 real_numbers.py <the .oem file> > real_numbers.json   # 10 s
 python3 low_orbit.py                                          # 10 s
-sh build.sh <work folder>                                     # needs Mono and trip-5's sources (pull request 54)
+sh build.sh <work folder>                                     # needs Mono and the sources before the rewrite: git checkout 0ad3d86
 cd <work folder>
 PHYSICS=nbody TABLE=moon.txt CSV=b/Moon-nbody-trial-0.csv mono trip-trial.exe 10 Moon 7 0
 python3 stats.py b > trips.json

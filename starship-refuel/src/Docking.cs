@@ -136,7 +136,9 @@ namespace StarshipRefuel
             if (Beside()) { }
             else if (dock == null)
             {
-                if (meet == null) { meet = new Meet { mu = v.mainBody.gravParameter, floor = v.mainBody.Radius + (v.mainBody.atmosphere ? v.mainBody.atmosphereDepth + 5000 : 15000) }; Pick(); }
+                if (meet == null) { meet = new Meet {
+                    mu = v.mainBody.gravParameter, floor = v.mainBody.Radius + (v.mainBody.atmosphere ? v.mainBody.atmosphereDepth + 5000 : 15000),
+                    bulge = new Oblate(StarshipHelm.Shape.Of(v.mainBody), V((Vector3d)v.mainBody.bodyTransform.up)), later = true }; Pick(); }
                 V3 r = V(v.CoMD - v.mainBody.position), u = V(v.obt_velocity), R = V(it.orbit.getRelativePositionAtUT(now).xzy), W = V(it.orbit.getOrbitalVelocityAtUT(now).xzy); if (it.loaded) { R = V(it.CoMD - v.mainBody.position); W = V(it.obt_velocity); }
                 meet.main = Math.Min(10, Math.Max(.2, thrust / v.totalMass)); meet.small = Weakest() * .8; meet.budget = Budget(); meet.size = Reach(); Way was = meet.way; order = meet.Go(now, r, u, R, W, order != null && order.aim.Mag > .5 ? V(Nose()).Angle(order.aim) : 3, TimeWarp.fixedDeltaTime); if (order.aim.Mag > .5 && order.push > 0 && V(Nose()).Angle(order.aim) > .06) order.push = 0;
                 // a brake of our own: never burn much more than planned, whatever went wrong
@@ -173,6 +175,7 @@ namespace StarshipRefuel
         void Warp(double now)
         {
             if (order.push > 0) waits.Burning();
+            if (meet.Thinking) { Hold(true); if (TimeWarp.CurrentRateIndex > 0) TimeWarp.SetRate(0, false); return; }      // it takes seconds
             Hold(order.push > 0 || order.slide.Mag > 0 || order.point && order.warpTo < 0 || meet.way == Way.Brake || meet.way == Way.Fix);
             if (order.push > 0 || order.slide.Mag > 0 || order.point && order.warpTo < 0) { if (v.packed) TimeWarp.SetRate(0, false); return; }
             if (order.warpTo > now && v.packed && TimeWarp.CurrentRateIndex > 0 && order.warpTo - now < TimeWarp.CurrentRate * .25) { TimeWarp.SetRate(TimeWarp.CurrentRateIndex - 1, true, false); return; }      // slow down before a burn, also when the person warps

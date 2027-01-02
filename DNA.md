@@ -175,6 +175,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Settling takes about 16 minutes, pumping runs at up to 425 kg/s, and 1.1 % is lost.
 - Fast time warp works while the fuel settles and flows, up to 100x. **[owner]** KSP switches thrusters off in fast warp, so the plugin counts the settling push and burns their fuel for it, but leaves the orbit exactly as it is. **[owner]** The push left out would be up to 2.3 m/s for 200 t. Since refuel-18, not yet flown in KSP.
 - Automatic docking works by real burns only **[owner]**, from another orbit down to contact at about 0.08 m/s. Time warp is held while it burns, because fast warp carries a ship along without thrust. It plans again if it ends up far off, and stops if it uses clearly more fuel than planned. It stops 500 m short of the other ship on the side it comes from, further out for a big station, so its path never leads through it. Builds up to refuel-13 could pass within 60 m in simulation. Corrected in refuel-14, not flown yet. **[ours]**
+- In a game with the mod Principia, docking and the launch windows plan with the real, flattened Earth. **[owner asked for it]** Simulated: 500 of 500 meetings worked, none dipped into the air; after a launch window about 130 to 200 m/s instead of 420 to 500. In plain KSP nothing changes. Not run in KSP yet.
 - When docking ends, the main engines are put back as they were before it, at zero throttle. Up to refuel-19 they stayed off, so the throttle did nothing afterwards (Tanker on Kerbin, 2027-01-01). Since refuel-20, checked outside the game, not flown in KSP. **[ours]**
 - Automatic parking, for ships that work beside another one without docking: it stops 150 m ahead or behind on the other ship's own orbit and turns its doors to it. **[ours]** 300 of 300 worked in simulation. Not flown in KSP.
 - After undocking at our ports, the ship you fly backs away by itself on its thrusters, until neither ship can reach the other by turning, and then takes an orbit that keeps them apart. Any flight key takes over. Why: in a real-Earth flight on 2026-12-31 the two ships were about a metre apart after undocking and touched when one began to turn for home. Since refuel-17, 300 of 300 got clear in simulation. Not flown in KSP. **[ours]**
@@ -203,6 +204,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - In space it burns the vacuum Raptors only. **[owner]** All engines burn in the air or when a vacuum engine is out. A burn starts when half its speed will be gained at the node, and the nose turns along with the path, after published studies. **[ours]** In the simulator a trip to the real Moon arrives with 22.9 ± 1.9 t more fuel. Not flown.
 - The first Moon flight is a flyby. **[owner]** A switch on the panel makes the trip one: past the Mun at 100 km, or the real Moon at 2,000 km, and home by the moon's own pull, with no burn there. **[ours]** At the Mun it comes back even without corrections. At Minmus and the real Moon it comes back too, but could then hit the planet. In the simulator 2,250 of 2,250 flybys came home. Flown in KSP once, at the Mun on 2027-01-01: 253.9 t of fuel left, 254.0 ± 0.9 predicted. Fly home then refused the ship as too heavy, which the trip doesn't check yet.
 - In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4. A trip that stops at a moon hasn't flown in KSP.
+
+- In a game with the mod Principia it works with every world pulling at once. **[owner]** Plain KSP stays enough and flies exactly as before. **[ours]** In the simulator 120 of 120 trips that stopped at a moon came home in that gravity, and 40 of 40 flybys of the Mun and the real Moon. Flybys of Minmus: 17 of 20. Flown in KSP so far: only parked ships, which its sums fit within 13 km after 22 hours.
 
 ### Crewed Starship for Moon trips: `starship-crew`
 
@@ -294,7 +297,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### Better physics, a study: `physics-study`
 
 - Against the real Artemis II, KSP's gravity misses by 186 km after a 12-hour coast and all worlds pulling at once by 2.1 km (11 coasts). Calculated, not flown.
-- In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The trial is not in the game.
+- In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The finished rewrite is in `starship-trip`, as a switch.
 - NASA's GMAT flew two real coasts from the Principia game again, from their recorded start: 0.2 km off after 46 hours and 9 km after 47.5 days, which is about what the recording's rounding explains. With only the pulls our autopilot knows it is 25 and 587 km off. What is missing is the Earth's lumps. The Moon trip autopilot repairs that by itself: 100 of 100 simulated trips in a sky with the lumps. So GMAT checks and doesn't steer. The coasts were flown in the game, the rest is calculated. **[ours]**
 - Plain KSP stays enough: Principia would only be for a separate copy of the game. **[ours]**
 
@@ -361,6 +364,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Depot, Moon lander | Load in the game, not used in flight |
 | Crewed Starship that refuels, its crew port, docking it with the lander | Checked outside the game only |
 | Automatic docking | Flown twice on Kerbin. On the first try, matching the orbit, the transfer burn and the first correction worked. Time warp during the next correction carried the ship past, and it burned its fuel chasing. The corrected version then did it all on its own: launch at the window, meeting from 241 km away, approach and touch. Then it backed off, and the ports caught only after the game was loaded again. That is fixed since. Flown once on the real Earth, where it docked |
+| A game with Principia's gravity | One ship came home there: Starship V3 on autopilot, after a wait of 22 hours, **caught** by the second tower at the first try on 2027-01-02, 0.14 m off centre at 0.47 m/s, with 127.5 t left (the build before had missed Starbase from the same save by 668 km). Docking, launch windows and the Moon trip there: simulated only |
 | Launch windows | Used once on Kerbin, in that same flight, and once on the real Earth |
 | Fast time warp during a transfer, the refueling window | Checked outside the game only |
 | Automatic parking beside another ship | Simulated only |
@@ -373,6 +377,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Failure practice, Moon trip plan | Checked outside the game only |
 | Mission bot | Run once in KSP on the real Earth with missions-2: two tankers launched, one docked and moved 195 t, then the filled ship was lost at undocking. The fix, missions-3, is checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
+| Real Earth with the mod Principia, all worlds pulling at once, in its own copy of the game | Three launches of a refuelable V3 reached orbit on autopilot, alike to 1.1 km/h after two minutes. Fly home up to hud-32, which reckons with the Earth's pull alone, would have missed Starbase each time and turned back. One ship was then braked by hand and set down on the sea by the autopilot at 1.7 m/s. With the corrected Fly home (hud-34) the same ship was flown again from its save and caught by the second tower on the first try: 0.14 m off centre, 0.47 m/s, 127.5 t of fuel left. No live booster catch. After 66.8 days in low orbit our sums with all worlds were 818 km off, with the Earth's pull alone 7,245 km (one coast) |
 | Real heat on the real Earth | Checked outside the game only |
 | Real-Earth re-entry | Flown, with the older heat. Nothing was lost to heat on the two V3 ships whose logs we read: 767 and 825 K at the hottest, of 3,000 K |
 

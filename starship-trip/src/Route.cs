@@ -35,7 +35,7 @@ namespace StarshipTrip
     public class Route
     {
         public const double Wait = 1 / 1500.0; // m/s: what one second of waiting may cost. 25 minutes for 1 m/s, as for docking and launching
-        const double Soonest = 180; // s before the engines start, to turn the ship
+        const double Turning = 180, Thinking = 180; // s before the engines start: to turn the ship, and more when the search itself takes long
         public const double Late = 1.3; // of the flying time: meeting the moon later than that isn't this flight
         const double Month = .6; // of the moon's time round the planet: how far ahead to look
         const int Parts = 36; // starts tried in each time round
@@ -50,6 +50,7 @@ namespace StarshipTrip
         readonly Reading now;
         readonly State ship;
         readonly bool home, swing;
+        readonly double soonest; // s before the engines start
         readonly double turn, month, flight, least; // s, s, s, m/s
         double at; // s from the start
         double found = 1e99, foundAt, foundFlight; // m/s, s, s: the best so far
@@ -61,6 +62,7 @@ namespace StarshipTrip
             this.w = w;
             this.now = now;
             ship = now.s;
+            soonest = w.moon.real != null ? Turning + Thinking : Turning;
             home = ship.atMoon;
             this.swing = swing && !home;
             turn = Orbits.Period(home ? w.moon.mu : w.mu, ship.r, ship.v);
@@ -68,7 +70,7 @@ namespace StarshipTrip
             double r = ship.r.Mag, far = w.moon.r0.Mag, half = (r + far) / 2;
             flight = Math.PI * Math.Sqrt(half * half * half / w.mu);
             least = home ? 0 : Cheapest(w, r, this.swing);
-            at = Soonest;
+            at = soonest;
         }
 
         /// The ship when the planning began.
@@ -90,6 +92,14 @@ namespace StarshipTrip
         {
             double low = w.moon.radius + w.moon.low, left2 = speed * speed - 2 * w.moon.mu / w.moon.edge;
             return Conic.Fast(w.moon.mu, low, left2) - Conic.Round(w.moon.mu, low);
+        }
+
+        /// Ends the search without a plan.
+        public void Drop(string reason)
+        {
+            done = true;
+            best = null;
+            why = reason;
         }
 
         public void Work()
@@ -143,7 +153,7 @@ namespace StarshipTrip
         /// Whether there is time to turn the ship before a burn with its middle at a. A long burn starts well before that.
         bool InTime(double a, double speed)
         {
-            return a - Guide.Ahead(now, speed) >= Soonest;
+            return a - Guide.Ahead(now, speed) >= soonest;
         }
 
         // ---- out to the moon
@@ -260,7 +270,7 @@ namespace StarshipTrip
                 usual = fits;
                 found = 1e99;
                 rounds.Clear();
-                at = Soonest;
+                at = soonest;
             }
             else
             {
@@ -387,6 +397,8 @@ namespace StarshipTrip
             State m, p;
             if (!Path.Enter(w, s.Push(change), by - s.t, out m) || !Path.Leave(w, m, out p))
                 return null;
+            m = Path.Lowest(w, m);
+            p = Path.Lowest(w, p);
             Plan q = new Plan { swing = true, at = s.t, change = change, burn = change.Mag };
             q.pass = m.t + Conic.ToLow(w.moon.mu, m.r, m.v);
             q.passHeight = Orbits.Low(w.moon.mu, m.r, m.v) - w.moon.radius;
@@ -451,6 +463,7 @@ namespace StarshipTrip
             Plan q = new Plan { home = home, at = s.t, change = change, burn = change.Mag };
             if (!Arrival(w, s.Push(change), home, by, out p))
                 return null;
+            p = Path.Lowest(w, p);
             double mu = home ? w.mu : w.moon.mu;
             q.arrive = p.t + Conic.ToLow(mu, p.r, p.v);
             State low = p.After(w, q.arrive - p.t);

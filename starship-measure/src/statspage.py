@@ -11,7 +11,7 @@ H = pathlib.Path(__file__).resolve().parent.parent
 SHIPS = {"standard": "Starship", "refuelable": "Refuelable Starship", "tanker": "Tanker Starship"}
 PILOTS = {"mixed": "partly by hand", "autopilot": "on autopilot", "hand": "by hand"}
 LOAD = "cargo_t cargo crew start_mass_t start_fuel_t booster_fuel_t ship_fuel_t"
-START = "when liftoff_utc site pad start_s start_lat start_lon start_height_m game_time_s started_from orbit_aim orbit_aim_km other_ship"
+START = "gravity when liftoff_utc site pad start_s start_lat start_lon start_height_m game_time_s started_from orbit_aim orbit_aim_km other_ship"
 FLYING = "pilot autopilot_share_pct throttle_limit_pct engine_limit_pct throttle_max_pct warp_max failures wind_ms"
 RESULT = "end booster_end end_fuel_t seconds separation_s height_max_km speed_max_ms g_max air_max_kpa hottest_pct"
 RESULT += " over_3g_s over_4g_s margin_least_t margin_least_ms engines_bad push_least_pct leak_max_ts off_aim_rms_deg off_aim_max_deg"
@@ -35,8 +35,8 @@ def number(x):
 
 def who(about):
     """'tanker Starship in KSP, real Earth, climb by autopilot' in plainer words"""
-    m = re.match(r"(\w+) Starship in KSP, real Earth, climb by (\w+)", about)
-    return f"KSP: {SHIPS[m[1]]}, {PILOTS[m[2]]}" if m else about.replace("3 similar", "KSP: 3 similar").replace(" in KSP", "")
+    m = re.match(r"([\w ]+) Starship in (KSP.*), real Earth, climb by (\w+)", about)
+    return f"{m[2]}: {SHIPS.get(m[1], m[1].capitalize())}, {PILOTS[m[3]]}" if m else about.replace("3 similar", "KSP: 3 similar").replace(" in KSP", "")
 
 
 def verdict(v):
@@ -62,7 +62,8 @@ def flight(r):
     at = r["when"][5:16].replace("-", "/") if len(r["when"]) > 12 else r["id"].split("-", 1)[1].replace("-", " ").capitalize()
     run = f"Simulator: {r['version']}, {r['world']}, {r['part']}"
     label = dict(real=f"Real {r['id'].replace('real-', 'Flight ')}", KSP=f"KSP {at}", simulator=run)[r["kind"]]
-    return {"flight": label, **r}
+    principia = "Principia" in r["gravity"]  # its own group on the page: other gravity than plain KSP
+    return {"flight": label + (", Principia" if principia else ""), **r, "kind": "Principia" if principia else r["kind"]}
 
 
 def column(r):

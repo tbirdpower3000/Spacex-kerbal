@@ -32,6 +32,7 @@ LAND = (
     "craft",
     "role",
     "world",
+    "gravity",
     "end",
     "target",
     "pilot",
@@ -110,11 +111,12 @@ def aim():
     m = lambda x: round(sum(x) / len(x), 2)
     for r in table(L / "landings.csv"):
         if r["role"] != "piece" and r["target"] and not conditions.still_up(r):
-            G.setdefault((r["craft"], r["world"], r["autopilot"]), []).append(r)
+            G.setdefault((r["craft"], r["world"], r["gravity"], r["autopilot"]), []).append(r)
     O = [
         dict(
             craft=c,
             world=w,
+            gravity=g,
             autopilot=a,
             tries=len(R),
             down=sum(r["end"] != "lost" for r in R),
@@ -123,7 +125,7 @@ def aim():
             past_m=m([float(r["past_m"]) for r in P]) if P else None,
             right_m=m([float(r["right_m"]) for r in P]) if P else None,
         )
-        for (c, w, a), R in G.items()
+        for (c, w, g, a), R in G.items()
     ]
     if L == H / "library":
         (H / "out/aim.json").write_text(json.dumps(O, indent=1) + "\n")
@@ -190,15 +192,23 @@ def add_flights(folder, B, known, note, names):
 def add_landings(folder, B, known):
     old = table(L / "landings.csv")
     new = table(folder / "landings.csv")
+    pull = game_gravity(folder)
     seen = {(r["when"], r["role"]) for r in old}
     for r in new:
         r["craft"] = craft(r["craft"], r["role"])
         r["autopilot"] = flew(B, r["when"], known)("autopilot")
+        r["gravity"] = pull
         place(r)
     new = [r for r in new if (r["when"], r["role"]) not in seen]
     if new:
-        save(L / "landings.csv", LAND, old + new)
+        save(L / "landings.csv", LAND, [{"gravity": conditions.PLAIN, **r} for r in old] + new)
     return len(new)
+
+
+def game_gravity(folder):
+    """one folder is one game, and the recorder's notes name that game's other mods"""
+    said = [r for p in (folder / "notes").glob("*.csv") for r in table(p) if r["what"] == "other_mods"]
+    return conditions.gravity({"other_mods": " ".join(r["value"] for r in said)})
 
 
 def score():
@@ -323,6 +333,7 @@ def seed_game():
                     craft="Super Heavy",
                     role="booster",
                     world="Kerbin",
+                    gravity=conditions.PLAIN,
                     end="caught",
                     target="tower",
                     autopilot="hud-3",
@@ -375,7 +386,8 @@ def test():
     r = table(L / "flights.csv")[-1]
     assert r["craft"] == "other" and r["autopilot"] == "bbb" and "Somebody" not in "".join(p.read_text() for p in L.rglob("*.csv")), r
     G = [g for g in aim() if g["world"] == "Earth"]
-    assert G == [dict(craft="Super Heavy", world="Earth", autopilot="bbb", tries=1, down=1, placed=1, miss_m=5.0, past_m=-5.0, right_m=0.0)], G
+    want = dict(craft="Super Heavy", world="Earth", gravity=conditions.PLAIN, autopilot="bbb", tries=1, down=1, placed=1)
+    assert G == [{**want, "miss_m": 5.0, "past_m": -5.0, "right_m": 0.0}], G
     assert [r["craft"] for r in table(L / "landings.csv")][-2:] == ["piece", "StarshipV3.raptorVac"]
     c = course(-5.251486, -101.994799, -5.22653, -79.57525)
     assert abs(c - 88.9) < 0.1

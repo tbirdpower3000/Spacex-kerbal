@@ -35,6 +35,15 @@ sh $X/sim.sh "$T/trip.exe"
 printf '%s\n' Mun Minmus Moon | xargs -P 3 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$LONG" = full ] && echo 200 || echo 15)"
 printf '%s\n' MunDips MinmusDips MoonDips | xargs -P 3 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$LONG" = full ] && echo 60 || echo 8)"
 printf '%s\n' MunDipsPast MinmusDipsPast MoonDipsPast MunPast | xargs -P 4 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$LONG" = full ] && echo 40 || echo 6)"
+# every world pulling at once, as with Principia
+printf '%s\n' MunAll MinmusDipsAll MoonAll MoonDipsAll | xargs -P 4 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$LONG" = full ] && echo 10 || echo 1)"
+# docking and launch windows round the flattened Earth, as with Principia
+R=starship-refuel/src
+mcs -nowarn:219 -optimize+ -out:"$T/meet.exe" $R/MeetSim.cs $R/Bumpy.cs $R/Meet.cs $R/Dock.cs
+mcs -nowarn:219 -optimize+ -out:"$T/launch.exe" $R/LaunchSim.cs $R/Bumpy.cs $R/Launch.cs $R/Meet.cs $R/Dock.cs
+M=$([ "$LONG" = full ] && echo 10 || echo 2)
+printf '%s\n' "meet.exe $M 1000 0 60 flat" "meet.exe $M 3000 0 60 flat" "launch.exe $M 1 flat" "meet.exe 20 50" |
+  xargs -P 4 -I{} sh -c 'mono "$0"/$1 > "$0/$(echo "$1" | tr " " _).log" && echo "$1: $(tail -1 "$0/$(echo "$1" | tr " " _).log")" || { cat "$0/$(echo "$1" | tr " " _).log"; exit 1; }' "$T" {}
 fi
 [ "$LONG" = full ] && part flights || exit 0
 
