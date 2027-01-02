@@ -169,9 +169,9 @@ Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside o
 - **The catch:** the simulator can't touch the tower. V4's longer tail hung between the arms while it waited, and KSP took the contact for a landing. All 300 catches were therefore worth less than they looked.
 - **Not explained:** 60 to 20 km took 380 s, not 400, and the ship was 18 km closer to the tower at 80 km. The flown air figures don't change either.
 
-**Waiting for its flight:** `v4-fly-home-hud-28`, for the crewed V4 in the saved game, saved 2027-01-01 03:50 UTC from that build's own code. It uses the air measured on the first scored flight. 120 of 120 were caught, with 183 to 201 t left, and pass 40 km at 2,819 to 3,042 m/s. The simulator still can't touch the tower.
+**Waiting for its flight:** `v4-fly-home-hud-32`, for the crewed V4 in the saved game, saved 2027-01-01 23:38 UTC from that build's own code. 120 of 120 were caught, with 166 to 192 t left, and pass 40 km at 2,819 to 3,042 m/s. It comes down beside the tower first, as that build does when the switch for it is on. That's `"beside": true` in `plan.json`, and builds from hud-31 need it. The simulator still can't touch the tower.
 
-**Not flown:** `v4-fly-home-hud-26`, saved 2027-01-01 02:08 UTC for the same ship. Build hud-28 replaced hud-26 in the game before that ship came home. The prediction stays as it was made.
+**Not flown:** `v4-fly-home-hud-26` and `v4-fly-home-hud-28`, for the same ship. Newer builds replaced both in the game before it came home. They stay as they were made.
 
 **Second prediction scored:** `v4-empty-fly-home-hud-26`, for a V4 without crew or cargo. It was saved 2027-01-01 03:28 UTC while that ship was still climbing, and Fly home was pressed at 03:29. To be in time it had 120 simulated flights instead of 300, and its fuel was estimated from the climb: 278 t, and it had 277 t. 19 of 24 figures were inside (`ksp-50e2513e`, one flight, so again no precision).
 
