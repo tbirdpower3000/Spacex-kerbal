@@ -55,7 +55,7 @@ namespace StarshipAutopilot
                 double h = top * i / n, p = b.GetPressure(h), T = b.GetTemperature(h), d = b.GetDensity(p, T);
                 t[i] = new Air { p = p, rho = d, sound = Math.Max(150, d > 0 ? b.GetSpeedOfSound(p, d) : 300) };
             }
-            return new World { mu = b.gravParameter, radius = b.Radius, top = top, spin = V(b.angularVelocity),
+            return new World { mu = b.gravParameter, radius = b.Radius, top = top, spin = V(b.angularVelocity), flat = StarshipHelm.Shape.Of(b),
                                air = h =>
                                {
                                    double x = Math.Max(0, Math.Min(n, h / Math.Max(1, top) * n));

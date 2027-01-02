@@ -57,6 +57,15 @@ public class ShipBody
         return c;
     }
 
+    public World shape; // the planet as it really is, if that isn't a ball. The guidance only knows w
+
+    /// What the planet pulls at r, m/s2.
+    public V3 Weight(V3 r)
+    {
+        V3 g = r * (-w.mu / Math.Pow(r.Mag, 3));
+        return shape != null ? g + shape.Bulge(r) : g;
+    }
+
     public double Mass
     {
         get { return dry + prop; }
@@ -341,6 +350,8 @@ public class ShipBody
         double none,
             sp = v.Mag;
         V3 a = new Guide(w, new Booster()).Accel(r, v, Mass, 0, out none);
+        if (shape != null)
+            a = a + shape.Bulge(r);
         if (q < 1e-7)
             return a;
         V3 d = v / sp,

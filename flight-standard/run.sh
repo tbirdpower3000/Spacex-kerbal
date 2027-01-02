@@ -40,5 +40,5 @@ fi
 
 mcs -nowarn:219 -out:"$T/sim.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Sim.cs
 # the longest first, so that no processor waits for them at the end
-printf '%s\n' 'home earms' 'home e' 'home karms' 'home k' '0 4' '4 8' '8 12' '12 16' '16 20' launch plane apart down hand earth |
+printf '%s\n' 'home earms' 'home e' 'home karms' 'home k' '0 4' '4 8' '8 12' '12 16' '16 20' launch plane apart down hand earth 'flat 6 100' |
   xargs -P "$(nproc)" -I{} sh -c 'mono "$0/sim.exe" $1 > "$0/$(echo "$1" | tr " " _).log" && echo "flights $1: as expected" || { cat "$0/$(echo "$1" | tr " " _).log"; exit 1; }' "$T" {}

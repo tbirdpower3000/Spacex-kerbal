@@ -47,6 +47,7 @@ namespace StarshipAutopilot
         public double cap; // how far to the side it can steer, m
         double nextLook; // when to work the fall out again, s of game time
         double lastMiss = 1e99; // m
+        bool sure; // the moment to brake was worked out again shortly before it
         double clockOld; // time of the last step, s
         V3 vOld; // speed at the last step
         bool hasOld;
@@ -131,6 +132,8 @@ namespace StarshipAutopilot
             double R = r.Mag,
                 h = R - w.radius;
             V3 acc = r * (-w.mu / (R * R * R)) - 2 * V3.Cross(w.spin, v) - V3.Cross(w.spin, V3.Cross(w.spin, r));
+            if (w.flat > 0)
+                acc = acc + w.Bulge(r);
             q = 0;
             if (h >= w.top)
                 return acc;
@@ -291,7 +294,7 @@ namespace StarshipAutopilot
             V3 k = w.spin.Unit,
                 p = r,
                 u = vi,
-                a = r * (-w.mu / Math.Pow(r.Mag, 3));
+                a = Weight(r);
             double W = w.spin.Mag,
                 day = 2 * Math.PI / Math.Max(1e-9, W),
                 dt = year / 720,
@@ -304,6 +307,8 @@ namespace StarshipAutopilot
                 t += dt;
                 if (t < first)
                     continue;
+                if (w.flat > 0)
+                    n = V3.Cross(p, u).Unit; // a flattened planet turns the orbit, the real Earth by several degrees a day
                 V3 G = Turn(goal, k, W * (t + fly));
                 double d = Angle(p, G.Off(n), n) - theta;
                 if (d > Math.PI)
@@ -341,12 +346,16 @@ namespace StarshipAutopilot
                     fly,
                     T = burnAt - now;
                 Coast(r, vi, T, out p, out u);
+                if (w.flat > 0)
+                    n = V3.Cross(p, u).Unit;
                 if (!Try(p, u, m, out theta, out fly, out at, n, 0))
                     break;
                 V3 G = Turn(goal, w.spin.Unit, w.spin.Mag * (T + fly));
                 double d = Angle(p, G.Off(n), n) - theta;
                 if (d > Math.PI)
                     d -= 2 * Math.PI;
+                if (w.flat > 0)
+                    sideMiss = Math.Asin(Clamp(V3.Dot(G.Unit, n), -1, 1)) * w.radius;
                 double dT = d / (2 * Math.PI) * year,
                     slope = i > 0 && burnAt != then ? (dT - was) / (burnAt - then) : -1;
                 was = dT;
@@ -358,11 +367,18 @@ namespace StarshipAutopilot
             }
         }
 
+        /// What the planet pulls at r, m/s2.
+        V3 Weight(V3 r)
+        {
+            V3 g = r * (-w.mu / Math.Pow(r.Mag, 3));
+            return w.flat > 0 ? g + w.Bulge(r) : g;
+        }
+
         /// One step along the orbit, gravity only.
         void Fly(ref V3 p, ref V3 u, ref V3 a, double dt)
         {
             V3 p1 = p + u * dt + a * (.5 * dt * dt),
-                a1 = p1 * (-w.mu / Math.Pow(p1.Mag, 3));
+                a1 = Weight(p1);
             u = u + (a + a1) * (.5 * dt);
             p = p1;
             a = a1;
@@ -374,7 +390,7 @@ namespace StarshipAutopilot
             u = vi;
             int n = Math.Max(1, (int)(T / 4));
             double dt = T / n;
-            V3 a = p * (-w.mu / Math.Pow(p.Mag, 3));
+            V3 a = Weight(p);
             for (int i = 0; i < n; i++)
                 Fly(ref p, ref u, ref a, dt);
         }
@@ -400,7 +416,7 @@ namespace StarshipAutopilot
         public void Start()
         {
             way = Way.Wait;
-            lost = narrow = going = false;
+            lost = narrow = going = sure = false;
             slid = weak = sound = idle = 0;
             burnAt = -1;
             alpha = bank = 0;
@@ -526,7 +542,7 @@ namespace StarshipAutopilot
             {
                 V3 at;
                 if (!Fall(s.r, s.v, s.mass, i == 1 ? .26 : i == 2 ? -.14 : 0, i == 3 ? 1 : i == 4 ? -1 : 0, stopAt, out at, out t))
-                    return false; // it doesn't come down at all
+                    return i == 0; // it doesn't come down by itself, in an orbit that only grazes the air: back up, and down on the right pass
                 if (i == 0 && V3.Dot(at.Unit, goal.Unit) < .5)
                     return true; // far round the planet
                 double over = Along(at, s.r, vi),
@@ -653,7 +669,7 @@ namespace StarshipAutopilot
                     break;
                 }
                 bool push = Pushing(r, u) && t > Swinging;
-                V3 a = r * (-w.mu / Math.Pow(r.Mag, 3));
+                V3 a = Weight(r);
                 if (r.Mag < w.radius + w.top)
                 {
                     V3 v = u - V3.Cross(w.spin, r);
@@ -730,7 +746,7 @@ namespace StarshipAutopilot
             {
                 V3 p = s.r,
                     u = vi,
-                    a = p * (-w.mu / Math.Pow(p.Mag, 3));
+                    a = Weight(p);
                 double t = 0;
                 for (; t < 20000 && V3.Dot(u, p) > 0; t += 2)
                     Fly(ref p, ref u, ref a, 2);
@@ -769,15 +785,15 @@ namespace StarshipAutopilot
             o.wait = wait - lead;
             if (wait >= 100)
                 return true;
-            if (wait > 25 && lastMiss > 1e98 && wait < 95)
+            if (wait > 25 && !sure && wait < 95)
             {
-                lastMiss = 1e90;
                 Plan(s.r, s.v, s.mass, now, Math.Min(40, wait - 12)); // sooner than the first time, or it would skip the pass it is waiting for
                 if (burnAt < 0)
                 {
                     way = Way.None;
                     return false;
                 }
+                sure = burnAt - now < 95; // it can turn out to be a pass a day later: then it looks again before that one
             }
             way = wait < lead + 40 ? Way.Turn : way;
             return true;
