@@ -10,26 +10,6 @@ using StarshipRefuel;
 
 namespace StarshipTrip
 {
-    /// A world flattened by its own spin.
-    public struct Oblate
-    {
-        public double much; // m5/s2: 1.5 J2 mu R2. 0: a ball
-        public V3 axis;
-
-        public Oblate(double j2, double mu, double radius, V3 axis)
-        {
-            much = 1.5 * j2 * mu * radius * radius;
-            this.axis = axis.Unit;
-        }
-
-        /// What the flattening adds to the pull at r, seen from its centre.
-        public V3 Pull(V3 r)
-        {
-            double d2 = V3.Dot(r, r), up = V3.Dot(r, axis), k = much / (d2 * d2 * Math.Sqrt(d2));
-            return r * (k * (5 * up * up / d2 - 1)) - axis * (2 * k * up);
-        }
-    }
-
     public class Heavens
     {
         public const double EarthJ2 = 1.08262668e-3, EarthRadius = 6378136.3; // as Principia has them, from the EGM2008 model

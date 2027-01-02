@@ -35,7 +35,9 @@ namespace StarshipRefuel
         void Work(Vessel v, Vessel w, double now)
         {
             CelestialBody b = v.mainBody; V3 r, u, spin = V(b.angularVelocity), pad = V(v.CoMD - b.position); At(w, now, out r, out u); double height, lag; Climbs(b, out height, out lag);
-            var l = new Launch { mu = b.gravParameter, height = height, lag = lag, axis = spin.Unit, spin = spin.Mag }; if (!l.Find(pad, r, u, 60, 4)) { plan = null; at = double.NaN; return; }
+            var l = new Launch {
+                mu = b.gravParameter, height = height, lag = lag, axis = spin.Unit, spin = spin.Mag, bulge = new Oblate(StarshipHelm.Shape.Of(b),
+                V((Vector3d)b.bodyTransform.up)) }; if (!l.Find(pad, r, u, 60, 4)) { plan = null; at = double.NaN; return; }
             plan = l; target = w; at = now + l.wait; due = at; heading = l.Heading(pad, V((Vector3d)b.transform.up)); Keep(l.plane);
             Debug.Log("[StarshipRefuel] launch window for " + w.GetDisplayName() + ": in " + (l.wait / 60).ToString("F1") + " min, heading " + heading.ToString("F1") + ", planes " + (l.miss * 57.3).ToString("F2") + " deg apart, target " + (l.phase * 57.3).ToString("F1") + " deg ahead, lag " + (lag * 57.3).ToString("F1") + " deg");
         }

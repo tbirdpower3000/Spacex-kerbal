@@ -136,7 +136,9 @@ namespace StarshipRefuel
             if (Beside()) { }
             else if (dock == null)
             {
-                if (meet == null) { meet = new Meet { mu = v.mainBody.gravParameter, floor = v.mainBody.Radius + (v.mainBody.atmosphere ? v.mainBody.atmosphereDepth + 5000 : 15000) }; Pick(); }
+                if (meet == null) { meet = new Meet {
+                    mu = v.mainBody.gravParameter, floor = v.mainBody.Radius + (v.mainBody.atmosphere ? v.mainBody.atmosphereDepth + 5000 : 15000),
+                    bulge = new Oblate(StarshipHelm.Shape.Of(v.mainBody), V((Vector3d)v.mainBody.bodyTransform.up)) }; Pick(); }
                 V3 r = V(v.CoMD - v.mainBody.position), u = V(v.obt_velocity), R = V(it.orbit.getRelativePositionAtUT(now).xzy), W = V(it.orbit.getOrbitalVelocityAtUT(now).xzy); if (it.loaded) { R = V(it.CoMD - v.mainBody.position); W = V(it.obt_velocity); }
                 meet.main = Math.Min(10, Math.Max(.2, thrust / v.totalMass)); meet.small = Weakest() * .8; meet.budget = Budget(); meet.size = Reach(); Way was = meet.way; order = meet.Go(now, r, u, R, W, order != null && order.aim.Mag > .5 ? V(Nose()).Angle(order.aim) : 3, TimeWarp.fixedDeltaTime); if (order.aim.Mag > .5 && order.push > 0 && V(Nose()).Angle(order.aim) > .06) order.push = 0;
                 // a brake of our own: never burn much more than planned, whatever went wrong
