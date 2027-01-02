@@ -284,10 +284,10 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 ### Flight core and GMAT bridge: `flight-core`
 
-- The owner's ask **[owner]**: GMAT in the autopilot and the mission planning, the code to NASA's rules, in Rust, on threads of its own, and a bridge instead of rewriting GMAT. **Not in the game, and no autopilot uses it yet.**
+- The owner's ask **[owner]**: GMAT in the autopilot and the mission planning, the code to NASA's rules, in Rust, on threads of its own, and a bridge instead of rewriting GMAT. **In the game it only listens to the Moon trip's plans; no autopilot steers by it.**
 - The Rust library does two sums, coasting and Lambert's problem. Against the C# ones on 100,000 random orbits: at most 0.3 mm and 0.000000007 m/s apart, on Linux and Windows. It is not faster than C#.
 - Every loop has a fixed limit and nothing calls itself (Power of Ten; loops as such are allowed). The build fails if the library could stop the game.
-- GMAT runs beside the game as its own program, off the game's thread. A missing, slow, crashed or wrong GMAT costs one answer, never the flight: our own sums check each burn first. 40 of 40 burns agree with ours within 0.000004 m/s. Tested outside the game.
+- GMAT runs beside the game as its own program, off the game's thread. A missing, slow, crashed or wrong GMAT costs one answer, never the flight: our own sums check each burn first. 40 of 40 burns agree with ours within 0.000004 m/s, outside the game. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
 - GMAT plans orbits and burns, not landings.
 - 700 simulated trips planned by the Moon trip autopilot, worked out again by GMAT under KSP's rule of one pull at a time: the lowest point agrees within 0.43 m at worst, and no difference can be told from GMAT's own rounding. A burn off by 0.02 m/s and 0.1 s (our guess) moves it by 0.4 to 41 km, in both alike. In the real sky, uncorrected, the plans pass about 11,500 ± 4,300 km beside their aim at the Moon. Calculated, not flown: `nasa-check/trips`.
 
