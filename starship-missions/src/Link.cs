@@ -16,6 +16,8 @@ namespace StarshipMissions
         static PropertyInfo homeward;
         static UnityEngine.Object found;
         public static string Missing = "";
+        /// The installed autopilot flies the Moon lander and the depot to orbit too (hud-29 or newer).
+        public static bool Riders { get; private set; }
 
         static T Need<T>(T x, string name) where T : class
         {
@@ -55,6 +57,7 @@ namespace StarshipMissions
             isOn = Need(pilotType.GetField("on", Any), "on");
             dropped = Need(pilotType.GetField("dropped", Any), "dropped");
             homeward = Need(pilotType.GetProperty("GoingHome", Any), "GoingHome");
+            Riders = pilotType.GetProperty("Returns", Any) != null;
             me = Need(records.GetField("me", Any), "Records.me");
             list = Need(records.GetField("list", Any), "Records.list");
             if (Missing != "") U.Log("the autopilot doesn't fit this bot, missing: " + Missing);

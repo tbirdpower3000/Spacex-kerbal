@@ -113,16 +113,71 @@ namespace StarshipMissions
             }
             return o;
         }
+        // ---------------------------------------------------------------- Starbase's towers, by the autopilot's own rule (Tower.Free)
+        const double Yard = 700;         // m round a tower: both towers, and the ground where a ship without a tower lands
+        static List<Transform> Towers()
+        {
+            var o = new List<Transform>();
+            CelestialBody home = FlightGlobals.GetHomeBody();
+            if (home == null || home.pqsController == null) return o;
+            foreach (Transform t in home.pqsController.transform)
+                if (t.name == "Starbase" || t.name == "Starbase2") o.Add(t);
+            return o;
+        }
+        static Vector3d Where(Vessel v) { return v.mainBody.GetWorldSurfacePosition(v.latitude, v.longitude, v.altitude); }
+        static int Size(Vessel v) { return v.loaded ? v.parts.Count : v.protoVessel == null ? 0 : v.protoVessel.protoPartSnapshots.Count; }
+        static bool Holds(Transform tower, Vessel v)
+        {
+            if (v == null || v.mainBody != FlightGlobals.GetHomeBody() || Size(v) < 4) return false;
+            Vector3 d = tower.InverseTransformPoint(Where(v));
+            return new Vector2(d.x, d.z).magnitude < 40 && d.y > -20 && d.y < 260;
+        }
+        /// How many towers can take a ship now; -1 when they can't be found.
+        public static int FreeTowers(bool due)
+        {
+            List<Transform> all = Towers();
+            if (all.Count == 0) return -1;
+            return all.FindAll(t => !(due && t.name == Bot.Starbase) && !FlightGlobals.Vessels.Exists(v => Holds(t, v))).Count;
+        }
+        /// Everything that rests at the towers or on the ground beside them.
+        public static List<Vessel> InYard()
+        {
+            List<Transform> all = Towers();
+            return FlightGlobals.Vessels.FindAll(v => v != null && v.mainBody == FlightGlobals.GetHomeBody() && Resting(v)
+                && all.Exists(t => (Where(v) - t.position).magnitude < Yard));
+        }
+
         static bool Has(Vessel v, string module)
         {
             if (v.loaded) return v.parts.Exists(p => p.Modules.Contains(module));
             return v.protoVessel.protoPartSnapshots.Exists(p => p.modules.Exists(m => m.moduleName == module));
         }
-        /// A used booster, or a ship that this mission flew and that is home with nobody aboard: the bot may recover those.
-        public static bool Used(Vessel v, List<uint> flown)
+        static uint Launch(Vessel v)
+        {
+            if (v.loaded) return v.rootPart.missionID;
+            return v.protoVessel == null || v.protoVessel.protoPartSnapshots.Count == 0 ? 0 : v.protoVessel.protoPartSnapshots[0].missionID;
+        }
+        /// A mission from an older save knows its tankers but not its launches, which name the boosters.
+        public static void Learn(Bot bot)
+        {
+            foreach (uint k in bot.used)
+            {
+                Vessel v = Find(k);
+                if (v != null && !Holds(v, bot.Now == null ? 0 : bot.StepOf(bot.Now).target)) bot.Launched(Launch(v));
+            }
+        }
+        /// A tanker or a booster that this mission launched and that is home with nobody aboard: the bot may recover those, and nothing else.
+        public static bool Used(Vessel v, Bot bot)
         {
             if (v.GetCrewCount() > 0 || v.situation == Vessel.Situations.PRELAUNCH) return false;
-            return flown.Exists(k => Holds(v, k)) || Has(v, "ModuleBoosterReturn") && !Has(v, "ModuleCommand");
+            if (bot.used.Exists(k => Holds(v, k))) return true;
+            return Has(v, "ModuleBoosterReturn") && !Has(v, "ModuleCommand") && bot.launches.Contains(Launch(v));
+        }
+        /// On rails, or fast time warp hasn't quite ended. The rate's index is already 0 while the ship is still on rails and KSP slows down,
+        /// so the index says nothing: undocking then made KSP delete the other ship (first run, 2027-01-01).
+        public static bool Railed(Vessel v)
+        {
+            return v.packed || TimeWarp.WarpMode == TimeWarp.Modes.HIGH && TimeWarp.CurrentRate > 1.001f;
         }
         /// Super Heavy still flying close enough for KSP to simulate it.
         public static bool Booster()
@@ -139,7 +194,7 @@ namespace StarshipMissions
 
     static class Eyes
     {
-        public static Seen Look(Bot bot, List<uint> flown, bool hands)
+        public static Seen Look(Bot bot, bool hands)
         {
             var s = new Seen { now = U.Clock, real = Time.realtimeSinceStartup, hands = hands };
             s.flightScene = HighLogic.LoadedSceneIsFlight;
@@ -149,7 +204,8 @@ namespace StarshipMissions
             Flight f = bot.Now;
             if (f == null) return s;
             Target(bot, f, s);
-            Ground(f, flown, s);
+            Ships.Learn(bot);
+            Ground(bot, f, s);
             Vessel v = Ships.Find(f.ship);
             s.alive = v != null;
             if (v != null) s.orbit = Ships.Clear(v);
@@ -164,12 +220,18 @@ namespace StarshipMissions
             s.room = Ships.Room(w, key);
             s.joined = w != null && Ships.Holds(w, f.ship);
         }
-        static void Ground(Flight f, List<uint> flown, Seen s)
+        static void Ground(Bot bot, Flight f, Seen s)
         {
+            if (f.stage == Stage.Ready || f.stage == Stage.Home)
+            {
+                s.due = Link.Coming(Bot.Starbase) > s.now - 2;
+                s.towers = Ships.FreeTowers(s.due);
+                s.yardOurs = Ships.InYard().Exists(v => Ships.Used(v, bot));
+            }
             if (f.stage != Stage.Ready) return;
             s.coming = Link.Coming(f.site);
             foreach (Vessel v in Ships.OnPad(f.site))
-                if (Ships.Used(v, flown)) s.padOurs = true;
+                if (Ships.Used(v, bot)) s.padOurs = true;
                 else if (v.vesselType != VesselType.Debris) s.padOther = true;
         }
         static void InFlight(Flight f, Vessel v, Seen s)
@@ -186,7 +248,7 @@ namespace StarshipMissions
             s.window = LaunchWindow.Launch;
             if (v == null) return;
             s.active = v == a;
-            s.packed = v.packed && TimeWarp.CurrentRateIndex > 0;
+            s.packed = Ships.Railed(v);
             s.pad = v.situation == Vessel.Situations.PRELAUNCH || f.stage == Stage.Pad && v.Landed;
             s.down = v.LandedOrSplashed;
             ModuleRefuelPort p = Ships.Port(v, f.ship);

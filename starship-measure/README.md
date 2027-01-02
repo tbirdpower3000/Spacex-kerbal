@@ -7,6 +7,7 @@ State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among th
 ## The recorder (`plugin`, installs as `GameData/StarshipMeasure`)
 
 - Records every flight of our craft twice a second into `PluginData/flights`, and every landing, catch and crash into `PluginData/landings.csv`. With autopilot build hud-24 each line also has the measured and the expected drag, and always the path angle and heading.
+- Since January 2027 each line also has five things a space agency watches, see "What an agency also watches" below.
 - Each of those keeps where it came down (latitude, longitude, height), the miss from its target (long or short, left or right, along the course it flew from 30 km up), the speed, the fuel left and the parts lost. Loose pieces of a tonne or more are kept too, with their place, if they fall within KSP's physics range of the craft being flown.
 - A target icon in KSP's toolbar opens "Accuracy and precision". On the real Earth it compares the climb with Flight 16 live.
 - Landing accuracy is how far the middle of the landings is from the target. Landing precision is their scatter around that middle. Precision needs three or more flights of the same kind.
@@ -14,6 +15,22 @@ State on 2026-12-31: the recorder has saved a day of flights on Kerbin, among th
 - A craft that breaks up can give no readings for a moment or for good. The recorder then tries again twice a second in the same file, and gives the craft up after 20 failures in a row. The same craft gets no second file within 5 s. `Check.cs` flies such breakups outside the game.
 - It reads the autopilot's own `[StarshipAutopilot]` log lines to learn the target and the catch. If those lines change, `Recorder.cs` must change too.
 - To uninstall, delete `GameData/StarshipMeasure`.
+
+### What an agency also watches
+
+Checked outside the game, not run in KSP yet. Everything here only reads. The panel shows all five under THIS FLIGHT.
+
+| What | Columns | How |
+|---|---|---|
+| Fuel margin | `need_t`, `left_t`, `margin_t`, `margin_ms` | Fuel there will be when the way home starts, minus what it needs. During the climb with the booster it is the booster's; after that the autopilot's forecast for orbit; in orbit the fuel aboard. In m/s it is what agencies call delta-v margin |
+| Engine health | `engines_on`, `engines_bad`, `push_pct`, `engine_pct`, `felt_push_pct`, `leak_ts` | Each engine's push in percent of what its design gives at that throttle and air pressure. Under 90 % counts as bad (our choice). `engine_pct` lists all of them, in the order of the note `engines`. The last two are the autopilot's: the push that the ship's motion shows, and fuel that disappears unburnt |
+| Pointing | `off_aim_deg`, `turn_degs` | The angle between the nose and where the autopilot wants it, and how fast the ship turns |
+| Load on the crew | `g_nose`, `g_belly`, `over_3g_s`, `over_4g_s` | The load along the nose and towards the heat shield, and the seconds above 3 and 4 g so far, counted at every physics step. No pass or fail: we have not read NASA's limit tables (NASA-STD-3001 Vol. 2) |
+| Drift | `drift_up_m`, `drift_right_m`, `drift_ahead_m`, `will_miss_m` | Distance from the climb as planned at liftoff, at the same second. On the way down: where it will land, from its aim |
+
+- Fuel margin, pointing, drift, `felt_push_pct` and `leak_ts` come from the autopilot, through `Shared.Seen` and `Shared.Drift`. Autopilots up to build hud-31 don't have those, so these columns are empty with them. Engine push, turning and load work with any build.
+- `library/conditions.csv` keeps the worst of each for every flight. Time above 3 and 4 g is filled in for older recordings too, from their load twice a second. The rest is unknown for them.
+- How good the planned climb is, tried on four flights already recorded (1 on the real Earth, 3 on Kerbin). **Accuracy:** it lets the booster go 1.5 to 2 s too early. At T+75 s on Kerbin its height is within 50 m, and the ships were 2.3 to 2.7 km behind it. Near orbit they were 10.6 to 11.7 km behind, at the right height to 10 m. **Precision:** not enough similar flights (2 of 3). **Propagated error:** not worked out. So a Kerbin flight some 11 km behind its plan is normal. The real-Earth flight was flown by an older climb program, so beyond separation it can't be compared.
 
 `sh plugin/make.sh` tests the sums (needs Mono). `sh plugin/make.sh <KSP's Managed folder>` also builds the plugin.
 `python src/flights.py <PluginData folder>` scores recorded flights afterwards, and `python src/flights.py test` tests that script.
@@ -40,7 +57,7 @@ The biggest gap is repeats on the real Earth: two more launches of the refuelabl
 
 - "unknown" means it happened but nobody noted it. "n/a" means it doesn't apply. Nothing is guessed.
 - A value that is there is never changed by the script, and no row is removed.
-- The recorder didn't save most conditions during the flights of 31 December 2026, so those rows have gaps that can't be filled. The next recorder saves them by itself, in `PluginData/notes`. It compiles and its text is tested outside the game; it has not run in KSP yet.
+- The recorder didn't save most conditions during the flights of 31 December 2026, so those rows have gaps that can't be filled. The recorder saves them by itself since that evening, in `PluginData/notes`: the thirteen flights from 22:06 on have them. It only knows Starship's own autopilot, so burns by the docking or Moon trip autopilot count as flown by hand unless `data/known.csv` says otherwise.
 - `library/recordings` has the recordings of the KSP flights in full, and `library/notes` what the recorder noted beside them. Craft names and the titles of saves are left out.
 - Real flights come from Wikipedia's list of Starship launches, except speed and height, which are webcast readings. SpaceX doesn't publish fuel or weights, so they are unknown.
 
@@ -152,9 +169,9 @@ Two checks of the scoring itself: 11 of 12 fresh simulated flights were inside o
 - **The catch:** the simulator can't touch the tower. V4's longer tail hung between the arms while it waited, and KSP took the contact for a landing. All 300 catches were therefore worth less than they looked.
 - **Not explained:** 60 to 20 km took 380 s, not 400, and the ship was 18 km closer to the tower at 80 km. The flown air figures don't change either.
 
-**Waiting for its flight:** `v4-fly-home-hud-28`, for the crewed V4 in the saved game, saved 2027-01-01 03:50 UTC from that build's own code. It uses the air measured on the first scored flight. 120 of 120 were caught, with 183 to 201 t left, and pass 40 km at 2,819 to 3,042 m/s. The simulator still can't touch the tower.
+**Waiting for its flight:** `v4-fly-home-hud-32`, for the crewed V4 in the saved game, saved 2027-01-01 23:38 UTC from that build's own code. 120 of 120 were caught, with 166 to 192 t left, and pass 40 km at 2,819 to 3,042 m/s. It comes down beside the tower first, as that build does when the switch for it is on. That's `"beside": true` in `plan.json`, and builds from hud-31 need it. The simulator still can't touch the tower.
 
-**Not flown:** `v4-fly-home-hud-26`, saved 2027-01-01 02:08 UTC for the same ship. Build hud-28 replaced hud-26 in the game before that ship came home. The prediction stays as it was made.
+**Not flown:** `v4-fly-home-hud-26` and `v4-fly-home-hud-28`, for the same ship. Newer builds replaced both in the game before it came home. They stay as they were made.
 
 **Second prediction scored:** `v4-empty-fly-home-hud-26`, for a V4 without crew or cargo. It was saved 2027-01-01 03:28 UTC while that ship was still climbing, and Fly home was pressed at 03:29. To be in time it had 120 simulated flights instead of 300, and its fuel was estimated from the climb: 278 t, and it had 277 t. 19 of 24 figures were inside (`ksp-50e2513e`, one flight, so again no precision).
 

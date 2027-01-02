@@ -6,7 +6,7 @@ All models, textures and plugins are our own, and all of it is built from the co
 
 ![Starship and Super Heavy](starship-mod/pictures/stack.png)
 
-**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches and one Starship catch by the tower, refueling between two Starships in orbit, and launches, docking and refueling on the real Earth. Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels, Starship V4's tanker and cargo ship, the lights and the F-104. Starship's own flight back from orbit crashed near the tower the first time and was caught the second time, with little fuel left. On the real Earth three flights home came down about 1,000 km short and crashed. Build hud-22 fixed that: a crewed V4 flew back to the tower. But the arms didn't catch it, the autopilot took a touch for a landing and cut the engines about 150 m up, and the ship was lost. **Don't use Fly home with builds before hud-26.** Hud-26 corrects it in the simulator, not flown yet. Automatic docking ran out of fuel the first time. The second time, after a launch at the right moment, it reached the port by itself, but the ports caught only after the game was loaded again. That is fixed since, and it docked on the real Earth. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
+**Status: work in progress.** Flown in KSP so far: orbit and a trip to the Mun, launches from Starbase, re-entry on the heat shield, two booster catches and four Starship catches by the tower (three of them on the real Earth), refueling between two Starships in orbit, and launches, docking and refueling on the real Earth. Checked outside the game only: the Moon lander's automatic landing, the crewed Starship that refuels, Starship V4's tanker and cargo ship, the lights and the F-104. Starship's own flight back from orbit crashed near the tower the first time and was caught the second time, with little fuel left. On the real Earth three flights home came down about 1,000 km short and crashed. Build hud-22 fixed that: a crewed V4 flew back to the tower. But the arms didn't catch it, the autopilot took a touch for a landing and cut the engines about 150 m up, and the ship was lost. **Don't use Fly home with builds before hud-26.** Hud-26 corrects it: with it the tower caught a V3 tanker and an empty V4, both from orbit on the real Earth. With build hud-31 one V4 tanker landed on the ground beside the towers and the next was caught. This mod now has build hud-33, which comes down beside the tower first, finds its way back when it misses it, and corrects the fault that sent the first tanker to the ground. It hasn't been flown yet. Automatic docking ran out of fuel the first time. The second time, after a launch at the right moment, it reached the port by itself, but the ports caught only after the game was loaded again. That is fixed since, and it docked on the real Earth. The Moon lander loads in the game but hasn't flown. [What has really been tried](DNA.md#5-what-has-really-been-tried).
 
 ## How the models are made
 
@@ -38,7 +38,7 @@ The real-Earth figures are compared with [webcast readings](starship-sim/README.
 3. Copy the files in `ready-to-install/Ships/VAB` into your save's `Ships/VAB`, and the one in `ready-to-install/Ships/SPH` into its `Ships/SPH`.
 4. Start KSP and launch from the launch pad's own list. The full rocket is too tall for the Vehicle Assembly Building. The F-104 opens in the Spaceplane Hangar as usual.
 
-No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (launches, docking and refueling flown so far; don't use Fly home with builds before hud-26, see above). For that, the tanker, depot, refuelable, crewed refuelable, V4 and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
+No other mods are needed. With Real Solar System and Module Manager installed, the parts switch to real-Earth figures (launches, docking, refueling and Starship's catch flown so far; don't use Fly home with builds before hud-26, see above). For that, the tanker, depot, refuelable, crewed refuelable, V4 and Moon lander rockets are in `ready-to-install/Ships-real-Earth`.
 
 To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`, `StarshipMoon`, `StarshipTrip`, `StarshipCrew`, `StarshipGauge`, `StarshipFailures`, `StarshipMeasure` and `F104` from `GameData`. Craft in flight that use the parts are lost.
 
@@ -50,18 +50,19 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-mod` | Starship and Super Heavy: models, part settings, flaps, heat shield, [autopilot and flight display](starship-mod/src/autopilot/README.md). [Parts list](starship-mod/PARTS.md) |
 | `starbase-jsc` | [Starbase, and the space center as Johnson Space Center](starbase-jsc/README.md) |
 | `starship-refuel` | [Tanker, depot and refueling ports](starship-refuel/README.md) |
-| `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships beside V3](starship-v4/README.md), not tried in the game yet |
+| `starship-v4` | [Starship V4: bigger tanker, cargo and crewed ships, a Moon lander and a depot beside V3](starship-v4/README.md). Only the crewed one has flown in the game |
 | `flight-forecast` | [Forecasts of SpaceX's Flight 17 and first V4 flight](flight-forecast/README.md), a page to put the real numbers next to them, and how our simulators do against real flights |
 | `starship-moon` | [Moon lander](starship-moon/README.md), not tried in the game yet |
 | `starship-helm` | [How the autopilots hand over to each other and share their waits](starship-helm/README.md), not tried in the game yet |
 | `starship-trip` | [Autopilot for the trip to the Moon and back](starship-trip/README.md), not tried in the game yet |
 | `starship-crew` | [Crewed Starship that can be refueled and docks with the Moon lander](starship-crew/README.md), not tried in the game yet |
-| `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), not tried in the game yet |
+| `starship-gauge` | [Fuel gauge ("Can I make it?") and autosaves before risky steps](starship-gauge/README.md), both used in the game |
 | `starship-failures` | [Failure practice: switch off an engine or jam a flap in flight](starship-failures/README.md), off by default, not tried in the game yet |
-| `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md), not tried in the game yet |
-| `starship-sounds` | [Sounds and a spoken voice for the autopilots](starship-sounds/README.md). Silent in its first flight, fixed since, not heard in the game yet |
+| `starship-missions` | [Mission bot: flies tanker after tanker by itself, as a time lapse](starship-missions/README.md). Its first run in the game lost the ship it was filling; the fix isn't flown yet |
+| `starship-sounds` | [Sounds and a spoken voice for the autopilots](starship-sounds/README.md). Silent in its first flight, fixed since, and heard in the game from launch to the booster turning back |
 | `mission-planner` | [Moon trip planner](mission-planner/README.md): a web page with every burn, tanker flight and launch window in order, and the fuel left after each |
 | `space-economy` | [Space economy simulator](space-economy/README.md): a web page that compares building a station from Earth with building it from asteroid iron, and seven ways to melt the iron out. On paper only |
+| `starship-vr` | [The inside of the crewed Starship, with working screens, also for a VR headset](starship-vr/cabin/README.md), not tried in the game yet |
 | `f104` | [F-104 Starfighter](f104/README.md), not tried in the game yet |
 | `moon-return` | [Coming home from the Moon by dipping into the air](moon-return/README.md), part of the Moon trip autopilot, not tried in the game yet |
 | `flight-standard` | [The rules for the flight code, from NASA's published ones, with tests and a scorecard](flight-standard/README.md) |
@@ -69,7 +70,7 @@ To uninstall, delete `StarshipV3`, `StarshipV4`, `StarbaseJSC`, `StarshipRefuel`
 | `starship-sim` | [Checks against telemetry of real flights, and a test bot](starship-sim/README.md) |
 | `starship-catch` | [1,000 simulated booster catches with real weather: how often it works and why it misses](starship-catch/README.md) |
 | `flight-replay` | [Web page with telemetry of real Starship flights, KSP flights and our simulator side by side](flight-replay/README.md) |
-| `flight-core` | [Orbit sums in Rust and the bridge to NASA's GMAT](flight-core/README.md), not in the game yet |
+| `flight-core` | [Orbit sums in Rust and the bridge to NASA's GMAT](flight-core/README.md). In the game they only check the Moon trip's plans |
 | `nasa-check` | [Our flight sums checked with NASA's own programs](nasa-check/README.md) |
 | `orbital-refueling` | [The study behind the refueling method](orbital-refueling/README.md) |
 

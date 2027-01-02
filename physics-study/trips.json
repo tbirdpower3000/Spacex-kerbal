@@ -1,0 +1,126 @@
+{
+ "Moon: KSP's gravity, autopilot as it is": {
+  "flights": 40,
+  "there": 40,
+  "there_and_back": 40,
+  "stopped": {},
+  "out": {
+   "over_plan_pct": 0.7296116054315938,
+   "s": 0.5091155685633785,
+   "n": 40,
+   "most": 2.5861043124846272,
+   "burnt_ms": 3965.5528543499204,
+   "corrections": 1.925
+  },
+  "home": {
+   "over_plan_pct": 0.2556018950908706,
+   "s": 0.030422910779302082,
+   "n": 40,
+   "most": 0.32704871515605305,
+   "burnt_ms": 3950.128572881841,
+   "corrections": 0.325
+  }
+ },
+ "Moon: all worlds, autopilot as it is": {
+  "flights": 40,
+  "there": 0,
+  "there_and_back": 0,
+  "stopped": {
+   "the orbit has changed since the plan was made": 31,
+   "no correction found": 7,
+   "ended in another orbit, out": 2
+  }
+ },
+ "Moon: all worlds, trial rewrite": {
+  "flights": 40,
+  "there": 40,
+  "there_and_back": 40,
+  "stopped": {},
+  "out": {
+   "over_plan_pct": 0.7430268448869409,
+   "s": 0.5266583549995526,
+   "n": 40,
+   "most": 2.6613765604653894,
+   "burnt_ms": 3995.466957528596,
+   "corrections": 1.9
+  },
+  "home": {
+   "over_plan_pct": 0.24916668627450622,
+   "s": 0.026636076543517975,
+   "n": 40,
+   "most": 0.3070198538889235,
+   "burnt_ms": 3982.5760866144847,
+   "corrections": 0.3
+  }
+ },
+ "Mun: KSP's gravity, autopilot as it is": {
+  "flights": 40,
+  "there": 40,
+  "there_and_back": 40,
+  "stopped": {},
+  "out": {
+   "over_plan_pct": 0.29025934795840647,
+   "s": 0.1895726492313409,
+   "n": 40,
+   "most": 0.9075082908623466,
+   "burnt_ms": 1103.6942852329692,
+   "corrections": 0.975
+  },
+  "home": {
+   "over_plan_pct": 0.20825738590527998,
+   "s": 0.09445695531488425,
+   "n": 40,
+   "most": 0.5176884079828747,
+   "burnt_ms": 1116.9550292476185,
+   "corrections": 0.175
+  }
+ },
+ "Mun: all worlds, autopilot as it is": {
+  "flights": 40,
+  "there": 19,
+  "there_and_back": 18,
+  "stopped": {
+   "no correction found": 20,
+   "ended in another orbit, home": 1,
+   "ended in another orbit, out": 1
+  },
+  "out": {
+   "over_plan_pct": 13.323832841740995,
+   "s": 4.3295167406330695,
+   "n": 19,
+   "most": 19.014123321330345,
+   "burnt_ms": 1242.2501756627164,
+   "corrections": 2.526315789473684
+  },
+  "home": {
+   "over_plan_pct": 28.37758088547063,
+   "s": 0.6529946656513332,
+   "n": 18,
+   "most": 29.915399871242833,
+   "burnt_ms": 1437.2915161923472,
+   "corrections": 4.0
+  }
+ },
+ "Mun: all worlds, trial rewrite": {
+  "flights": 40,
+  "there": 40,
+  "there_and_back": 40,
+  "stopped": {},
+  "out": {
+   "over_plan_pct": 0.2823483254052689,
+   "s": 0.1805953536381291,
+   "n": 40,
+   "most": 0.8906998079739381,
+   "burnt_ms": 1129.5191344366306,
+   "corrections": 1.075
+  },
+  "home": {
+   "over_plan_pct": 0.21023205947098444,
+   "s": 0.09160916584122641,
+   "n": 40,
+   "most": 0.49793518077341226,
+   "burnt_ms": 1152.062234374909,
+   "corrections": 0.15
+  }
+ }
+}

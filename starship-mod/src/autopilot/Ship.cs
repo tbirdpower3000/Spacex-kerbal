@@ -50,8 +50,10 @@ namespace StarshipAutopilot
         public double sets; // how many times the three's fuel all of them burn: 2 with three vacuum engines, 3 with V4's six; 0 counts as 2
         public double size; // how much longer the ship is than V3, for the air's push on it: 1.34 for V4; 0 counts as 1
         public double pivot; // turning inertia / (mass * distance from the centre of mass to the engines), m
+        public double real; // the push the engines really give now, kN; 0: not measured
         public double hang; // how far its foot hangs below the place where a tower's arms hold it, m; 0 counts as V3's 42
         public bool booster; // Super Heavy is still attached
+        public bool docked; // another ship hangs on it, and the engines above are those of both
         public bool ground; // standing on something
         public double time; // game time, s
 
@@ -313,6 +315,7 @@ namespace StarshipAutopilot
         public bool burning; // landing burn started
         public bool quit; // orbit is out of reach: stay on the way down, whatever the engines are still doing
         public bool loft; // straight up, for time to get rid of fuel before coming down
+        public bool stays; // no flaps or heat shield: it goes to orbit and never comes down through the air
         public bool arms; // count the slow last stretch into a tower's arms in the fuel to keep
         int set; // engines chosen for the landing burn
         public Home ret; // the flight back to Starbase, when it's asked for
@@ -345,7 +348,8 @@ namespace StarshipAutopilot
             PrepareReturn(s, g);
             climb.Ends(s.r, s.v, out o.low, out o.high);
             // clear of the air, and the last burn finished: at 97 % KSP still called it sub-orbital
-            bool round = o.low > w.top * 1.02 && !(climb.leg == Leg.Insert && s.throttle > .03 && !home);
+            bool round = o.low > w.top * 1.02 && !(climb.leg == Leg.Insert && s.throttle > .03 && !home) &&
+                         !(climb.Rounding && !home && s.prop > 0); // the short burn that makes it round is still to come
             if (s.ground)
             {
                 OnGround(s, o, up);
@@ -395,6 +399,7 @@ namespace StarshipAutopilot
             if (ret == null)
                 return;
             ret.Resize(s.Size);
+            ret.spare = ret.way < Way.Coast || stays || quit ? -1 : Least(s, 1.1 * w.top, 1.3 * w.top);
             burn.swing = SwingTime(s.spinUp);
             if (ret.burn != burn || ret.way < Way.Coast)
                 burn.Set(w, s, Three(s.f3, s.mass, Surface) ? 3 : 6, g, ret.goal.Mag - w.radius, ret.arms);
@@ -422,11 +427,24 @@ namespace StarshipAutopilot
                 climb = new Climb(w, s.r);
         }
 
+        /// On the way home, above the air: burns there are no take-off.
+        bool Leaving
+        {
+            get { return ret != null && ret.way > Way.None && ret.way < Way.Fall; }
+        }
+
+        bool TakesOff(Flight s, double vy)
+        {
+            return landing && !quit && vy > 15 && s.throttle > .5 && FuelForOrbit(s);
+        }
+
         /// Going up or coming down? Sets landing, burning and home.
         void ChooseWay(Flight s, double vy, bool round)
         {
-            if (landing && !quit && vy > 15 && s.throttle > .5 && FuelForOrbit(s))
-            { // taking off again, if there's fuel for orbit; if not it stays on the way down
+            if (Leaving && ret.way < Way.Coast)
+                landing = burning = false;
+            else if (!Leaving && TakesOff(s, vy))
+            { // if there's fuel for orbit; if not it stays on the way down
                 landing = burning = home = false;
                 ret = null;
                 climb = new Climb(w, s.r);
@@ -442,7 +460,7 @@ namespace StarshipAutopilot
                 landing = burning = false;
                 set = 0;
             }
-            else if (home || vy < -30 && s.throttle < .02)
+            else if (!stays && (home || vy < -30 && s.throttle < .02 && !climb.Rounding))
                 landing = true;
         }
 
@@ -501,12 +519,31 @@ namespace StarshipAutopilot
             }
         }
 
+        public bool safe; // it comes in beside the tower first
+        const double Detour = 12; // s of hovering that takes more
+        const double Settles = 30; // s of hovering above a tower's arms to keep fuel for. The first catch on the real Earth took 26.5 t, not 19
+
         /// Fuel to keep for coming home, tonnes: the braking burn out of orbit, then the flip and landing burn from
         /// the speed the belly flop settles to, with half as much again to spare.
         public double Reserve(Flight s, double low, double high)
         {
+            return Reserve(s, low, high, arms);
+        }
+
+        /// The least to set off for home with, tonnes: enough to come down on the ground beside the tower, with a fifth
+        /// and 5 t to spare. Being caught takes more, and it goes in between the arms only when it has that.
+        public double Least(Flight s, double low, double high)
+        {
+            double down = Reserve(s, low, high, false);
+            return down <= 0 ? down : 1.2 * down + 5;
+        }
+
+        double Reserve(Flight s, double low, double high, bool caught)
+        {
             if (w.top <= 0)
                 return -1;
+            if (stays)
+                return 0;
             double dry = s.mass - s.prop,
                 g = w.mu / w.radius / w.radius,
                 cda = s.cda > 50 ? s.cda : 240 * s.Size,
@@ -532,7 +569,7 @@ namespace StarshipAutopilot
                     down = Math.Sqrt(w.mu * 2 * now / hi / (hi + now)) - Math.Sqrt(w.mu * 2 * aim / hi / (hi + aim));
                     down = (dry + land) * (Math.Exp(1.2 * down / s.ve3) - 1);
                 }
-                keep = land + down + (arms ? dry * (Math.Exp(g * 18 / s.ve3) - 1) : 0);
+                keep = land + down + (caught ? dry * (Math.Exp(g * (Settles + (safe ? Detour : 0)) / s.ve3) - 1) : 0);
             }
             return keep;
         }
@@ -705,8 +742,9 @@ namespace StarshipAutopilot
             if (f.there)
                 ret.Tick(s.time);
             V3 spot = f.there ? ret.Toward(ret.goal, s) : f.up;
-            double H = Math.Max(0, s.height - (f.arm ? .3 : 2)),
-                ay = f.arm ? SlowIntoArms(s, o, f, H, spot) : SlowToGround(s, f, H);
+            double H = Math.Max(0, s.height - (f.arm ? .3 : 2));
+            aside = f.arm ? ret.Aside(s, H, f.F, f.g, f.upright > .85) : 0;
+            double ay = f.arm ? SlowIntoArms(s, o, f, H, spot) : SlowToGround(s, f, H);
             o.engines = f.n;
             o.now = f.upright < .85;
             o.step = o.now ? Step.Flip : Step.Burn;
@@ -719,6 +757,8 @@ namespace StarshipAutopilot
             if (f.vy > 3)
                 o.throttle = 0;
         }
+
+        double aside; // the safe approach: so far beside the arms it should be now, m
 
         /// Upward push to ask for, m/s2, to reach the ground at 1.5 m/s.
         double SlowToGround(Flight s, Descent f, double H)
@@ -736,6 +776,7 @@ namespace StarshipAutopilot
         // the middle and reaches 91 m above the foot's resting place
         const double TowerSide = 8, // m from the middle, towards the tower
             OverTop = 110; // m above the foot's resting place, the height it waits at
+        const double Enough = 42; // m: waiting above the arms it needn't climb back to 50 m from here
         const double V3Hang = 42; // from the arms' hold down to V3's foot, m. The heights here are V3's
 
         /// How much further this ship's tail hangs below the arms' hold than V3's. It waits that much higher: at V3's
@@ -751,14 +792,13 @@ namespace StarshipAutopilot
         {
             double more = Longer(s),
                 clear = H - more; // for its tail to clear the arms, what the same height is to a V3
-            ret.goal = spot + ret.away * (8 * Math.Max(0, Math.Min(1, (clear - 60) / 70)));
+            ret.goal = spot + ret.away * (ret.check ? aside : 12 * Math.Max(0, Math.Min(1, (clear - 60) / 70)));
             double want = H > 50 ? burn.Want(H) : Math.Sqrt(1.6 * H) + .05,
                 slowing =
                     H > 50 && want > 5 ? .9 * burn.Push(s.v.Mag, f.h)
                     : H > .5 && want > .5 ? .8
                     : 0;
-            if (clear > 35 && clear < 100 && ret.Early(s))
-                Hold(ref want, ref slowing, (clear - 50) * .4, .4 * -f.vy);
+            Hold(ref want, ref slowing, Waits(s, H, clear), .4 * -f.vy);
             if (H < 3)
                 ret.Hang(s);
             if (V3.Dot((s.r - spot).Off(f.up), ret.away) < -TowerSide)
@@ -772,6 +812,25 @@ namespace StarshipAutopilot
             if (f.upright > .95 && H < 600)
                 o.belly = ret.away * (V3.Dot(s.belly, ret.away) < 0 ? -1 : 1); // flaps out to the sides, over the arms
             return f.g + 1.2 * (-f.vy - want) + slowing;
+        }
+
+        /// How fast it may go down while it still has to wait: beside the arms until it is let in, or above them until it is
+        /// still. Nothing to wait for: as fast as it likes.
+        double Waits(Flight s, double H, double clear)
+        {
+            if (ret.check)
+            {
+                double over = H - Home.DoorStep;
+                return H < 100 && ret.Above(s) ? over > 0 ? Math.Sqrt(2 * .8 * over) : over * .4 : 1e9;
+            }
+            return clear > 35 && clear < 100 && ret.Early(s) ? Settling(clear) : 1e9;
+        }
+
+        /// How fast to go down to the height it waits at above the arms. Already a little lower, it stays there.
+        static double Settling(double clear)
+        {
+            double most = (clear - 50) * .4;
+            return clear > Enough ? Math.Max(0, most) : most;
         }
 
         /// Waiting at a height: no faster than "most" towards it. The push that slows the fall goes with that speed too.
@@ -824,7 +883,7 @@ namespace StarshipAutopilot
                 ret.Reach(s, f.g, burn.ve);
             }
             double least = Math.Max(f.g * .6, ay);
-            return (f.up * least + push.Cap(MostLean(f, H, level.Mag) * least)).Unit;
+            return (f.up * least + push.Cap(MostLean(f, H, level.Mag) * least) + (f.arm ? ret.shift : f.up * 0)).Unit;
         }
 
         /// How far it may lean, as sideways push over upward push.

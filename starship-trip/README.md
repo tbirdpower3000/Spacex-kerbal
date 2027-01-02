@@ -5,7 +5,7 @@ Flies a Starship from a low orbit to the Moon and into a low orbit there, and fl
 **State:** one flyby of the Mun flown in KSP, on 2027-01-01 with build trip-5, and it came home ([how it went](#the-first-flight-in-ksp)). Everything else, such as stopping at the Mun or going to the real Moon, is simulated only. Compiled against KSP 1.12.4 without errors or warnings. Build trip-7 should fix what that flight showed: time warp that stuttered between the dips, no word that the ship was too heavy for Fly home, and "Carry on" taking the ship from the main autopilot while it was landing. It is simulated only. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
-Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
+Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-7 goes with autopilot build hud-32 and docking build refuel-21 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
 
 ## Fly it
 ![The panel in five states](pictures/panel.png)
@@ -162,14 +162,15 @@ Starship V3 Refuelable from a 100 km orbit round Kerbin with 428 t of fuel, past
 - **Accuracy:** every figure within 1.4 standard deviations. **Precision:** one flight can't tell; the ± is the simulator's. **Error growth:** 1 m/s too much in the burn out moves the lowest point at home by 242 km, simulated and not measured here.
 - KSP's air braked the ship 7 to 9 % less than our drag figures in the first four dips. That fits the extra dip.
 - The pilot took over once on the way out and pressed "Carry on", and it stayed a flyby.
-- What went wrong: the trip ended with "Fly home can take it from here", but Fly home lands a ship with 225 t of fuel at most, and refused. The pilot burnt fuel by hand. Since build trip-7 the panel says so before a flyby and on arrival. That part is not flown yet.
+- What went wrong: the trip ended with "Fly home can take it from here", but on Kerbin Fly home lands a ship with 225 t of fuel at most, and refused. The pilot burnt fuel by hand, which brought the ship down early. The main autopilot then landed it on its engines, 124 km from Starbase, at 2.3 m/s with 22 t left. That landing had no prediction and is not in the table.
+- Since build trip-7 the panel says before a flyby and on arrival when the ship is too heavy for Fly home. That part is not flown yet.
 
 ## Rust and GMAT listen along
 From build trip-4, each finished plan also goes to the [flight core](../flight-core/README.md): the same sums in Rust, and NASA's GMAT if it is installed. They only write how far they are from our plan to `KSP.log`, on lines that start with `[FlightCore]`. Nothing comes back to the autopilot, and the flight is the same without them. This is there to prove them in the game first.
 
 - The Rust sums need `GameData/StarshipCore`. Without it the log says so, and the trip flies as before.
 - Settings go in `GameData/StarshipTrip/PluginData/listen.cfg`, which you make yourself: `gmat = <path of GMAT's console program>`, and `listen = false` to switch both off.
-- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. Not run in KSP, and not tried with the real GMAT from this plugin.
+- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. With the real GMAT, 30 more trips: all 60 plans within 0.0000013 m/s. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
 
 ## For other plugins
 `StarshipTrip.Trip` has static `Offer()`, `Begin()`, `Stop()`, `On`, `Title`, `Detail` and `Ended` (how the last trip ended).

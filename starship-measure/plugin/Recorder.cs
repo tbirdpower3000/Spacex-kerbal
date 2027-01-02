@@ -30,6 +30,9 @@ public class Recorder : MonoBehaviour {
     Guid fileFor;
     readonly Conditions conditions = new Conditions();
     readonly Takes takes = new Takes();
+    readonly Reader reader = new Reader();
+    Systems seen = new Systems(); // the last reading, for the panel
+    float look;
     bool leaving, hidden, open, auto, broken;
     ApplicationLauncherButton button;
     Texture2D icon;
@@ -100,6 +103,8 @@ public class Recorder : MonoBehaviour {
         leaving = true;
         Close();
         takes.Clear();
+        reader.Clear();
+        seen = new Systems();
         foreach (var e in eyes.Values)
             if (e.wait != null)
                 Keep(e);
@@ -224,12 +229,14 @@ public class Recorder : MonoBehaviour {
             return double.NaN;
         }
     }
-    static Vector3d Nose(Vessel v) {
+    static Vector3d Nose(Vessel v) { return Hull(v).up; }
+    /// The tank of one of our ships points up its nose, with its right side to the heat shield. Any other craft: the way it is flown.
+    static Transform Hull(Vessel v) {
         foreach (var p in v.parts)
             if (p.partInfo != null && (Plain(p).StartsWith("StarshipV3.boostTank") || Plain(p).StartsWith("StarshipV3.shipTank") ||
                                        p.partInfo.name == "StarshipRefuel.depotTank" || p.partInfo.name == "StarshipMoon.landerTank"))
-                return p.partTransform.up;
-        return v.ReferenceTransform.up;
+                return p.partTransform;
+        return v.ReferenceTransform;
     }
     /// A fault here must never disturb a flight.
     void FixedUpdate() {
@@ -246,6 +253,8 @@ public class Recorder : MonoBehaviour {
         if (leaving || !HighLogic.LoadedSceneIsFlight || !FlightGlobals.ready)
             return;
         double now = Planetarium.GetUniversalTime();
+        if (!Dead(FlightGlobals.ActiveVessel))
+            reader.Step(FlightGlobals.ActiveVessel);
         foreach (var v in FlightGlobals.VesselsLoaded) {
             Eye e;
             if (!eyes.TryGetValue(v.id, out e))
@@ -438,6 +447,10 @@ public class Recorder : MonoBehaviour {
         if (takes.Ends(v.id, now))
             Close();
         Note(v);
+        if (open && real >= look) {
+            look = real + .5f;
+            seen = reader.Read(v, Hull(v));
+        }
         if (Moving(v) && takes.Due(v.id, now, real, v.staticPressurekPa <= 0 && v.ctrlState.mainThrottle <= 0))
             Record(v, e.role, now, real);
     }
@@ -448,6 +461,7 @@ public class Recorder : MonoBehaviour {
             if (!takes.Open)
                 Open(v, real);
             file.WriteLine(row);
+            conditions.Engines(v, engines);
             takes.Wrote(now, real);
         } catch (Exception x) {
             bool over = takes.Failed(now, real);
@@ -483,20 +497,22 @@ public class Recorder : MonoBehaviour {
             conditions.Close();
         }
         file.WriteLine("t_s,ut,world,role,pilot,altitude_m,speed_ms,climb_ms,lat,lon,lean_deg,air_kpa,mach,g,mass_t,fuel_t,throttle,hottest_pct,"
-                       + "drag_kn,drag_expected_kn,drag_error_pct,path_deg,heading_deg");
+                       + "drag_kn,drag_expected_kn,drag_error_pct,path_deg,heading_deg," + Systems.Head);
     }
     string Row(Vessel v, string role, double now) {
         double hot = 0;
         foreach (var p in v.parts)
             hot = Math.Max(hot, Math.Max(p.skinTemperature / p.skinMaxTemp, p.temperature / p.maxTemp));
         air = Drag();
+        seen = reader.Read(v, Hull(v));
+        engines = seen.Names;
         string pilot = role == "booster" ? "" : auto ? "autopilot" : "hand";
         Func<double, string, string> N = Landing.N;
         var row = new[] { N(v.missionTime, "F2"), N(now, "F2"), v.mainBody.bodyName, role, pilot, N(v.altitude, "F1"), N(v.srfSpeed, "F2"),
                           N(v.verticalSpeed, "F2"), N(v.latitude, "F6"), N(v.longitude, "F6"), N(Lean(v), "F1"), N(v.dynamicPressurekPa, "F3"),
                           N(v.mach, "F2"), N(v.geeForce, "F2"), N(v.totalMass, "F1"), N(Fuel(v), "F1"), N(v.ctrlState.mainThrottle, "F2"),
                           N(hot * 100, "F0"), Air(0), Air(1), Air(2),
-                          N(Path(v), "F2"), N(Heading(v), "F2") };
+                          N(Path(v), "F2"), N(Heading(v), "F2"), seen.Row() };
         return string.Join(",", row);
     }
     // The flight path in spherical coordinates, over the ground: its angle above the horizon, and its heading (0 north, 90 east).
@@ -510,6 +526,7 @@ public class Recorder : MonoBehaviour {
     static Func<double[]> drag;
     static bool looked;
     double[] air;
+    string engines = ""; // their names, in the order of the column engine_pct
     string Air(int i) { return air == null ? "" : Landing.N(air[i], "F1"); }
     static double[] Drag() {
         if (!looked) {
@@ -560,6 +577,8 @@ public class Recorder : MonoBehaviour {
             eyes.TryGetValue(v.id, out e);
         if (e != null && (e.role == "stack" || e.role == "ship" || e.role == "booster"))
             DrawReal(v, e.role);
+        if (e != null && e.role != null && e.role != "piece")
+            DrawSystems();
         GUILayout.Label("YOUR LANDINGS", head);
         if (landings.Count == 0)
             GUILayout.Label("None yet. Every catch, landing and crash is counted from now on.", text);
@@ -586,6 +605,11 @@ public class Recorder : MonoBehaviour {
             GUILayout.Label("Real: " + rv.ToString("F0") + " km/h at " + rh.ToString("F1") + " km, read off the webcast.", text);
         } else
             GUILayout.Label("No reading from the real flight at this moment.", text);
+    }
+    void DrawSystems() {
+        GUILayout.Label("THIS FLIGHT", head);
+        foreach (string line in new[] { seen.Fuel(), seen.Engines(), seen.Pointing(), seen.Crew(), seen.Path() })
+            GUILayout.Label(line, text);
     }
     void DrawLast(Landing l) {
         string miss = !l.Aimed ? "" : double.IsNaN(l.past) ? ", " + Say.M(l.Miss) + " off" : ", " + Say.Side(l.past, l.right);

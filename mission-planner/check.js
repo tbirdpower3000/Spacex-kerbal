@@ -15,6 +15,9 @@ for (const k of ["kerbin", "earth"]) {
   for (const [what, x, y] of [["ship fuel", a.prop, t.ship_prop], ["booster fuel", a.boost, t.boost_prop], ["booster's way home", a.back, back], ["ship's landing fuel", a.keep, t.ship_reserve], ["sea-level engine", a.sl.sl, t.sl.sl], ["vacuum engine", a.vac.vac, t.vac.vac], ["tanker's cargo", P.CARGO4, cargo], ["vacuum engines", P.tankerWorld(P.W[k], true).vacN, vac]]) near(`${k}, V4 ${what}`, x, y, .01);
 }
 { const q = { world: "earth", goal: "orbit", cargo: 0, start: 1798800000, tankers: 1, stay: 561600, pad: 72000, margin: .05, reserve: 26 }, give = tanker => P.plan({ ...q, tanker }).steps.find(s => s.tanker).give; near("V4 tanker against two of V3, t", give("v4"), 2 * give("v3"), .1); }
+// 1c. the V4 lander's empty weight against starship-v4/src/moon4.py
+const moon4 = JSON.parse(run(process.env.PYTHON || "python3", ["-c", "import json,moon4;print(json.dumps([moon4.dry('kerbin'),moon4.dry('earth')]))"], { cwd: path.join(top, "starship-v4/src"), env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } }));
+["kerbin", "earth"].forEach((k, i) => near(`${k}, V4 lander's empty mass`, P.dry(P.tankerWorld(P.W[k], true), "lander"), moon4[i], .01));
 // 2. the burn for the moon: fly the found path under the planet's gravity alone and see where it ends (KSP does the same outside the moon's own zone)
 for (const [k, t0] of [["kerbin", 0], ["kerbin", 4e5], ["earth", 1798000000], ["earth", 1799200000], ["rss", 1799200000]]) {
   const w = P.W[k], o = P.climbInto(k, t0), s = P.moonWindow(k, o, t0 + 6000), H = P.hohmann(w); let r = s.r1, v = s.v1, t = 0; const g = r => V.mul(r, -w.mu / V.len(r) ** 3);
@@ -47,8 +50,8 @@ else {
   near("24 launch windows against Launch.cs, largest difference in cost, m/s", far, 0, .1); near("  in time, s", dt, 0, 5); near("  in heading, degrees", dh, 0, .1); fs.rmSync(d, { recursive: true });
 }
 // 5. whole plans: tanks never fill past the top, time never runs back, and one tanker fewer isn't enough
-for (const world of ["kerbin", "earth"]) for (const goal of ["home", "orbit", "oneway"]) for (const cargo of [0, 50]) for (const tanker of ["v3", "v4"]) for (const sky of world === "earth" ? ["real", "ksp"] : [""]) {
-  const e = world === "earth", q = { world, sky, goal, cargo, tanker, start: e ? 1798800000 : 0, tankers: null, stay: e ? 561600 : 7200, pad: e ? 72000 : 3600, margin: .05, reserve: e ? 26 : 15 }, r = P.plan(q), s = r.steps; let ok = s.every((x, i) => x.left <= x.cap + .01 && x.end >= x.start && (!i || x.start >= s[i - 1].end - 1));
-  if (r.ok && !r.two && r.tankers) ok = ok && !P.plan({ ...q, tankers: r.tankers - 1 }).ok; if (!ok) bad++; console.log((ok ? "ok     " : "WRONG  ") + `${world} ${sky} ${goal} ${cargo} t, ${tanker} tankers: ` + (r.ok ? `works with ${r.tankers} tankers, ${r.spare.toFixed(0)} t to spare` : `does not work (${r.spare.toFixed(0)} t)`) + `, ${((r.end - q.start) / 86400).toFixed(1)} days of 24 h`);
+for (const world of ["kerbin", "earth"]) for (const goal of ["home", "orbit", "oneway"]) for (const cargo of [0, 50]) for (const [tanker, lander] of [["v3", "v3"], ["v4", "v3"], ["v4", "v4"]]) for (const sky of world === "earth" ? ["real", "ksp"] : [""]) {
+  const e = world === "earth", q = { world, sky, goal, cargo, tanker, lander, start: e ? 1798800000 : 0, tankers: null, stay: e ? 561600 : 7200, pad: e ? 72000 : 3600, margin: .05, reserve: e ? 26 : 15 }, r = P.plan(q), s = r.steps; let ok = s.every((x, i) => x.left <= x.cap + .01 && x.end >= x.start && (!i || x.start >= s[i - 1].end - 1));
+  if (r.ok && !r.two && r.tankers) ok = ok && !P.plan({ ...q, tankers: r.tankers - 1 }).ok; if (!ok) bad++; console.log((ok ? "ok     " : "WRONG  ") + `${world} ${sky} ${goal} ${cargo} t, ${tanker} tankers, ${lander} lander: ` + (r.ok ? `works with ${r.tankers} tankers, ${r.spare.toFixed(0)} t to spare` : `does not work (${r.spare.toFixed(0)} t)`) + `, ${((r.end - q.start) / 86400).toFixed(1)} days of 24 h`);
 }
 console.log(bad ? bad + " WRONG" : "all checks pass"); process.exit(bad ? 1 : 0);

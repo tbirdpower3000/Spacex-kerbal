@@ -1,8 +1,8 @@
 # Sounds and a voice for the autopilots
 
-The autopilots make a sound at the moments that matter, and a voice says what is happening: "Separation in ten seconds", "Landing burn", "Two hundred meters", "Starship caught by the tower". Checked outside the game. It has not been tried in KSP yet.
+The autopilots make a sound at the moments that matter, and a voice says what is happening: "Separation in ten seconds", "Landing burn", "Two hundred meters", "Starship caught by the tower". Silent in its first flight, fixed since, and heard in the game from launch to the booster turning back. The rest is checked outside the game.
 
-- **Two switches.** Sounds and Voice each have their own button on the flight display, above the dial. Both start on, and the game remembers them. They need an autopilot build that has the buttons: see `for-autopilot/`.
+- **Two switches.** Sounds and Voice each have their own button on the flight display, above the dial. Both start on, and the game remembers them.
 - **It only listens.** It reads what the autopilots are doing and never steers, burns or warps. If it fails, it goes silent and the flight carries on.
 - **Loudness** follows KSP's own settings: the tones follow the interface's volume, the voice the voice volume.
 

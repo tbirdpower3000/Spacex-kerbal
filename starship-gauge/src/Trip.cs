@@ -42,6 +42,9 @@ namespace StarshipGauge
         /// Fuel to brake, flip and land on the home planet from a path with this low and high point, at this empty mass.
         public Func<double, double, double, double> reserve; // (empty mass, low, high) -> t
 
+        /// The least Fly home sets off with: enough to land on the ground beside the tower. Null: the same as reserve.
+        public Func<double, double, double, double> least;
+
         public string other = ""; // the ship to dock with; empty: none
         public double plane; // speed change to match its orbit plane, m/s
         public double reach = -1; // speed change to get there and stop, m/s; below 0: still being worked out, or no way
@@ -70,7 +73,7 @@ namespace StarshipGauge
 
     public static class Trip
     {
-        /// Spare fuel wanted before it says a plain yes: the same fifth on top that Fly home asks for.
+        /// Spare fuel wanted before it says a plain yes: a fifth on top of the autopilot's own figure.
         public const double Margin = 1.2;
         const double Hard = 12; // brake or climb no harder than this, m/s2
 
@@ -222,6 +225,13 @@ namespace StarshipGauge
             return rest < 0 ? -1 : c + rest;
         }
 
+        /// Fly home's own limit, for a ship over the home planet.
+        static double Least(Now s, double need, double low, double high)
+        {
+            double least = s.here == s.home && s.flaps && s.least != null ? s.least(s.mass - s.fuel, low, high < 0 ? 1e8 : high) : -1;
+            return least < 0 ? need : Math.Min(need, least);
+        }
+
         static string T(double t)
         {
             return Math.Round(t).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " t";
@@ -250,9 +260,10 @@ namespace StarshipGauge
                 have = s.fuel - used;
             if (need < 0)
                 return;
-            if (have < need)
+            double least = Least(s, need, low, high);
+            if (have < least)
             {
-                r.note += " Then " + T(Math.Max(1, need - have)) + " short of getting home.";
+                r.note += " Then " + T(Math.Max(1, least - have)) + " short of getting home.";
                 r.verdict = Verdict.Tight;
                 r.say = "Yes, but not home after";
             }
@@ -309,7 +320,10 @@ namespace StarshipGauge
             double need = Home(s, 0, s.landed, s.low, s.high);
             if (need < 0)
                 return Cant(name, "Can't tell", "");
-            Row r = Judge(name, need, need * Margin, s.fuel);
+            double least = Least(s, need, s.low, s.high);
+            Row r = Judge(name, least, need * Margin, s.fuel);
+            if (least < need && r.verdict == Verdict.Tight)
+                r.note += " The tower takes " + T(need) + ": with less it lands beside it.";
             if (!s.flaps)
                 r.note += " Into orbit there: it can't land.";
             return r;

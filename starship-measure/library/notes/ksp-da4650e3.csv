@@ -1,0 +1,49 @@
+t_s,ut,what,value
+88114.96,564698.86,version,V4
+88114.96,564698.86,start_mass_t,426.8
+88114.96,564698.86,booster_fuel_t,0.0
+88114.96,564698.86,ship_fuel_t,295.0
+88114.96,564698.86,engine_limit_pct,100
+88114.96,564698.86,crew,0
+88114.96,564698.86,other_ship,none
+88114.96,564698.86,cheats,none
+88114.96,564698.86,reentry_heat,1
+88114.96,564698.86,drag_setting,8
+88114.96,564698.86,game_mode,sandbox
+88114.96,564698.86,ksp_version,1.12.4
+88114.96,564698.86,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; RealSolarSystem; RSS-Textures
+88114.96,564698.86,build StarbaseJSC.dll,9b973ebfaa90
+88114.96,564698.86,build Starlab.dll,ebbdbd79e874
+88114.96,564698.86,build StarshipCabin.dll,30c6f4b80798
+88114.96,564698.86,build StarshipCrew.dll,647e670bfa65
+88114.96,564698.86,build StarshipFailures.dll,ca6892651f12
+88114.96,564698.86,build StarshipGauge.dll,db6c6db6e823
+88114.96,564698.86,build StarshipMeasure.dll,6f033926c6ef
+88114.96,564698.86,build StarshipMissions.dll,4d24d740cc69
+88114.96,564698.86,build StarshipMoon.dll,13656d5ffe7a
+88114.96,564698.86,build StarshipRefuel.dll,88f01eaa217b
+88114.96,564698.86,build StarshipTrip.dll,6316b164541b
+88114.96,564698.86,build StarshipAutopilot.dll,8a4509258f62
+88114.96,564698.86,build StarshipV3.dll,070f592c24f5
+88114.96,564698.86,build StationBuild.dll,8fcb517a7010
+88114.96,564698.86,build StationInside.dll,473803e4eaaf
+88114.96,564698.86,build StationRobots.dll,6faaf8492981
+88114.96,564698.86,build WheelStation.dll,92c2bd054099
+88114.96,564698.86,site,Starbase
+88114.96,564698.86,engines,Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4
+88114.98,564698.88,situation,orbiting
+88114.98,564698.88,orbit_high_km,203.0
+88114.98,564698.88,orbit_low_km,202.1
+88126.02,564710.46,warp,100
+88997.13,565581.05,warp,10
+89136.01,565723.26,warp,1000
+97108.91,573692.79,warp,100
+99435.90,576019.80,warp,10
+100271.09,576860.46,engines,Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Landing nozzle 1; Landing nozzle 2; Landing nozzle 3; Landing nozzle 4; Landing nozzle 5; Landing nozzle 6; Landing nozzle 7; Landing nozzle 8; Landing nozzle 9; Landing nozzle 10; Landing nozzle 11; Landing nozzle 12; Landing nozzle 13; Landing nozzle 14; Landing nozzle 15; Landing nozzle 16; Landing nozzle 17; Landing nozzle 18
+100505.69,577135.05,warp,10000
+107421.12,584073.01,engines,Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Sea-level Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4; Starship V4 Vacuum Raptor 4
+167922.17,644506.09,physics warp,4
+167922.17,644506.09,situation,sub_orbital
+167937.29,644521.17,warp,100
+168897.62,645481.54,situation,flying
+170195.33,646779.23,situation,landed
