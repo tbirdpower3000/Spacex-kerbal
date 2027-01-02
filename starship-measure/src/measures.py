@@ -263,7 +263,7 @@ def coasts():
     out = []
     for r in table(H / "library/coasts.csv"):
         t = float(r["coast_s"])
-        after = f"{t / 86400:.1f} days" if t > 86400 else f"{t / 60:.0f} minutes"
+        after = f"{t / 86400:.1f} days" if t > 86400 else f"{t / 3600:.0f} hours" if t > 7200 else f"{t / 60:.0f} minutes"
         note = f"{abs(float(r['along_m'])) / 1e3:.3g} km of it along the path; one coast, flight {r['flight']}"
         for key, pull, more in (("all_worlds_m", "all worlds pulling", note), ("one_world_m", "only the Earth's pull", f"one coast, flight {r['flight']}")):
             label = f"Our sums with {pull}, coasting in low orbit: place after {after}"

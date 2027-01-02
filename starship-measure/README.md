@@ -71,15 +71,18 @@ The biggest gap is repeats on the real Earth in plain KSP: two more launches of 
 
 The mod Principia lets every world pull at once. Its flights are kept apart from plain KSP: the column `gravity` in `conditions.csv` and `landings.csv` says which it was, and flights with different gravity never count as similar. The recorder's note of the other mods decides it.
 
-- Four recordings of 1 January 2027 are in the library: three launches of the refuelable Starship on autopilot, and the first ship again from a save, set down on the Indian Ocean at 1.7 m/s. Fly home failed on all three launches, because its sums knew only the Earth's own pull, and the ships were flown by hand afterwards. None of them came back to Starbase.
+- Six recordings of 1 January 2027 are in the library. The first four: three launches of the refuelable Starship on autopilot, and the first ship again from a save, set down on the Indian Ocean at 1.7 m/s. Fly home failed on all three launches, because its sums knew only the Earth's own pull, and the ships were flown by hand afterwards. None of them came back to Starbase.
+- **The first catch there** is in the last two: with the corrected Fly home (build hud-34) the first ship was flown again from its save, and the second tower caught it on the first try. **Accuracy:** 0.14 m off the middle, 0.47 m/s down, 127.5 t of fuel left. **Precision:** not enough flights (1 of 3). **Propagated error:** not worked out.
+- Nobody had predicted that flight: the saved predictions are for two other saves and stay untested. Our simulator, flown afterwards, came within 0.3 t of fuel and 23 s (`library/predictions/principia-fly-home-hud-34/first-catch-2027-01-02.md`).
 - **The climb, accuracy:** the three launches differ from real Flight 16 by 5.6 % in speed, the same ship in plain KSP by 5.4 % (`ksp-d856b54c`, an older autopilot). **Precision, the first on the real Earth:** 1.1 km/h and 12 m after two minutes, 0.9 km/h and 2 m after one (one standard deviation, 3 flights). **Propagated error:** not worked out. So the autopilot repeats itself far more closely than it matches the real flight.
-- **No catch:** no Super Heavy was caught live. On the second and third launch KSP stopped simulating it 92 km up, and the mod worked out the rest and put it on the tower. For the first launch nobody kept the log, so how its booster ended is unknown.
-- **67 days of coasting, and 1.9 days on the third launch** (`library/coasts.csv`): how far our sums were from the ship in Principia. Nearly all of the error is along the path.
+- **No booster catch:** no Super Heavy was caught live. On the second and third launch KSP stopped simulating it 92 km up, and the mod worked out the rest and put it on the tower. For the first launch nobody kept the log, so how its booster ended is unknown.
+- **67 days of coasting, and two shorter coasts** (`library/coasts.csv`): how far our sums were from the ship in Principia. Nearly all of the error is along the path.
 
 | Time in low orbit | All worlds pulling, our sums | Only the Earth's pull, as plain KSP has it |
 |---|---|---|
 | 34 minutes | 0.7 km | 23 km |
 | 37 minutes, third launch | 0.8 km | 28 km |
+| 22 hours, before the catch | 13 km | 1,133 km |
 | 1.9 days, third launch | 24 km | 2,332 km |
 | 4.3 days | 45 km | 4,994 km |
 | 19.5 days | 219 km | 12,215 km |

@@ -1,0 +1,43 @@
+t_s,ut,what,value
+77934.45,77987.15,version,V3
+77934.45,77987.15,start_mass_t,286.9
+77934.45,77987.15,booster_fuel_t,0.0
+77934.45,77987.15,ship_fuel_t,186.2
+77934.45,77987.15,engine_limit_pct,100
+77934.45,77987.15,crew,0
+77934.45,77987.15,other_ship,none
+77934.45,77987.15,cheats,none
+77934.45,77987.15,reentry_heat,1
+77934.45,77987.15,drag_setting,8
+77934.45,77987.15,game_mode,sandbox
+77934.45,77987.15,ksp_version,1.12.4
+77934.45,77987.15,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; Principia; RealSolarSystem; RSS-Textures
+77934.45,77987.15,build StarbaseJSC.dll,9b973ebfaa90
+77934.45,77987.15,build Starlab.dll,ebbdbd79e874
+77934.45,77987.15,build StarshipCabin.dll,30c6f4b80798
+77934.45,77987.15,build StarshipCrew.dll,647e670bfa65
+77934.45,77987.15,build StarshipFailures.dll,ca6892651f12
+77934.45,77987.15,build StarshipGauge.dll,4393593a64e5
+77934.45,77987.15,build StarshipMeasure.dll,6f033926c6ef
+77934.45,77987.15,build StarshipMoon.dll,f081874ea508
+77934.45,77987.15,build StarshipRefuel.dll,c4eed5e9afc1
+77934.45,77987.15,build StarshipSounds.dll,8f7467b12496
+77934.45,77987.15,build StarshipTrip.dll,e819bc02fae4
+77934.45,77987.15,build StarshipAutopilot.dll,05a159f5708d
+77934.45,77987.15,build StarshipV3.dll,070f592c24f5
+77934.45,77987.15,build StationBuild.dll,8fcb517a7010
+77934.45,77987.15,build StationInside.dll,473803e4eaaf
+77934.45,77987.15,build StationRobots.dll,6faaf8492981
+77934.45,77987.15,build WheelStation.dll,92c2bd054099
+77934.45,77987.15,started_from,same flight
+77934.45,77987.15,site,Starbase
+77934.45,77987.15,engines,Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+78427.85,78763.15,situation,orbiting
+78427.85,78763.15,orbit_high_km,216.8
+78427.85,78763.15,orbit_low_km,194.5
+82953.83,83101.16,warp,10
+83041.81,83189.13,situation,sub_orbital
+83053.17,83200.74,warp,100
+83930.00,84077.30,situation,flying
+83953.07,84100.41,physics warp,4
+85226.76,85374.08,situation,landed
