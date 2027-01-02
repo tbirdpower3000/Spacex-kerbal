@@ -17,8 +17,10 @@ The same 1,000 real-Earth flights with newer builds, flown on 2027-01-01 (simula
 | hud-24 | 983 | 97.3 to 99.0 % | 62 t |
 | hud-25, lower path home | 984 | 97.4 to 99.1 % | 63 t |
 | hud-26, shorter landing burn too | 985 | 97.5 to 99.2 % | 75 t |
+| hud-33, straight in | 985 | 97.5 to 99.2 % | 75 t |
+| hud-33, beside the tower first (the default) | 986 | 97.7 to 99.2 % | 73 t |
 
-hud-26 misses none that the other two caught. 300 of 300 were caught on Kerbin. The rest of this page is about hud-13.
+hud-26 misses none that the other two caught. hud-29, with its higher landing burn switched off, gives the same counts. 300 of 300 were caught on Kerbin. The rest of this page is about hud-13.
 
 - 95 of the 110 misses ran out of fuel close to the tower: waiting beside it to line up (75), hovering just above the shut arms (18), or earlier (2). 9 touched an arm or the tower, 2 came down below the arms, 4 never let go of Starship.
 - Alone, only wind (3.8 % missed) and engine errors (2.9 %) cause misses. All together: 7.9 % of the same 240 flights.
@@ -30,6 +32,8 @@ Needs Python with numpy, scipy and numcodecs, and Mono (`mcs`, `mono`).
 - `python src/catch.py check`: our program against the autopilot's own test simulator, and against the catch flown in KSP.
 - `python src/catch.py fresh` (about 25 minutes on 4 cores), `run` (Kerbin), `why` (one kind of error at a time), `size` (worse sensors, more drag).
 - `python src/strands.py`, then `python src/page.py`: the picture and the page.
+- `python src/dead.py 200 0,3,5 13,9`: the same world with 0, 3 or 5 landing engines that don't light, normal (13) and higher (9) landing burn, flown by the autopilot in `starship-mod`. Add `kerbin` for Kerbin. Results: `out/dead-earth.csv`, `dead-kerbin.csv`.
+- `python src/landings.py 200 <new folder>`: the prediction for the 18 landings in KSP. It never writes over one.
 - `python src/winds.py` fetches the weather again.
 
 ## Files

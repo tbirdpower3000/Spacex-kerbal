@@ -62,8 +62,11 @@ namespace StarshipAutopilot
                     q,
                     dt = c.leg == Leg.Insert && c.togo < 12 ? .25 : 1;
                 Order o = c.Step(r, v, m, F, s.ve, false);
-                if (c.leg == Leg.Orbit)
-                    return new Forecast { height = orbit, orbit = true, left = prop, time = t };
+                if (c.leg == Leg.Orbit || c.Rounding)
+                { // half a turn with the engines off, and the short burn after it, need no flying ahead
+                    double round = c.Rounding ? (dry + prop) * (1 - Math.Exp(-c.RoundOff(r, v) / s.ve)) : 0;
+                    return new Forecast { height = orbit, orbit = true, left = Math.Max(0, prop - round), time = t };
+                }
                 if (r.Mag - w.radius < .3 * w.top && V3.Dot(v, r) < 0)
                     break;
                 nose = Toward(nose, o.nose, TurnRate * dt);
@@ -79,7 +82,7 @@ namespace StarshipAutopilot
             return new Forecast { height = orbit, left = Math.Max(0, prop), time = t };
         }
 
-        static V3 Toward(V3 nose, V3 want, double most)
+        internal static V3 Toward(V3 nose, V3 want, double most)
         {
             double angle = Math.Atan2(V3.Cross(nose, want).Mag, V3.Dot(nose, want)),
                 step = Math.Min(angle, most);
@@ -95,7 +98,7 @@ namespace StarshipAutopilot
         const int Sure = 3; // looks in a row that have to agree before the plan changes
         const double Low = 1.15; // the lowest orbit, times the height of the air
         const int Orbits = 5; // orbits it tries at once: the planned one down to the lowest, evenly spread
-        const double Spare = 3; // t of fuel to spare before it calls a lower orbit good
+        const double Spare = .3; // t of fuel to spare before it calls a lower orbit good; going lower saves about 1.3 t
         const double Upright = 1.5; // push over weight on the ground that it gets rid of fuel for
 
         /// Fuel thrown out through the engines when the ship is too heavy to land, t/s: about what all six burn. The
@@ -109,6 +112,7 @@ namespace StarshipAutopilot
         public Forecast ahead = new Forecast(); // the last look ahead, on the plan that's flown now
         public double keep; // fuel the landing needs, t
         public bool dump; // throw fuel out now
+        public bool button; // fuel is being thrown out because the player asked
         public string say = ""; // the plan in words, for the panel and the log
         public string warning = ""; // what is wrong; empty while all is well
         public readonly Background<Forecast> work = new Background<Forecast>();
@@ -137,7 +141,8 @@ namespace StarshipAutopilot
             nav.Check(ref s.r, ref s.v, ref s.nose, dt);
             if (Check.Reading(s, w) != null)
                 return; // Guard.cs deals with it
-            sound = Math.Max(sound, s.low3);
+            if (!s.docked) // with the other ship's engines counted in, its own would look broken once it has undocked
+                sound = Math.Max(sound, s.low3);
             double area = DragWatch.ShipArea(s.nose, s.v, air.Mach(s.r, s.v), air.Pressure(s.r, s.v), s.Size);
             air.Watch(s.r, s.v, s.mass, s.nose * (s.thrust * s.throttle), area, dt);
             if (s.booster || s.ground)
@@ -172,7 +177,7 @@ namespace StarshipAutopilot
 
         void Watch(ShipGuide g, Flight s, double dt)
         {
-            health.thrownOut = dump ? Dumping : 0;
+            health.thrownOut = dump || button ? Dumping : 0;
             health.Watch(s, dt);
             alone += dt;
             if (plan == Plan.Land && !g.home && s.prop > 0)
@@ -247,7 +252,7 @@ namespace StarshipAutopilot
                     pick = looks[i];
                     return Plan.LowOrbit;
                 }
-            if (pick.orbit)
+            if (pick.orbit || g.stays)
                 return Plan.Stay; // going lower wouldn't help
             pick = looks[looks.Length - 1];
             return pick.orbit ? Plan.Stay : Plan.Land;
@@ -282,6 +287,9 @@ namespace StarshipAutopilot
         string Tell(ShipGuide g)
         {
             string at = " in orbit at " + T(g.climb.orbit / 1000) + " km";
+            if (g.stays) // nothing to keep for a landing
+                return plan == Plan.Stay ? "Not enough fuel to reach orbit."
+                    : (plan == Plan.LowOrbit ? "Lower orbit, to reach it at all: " : "On course: ") + T(ahead.left) + " t left" + at + ".";
             switch (plan)
             {
                 case Plan.LowOrbit:

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace StarshipAutopilot
 {
     /// What other plugins may read. The flight recorder finds it by name.
-    public static class Shared
+    public static partial class Shared
     {
         static DragWatch air;
 

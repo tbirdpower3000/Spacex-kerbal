@@ -16,6 +16,7 @@ namespace StarshipAutopilot
         {
             busy = true;
             var q = g.Copy();
+            q.Straight(); // only worked out: nothing comes near the tower
             var s = Now();
             Aim(q, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up));
             double ut = Planetarium.GetUniversalTime();
@@ -61,6 +62,7 @@ namespace StarshipAutopilot
             if (!flying || g == null || vessel == null || vessel.packed)
                 return null;
             var q = g.Copy();
+            q.Straight(); // only worked out: nothing comes near the tower
             var s = Now();
             Aim(q, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up));
             double t, left;
