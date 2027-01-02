@@ -91,7 +91,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The flights should match what Elon Musk and SpaceX state. **[owner]** We compare and say where they differ, and don't adjust figures until they fit. **[ours]**
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
-- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-29).
+- Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-33).
 - A V4 Moon lander and a V4 depot. **[owner]** Nobody has published either, so they are our own design: V3's, with V4's tanks and nine engines, and legs a quarter larger. Empty on the real Earth 142 t and 117 t, on Kerbin 237 t and 205 t. **[ours]** Checked outside the game only.
 - On the real Moon the V4 lander saves no launches without cargo: 8 to land and get back to Moon orbit, against 7 with V3's, because it is heavier. It can land 100 t and come back up in 11 launches, which V3's can't. On the Mun it saves one launch. A depot filled first saves one or none. `starship-v4/src/moontrip.js` does the sums.
 
@@ -232,7 +232,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - It can also keep 0 to 8 of Super Heavy's 13 landing engines from lighting for the landing burn, as on real flights. **[owner]** Which ones is left to chance, and they work until then. **[ours]** Not flown in KSP.
 - Nothing is destroyed: a dead engine gets no fuel, and a stuck flap stops steering. What is broken is kept in the save it was broken in. **[ours]**
 - Starship's autopilot sees a dead engine, because it reads the thrust of each one. Super Heavy's 33 are one part, so it only notices from build hud-17, which counts the working ones. **[ours]**
-- In our simulator, with build hud-29, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
+- In our simulator, with build hud-33, the autopilot brings Starship home in 82 of 88 flights with an engine out or a jammed flap, and Super Heavy in 21 of 22. It loses Super Heavy when three of the ring of ten die at the landing burn. A rear flap stuck folded is the worst for Starship. Results are in the folder's README. Not flown in KSP.
 - A switch in Super Heavy's menu, off by default, makes its landing burn start higher, planned on 9 of the 13 engines. **[owner]** In our simulator with wind, on the real Earth, it is then caught in 172 of 200 landings with 5 engines dead, where the normal burn is never caught. It costs fuel kept for the way home, about 23 t there and 26 t on Kerbin. **[ours]** Not flown in KSP.
 
 ### Mission bot: `starship-missions`
