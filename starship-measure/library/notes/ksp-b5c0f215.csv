@@ -1,0 +1,42 @@
+t_s,ut,what,value
+0.00,391791.96,version,V3
+0.00,391791.96,start_mass_t,5619.4
+0.00,391791.96,booster_fuel_t,3636.6
+0.00,391791.96,ship_fuel_t,1600.0
+0.00,391791.96,engine_limit_pct,100
+0.00,391791.96,crew,4
+0.00,391791.96,other_ship,none
+0.00,391791.96,cheats,none
+0.00,391791.96,reentry_heat,1
+0.00,391791.96,drag_setting,8
+0.00,391791.96,game_mode,sandbox
+0.00,391791.96,ksp_version,1.12.4
+0.00,391791.96,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; RealSolarSystem; RSS-Textures
+0.00,391791.96,build StarbaseJSC.dll,9b973ebfaa90
+0.00,391791.96,build Starlab.dll,ebbdbd79e874
+0.00,391791.96,build StarshipCabin.dll,30c6f4b80798
+0.00,391791.96,build StarshipCrew.dll,647e670bfa65
+0.00,391791.96,build StarshipFailures.dll,ca6892651f12
+0.00,391791.96,build StarshipGauge.dll,db6c6db6e823
+0.00,391791.96,build StarshipMeasure.dll,6f033926c6ef
+0.00,391791.96,build StarshipMissions.dll,4d24d740cc69
+0.00,391791.96,build StarshipMoon.dll,13656d5ffe7a
+0.00,391791.96,build StarshipRefuel.dll,88f01eaa217b
+0.00,391791.96,build StarshipTrip.dll,6316b164541b
+0.00,391791.96,build StarshipAutopilot.dll,8a4509258f62
+0.00,391791.96,build StarshipV3.dll,070f592c24f5
+0.00,391791.96,build StationBuild.dll,8fcb517a7010
+0.00,391791.96,build StationInside.dll,473803e4eaaf
+0.00,391791.96,build StationRobots.dll,6faaf8492981
+0.00,391791.96,build WheelStation.dll,92c2bd054099
+0.00,391791.96,started_from,launch
+0.00,391791.96,site,Starbase
+0.00,391791.96,engines,Landing nozzle 1; Landing nozzle 2; Landing nozzle 3; Landing nozzle 4; Landing nozzle 5; Landing nozzle 6; Landing nozzle 7; Landing nozzle 8; Landing nozzle 9; Landing nozzle 10; Landing nozzle 11; Landing nozzle 12; Landing nozzle 13; Landing nozzle 14; Landing nozzle 15; Landing nozzle 16; Landing nozzle 17; Landing nozzle 18; All33 nozzle 1; All33 nozzle 2; All33 nozzle 3; All33 nozzle 4; All33 nozzle 5; All33 nozzle 6; All33 nozzle 7; All33 nozzle 8; All33 nozzle 9; All33 nozzle 10; All33 nozzle 11; All33 nozzle 12; All33 nozzle 13; All33 nozzle 14; All33 nozzle 15; All33 nozzle 16; All33 nozzle 17; All33 nozzle 18; All33 nozzle 19; All33 nozzle 20; All33 nozzle 21; All33 nozzle 22; All33 nozzle 23; All33 nozzle 24; All33 nozzle 25; All33 nozzle 26; All33 nozzle 27; All33 nozzle 28; All33 nozzle 29; All33 nozzle 30; All33 nozzle 31; All33 nozzle 32; All33 nozzle 33; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+0.00,391792.00,situation,flying
+132.50,391924.48,engines,Landing nozzle 1; Landing nozzle 2; Landing nozzle 3; Landing nozzle 4; Landing nozzle 5; Landing nozzle 6; Landing nozzle 7; Landing nozzle 8; Landing nozzle 9; Landing nozzle 10; Landing nozzle 11; Landing nozzle 12; Landing nozzle 13; Landing nozzle 14; Landing nozzle 15; Landing nozzle 16; Landing nozzle 17; Landing nozzle 18; Center3 nozzle 1; Center3 nozzle 2; Center3 nozzle 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+133.00,391924.98,engines,Landing nozzle 1; Landing nozzle 2; Landing nozzle 3; Landing nozzle 4; Landing nozzle 5; Landing nozzle 6; Landing nozzle 7; Landing nozzle 8; Landing nozzle 9; Landing nozzle 10; Landing nozzle 11; Landing nozzle 12; Landing nozzle 13; Landing nozzle 14; Landing nozzle 15; Landing nozzle 16; Landing nozzle 17; Landing nozzle 18; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Sea-level Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3; Starship V3 Vacuum Raptor 3
+264.98,392056.96,situation,sub_orbital
+458.32,392250.30,situation,orbiting
+462.12,392254.10,orbit_high_km,202.0
+462.12,392254.10,orbit_low_km,160.0
+479.62,392272.18,warp,1000

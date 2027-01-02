@@ -78,3 +78,31 @@ static class Worlds
             : new Booster();
     }
 }
+
+/// What stands at Starbase, seen from the middle between a tower's arms: along them outward, across them, and up from
+/// the arms, in m. The truss starts 21 m behind that middle and is 14 m wide; the open arms end 8 m in front of it.
+static class Solid
+{
+    public const double Hull = 4.5; // half a ship's width, m
+
+    public static bool Touches(double outward, double across, double up)
+    {
+        bool truss = Math.Abs(across) < 7 + Hull && outward < Hull - 21 && outward > -35 - Hull && up < 46;
+        bool arms = Math.Abs(across) < 16 + Hull && outward < 8 + Hull && outward > -21 && up < 1 && up > -5;
+        return truss || arms;
+    }
+
+    /// Any part of a ship's middle line, from "low" to "high" m along its nose from r, in the tower or its arms.
+    public static bool Hit(V3 r, V3 nose, double low, double high, V3 pins, V3 away)
+    {
+        V3 up = pins.Unit,
+            across = V3.Cross(up, away);
+        for (double z = low; z <= high; z += 4)
+        {
+            V3 p = r + nose * z - pins;
+            if (Touches(V3.Dot(p, away), V3.Dot(p, across), V3.Dot(p, up)))
+                return true;
+        }
+        return false;
+    }
+}

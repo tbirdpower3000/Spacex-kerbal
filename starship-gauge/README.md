@@ -26,7 +26,7 @@ A card on the right of the screen, once Super Heavy is gone. Drag it anywhere, o
 | The way to another ship | The docking plugin's `Meet.Search`, compiled in unchanged, from the moment the orbit planes are matched. Red below 1.1 times the plan and 10 m/s, green from 1.5 times and 60 m/s |
 | Landing on and leaving a moon | Our own sums in `Trip.cs`: flown step by step, with the real push and weight. Within 6 % of `starship-moon/src/mission.py`. Green from 1.2 times |
 
-**Against a real flight in KSP (one so far):** a V3 tanker with 40 t came home to the tower on the real Earth with autopilot build hud-26. The autopilot expected about 19 t, which makes green start at about 23 t. It used 26.5 t, so green was too hopeful. About 9 t of that went into two pauses above the arms. Until that is fixed or the figure raised, keep at least 30 t for a light ship there.
+**Against a real flight in KSP (one so far):** a V3 tanker with 40 t came home to the tower on the real Earth with autopilot build hud-26. The autopilot expected about 19 t, which makes green start at about 23 t. It used 26.5 t, so green was too hopeful. About 9 t of that went into two pauses above the arms. Since build hud-28 the autopilot no longer climbs back up above the arms, and its figure for the same ship is about 24 t. Since hud-31 it stops beside the tower first, which makes it about 29 t. Green then starts at about 34 t, above what that flight used. No light ship has flown home on the real Earth with the new figure yet, so 30 t stays the least to keep there.
 
 The margins are our choice. In 72 simulated meetings with another ship, a green answer always had enough.
 

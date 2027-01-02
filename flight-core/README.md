@@ -74,7 +74,7 @@ The fuel isn't in the question yet: this first question is about one instant pus
 
 ## Listening only
 
-The owner chose on 2027-01-01 that both first only listen in the game **[owner]**. `Listener.cs` takes each finished plan of the Moon trip's autopilot, works it out again with the Rust sums and GMAT on another thread, and hands back lines for `KSP.log` that start with `[FlightCore]`. Nothing goes back to the autopilot, so it can't change a flight. Tested outside the game; the Moon trip's plugin doesn't call it yet.
+The owner chose on 2027-01-01 that both first only listen in the game **[owner]**. `Listener.cs` takes each finished plan of the Moon trip's autopilot, works it out again with the Rust sums and GMAT on another thread, and hands back lines for `KSP.log` that start with `[FlightCore]`. Nothing goes back to the autopilot, so it can't change a flight. The Moon trip's plugin calls it since build trip-4. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
 
 ## What GMAT is for, and what not
 

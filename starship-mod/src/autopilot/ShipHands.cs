@@ -77,8 +77,8 @@ namespace StarshipAutopilot
         }
         void Touch(FlightCtrlState c)
         { // before SAS adds its own: this is what the person is pressing
-            if (!on || v != FlightGlobals.ActiveVessel)
-                return;
+            if (!on || v != FlightGlobals.ActiveVessel || hold != null && hold.caught)
+                return; // caught: the arms have just shut the engines down, that wasn't the person
             if (Math.Abs(c.pitch - c.pitchTrim) > .15 || Math.Abs(c.yaw - c.yawTrim) > .15 ||
                 Math.Abs(c.roll - c.rollTrim) > .15 || set >= 0 && Math.Abs(c.mainThrottle - set) > .03)
                 Give("You took over. Starship is yours.");

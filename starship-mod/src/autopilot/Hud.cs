@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using KSP.UI.Screens;
+using StarshipHelm;
 namespace StarshipAutopilot
 {
     [KSPAddon(KSPAddon.Startup.Flight, false)]
@@ -22,6 +23,8 @@ namespace StarshipAutopilot
         static bool riding;
         static ConfigNode result;
         static double resultAt;
+        /// The switch: both ships come down beside the tower first. Off: straight to its arms.
+        public static bool Beside = true;
         public static bool ShipAuto; // Starship's switch: off unless the person turns it on
         public static void Pending(double at)
         {
@@ -67,7 +70,7 @@ namespace StarshipAutopilot
         float next, slow;
         Vector2 at = new Vector2(-1, -1), grab;
         bool drag;
-        double keep = -1, boostFull = 1, shipFull = 1;
+        double keep = -1, least = -1, boostFull = 1, shipFull = 1;
         bool blocked;
         static string Notes
         {
@@ -115,17 +118,27 @@ namespace StarshipAutopilot
             p.boost.set = SetBoost;
             p.ship.set = SetShip;
             p.setWarp = SetWarp;
+            p.setSafe = SetSafe;
+            p.setSpeeds = SetSpeeds;
+            Ears.Wire(p);
             try
             {
                 var a = File.ReadAllText(Notes).Split(' ');
                 at = new Vector2(float.Parse(a[0], U.C), float.Parse(a[1], U.C));
                 p.mini = a[2] == "1";
                 p.warp = a.Length > 3 && a[3] == "1";
+                p.speeds = a.Length > 4 ? Math.Max(0, Math.Min(Panel.Speeds.Length - 1, int.Parse(a[4], U.C))) : 0;
+                p.safe = Beside = a.Length < 6 || a[5] != "0";
+                p.story.open = Story.On && a.Length > 6 && a[6] == "1";
+                if (a.Length < 6)
+                    at.y -= 24 * K / Screen.height; // saved when the panel was one row lower
             }
             catch (Exception e)
             {
                 U.Log("the panel starts in its usual place: " + e.Message); // the first time there is no such file yet
             }
+            AutoWarp = p.warp;
+            Listen();
         }
         static bool Returning;
         void Keep()
@@ -134,7 +147,8 @@ namespace StarshipAutopilot
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Notes));
                 File.WriteAllText(Notes, at.x.ToString("F4", U.C) + " " + at.y.ToString("F4", U.C) + " " + (p.mini ? "1" : "0") +
-                                             " " + (p.warp ? "1" : "0"));
+                                             " " + (p.warp ? "1" : "0") + " " + p.speeds.ToString(U.C) + " " + (p.safe ? "1" : "0") +
+                                             " " + (p.story.open ? "1" : "0"));
             }
             catch (Exception e)
             {
@@ -148,6 +162,7 @@ namespace StarshipAutopilot
             GameEvents.onShowUI.Remove(Unhide);
             if (pilot != null)
                 pilot.Off();
+            Helm.Leave(Me);
         }
         void Hide()
         {
@@ -164,6 +179,7 @@ namespace StarshipAutopilot
             OpenArms();
             var v = FlightGlobals.ActiveVessel;
             Man(v);
+            Charge(v);
             if (pilot == null)
             {
                 leave.Cancel();
@@ -172,8 +188,7 @@ namespace StarshipAutopilot
             if (!pilot.on || v.packed)
                 pilot.Read();
             Leave(v);
-            if (ShipAuto && !pilot.on && !Dock.On)
-                pilot.Take();
+            Engage();
             if (pilot.on && v.packed && BurnSoon(pilot.order) && TimeWarp.CurrentRateIndex > 0)
                 TimeWarp.SetRate(0, false); // out of time warp in time for the next burn
             Warp(v);
@@ -193,7 +208,7 @@ namespace StarshipAutopilot
         }
         static bool BurnSoon(ShipOrder o)
         {
-            double early = o.step == Step.Ready ? 95 + TimeWarp.CurrentRate * .1 : 40;
+            double early = o.step == Step.Ready ? 40 + TimeWarp.CurrentRate * .1 : 40;
             return o.wait >= 0 && o.wait < early;
         }
         /// Arms that nothing has claimed go back to open.
@@ -204,13 +219,20 @@ namespace StarshipAutopilot
                     t.Move(false, first ? 100 : Time.fixedDeltaTime);
             first = false;
         }
+        /// The pilot it has is still the right one. A Moon lander or depot already clear of the air may have its last burn to come.
+        bool Keeps(Vessel v)
+        {
+            return pilot.Good && pilot.v == v && (pilot.on && !pilot.Returns || ShipPilot.Hull(v) != null);
+        }
         /// A pilot for the Starship that is being flown now, and none for anything else.
         void Man(Vessel v)
         {
-            if (pilot != null && (!pilot.Good || pilot.v != v || ShipPilot.Hull(v) == null))
+            if (pilot != null && !Keeps(v))
             {
                 if (pilot.v == v && pilot.on)
                     pilot.Give("You're in orbit. The autopilot leaves a space station alone.");
+                if (!pilot.Returns && pilot.dropped != "")
+                    ScreenMessages.PostScreenMessage(pilot.dropped, 8); // the panel goes away here
                 pilot.Off();
                 pilot = null;
             }
@@ -311,7 +333,6 @@ namespace StarshipAutopilot
         }
         void Warp(Vessel v)
         {
-            AutoWarp = p.warp;
             double until = pilot != null && p.warp && !Dock.On && !BoosterNear ? pilot.Until() : -1,
                    t = Planetarium.GetUniversalTime();
             int rate = TimeWarp.CurrentRateIndex;
@@ -352,7 +373,7 @@ namespace StarshipAutopilot
         }
         void SetWarp(bool to)
         {
-            p.warp = to;
+            p.warp = AutoWarp = to;
             if (!to && warpTo > 0 && TimeWarp.CurrentRateIndex > 0)
             {
                 TimeWarp.fetch.CancelAutoWarp(0);
@@ -363,6 +384,19 @@ namespace StarshipAutopilot
             Keep();
         }
         // ------------------------------------------------ the switches
+        void SetSafe(bool to)
+        {
+            p.safe = Beside = to;
+            bool late = pilot != null && pilot.Landing || BoosterNear && b.Landing;
+            note = late ? "It is landing already: the switch counts from the next landing." : "";
+            U.Log("tower approach: " + (to ? "beside it first" : "straight in"));
+            Keep();
+        }
+        void SetSpeeds(int to)
+        {
+            p.speeds = to;
+            Keep();
+        }
         void SetBoost(bool auto)
         {
             if (b == null)
@@ -379,14 +413,21 @@ namespace StarshipAutopilot
                 leave.Cancel();
             if (!auto)
             {
+                if (other != null)
+                    StopOther();
                 if (pilot != null && pilot.on)
                     pilot.Give("Starship is yours.");
                 ShipAuto = false;
                 return;
             }
+            if (other != null)
+            {
+                note = other.name + " flies this ship already. Press Stop first.";
+                return;
+            }
             if (pilot == null && !riding)
             {
-                note = "There's no autopilot for this ship: it has none of Starship's flaps. Super Heavy's works as usual.";
+                note = "There's no autopilot for this ship: it only flies Starships, Moon landers and depots, up to orbit. Super Heavy's works as usual.";
                 return;
             }
             if (pilot == null)

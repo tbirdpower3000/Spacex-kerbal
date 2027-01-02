@@ -5,7 +5,7 @@ Flies a Starship from a low orbit to the Moon and into a low orbit there, and fl
 **State:** one flyby of the Mun flown in KSP, on 2027-01-01 with build trip-5, and it came home ([how it went](#the-first-flight-in-ksp)). Everything else, such as stopping at the Mun or going to the real Moon, is simulated only. Compiled against KSP 1.12.4 without errors or warnings. Build trip-7 should fix what that flight showed: time warp that stuttered between the dips, no word that the ship was too heavy for Fly home, and "Carry on" taking the ship from the main autopilot while it was landing. It is simulated only. Build trip-3 adds the way home by [dips through the air](../moon-return/README.md), and trip-5 the [flyby](#fly-past-without-stopping).
 
 ## Install (KSP closed)
-Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-3 goes with autopilot build hud-28 and docking build refuel-19 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
+Copy `out/plugin/StarshipTrip.dll` to `GameData/StarshipTrip/Plugins/`. Undo: delete `GameData/StarshipTrip`. Build trip-7 goes with autopilot build hud-32 and docking build refuel-21 or later. It needs no other mod, and works with the Moon lander, the crewed, refuelable and tanker ships, V3 and V4.
 
 ## Fly it
 ![The panel in five states](pictures/panel.png)
@@ -170,7 +170,7 @@ From build trip-4, each finished plan also goes to the [flight core](../flight-c
 
 - The Rust sums need `GameData/StarshipCore`. Without it the log says so, and the trip flies as before.
 - Settings go in `GameData/StarshipTrip/PluginData/listen.cfg`, which you make yourself: `gmat = <path of GMAT's console program>`, and `listen = false` to switch both off.
-- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. Not run in KSP, and not tried with the real GMAT from this plugin.
+- In 45 simulated trips out and home (Mun, Minmus, real Moon) the flights came out exactly the same with and without the Rust sums. Those were within 0.00002 mm/s of the planned burns. With the real GMAT, 30 more trips: all 60 plans within 0.0000013 m/s. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
 
 ## With Principia: every world pulls at once
 For a separate copy of the game with the mod [Principia](https://github.com/mockingbirdnest/Principia) in it. Plain KSP stays enough: there none of this runs, and trips come out as before, digit for digit.
@@ -194,7 +194,7 @@ For a separate copy of the game with the mod [Principia](https://github.com/mock
 - **Accuracy** is how far the mean is from the aim: 5.6 km high at the real Earth, where its flattening moves the low point while the ship brakes. **Precision** is the ±, over 20 trips. **Error growth:** as in plain KSP, a small error in the burn grows on the way, so the checks on the way stay needed.
 - Flybys that brake on the engines at home: 20 of 20 at the Mun. Don't fly past Minmus in this gravity. Trips that stop there work.
 
-- **First test in the game: a parked ship.** A ship that coasts is compared with these sums every 30 minutes of game time, in `KSP.log` on lines with "parked". Until that fits, don't trust a trip there. Principia itself has not been run with this yet, and nothing here has been flown in KSP.
+- **First test in the game: a parked ship.** A ship that coasts is compared with these sums every 30 minutes of game time, in `KSP.log` on lines with "parked". **It fits** (KSP with Principia, 2027-01-02): 12.6 km off after 22 hours, where one world's pull alone was 1,133 km off, and 23.7 km after 46 hours. No trip has been flown there yet.
 
 ## For other plugins
 `StarshipTrip.Trip` has static `Offer()`, `Begin()`, `Stop()`, `On`, `Title`, `Detail` and `Ended` (how the last trip ended).

@@ -11,6 +11,7 @@ def thin(T, step):
     """at most one reading per step seconds, always keeping the first, the last and both sides of a gap"""
     out = []
     for i, r in enumerate(T):
+        if out and i == len(T)-1 and r[0] <= out[-1][0]: out.pop()  # two readings in the last tenth of a second
         gap = 0 < i < len(T)-1 and (T[i+1][0]-r[0] > 5 or r[0]-T[i-1][0] > 5)
         if not out or i == len(T)-1 or gap or r[0]-out[-1][0] >= step-1e-6: out.append(r)
     return out

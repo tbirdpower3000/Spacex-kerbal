@@ -11,7 +11,7 @@ namespace StarshipRefuel
         public double at, miss, phase, cost, burn, wait; public V3 plane; public bool found;      // miss: radians between the two planes. phase: how far ahead the other ship is on arrival, radians
         public const double PerSecond = 1.0 / 1500;               // 1 m/s of fuel is worth 25 minutes, as in Meet.cs
         // all vectors in axes that don't turn. pad: from the planet's middle at time now
-        double Cost(double t, V3 pad, Path other, out V3 n, out double off, out double ph, out double dv)
+        double Cost(double t, V3 pad, Drift other, out V3 n, out double off, out double ph, out double dv)
         {
             V3 p = pad.Turn(axis, spin * t).Unit, P, Q; other.At(t, out P, out Q); V3 H = V3.Cross(P, Q).Unit; n = H.Off(p).Unit; off = n.Angle(H);
             double w = Math.Sqrt(mu / (height * height * height)), T = 2 * Math.PI / w, v = Math.Sqrt(mu / height); V3 q = P.Off(n).Unit, a = p.Turn(n, -lag);      // both ships as if already coasting at liftoff
@@ -23,7 +23,7 @@ namespace StarshipRefuel
         public bool Find(V3 pad, V3 R, V3 W, double soonest, double days)
         {
             double T = Orbits.Period(mu, R, W), day = 2 * Math.PI / Math.Abs(spin), st = Math.Min(T / 60, day / 300), best = 1e99, x = 0, o, f, d;
-                V3 n; found = false; var other = new Path(mu, bulge, R, W); int N = (int)Math.Min(40000, days * day / st); if (T > 1e90) return false;
+                V3 n; found = false; var other = new Drift(mu, bulge, R, W); int N = (int)Math.Min(40000, days * day / st); if (T > 1e90) return false;
             for (int i = 0; i <= N; i++) { double t = soonest + i * st; if (t * PerSecond > best) break;
                 double c = Cost(t, pad, other, out n, out o, out f, out d); if (c < best) { best = c; x = t; } }
             for (double s = st / 2; s > .1; s /= 2) for (int k = 0; k < 4; k++) {

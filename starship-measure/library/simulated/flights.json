@@ -5,8 +5,8 @@
   "cargo_t": 0,
   "orbit_km": 200,
   "separation_s": 132.3,
-  "engines_off_s": 456.1,
-  "fuel_left_t": 188.8,
+  "engines_off_s": 458.0,
+  "fuel_left_t": 194.2,
   "booster_caught": true,
   "ship_caught": true
  },
@@ -27,8 +27,8 @@
   "cargo_t": 0,
   "orbit_km": 200,
   "separation_s": 128.5,
-  "engines_off_s": 437.4,
-  "fuel_left_t": 285.5,
+  "engines_off_s": 445.0,
+  "fuel_left_t": 294.4,
   "booster_caught": true,
   "ship_caught": true
  }

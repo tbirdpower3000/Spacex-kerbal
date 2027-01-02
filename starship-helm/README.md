@@ -15,6 +15,7 @@ What the player gets from it:
 |---|---|
 | `src/Helm.cs` | The shared notice, the list of lines, and the rules for waits. Plain C#, no KSP |
 | `src/AutoWarp.cs` | Reads and sets the flight display's "Auto time warp" switch |
+| `src/Shape.cs` | How much the home planet is flattened by its spin: 0 in plain KSP, the real Earth's figure with the mod Principia. Needs KSP |
 | `src/Check.cs`, `src/Other.cs`, `src/check.sh` | The checks, run as two separate programs' worth of code, as in the game. Needs Mono, not KSP |
 
 ## For a plugin

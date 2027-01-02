@@ -15,12 +15,13 @@ public class ShipBody
     public double thr; // throttle now, 0 to 1
     public double kd = 1; // how wrong the guidance's drag and lift figures are
     public double kl = 1;
-    public readonly double[] fold = new double[4]; // degrees
+    public double[] fold = new double[4]; // degrees
     public Fault fault = new Fault();
     public static bool trim; // steering also cancels the pull of an off-center engine
     public double worst; // furthest off its aim while flying belly first, degrees
     public double cost; // furthest off its aim in the landing burn, after the flip, degrees
 
+    double given; // the engines' push now, kN
     V3 u = new V3(0, 0, 0); // steering, as a share of what's there: about belly, nose and the third axis
     const double MaxFold = 70; // degrees
     const double FlapRate = 45; // degrees a second
@@ -46,6 +47,14 @@ public class ShipBody
         w = Worlds.Get(earth);
         dry = (earth ? 100 : 180) + cargo;
         prop = fuel;
+    }
+
+    public ShipBody Copy()
+    {
+        var c = (ShipBody)MemberwiseClone();
+        c.fold = (double[])fold.Clone();
+        c.fault = fault.Copy();
+        return c;
     }
 
     public double Mass
@@ -117,6 +126,7 @@ public class ShipBody
             ve = 3200,
             f3 = f3,
             f6 = f6,
+            real = given,
             ve3 = 3200,
             height = height,
             spinUp = (.8 * f3 * .259 * Center + 2000) / (Mass * 230),
@@ -143,6 +153,7 @@ public class ShipBody
             twist;
         double steer;
         Engines(o.engines, p, out push, out twist, out steer);
+        given = push.Mag;
         V3 torque = twist + AirTorque(q, A);
         Steer(o, q, steer, twist, dt, ref torque, ref push);
         MoveFlaps(q, dt);

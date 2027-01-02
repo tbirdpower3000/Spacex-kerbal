@@ -30,17 +30,17 @@ namespace StarshipRefuel
 
     /// A coasting ship some time later. Round a flattened planet, which only a game with Principia has, it is pulled off its ellipse in steps:
     /// half of the extra pull, the ellipse, the other half. In plain KSP flat.much is 0 and this is the ellipse alone.
-    public class Path
+    public class Drift
     {
         const int Steps = 48;                               // to a turn: 5 m off after a day round the real Earth
         readonly double mu, step; readonly Oblate flat;
             readonly System.Collections.Generic.List<V3> rs = new System.Collections.Generic.List<V3>(), vs = new
             System.Collections.Generic.List<V3>();
-        public Path(double mu, Oblate flat, V3 r, V3 v) { this.mu = mu; this.flat = flat; step = Step(mu, r, v); rs.Add(r); vs.Add(v); }
+        public Drift(double mu, Oblate flat, V3 r, V3 v) { this.mu = mu; this.flat = flat; step = Step(mu, r, v); rs.Add(r); vs.Add(v); }
         static double Step(double mu, V3 r, V3 v) { return Math.Min(Orbits.Period(mu, r, v), 1e5) / Steps; }
         static void One(double mu, Oblate flat, ref V3 r, ref V3 v, double t) { v = v + flat.Pull(r) * (t / 2); Orbits.Coast(mu, ref r, ref v, t);
             v = v + flat.Pull(r) * (t / 2); }
-        /// Once. For many moments of one coast make a Path: it keeps the places on the way.
+        /// Once. For many moments of one coast make a Drift: it keeps the places on the way.
         public static void Ahead(double mu, Oblate flat, ref V3 r, ref V3 v, double t)
         {
             if (flat.much <= 0) { Orbits.Coast(mu, ref r, ref v, t); return; }
@@ -105,7 +105,7 @@ namespace StarshipRefuel
         /// search are a kilometre off. When the burn flown ahead costs more than the search says, it looks again this much (the sine) away from there.
         double aside;
         double Bottom(V3 r, V3 v, double t) { double low = 1e99; int n = (int)(Math.Min(t, Orbits.Period(mu, r, v)) / 60) + 1;
-            for (int i = 0; i < n; i++) { low = Math.Min(low, r.Mag); Path.Ahead(mu, bulge, ref r, ref v, 60); } return low; }
+            for (int i = 0; i < n; i++) { low = Math.Min(low, r.Mag); Drift.Ahead(mu, bulge, ref r, ref v, 60); } return low; }
         public Way way = Way.Start; public double mu, floor, t1, t2, dv1, dv2, main = 10, small = .1; public int turns; public bool big; public string why = ""; public double next, spent, need, budget = 1e9, planeAngle; double planeAt; bool fired;
         public double size;      // the two ships' reach from their centres, added up, m: a big station's wheels must stay well clear
         double Trail { get { return Math.Max(500, size * 1.3 + 150); } }
@@ -153,13 +153,14 @@ namespace StarshipRefuel
         double Slow(V3 r, V3 v, double t) { V3 h = V3.Cross(r, v); double p = V3.Dot(h, h) / mu;
             return -bulge.much / mu * 2 * Math.PI / Orbits.Period(mu, r, v) / (p * p) * V3.Dot(h.Unit, bulge.axis) * t; }
         Bend Bent(V3 r, V3 v, double t) { double slow = Slow(r, v, t); V3 e = r, f = v; Orbits.Coast(mu, ref e, ref f, t);
-            Path.Ahead(mu, bulge, ref r, ref v, t); return new Bend(bulge.axis, e, f, r, v, slow); }
+            Drift.Ahead(mu, bulge, ref r, ref v, t); return new Bend(bulge.axis, e, f, r, v, slow); }
+        double enough = 1e99;      // the search has found a much cheaper way: no need to work a dear one out to the end
         // The burn at r that leads to aim, and the speed there
         bool Shot(Bend bend, V3 r, V3 v, V3 aim, double t, int n, bool b, out V3 x, out V3 y)
         {
             V3 h = V3.Cross(r, v); if (!(bulge.much > 0)) return Orbits.Lambert(mu, r, aim, t, h, n, b, out x, out y);
             Bend k = bend; x = y = v; for (int i = 0; i < 3; i++) { if (!Orbits.Lambert(mu, r, k.Aim(aim), t, h, n, b, out x, out y)) return false;
-                if (i < 2) k = bend.After(mu, r, v, x); }
+                if ((x - v).Mag > enough) return false; if (i < 2) k = bend.After(mu, r, v, x); }
             y = k.Real(y); return true;
         }
         // The same burn, flown ahead: what it misses by goes into the aim. The best try counts, and the first one that is
@@ -169,7 +170,7 @@ namespace StarshipRefuel
             double best = 1e99; V3 tx = x;
             for (int i = 0; i < 6; i++)
             {
-                V3 e = r, f = tx, p = r, q = tx, x1, y1; Orbits.Coast(mu, ref e, ref f, t); Path.Ahead(mu, bulge, ref p, ref q, t);
+                V3 e = r, f = tx, p = r, q = tx, x1, y1; Orbits.Coast(mu, ref e, ref f, t); Drift.Ahead(mu, bulge, ref p, ref q, t);
                 double off = (p - aim).Mag;
                 if (!(off < best)) break;
                 best = off; x = tx; y = q; if (off < 5 || !Orbits.Lambert(mu, r, aim - (p - e), t, h, n, b, out x1, out y1)) break; tx = x1;
@@ -184,12 +185,12 @@ namespace StarshipRefuel
         // After the search: the side the planned path arrives from
         void ComeAlong(double now, V3 r, V3 v, V3 R, V3 W)
         {
-            V3 x, y; Path.Ahead(mu, bulge, ref r, ref v, t1 - now); Path.Ahead(mu, bulge, ref R, ref W, t2 - now); if (bulge.much > 0) {
+            V3 x, y; Drift.Ahead(mu, bulge, ref r, ref v, t1 - now); Drift.Ahead(mu, bulge, ref R, ref W, t2 - now); if (bulge.much > 0) {
                 if (Burn(r, v, R, W, t2 - t1, turns, big, out x, out y)) ComeFrom(W - y, R, W); return; }
             if (Orbits.Lambert(mu, r, Spot(R, W), t2 - t1, V3.Cross(r, v), turns, big, out x, out y)) ComeFrom(W - y, R, W);
         }
         // ---- the search: when to leave, how long to fly
-        double Cost(Path ours, Path other, double go, double fly, int n, bool b, out double a, out double c)
+        double Cost(Drift ours, Drift other, double go, double fly, int n, bool b, out double a, out double c)
         {
             a = c = 0; V3 p, q, P, Q, x, y; ours.At(go, out p, out q); other.At(go + fly, out P, out Q);
             bool flat = bulge.much > 0; var bend = new Bend(); V3 aim = Spot(P, Q); if (flat) { V3 e = p, f = q, s, u;
@@ -202,17 +203,86 @@ namespace StarshipRefuel
         }
         // So many turns need at least so much time. A plan close to that limit jumps with every small correction, and there are always some round a
         // flattened planet: two minutes less must still give nearly the same burns
-        bool Firm(Path ours, Path other, double go, double fly, int n, bool b, double cost)
+        bool Firm(Drift ours, Drift other, double go, double fly, int n, bool b, double cost)
         {
             double a, c; return !(bulge.much > 0) || n == 0 || Cost(ours, other, go, fly - 120, n, b, out a, out c) < cost + 40;
         }
+        // Round a flattened planet the search takes seconds. In the game it runs on another core, on a copy, so that the picture doesn't stop
+        public bool later;
+        public bool Thinking { get { return work != null; } }
+        Meet work;
+        bool found;
+        volatile bool finished;
+
+        /// False while the search is still going.
+        bool Ready(double now, V3 r, V3 v, V3 R, V3 W)
+        {
+            if (!later || !(bulge.much > 0))
+            {
+                found = Search(now, r, v, R, W);
+                return true;
+            }
+            if (work == null)
+            {
+                Meet m = work = (Meet)MemberwiseClone();
+                m.finished = false;
+                System.Threading.ThreadPool.QueueUserWorkItem(x => m.Work(now, r, v, R, W));
+            }
+            if (!work.finished)
+                return false;
+            Take(work);
+            work = null;
+            // the first burn is at least 150 s away when the search starts; if it took too long, search again
+            return !found || now < t1 - dv1 / main / 2 - 45;
+        }
+
+        void Decide()
+        {
+            way = Way.Cannot;
+            if (!found)
+                why = "No safe way between these two orbits.";
+            else if (need * 1.1 + 10 > budget)
+                why = "Not enough fuel: it takes about " + need.ToString("F0") + " m/s.";
+            else
+                way = Way.Wait;
+        }
+
+        void Work(double now, V3 r, V3 v, V3 R, V3 W)
+        {
+            try
+            {
+                found = Search(now, r, v, R, W);
+            }
+            catch (Exception)
+            {
+                found = false; // then it says that there is no way, and the ship stays where it is
+            }
+            finished = true;
+        }
+
+        void Take(Meet m)
+        {
+            found = m.found;
+            t1 = m.t1;
+            t2 = m.t2;
+            dv1 = m.dv1;
+            dv2 = m.dv2;
+            need = m.need;
+            turns = m.turns;
+            big = m.big;
+            side = m.side;
+            higher = m.higher;
+            aside = m.aside;
+            fired = m.fired;
+        }
+
         public bool Search(double now, V3 r, V3 v, V3 R, V3 W)
         {
             if (!(bulge.much > 0)) { higher = aside = 0; return Seek(now, r, v, R, W); }
             double best = 1e99, b1 = 0, b2 = 0, d1 = 0, d2 = 0, up = 0; int bn = 0; bool bb = false; V3 bs = side; higher = aside = 0;
             for (int i = 0; i < 7 && Seek(now, r, v, R, W); i++)
             {
-                V3 p = r, q = v, P = R, Q = W, x, y; Path.Ahead(mu, bulge, ref p, ref q, t1 - now); Path.Ahead(mu, bulge, ref P, ref Q, t2 - now);
+                V3 p = r, q = v, P = R, Q = W, x, y; Drift.Ahead(mu, bulge, ref p, ref q, t1 - now); Drift.Ahead(mu, bulge, ref P, ref Q, t2 - now);
                 bool can = Burn(p, q, P, Q, t2 - t1, turns, big, out x, out y); double a = (x - q).Mag, c = (y - Q).Mag;
                 // an orbit that is that low already is no reason to refuse
                 double under = can ? Math.Min(floor, Bottom(p, q, 1e9)) - Bottom(p, x, t2 - t1) : 0;
@@ -226,15 +296,15 @@ namespace StarshipRefuel
         bool Seek(double now, V3 r, V3 v, V3 R, V3 W)
         {
             double T = Math.Min(Orbits.Period(mu, r, v), Orbits.Period(mu, R, W)), best = 1e99, bg = 0, bf = 0, a, c; int bn = 0; bool bb = false;
-            double first = 150; Path ours = new Path(mu, bulge, r, v), other = new Path(mu, bulge, R, W);
+            double first = 150; Drift ours = new Drift(mu, bulge, r, v), other = new Drift(mu, bulge, R, W);
             for (int i = 0; i < 40; i++) for (int j = 0; j < 130; j++)
             {
                 double go = first + 1.6 * T * i / 40, fly = T * (.25 + j * .075); int most = (int)(fly / T * 1.3) + 1;
                 for (int n = 0; n <= most; n++) for (int k = 0; k < (n == 0 ? 1 : 2); k++) {
-                    double q = Cost(ours, other, go, fly, n, k == 1, out a, out c); if (q < best && Firm(ours, other, go, fly, n, k == 1, q)) {
+                    enough = best + 100; double q = Cost(ours, other, go, fly, n, k == 1, out a, out c); if (q < best && Firm(ours, other, go, fly, n, k == 1, q)) {
                         best = q; bg = go; bf = fly; bn = n; bb = k == 1; } }
             }
-            if (best > 1e98) return false; double sg = T / 40, sf = T * .04; while (sg > .5) { bool ok = false;
+            enough = 1e99; if (best > 1e98) return false; double sg = T / 40, sf = T * .04; while (sg > .5) { bool ok = false;
                 for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
                     double go = Math.Max(first, bg + i * sg), fly = bf + j * sf, q = Cost(ours, other, go, fly, bn, bb, out a, out c);
                     if (q < best - 1e-9 && Firm(ours, other, go, fly, bn, bb, q)) { best = q; bg = go; bf = fly; ok = true; } } if (!ok) { sg /= 2;
@@ -245,7 +315,7 @@ namespace StarshipRefuel
         // speed still to gain now to arrive at t2
         bool ToGo(double now, V3 r, V3 v, V3 R, V3 W, bool any, out V3 d)
         {
-            V3 P = R, Q = W, x, y = R; Path.Ahead(mu, bulge, ref P, ref Q, t2 - now); bool flat = bulge.much > 0;
+            V3 P = R, Q = W, x, y = R; Drift.Ahead(mu, bulge, ref P, ref Q, t2 - now); bool flat = bulge.much > 0;
             Bend bend = flat ? Bent(r, v, t2 - now) : new Bend(); V3 aim = Spot(P, Q); int bn = 0; bool bb = false; V3 h = V3.Cross(r, v);
             d = new V3(0, 0, 0); double best = 1e99; int a = any ? 0 : Math.Max(0, turns - 1), b = turns + 1;
             // the braking at the end counts too: the cheapest burn now can arrive far too fast
@@ -267,21 +337,21 @@ namespace StarshipRefuel
                     {   // where the two orbits cross, turn the speed into the other ship's plane
                         V3 cross = V3.Cross(H, h).Unit; if (planeAt < 0) { V3 a = r, b = v;
                             double T = Orbits.Period(mu, r, v), st = T / 400, was = V3.Dot(r, H), rate = 0; double t = 130;
-                            Path.Ahead(mu, bulge, ref a, ref b, t); was = V3.Dot(a, H); for (; t < T * 1.2; t += st) {
-                            Path.Ahead(mu, bulge, ref a, ref b, st); double k = V3.Dot(a, H); if (k * was <= 0) { rate = k / (k - was); break; }
+                            Drift.Ahead(mu, bulge, ref a, ref b, t); was = V3.Dot(a, H); for (; t < T * 1.2; t += st) {
+                            Drift.Ahead(mu, bulge, ref a, ref b, st); double k = V3.Dot(a, H); if (k * was <= 0) { rate = k / (k - was); break; }
                             was = k; } planeAt = now + t + st * (1 - rate); }
-                        V3 s = r, u = v; Path.Ahead(mu, bulge, ref s, ref u, Math.Max(0, planeAt - now));
+                        V3 s = r, u = v; Drift.Ahead(mu, bulge, ref s, ref u, Math.Max(0, planeAt - now));
                         V3 flat = u.Off(H), d = (now < planeAt - 5 ? flat.Unit * Math.Sqrt(Math.Max(0, V3.Dot(u, u) - Sq(V3.Dot(u, s.Unit)))) +
                             new V3(0, 0, 0) : v.Off(H).Unit * v.Off(r.Unit).Mag) - (now < planeAt - 5 ? u : v); d = Level(now < planeAt - 5 ? s : r,
                             now < planeAt - 5 ? u : v, H);
                         need = d.Mag; double lead = d.Mag / main / 2; if (Fire(o, now, planeAt - lead, d, error, 2)) return o; if (now > planeAt - lead && d.Mag < .1 || planeAngle < .0003) { way = Way.Plan; o = new Order(); } if (now > planeAt + 120) { planeAt = -1; if (planeAngle < .004) way = Way.Plan; } return o;
                     }
-                case Way.Plan: if (!Search(now, r, v, R, W)) { way = Way.Cannot; why = "No safe way between these two orbits."; return o; } if (need * 1.1 + 10 > budget) { way = Way.Cannot; why = "Not enough fuel: it takes about " + need.ToString("F0") + " m/s."; return o; } way = Way.Wait; return o;
+                case Way.Plan: if (Ready(now, r, v, R, W)) Decide(); return o;
                 case Way.Wait:
                 case Way.Burn:
                     {
-                        V3 d; if (now < t1 - dv1 / main / 2 - 5) { V3 s = r, u = v, P = R, Q = W; Path.Ahead(mu, bulge, ref s, ref u, t1 - now);
-                            Path.Ahead(mu, bulge, ref P, ref Q, t1 - now); double keep = t2; if (!ToGo(t1, s, u, P, Q, false, out d)) {
+                        V3 d; if (now < t1 - dv1 / main / 2 - 5) { V3 s = r, u = v, P = R, Q = W; Drift.Ahead(mu, bulge, ref s, ref u, t1 - now);
+                            Drift.Ahead(mu, bulge, ref P, ref Q, t1 - now); double keep = t2; if (!ToGo(t1, s, u, P, Q, false, out d)) {
                                 way = Way.Plan; return o; } } else if (!ToGo(now, r, v, R, W, false, out d) || d.Mag > dv1 * 1.3 + 15) { way = Way.Plan;
                             return o; }
                         if (Fire(o, now, t1 - dv1 / main / 2, d, error, 1.5)) { if (o.push > 0 || o.slide.Mag > 0) { way = Way.Burn; fired = true; } return o; }
@@ -315,8 +385,8 @@ namespace StarshipRefuel
         static double Sq(double a) { return a * a; }
         static V3 Level(V3 r, V3 v, V3 H) { V3 up = r.Unit; double rise = V3.Dot(v, up); V3 flat = v - up * rise, along = V3.Cross(H, up).Unit; return along * flat.Mag - flat; }
         // speed between the two ships at the end of the coast: the braking must be planned for that, not for the speed now
-        double Arrival(double now, V3 r, V3 v, V3 R, V3 W) { missed = 0; if (t2 <= now) return 0; Path.Ahead(mu, bulge, ref r, ref v, t2 - now);
-            Path.Ahead(mu, bulge, ref R, ref W, t2 - now); missed = (r - Spot(R, W)).Mag; last = v - W; return last.Mag; }
+        double Arrival(double now, V3 r, V3 v, V3 R, V3 W) { missed = 0; if (t2 <= now) return 0; Drift.Ahead(mu, bulge, ref r, ref v, t2 - now);
+            Drift.Ahead(mu, bulge, ref R, ref W, t2 - now); missed = (r - Spot(R, W)).Mag; last = v - W; return last.Mag; }
         V3 last;            // speed against the other ship at that moment
         double missed;      // m from the aim point at the end of the coast, if nothing more is done
         double dist0 = 1e99; double Lead(double q) { return 100 + q / (.35 * main) ; }

@@ -102,7 +102,7 @@ namespace StarshipMissions
         }
         string Guess()
         {
-            if (goals.Count + firsts.Count == 0) return "No ship in orbit to fill, and no refuelable rocket in this save.";
+            if (goals.Count + firsts.Count == 0) return "No ship in orbit to fill, and no rocket in this save that can be filled.";
             if (tankers.Count == 0) return "There is no tanker rocket in this save.";
             if (goal >= goals.Count) return "The bot launches this ship first and then counts how many tankers it needs.";
             return goals[goal].room.ToString("N0") + " t fit in it: about " + Count(goals[goal].room) + ". The count is made again after the first one.";
@@ -198,12 +198,13 @@ namespace StarshipMissions
         }
         int Arrows(IPen p, string name, string value, bool on)
         {
-            const double Left = 118, K = 24;
+            const double Left = 100, K = 24;
             bool wide = name.Length > 14;
             double x = wide ? 190 : Left, w = W - Edge - x;
             p.Text(Edge, y, x - Edge, Row - 4, name, 13, false, -1, Soft);
             p.Box(x, y, w, Row - 4, 5, Key);
-            p.Text(x + K, y, w - 2 * K, Row - 4, value, 13, true, 0, White);
+            if (value.Length > 22) value = value.Replace("Starship ", "");      // V3 and V4 say enough where the room is short
+            p.Text(x + K, y, w - 2 * K, Row - 4, value, value.Length > 24 ? 11 : 13, true, 0, White);
             int by = 0;
             if (on)
             {

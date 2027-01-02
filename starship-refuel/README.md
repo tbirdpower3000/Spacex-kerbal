@@ -24,7 +24,7 @@ What is simplified in fast warp: KSP switches thrusters off there. The plugin st
 ## Launch windows
 - On the pad of a world with air, with a ship in orbit set as target (or else the nearest one whose port fits), a refueling port's right-click menu and the HUD show when to launch, e.g. "Launch in 12 min for Starship V3 Refuelable", the heading, and "Skip to the launch window", which warps to 30 s before.
 - `Launch.cs` weighs three things: the pad passing under the other ship's orbit, the other ship being the right distance ahead when the climb ends, and the wait (25 minutes count as 1 m/s of fuel). It aims to arrive about 15 km behind.
-- How far the ship falls behind during the climb: 27.5 degrees on Kerbin, measured in two recorded autopilot flights (27.2 and 28.0); 19 degrees on the real Earth, from the autopilot's simulator only. The plugin measures each later climb and adjusts (`PluginData/climbs.txt`).
+- How far the ship falls behind during the climb: 27.5 degrees on Kerbin, measured in two recorded autopilot flights (27.2 and 28.0); 17.9 degrees on the real Earth, from the autopilot's simulator only (19 before hud-27's lower climb). The plugin measures each later climb and adjusts (`PluginData/climbs.txt`).
 - Check (`LaunchSim.cs`): 90 of 90 met the other ship. Kerbin: about 125 m/s after a window, about 500 m/s after launching due east at a random time.
 - In KSP (2026-12-31, Kerbin): lifted off 2 s before the window and reached orbit 241 km from the target, on a plan of 10 m/s to meet it. Lag measured: 27.2 degrees.
 
@@ -42,6 +42,26 @@ What is simplified in fast warp: KSP switches thrusters off there. The plugin st
 - It refuses when the fuel above "Keep for own use" isn't enough, and drops nothing: separate the booster first.
 - In simulation (`DockSim.cs`, `MeetSim.cs`): 300 of 300 random dockings worked. With the current `Meet.cs`, 160 of 160 random meetings worked, and 80 of 80 with five or eight careless time jumps each; none used more than 60 m/s over its plan. The check also fails a flight that comes closer than the two ships' reach: 60 m for two Starships, 360 m for a Starship at the 440 m wheel station. Versions up to refuel-13 could pass closer than that (refuel-13: 4 of 40 within 60 m). The simulation has KSP's thruster rules and gravity but not its joints, collisions or time steps. First KSP flight (2026-12-31): plane, transfer burn and first correction worked; time warp during the next correction carried it past the braking point and it burned its fuel chasing. Fixed since.
 - Second KSP flight (2026-12-31, version refuel-11): meeting, lining up, approach and touch all worked by themselves, 13 minutes from orbit to contact with time warp. The ports did not catch until the flight was left and reopened. The cause is fixed (see above), but the fix hasn't been flown yet.
+
+## With Principia: the real pull of the Earth
+For a separate copy of the game with the mod [Principia](https://github.com/mockingbirdnest/Principia). In plain KSP none of this runs: test flights and launches come out the same as before, digit for digit.
+
+- There the Earth is flattened, as it really is. That turns a low orbit's plane by several degrees a day, by different amounts for ships at different heights, and moves each ship along its orbit. Principia doesn't tell other mods where a ship will be, so `Meet.cs` works it out step by step (`Drift`) and aims beside by as much (`Bend`). Each plan is flown ahead before it counts, so that it doesn't dip into the air.
+- The launch window (`Launch.cs`) moves the other ship's orbit the same way until the launch and during the climb.
+- The search takes some seconds there. It runs on another core (`Ready`), and time warp is held until it is done.
+- Left out: the finer bumps, the Moon and the Sun. They move a low orbit by about 40 m in 12 hours (Moon and Sun); the plan is corrected on the way.
+- Simulated round an Earth with two more bumps (J3, J4) that the guidance isn't told of (`Bumpy.cs`): **500 of 500 met**.
+
+| Meetings round the flattened Earth | Told of the shape | Not told, as before |
+|---|---|---|
+| Met safely | 500 of 500 | 59 of 60; one dipped 4.6 km into the air |
+| Fuel, mean ± spread | 370 ± 223 m/s | 418 ± 229 m/s |
+| Most fuel | 1,085 m/s | 1,029 m/s |
+| Launch windows, met | 30 of 30 | 30 of 30 |
+| Fuel to meet after a window, median of 10 (three sets) | 155, 196, 127 m/s | 424, 504, 500 m/s |
+
+- **Accuracy:** not known until it is flown in the game. **Precision:** the ± above is the spread over random orbits. **Error growth:** a plan left alone drifts off, so it is worked out again in every burn and correction.
+- Not run in KSP. In the game the same kind of sums fits a parked ship within 12.6 km after 22 hours, and 1,133 km without them.
 
 ## Leaving after undocking
 - When two ships undock at our ports, the one you fly backs away by itself (`Leave.cs`, `Leaving.cs`): straight out from the port on its thrusters, without turning, until neither ship can reach the other by turning (about 90 m between the centres of two Starships). Then a push of 0.5 m/s or a little more puts it on an orbit that keeps the ships apart for at least three orbits. It takes 2 to 3 minutes. Any flight key takes over, and "Stop docking" on the HUD stops it. Time warp is held meanwhile.

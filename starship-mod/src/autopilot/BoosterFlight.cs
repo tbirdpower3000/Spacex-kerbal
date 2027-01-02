@@ -96,7 +96,7 @@ namespace StarshipAutopilot
             home = string.Join(";", new[] { U.N(b.GetLatitude(p)), U.N(b.GetLongitude(p)), U.N(b.GetAltitude(p)), U.N(q.x),
                                             U.N(q.y), U.N(q.z), U.N(q.w), "0" });
             U.Log("lands on the ground below, " + Above().ToString("F0") + " m down: " + g.why);
-            ScreenMessages.PostScreenMessage("Super Heavy can't reach its place: landing on the ground below it", 8);
+            ScreenMessages.PostScreenMessage("Super Heavy: " + g.why, 8);
         }
         bool moved;
         public bool Moved
@@ -142,10 +142,12 @@ namespace StarshipAutopilot
                 U.Log("Super Heavy's push now: center 3 " + w3.ToString("P0") + ", middle 13 " + w13.ToString("P0"));
             own.well3 = w3;
             own.well13 = w13;
+            own.countOn = higherBurn ? Booster.Careful : 13;
             if (g == null)
                 return;
             g.b.well3 = w3;
             g.b.well13 = w13;
+            g.b.countOn = own.countOn;
         }
         // ------------------------------------------------ its onboard systems
         Tensor inertia;
@@ -208,6 +210,7 @@ namespace StarshipAutopilot
             Transform t = part.partTransform;
             return new TowerFrame(g.target, g.away).See(r, v, U.V((Vector3d)t.up), U.V((Vector3d)t.right));
         }
+        float nextApproach;
         // ------------------------------------------------ one step
         void Fly(FlightCtrlState c)
         {
@@ -216,6 +219,11 @@ namespace StarshipAutopilot
             var s = Now();
             Aim(g, Vector3.Dot(vessel.CoM - part.partTransform.position, part.partTransform.up));
             g.gap = Gap();
+            if (Time.time > nextApproach)
+            {
+                nextApproach = Time.time + .5f;
+                Approach(g);
+            }
             CheckEngines();
             var told = s;
             try
@@ -358,7 +366,7 @@ namespace StarshipAutopilot
             case Phase.Landing13:
                 return "Landing burn, 13 engines";
             case Phase.Landing3:
-                return "Landing burn, 3 engines";
+                return g.Outside ? "Beside the tower, checking before it goes in" : g.check && !g.here ? "In between the arms" : "Landing burn, 3 engines";
             case Phase.Hold:
                 return "Between the arms";
             case Phase.Lost:

@@ -30,6 +30,8 @@ public class BoosterFlight
     readonly Guide g;
     readonly BoosterFault fault;
     readonly V3 target,
+        place,
+        north,
         east = new V3(0, 1, 0);
     V3 r, v, nose, side,
         om = new V3(0, 0, 0),
@@ -40,25 +42,63 @@ public class BoosterFlight
     public double prop, start;
     public string end = "";
     public bool good;
+    public double rose, // fastest it ever climbed once the landing burn was lit, m/s
+        hung, // and how long it came down slower than 15 m/s, s
+        cutAt = 1e9, // all its engines quit at this moment, s
+        took, // the whole flight, s
+        off; // from the middle between the arms at the end, m
+    public bool trace;
+    public bool struck; // it touched the tower or its arms
+    public Phase was; // what it was doing when they quit
+    const double Hold = 43; // the arms hold it this far above the middle of its mass, m
+    const double Ground = -66; // the ground, from where the middle of its mass hangs when caught, m
 
-    public BoosterFlight(bool earth, BoosterFault fault)
+    public BoosterFlight(bool earth, BoosterFault fault, int countOn = 13, double beside = 0)
     {
         this.fault = fault;
         w = Worlds.Get(earth);
         b = Worlds.Booster(earth);
+        b.countOn = countOn;
         double la = Worlds.Latitude(earth),
             along = earth ? 1350 : 1000,
             up = earth ? 700 : 600;
         V3 up0 = new V3(Math.Cos(la), 0, Math.Sin(la)),
-            north = V3.Cross(up0, east);
-        target = up0 * (w.radius + Worlds.Ground(earth) + 6 + 33 + ComUp);
+            level = V3.Cross(up0, east);
+        north = level;
+        place = target = up0 * (w.radius + Worlds.Ground(earth) + 6 + 33 + ComUp);
         V3 u0 = (up0 + east * (along * (earth ? 42 : 32) / w.radius)).Unit;
         r = u0 * (w.radius + (earth ? 60e3 : 36e3));
         v = east.Off(u0).Unit * along + u0 * up;
         nose = v.Unit;
         side = V3.Cross(nose, u0).Unit;
         g = new Guide(w, b) { target = target, away = -north };
+        if (beside > 0)
+            g.Careful(beside, 33);
         start = prop = g.FuelNeeded(r, v);
+    }
+
+    /// Without engines it falls on, and only where it comes down counts.
+    void Quit(Craft s)
+    {
+        if (fault.center == 0)
+            was = g.phase;
+        fault.center = 7;
+        fault.middle = 1023;
+        fault.on = true;
+        Falls();
+        if (Above < Ground)
+            end = struck ? "hit the tower" : "fell clear of it";
+    }
+
+    /// It isn't going to the arms any more: does it touch them, or the tower?
+    void Falls()
+    {
+        struck |= Solid.Hit(r, nose, -26, 44, place + place.Unit * Hold, -north);
+    }
+
+    double Above
+    {
+        get { return r.Mag - place.Mag; }
     }
 
     V3 Third
@@ -92,14 +132,33 @@ public class BoosterFlight
             last = o;
 #endif
             arms = Math.Max(0, Math.Min(1, arms + (o.closeArms ? Dt / 5 : -Dt / 5)));
-            if (g.phase == Phase.Lost)
-                end = g.why;
-            else if (arms >= 1 && Held(s))
-                end = "caught";
+            took = t;
+            if (trace && g.phase >= Phase.Landing13 && t % .5 < Dt)
+                Console.WriteLine(
+                    "{0,6:F1} {1,-9} up {2,6:F1}, out {3,6:F1}, across {4,6:F1}, {5,5:F1} m/s down, {6,5:F1} aside, lean {7,4:F1}, x{8} {9:F2}, {10:F1} t",
+                    t, g.phase, Above, V3.Dot(r - place, -north), V3.Dot(r - place, east), -V3.Dot(v, r.Unit), v.Off(r.Unit).Mag,
+                    Math.Acos(Math.Min(1, V3.Dot(nose, r.Unit))) * 57.3, o.engines, o.throttle, prop
+                );
+            if (t >= cutAt)
+                Quit(s);
+            else if (g.phase == Phase.Lost || g.here)
+                Falls();
+            if (g.phase == Phase.Lost && t < cutAt && Above < Ground)
+                end = struck ? "hit the tower" : "crashed clear of it";
+            else if ((arms >= 1 || g.here) && Held(s))
+                end = g.here ? "on the ground" : "caught";
+            else if (g.here && Above < Ground)
+                end = "crashed beside the tower";
             else
                 Move(o, mass, I);
+            double climb = V3.Dot(v, r.Unit);
+            if (g.phase >= Phase.Landing13)
+                rose = Math.Max(rose, climb);
+            if (g.phase >= Phase.Landing13 && climb > -15)
+                hung += Dt;
         }
-        good = end == "caught";
+        off = (r - place).Off(place.Unit).Mag;
+        good = end == "caught" || end == "on the ground";
         if (end == "")
             end = "never came down";
     }

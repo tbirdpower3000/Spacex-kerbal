@@ -151,14 +151,14 @@ namespace StarshipMissions
         {
             Hook(HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null);
             NewShip();
-            Seen s = Eyes.Look(Bot, Bot.used, hands);
+            Seen s = Eyes.Look(Bot, hands);
             if (s.steady && s.room >= 0) panel.room = s.room;
             Act a = Bot.Next(s);
             if (!Bot.on) { Ended(); return; }
             if (a != Act.None)
             {
                 if (a == Act.Launch || a == Act.ToCenter || a == Act.Focus) asked = Time.realtimeSinceStartup;
-                Hands.Do(a, Bot, Bot.Now, Bot.used, panel.keep);
+                Hands.Do(a, Bot, Bot.Now, panel.keep);
                 return;
             }
             if (HighLogic.LoadedSceneIsFlight && s.steady && s.active) Speed(s);
@@ -175,7 +175,7 @@ namespace StarshipMissions
             Flight f = Bot.Now;
             Vessel v = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
             if (f == null || v == null || f.stage != Stage.Pad || f.ship != 0 || Time.timeSinceLevelLoad < 4) return;
-            if (v.loaded && v.situation == Vessel.Situations.PRELAUNCH) Bot.OnPad(v.rootPart.flightID);
+            if (v.loaded && v.situation == Vessel.Situations.PRELAUNCH) Bot.OnPad(v.rootPart.flightID, v.rootPart.missionID);
         }
         void Lists()
         {
@@ -188,8 +188,8 @@ namespace StarshipMissions
                 uint key = Ships.Key(v);
                 panel.goals.Add(new Goal { name = v.GetDisplayName(), key = key, room = Ships.Room(v, key) });
             }
-            Put(panel.tankers, Hands.Rockets(true));
-            Put(panel.firsts, Hands.Rockets(false));
+            Put(panel.tankers, Hands.Tankers());
+            Put(panel.firsts, Hands.Firsts());
             Put(panel.lasts, Hands.Crewed());
         }
         static void Put(List<string> to, List<string> from)
