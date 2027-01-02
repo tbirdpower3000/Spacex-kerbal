@@ -1,0 +1,44 @@
+t_s,ut,what,value
+0.00,306182.00,version,V4
+0.00,306182.00,start_mass_t,7013.9
+0.00,306182.00,booster_fuel_t,4032.2
+0.00,306182.00,ship_fuel_t,2560.0
+0.00,306182.00,engine_limit_pct,100
+0.00,306182.00,crew,0
+0.00,306182.00,other_ship,none
+0.00,306182.00,cheats,none
+0.00,306182.00,reentry_heat,1
+0.00,306182.00,drag_setting,8
+0.00,306182.00,game_mode,sandbox
+0.00,306182.00,ksp_version,1.12.4
+0.00,306182.00,other_mods,000_Harmony; Kopernicus; kRPC; KSPCommunityFixes; KSPTextureLoader; ModularFlightIntegrator; RealSolarSystem; RSS-Textures
+0.00,306182.00,build StarbaseJSC.dll,9b973ebfaa90
+0.00,306182.00,build Starlab.dll,ebbdbd79e874
+0.00,306182.00,build StarshipCrew.dll,647e670bfa65
+0.00,306182.00,build StarshipFailures.dll,11a1acccf096
+0.00,306182.00,build StarshipGauge.dll,344131bc2390
+0.00,306182.00,build StarshipMeasure.dll,fc9ec6f8bfe3
+0.00,306182.00,build StarshipMissions.dll,b864e55cb7a9
+0.00,306182.00,build StarshipMoon.dll,ccc57dfb8d1c
+0.00,306182.00,build StarshipRefuel.dll,354425865bc4
+0.00,306182.00,build StarshipTrip.dll,a6e658ca8c03
+0.00,306182.00,build StarshipAutopilot.dll,1751e1547baa
+0.00,306182.00,build StarshipV3.dll,070f592c24f5
+0.00,306182.00,build StationBuild.dll,8fcb517a7010
+0.00,306182.00,build StationInside.dll,473803e4eaaf
+0.00,306182.00,build StationRobots.dll,6faaf8492981
+0.00,306182.00,build WheelStation.dll,92c2bd054099
+0.00,306182.00,started_from,launch
+0.00,306182.00,site,Starbase
+0.00,306182.02,situation,flying
+240.22,306422.24,situation,sub_orbital
+435.20,306617.20,situation,orbiting
+439.00,306621.00,orbit_high_km,205.1
+439.00,306621.00,orbit_low_km,200.0
+604.45,306786.44,warp,10000
+83127.77,389309.76,situation,sub_orbital
+83142.70,389325.22,warp,100
+84068.10,390250.10,warp,10
+84086.69,390271.94,situation,flying
+84093.27,390275.30,physics warp,4
+85396.95,391578.96,situation,landed

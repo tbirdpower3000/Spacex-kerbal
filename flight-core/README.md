@@ -74,7 +74,7 @@ The fuel isn't in the question yet: this first question is about one instant pus
 
 ## Listening only
 
-The owner chose on 2027-01-01 that both first only listen in the game **[owner]**. `Listener.cs` takes each finished plan of the Moon trip's autopilot, works it out again with the Rust sums and GMAT on another thread, and hands back lines for `KSP.log` that start with `[FlightCore]`. Nothing goes back to the autopilot, so it can't change a flight. Tested outside the game; the Moon trip's plugin doesn't call it yet.
+The owner chose on 2027-01-01 that both first only listen in the game **[owner]**. `Listener.cs` takes each finished plan of the Moon trip's autopilot, works it out again with the Rust sums and GMAT on another thread, and hands back lines for `KSP.log` that start with `[FlightCore]`. Nothing goes back to the autopilot, so it can't change a flight. The Moon trip's plugin calls it since build trip-4. First run in KSP on 2027-01-01, one plan for a flyby of the Mun: both within 0.00000001 m/s of the planned 856.01 m/s, and GMAT took 1.5 s. That checks the plan, not how well it was flown.
 
 ## What GMAT is for, and what not
 
@@ -104,6 +104,7 @@ It needs Rust, LLVM's linker and Mono (`apt install lld mono-mcs mono-runtime`).
 | `src/door.rs` | what C# can call. `no_panic.rs`: the proof that it can't stop the game |
 | `cs/FlightCore.cs` | loads the library, asks it a known question first, and uses the C# sums if anything is wrong |
 | `cs/Gmat.cs`, `cs/Desk.cs` | the bridge, and the desk that keeps it off the game's thread |
+| `cs/RealSky.cs` | the question to GMAT for a game where every world pulls at once (Principia): where a plan ends up if nobody corrects it. Ready and tested outside the game, not connected to an autopilot yet. Checked against [physics-study/gmat](../physics-study/gmat/README.md): 39 plans within 0.07 m, one without an answer, 0.5 to 2.4 s each |
 | `cs/Listener.cs` | listening only: compares and writes down, gives nothing back |
 | `cs/Tests.cs`, `cs/BridgeTests.cs` | the tests. GitHub also runs them on Windows, with the very file KSP would load |
 | `check.py` | the rules |

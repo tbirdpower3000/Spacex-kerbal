@@ -76,16 +76,47 @@ namespace StarshipCore
 
         string Run(BurnAsk ask, BurnPlan plan)
         {
+            string text, fault = Answer(file => Script(ask, file), out text);
+            return fault == "" ? Read(text, ask, plan) : fault;
+        }
+
+        /// Where a plan ends up when every world pulls (RealSky.cs). It waits for GMAT too, and never throws.
+        public SkyAnswer Ask(SkyAsk ask)
+        {
+            var to = new SkyAnswer();
+            Stopwatch clock = Stopwatch.StartNew();
+            try
+            {
+                string text = "";
+                to.fault = RealSky.Sane(ask) ? Answer(file => RealSky.Script(ask, file), out text) : "a question with impossible numbers";
+                if (to.fault == "")
+                    to.fault = RealSky.Read(text, ask, to);
+            }
+            catch (Exception e)
+            {
+                to.fault = e.GetType().Name + ": " + e.Message;
+            }
+            to.took = clock.Elapsed.TotalSeconds;
+            return to;
+        }
+
+        /// Runs GMAT once. question: makes the script when told where the answer has to go.
+        string Answer(Func<string, string> question, out string text)
+        {
+            text = "";
             if (!Installed)
                 return "GMAT is not installed";
             Directory.CreateDirectory(folder);
             string answer = Path.GetFullPath(Path.Combine(folder, "answer.txt")), script = Path.GetFullPath(Path.Combine(folder, "ask.script"));
             File.Delete(answer); // an old answer must never pass for a new one
-            File.WriteAllText(script, Script(ask, answer));
+            File.WriteAllText(script, question(answer));
             string fault = Start(script);
             if (fault != "")
                 return fault;
-            return File.Exists(answer) ? Read(File.ReadAllText(answer), ask, plan) : "GMAT gave no answer";
+            if (!File.Exists(answer))
+                return "GMAT gave no answer";
+            text = File.ReadAllText(answer);
+            return "";
         }
 
         string Start(string script)

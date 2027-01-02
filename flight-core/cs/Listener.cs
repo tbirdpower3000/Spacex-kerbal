@@ -47,10 +47,21 @@ namespace StarshipCore
         /// Call it once for each new plan. False when it is still at work on the last one; that plan is then left out.
         public bool Hear(Heard plan)
         {
-            if (busy || plan == null)
+            return plan != null && Start(plan.name, () => Compare(plan));
+        }
+
+        /// The same in a game where every world pulls: only GMAT is asked, because the Rust sums know one world at a time.
+        public bool Hear(SkyAsk plan)
+        {
+            return plan != null && Start(plan.name, () => Compare(plan));
+        }
+
+        bool Start(string name, Action work)
+        {
+            if (busy)
                 return false;
             busy = true;
-            new Thread(() => Work(plan)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Flight core, listening" }.Start();
+            new Thread(() => Work(name, work)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Flight core, listening" }.Start();
             return true;
         }
 
@@ -67,15 +78,15 @@ namespace StarshipCore
             }
         }
 
-        void Work(Heard plan)
+        void Work(string name, Action work)
         {
             try
             {
-                Compare(plan);
+                work();
             }
             catch (Exception e)
             {
-                Write("{0}: could not compare, {1}: {2}", plan.name, e.GetType().Name, e.Message);
+                Write("{0}: could not compare, {1}: {2}", name, e.GetType().Name, e.Message);
             }
             busy = false;
         }
@@ -100,6 +111,20 @@ namespace StarshipCore
                 Rust(p, r, v, end);
             if (gmat != null)
                 Ask(p, r, v, end);
+        }
+
+        void Compare(SkyAsk p)
+        {
+            if (gmat == null)
+                return;
+            SkyAnswer g = gmat.Ask(p);
+            double ground = p.home ? RealSky.Ground : RealSky.Radius;
+            if (g.fault != "")
+                Write("{0}: no answer from GMAT after {1:F1} s: {2}", p.name, g.took, g.fault);
+            else
+                Write("{0}: with every world pulling and no corrections, GMAT has the lowest point {1:F1} km up, the plan {2:F1} km. Burn in {3:F0} s. "
+                    + "GMAT's Moon is {4:F1} km from the game's. It took {5:F1} s", p.name, (g.low - ground) / 1000, (p.low - ground) / 1000, p.at - p.now,
+                    g.moonOff / 1000, g.took);
         }
 
         void Rust(Heard p, V3 r, V3 v, V3 end)

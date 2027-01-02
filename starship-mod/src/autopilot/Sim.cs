@@ -127,9 +127,57 @@ static class Sim {
         hill = 0;
         return bad;
     }
+    /// The real Earth, flattened as the mod Principia has it, and the finer bumps (J3, J4) the guidance isn't told of.
+    const double J2 = 1.08262668e-3, J3 = -2.5324e-6, J4 = -1.6199e-6, Equator = 6378136.3;
+    static bool bulges; // it is flattened
+    static bool told = true; // and the guidance knows
+    static V3 Bulge(World w, V3 r)
+    {
+        if (!bulges)
+            return new V3(0, 0, 0);
+        double d = r.Mag, k = w.mu / (d * d), e = Equator / d, s = r.z / d, s2 = s * s;
+        V3 up = r / d, north = new V3(0, 0, 1);
+        double two = k * J2 * e * e, three = k * J3 * e * e * e, four = k * J4 * e * e * e * e;
+        V3 a = up * (two * 1.5 * (5 * s2 - 1)) - north * (two * 3 * s);
+        a = a + up * (three * (4 * (2.5 * s2 * s - 1.5 * s) + s * (7.5 * s2 - 1.5))) - north * (three * (7.5 * s2 - 1.5));
+        a = a - north * (four * (17.5 * s2 * s - 7.5 * s));
+        return a + up * (four * (5 * (35 * s2 * s2 - 30 * s2 + 3) / 8 + s * (17.5 * s2 * s - 7.5 * s)));
+    }
+
+    static World Shaped(bool earth)
+    {
+        World w = Planet(earth);
+        w.flat = bulges && told ? 1.5 * J2 * w.mu * Equator * Equator : 0;
+        return w;
+    }
+
+    /// flat <flights> <seed> [blind]
+    static int Flattened(string[] a)
+    {
+        told = a.Length < 4;
+        return Flattened(int.Parse(a[1]), int.Parse(a[2]));
+    }
+
+    /// Ways home round a flattened Earth, from all kinds of low orbits, with waits of up to a day.
+    static int Flattened(int n, int seed)
+    {
+        int bad = 0;
+        bulges = true;
+        for (int i = 0; i < n; i++)
+        {
+            var q = new Random(seed + i);
+            double alt = 180e3 + 120e3 * q.NextDouble();
+            double phase = 2 * Math.PI * q.NextDouble(), tilt = -12 + 24 * q.NextDouble(), fuel = 50 + 130 * q.NextDouble();
+            if (!Return(true, Math.Round(alt), phase, Math.Round(fuel), 0, .95 + .2 * q.NextDouble(), .85 + .3 * q.NextDouble(), tilt, false, true))
+                bad++;
+        }
+        bulges = false;
+        return bad;
+    }
+
     /// Starship's whole way home from orbit: waits, brakes, steers the entry, flips and lands on the spot. kd, kl: how wrong our drag and lift figures are.
     static bool Return(bool earth, double alt, double phase, double fuel, double cargo, double kd, double kl, double tiltDeg, bool trace, bool arms = false, double kn = 1) {
-        World w = Planet(earth); double dry = (earth ? 100 : 180) + cargo, prop = fuel, la = Lat(earth), t = 0, q, vm = 0; V3 k = new V3(0, 0, 1), up0 = new V3(Math.Cos(la), 0, Math.Sin(la)), east = new V3(0, 1, 0), goal = up0 * (w.radius + Ground(earth) + (arms ? 60.9 : 0)), home = goal, away = -k.Off(up0).Unit, n0 = V3.Cross(up0, Home.Turn(east, up0, tiltDeg * Math.PI / 180)).Unit;
+        World w = Shaped(earth); double dry = (earth ? 100 : 180) + cargo, prop = fuel, la = Lat(earth), t = 0, q, vm = 0; V3 k = new V3(0, 0, 1), up0 = new V3(Math.Cos(la), 0, Math.Sin(la)), east = new V3(0, 1, 0), goal = up0 * (w.radius + Ground(earth) + (arms ? 60.9 : 0)), home = goal, away = -k.Off(up0).Unit, n0 = V3.Cross(up0, Home.Turn(east, up0, tiltDeg * Math.PI / 180)).Unit;
         V3 r = Home.Turn(up0, n0, phase) * (w.radius + alt), v = V3.Cross(n0, r).Unit * Math.Sqrt(w.mu / r.Mag) - V3.Cross(w.spin, r), nose = v.Unit, om = new V3(0, 0, 0), belly = -r.Unit; var g = new Guide(w, new Booster()) { target = goal }; var sg = new ShipGuide(w, r); sg.ret = new Home(w); sg.ret.Start(); ShipOrder o = null; double thr = 0, fall = 0; Step last = Step.Pad; string log = ""; double floor = goal.Mag - w.radius, shut = 0, near = 1e9, slow = 0, hot = 0, burnt = 0, side0 = 0, before = prop, h22 = 0; bool heavy = false, caughtIt = false, lost = false;
         for (; t < 400000; ) {
             double h = r.Mag - w.radius, m = dry + prop, dt = .02; Air A = h < w.top ? w.air(h) : new Air { sound = 300 }; double pp = A.p / 101.325, one = earth ? 2576.8 + (2451.7 - 2576.8) * pp : 1430 - 130 * pp, vac = earth ? 2697 * (1 - .684 * pp) : 1500 * (1 - .718 * pp), f3 = 3 * one, f6 = f3 + 3 * vac, I = m * 230, gim = Math.Max(0, thr) * f3 * .259 * 17 + 2000, w3 = 3 * Flow(earth, false), w6 = w3 + 3 * Flow(earth, true), ve = f3 / w3;
@@ -137,7 +185,7 @@ static class Sim {
             if (sg.ret.way == Way.None && sg.ret.why != "") { Console.WriteLine("return {0}: {1}", earth ? "Earth" : "Kerbin", sg.ret.why); return false; }
             if (o.step != last) { if (trace) Console.WriteLine("  {0,8:F1} s  {1,-7} {2,7:F1} km  {3,5:F0} m/s  miss {4,8:F0} m  fuel {5:F0} t  kD {6:F2} kL {7:F2}  braking {8:F0} m/s side {9:F0} km of {10:F0}", t, o.step, h / 1000, v.Mag, sg.ret.miss, prop, sg.ret.kD, sg.ret.kL, sg.ret.brakeV, sg.ret.sideMiss / 1000, sg.ret.cap / 1000); if (o.step == Step.Flop) log += " belly flop from " + sg.ret.miss.ToString("F0") + " m off,"; if (o.step == Step.Flip) { log += " flip " + sg.ret.miss.ToString("F0") + " m off at " + h.ToString("F0") + " m,"; before = prop; } last = o.step; }
             if (trace && h < w.top && (t % 20) < dt) Console.WriteLine("      {0:F0} h {1:F1} v {2:F0} vy {3:F0} alpha {4:F1} bank {5:F0} miss {6:F0} q {7:F1} off {8:F1} kD {9:F2} kL {10:F2}", t, h / 1000, v.Mag, V3.Dot(v, r.Unit), sg.ret.alpha * 57.3, sg.ret.bank * 57.3, sg.ret.miss, .5 * A.rho * v.Mag * v.Mag / 1000, Math.Acos(Math.Min(1, V3.Dot(nose, o.nose))) * 57.3, sg.ret.kD, sg.ret.kL);
-            if (o.step == Step.Ready && o.wait > 46 && V3.Dot(nose, o.nose) > .97) { double T = Math.Min(20, o.wait - 45); V3 vi = v + V3.Cross(w.spin, r); int c = (int)(T * 2); for (int i = 0; i < c; i++) { double d2 = T / c; V3 a1 = r * (-w.mu / Math.Pow(r.Mag, 3)), r2 = r + vi * d2 + a1 * (.5 * d2 * d2); vi = vi + (a1 + r2 * (-w.mu / Math.Pow(r2.Mag, 3))) * (.5 * d2); r = r2; } r = Home.Turn(r, k, -w.spin.Mag * T); vi = Home.Turn(vi, k, -w.spin.Mag * T); v = vi - V3.Cross(w.spin, r); nose = Home.Turn(nose, k, -w.spin.Mag * T); belly = Home.Turn(belly, k, -w.spin.Mag * T); t += T; continue; }
+            if (o.step == Step.Ready && o.wait > 46 && V3.Dot(nose, o.nose) > .97) { double T = Math.Min(20, o.wait - 45); V3 vi = v + V3.Cross(w.spin, r); int c = (int)(T * 2); for (int i = 0; i < c; i++) { double d2 = T / c; V3 a1 = r * (-w.mu / Math.Pow(r.Mag, 3)) + Bulge(w, r), r2 = r + vi * d2 + a1 * (.5 * d2 * d2); vi = vi + (a1 + r2 * (-w.mu / Math.Pow(r2.Mag, 3)) + Bulge(w, r2)) * (.5 * d2); r = r2; } r = Home.Turn(r, k, -w.spin.Mag * T); vi = Home.Turn(vi, k, -w.spin.Mag * T); v = vi - V3.Cross(w.spin, r); nose = Home.Turn(nose, k, -w.spin.Mag * T); belly = Home.Turn(belly, k, -w.spin.Mag * T); t += T; continue; }
             double low = h - floor - 20 * V3.Dot(nose, r.Unit); if (!arms && low <= 0) break;
             if (trace && o.step >= Step.Flip && (t % 2) < dt) Console.WriteLine("      {0:F0} up {1:F0} vy {2:F1} off {3} side {4:F1} lean {5:F0} thr {6:F2} n {7}", t, h - floor - 18, V3.Dot(v, r.Unit), (r - goal).Off(goal.Unit).Mag.ToString("F0"), v.Off(r.Unit).Mag, Math.Acos(Math.Min(1, V3.Dot(nose, r.Unit))) * 57.3, thr, o.engines);
             if (arms && h < floor + 400) {      // tower: the arms take 5 s to close; the truss stands 21 m from the middle and reaches 91 m above the foot's resting place
@@ -146,7 +194,7 @@ static class Sim {
             if (h > w.top) dt = o.step == Step.Brake || o.step == Step.Ready ? .05 : .25;
             double want = o.engines > 0 ? o.throttle : 0; thr += Math.Max(-dt * 1.5, Math.Min(dt * 1.5, want - thr)); double F = (o.engines == 6 ? f6 : f3) * thr; if (prop <= 0) F = 0;
             V3 cr = V3.Cross(nose, o.nose); double ang = Math.Atan2(cr.Mag, V3.Dot(nose, o.nose)), al = gim / I + 1e-6, wantW = Math.Min(.5, Math.Min(ang * 1.2, Math.Sqrt(al * ang))); V3 ow = cr.Unit * wantW, dw = (ow - om).Cap(al * dt); om = om + dw; nose = Rot(nose, om * dt).Unit; if (o.belly.Mag > .5) belly = o.belly;
-            V3 d = v.Unit; double al2 = Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(nose, d)))), M = v.Mag / A.sound, qd = .5 * A.rho * v.Mag * v.Mag / 1000; if (o.step == Step.Entry) hot = Math.Max(hot, qd); V3 sd = nose.Off(d).Unit; double da, li; if (F > 1 && v.Mag < 400) { da = kd * Burner.Drag(Math.PI - al2, qd); li = -kn * Burner.Side(Math.PI - al2, qd); } else { da = kd * Math.Max(60, Home.Drag(al2, M)) * Extra(M, A.rho * v.Mag); li = kl * Home.Lift(al2, M); } V3 ac = g.Accel(r, v, m, 0, out q) - d * (qd * da / m) + sd * (qd * li / m) + nose * (F / m); v = v + ac * dt; r = r + v * dt; prop = Math.Max(0, prop - Lit(o, w3, w6) * thr * dt); t += dt;
+            V3 d = v.Unit; double al2 = Math.Acos(Math.Max(-1, Math.Min(1, V3.Dot(nose, d)))), M = v.Mag / A.sound, qd = .5 * A.rho * v.Mag * v.Mag / 1000; if (o.step == Step.Entry) hot = Math.Max(hot, qd); V3 sd = nose.Off(d).Unit; double da, li; if (F > 1 && v.Mag < 400) { da = kd * Burner.Drag(Math.PI - al2, qd); li = -kn * Burner.Side(Math.PI - al2, qd); } else { da = kd * Math.Max(60, Home.Drag(al2, M)) * Extra(M, A.rho * v.Mag); li = kl * Home.Lift(al2, M); } V3 ac = g.Accel(r, v, m, 0, out q) + Bulge(w, r) - d * (qd * da / m) + sd * (qd * li / m) + nose * (F / m); v = v + ac * dt; r = r + v * dt; prop = Math.Max(0, prop - Lit(o, w3, w6) * thr * dt); t += dt;
         }
         double vy = V3.Dot(v, r.Unit), sv = v.Off(r.Unit).Mag, tilt = Math.Acos(Math.Min(1, V3.Dot(nose, r.Unit))) * 57.3, off = (r - goal).Off(goal.Unit).Mag; bool ok = vy > -5 && sv < 2.5 && tilt < 8 && off < 40 && prop > 0; if (arms) { ok = caughtIt && near > 2; log += (caughtIt ? " CAUGHT," : " not caught,") + " " + near.ToString("F0") + " m clear of the tower, last 400 m took " + slow.ToString("F0") + " s,"; } if (lost) { ok = vy > -5 && sv < 2.5 && tilt < 8 && prop > 0; log += " couldn't reach the tower, landed on the ground,"; } Console.WriteLine("return {0} from {1:F0} km, {2} t of fuel, {3} t of cargo, drag x{4} lift x{5}, tilted {6}: waits {7:F1} h, {8:F0} km to the side of {9:F0},{10} lands {11:F0} m off at {12:F1} m/s, leaning {13:F0} deg, {14:F0} t left, hardest air {15:F0} kPa{16}", earth ? "Earth" : "Kerbin", alt / 1000, fuel, cargo, kd, kl, tiltDeg, sg.ret.burnAt / 3600, sg.ret.sideMiss / 1000, sg.ret.cap / 1000, log, off, -vy, tilt, prop, hot, ok ? "" : "  <-- MISSED"); return ok;
     }
@@ -298,7 +346,7 @@ static class Sim {
 
     static int Main(string[] a) {
         string what = a.Length > 0 ? a[0] : "";
-        return what == "apart" ? Apart() : what == "plane" ? Planes() : Flights(a);
+        return what == "apart" ? Apart() : what == "plane" ? Planes() : what == "flat" ? Flattened(a) : Flights(a);
     }
 
     static int Flights(string[] a) {

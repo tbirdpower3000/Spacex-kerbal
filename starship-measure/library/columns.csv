@@ -68,7 +68,7 @@ turn_max_degs,number,degrees/s,fastest turning
 drift_up_m,number,m,"climb: greatest distance from the planned path, above is plus"
 drift_right_m,number,m,"the same to the side, right is plus"
 drift_ahead_m,number,m,"the same along the path, ahead is plus"
-end,text,,"how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, still flying"
+end,text,,"how it ended for the recorded craft: caught, landed, landed on the water, lost, in orbit, in space, still flying"
 booster_end,text,,how it ended for the booster of a climb
 end_fuel_t,number,t,main engine fuel aboard when the recording stops
 orbit_high_km,number,km,highest point of the orbit it reached

@@ -1,0 +1,135 @@
+diff -ruN old/Ears.cs new/Ears.cs
+--- old/Ears.cs	1970-01-01 00:00:00.000000000 +0000
++++ new/Ears.cs	2027-01-01 20:25:49.240104612 +0000
+@@ -0,0 +1,44 @@
++// The two switches of the sounds plugin (StarshipSounds), found by name so that the HUD also works without it.
++using System;
++using System.Reflection;
++namespace StarshipAutopilot
++{
++    static class Ears
++    {
++        static bool looked;
++        static PropertyInfo sounds, voice;
++        public static bool Found
++        {
++            get {
++                if (!looked)
++                    Look();
++                return sounds != null && voice != null;
++            }
++        }
++        static void Look()
++        {
++            looked = true;
++            foreach (var a in AssemblyLoader.loadedAssemblies)
++            {
++                Type t = a.assembly.GetType("StarshipSounds.Sounds", false);
++                if (t == null)
++                    continue;
++                sounds = t.GetProperty("Effects", typeof(bool));
++                voice = t.GetProperty("Voice", typeof(bool));
++                U.Log("sounds " + (sounds != null && voice != null ? "found" : "found, but they don't fit this HUD"));
++                return;
++            }
++        }
++        /// Puts both switches on the panel.
++        public static void Wire(Panel p)
++        {
++            p.ears = Found;
++            if (!Found)
++                return;
++            p.sounds = (bool)sounds.GetValue(null, null);
++            p.voice = (bool)voice.GetValue(null, null);
++            p.setSounds = on => sounds.SetValue(null, p.sounds = on, null);
++            p.setVoice = on => voice.SetValue(null, p.voice = on, null);
++        }
++    }
++}
+diff -ruN old/Hud.cs new/Hud.cs
+--- old/Hud.cs	2027-01-01 20:25:49.234919983 +0000
++++ new/Hud.cs	2027-01-01 20:25:49.239999202 +0000
+@@ -119,6 +119,7 @@
+             p.setWarp = SetWarp;
+             p.setSafe = SetSafe;
+             p.setSpeeds = SetSpeeds;
++            Ears.Wire(p);
+             try
+             {
+                 var a = File.ReadAllText(Notes).Split(' ');
+diff -ruN old/Panel.cs new/Panel.cs
+--- old/Panel.cs	2027-01-01 20:25:49.233528149 +0000
++++ new/Panel.cs	2027-01-01 20:25:49.239951917 +0000
+@@ -64,6 +64,8 @@
+         public Action<bool> setWarp; // warp: the autopilot may speed up time in long waits
+         public bool safe = true; // both ships come down beside the tower and go in only when all is well
+         public Action<bool> setSafe;
++        public bool ears, sounds, voice; // the sounds plugin is there, and its two switches
++        public Action<bool> setSounds, setVoice;
+         public int speeds; // which speed is shown, an index into Speeds
+         public Action<int> setSpeeds;
+         public static readonly string[] Speeds = { "As nav ball", "Orbit", "Ground", "Air" };
+@@ -103,6 +105,7 @@
+             One(p, boost, 14);
+             One(p, ship, W - 221);
+             Dial(p);
++            Hearing(p);
+             Handle(p);
+             Words(p);
+             Buttons(p);
+@@ -128,6 +131,16 @@
+             else
+                 p.Text(cx - 50, cy + R + 3, 100, 16, "No aim now", 12, false, 0, Soft);
+         }
++        /// Sounds and the spoken voice, each with its own switch, above the dial.
++        void Hearing(IPen p)
++        {
++            if (!ears)
++                return;
++            if (Flat(p, 242, 70, "Sounds: " + (sounds ? "on" : "off"), sounds, 6) && setSounds != null)
++                setSounds(!sounds);
++            if (Flat(p, 316, 70, "Voice: " + (voice ? "on" : "off"), voice, 6) && setVoice != null)
++                setVoice(!voice);
++        }
+         /// The throttle, and the mark to aim for.
+         void Handle(IPen p)
+         {
+@@ -186,12 +199,12 @@
+             p.Text(sx + 6, H - 44, W - 14 - sx - 6, 17, wind, 12, false, 1, Soft);
+             p.Text(14, H - 23, W - 28, 19, foot, 12, false, 0, Soft);
+         }
+-        /// A switch in the row under the panel. True when it was clicked.
+-        static bool Flat(IPen p, double x, double w, string s, bool on)
++        /// A small switch, in the row under the panel unless y says otherwise. True when it was clicked.
++        static bool Flat(IPen p, double x, double w, string s, bool on, double y = H - 44)
+         {
+-            p.Box(x, H - 44, w, 17, 5, on ? Go : Key);
+-            p.Text(x, H - 44, w, 17, s, 11, true, 0, on ? Dark : White);
+-            return p.Click(x, H - 44, w, 17);
++            p.Box(x, y, w, 17, 5, on ? Go : Key);
++            p.Text(x, y, w, 17, s, 11, true, 0, on ? Dark : White);
++            return p.Click(x, y, w, 17);
+         }
+         void One(IPen p, Side s, double x)
+         {
+diff -ruN old/Preview.cs new/Preview.cs
+--- old/Preview.cs	2027-01-01 20:25:49.237000211 +0000
++++ new/Preview.cs	2027-01-01 20:25:49.240076125 +0000
+@@ -68,7 +68,7 @@
+     }
+     static Panel Climb()
+     {
+-        var q = new Panel { clock = "T+01:09",
++        var q = new Panel { ears = true, sounds = true, voice = false, clock = "T+01:09",
+                             wind = "Mach 3.67, air pushes 11.2 kPa, dial 135 m/s",
+                             phase = "Climbing",
+                             big = "Separate in 6 s",
+diff -ruN old/make.sh new/make.sh
+--- old/make.sh	2027-01-01 20:25:49.236056735 +0000
++++ new/make.sh	2027-01-01 20:25:49.240037598 +0000
+@@ -1,4 +1,4 @@
+ #!/bin/sh
+ # sh make.sh <copy of KSP_x64_Data/Managed>  ->  ../../out/plugin/StarshipAutopilot.dll, after flying the test flights (Mono: apt install mono-mcs mono-runtime)
+ cd "$(dirname "$0")" && set -e; mkdir -p ../../out/plugin; T=$(mktemp -d); mcs -out:$T/sim.exe Core.cs Climb.cs Home.cs Ship.cs Sim.cs; P=''; for a in '0 4' '4 8' '8 12' '12 16' '16 20' launch plane apart down hand earth 'home k' 'home e' 'home karms' 'home earms'; do mono $T/sim.exe $a & P="$P $!"; done; for p in $P; do wait $p; done; R=""; for d in mscorlib System System.Core Assembly-CSharp Assembly-CSharp-firstpass UnityEngine UnityEngine.CoreModule UnityEngine.PhysicsModule UnityEngine.IMGUIModule UnityEngine.TextRenderingModule UnityEngine.UI UnityEngine.AnimationModule; do R="$R|-r:$1/$d.dll"; done
+-IFS='|'; mcs -target:library -optimize+ -nostdlib -noconfig -out:../../out/plugin/StarshipAutopilot.dll $R Core.cs Climb.cs Home.cs Ship.cs Guard.cs Depart.cs Neighbors.cs Balance.cs Tanks.cs Frame.cs Globe.cs Inertia.cs Navigator.cs Health.cs DragWatch.cs Background.cs FlightComputer.cs Vehicle.cs Panel.cs Autopilot.cs BoosterReturn.cs BoosterFlight.cs BoosterAway.cs ShipCatch.cs Records.cs ShipPilot.cs ShipHome.cs ShipHands.cs Links.cs Hud.cs HudText.cs HudDraw.cs
++IFS='|'; mcs -target:library -optimize+ -nostdlib -noconfig -out:../../out/plugin/StarshipAutopilot.dll $R Core.cs Climb.cs Home.cs Ship.cs Guard.cs Depart.cs Neighbors.cs Balance.cs Tanks.cs Frame.cs Globe.cs Inertia.cs Navigator.cs Health.cs DragWatch.cs Background.cs FlightComputer.cs Vehicle.cs Panel.cs Autopilot.cs BoosterReturn.cs BoosterFlight.cs BoosterAway.cs ShipCatch.cs Records.cs ShipPilot.cs ShipHome.cs ShipHands.cs Links.cs Hud.cs HudText.cs HudDraw.cs Ears.cs

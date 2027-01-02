@@ -38,8 +38,18 @@ static class Preview
         var p = new Panel();
         p.goals.Add(new Goal { name = "Starship V3 Refuelable", key = 1, room = 1150 });
         p.firsts.Add("Starship V3 Refuelable");
+        p.firsts.Add("Starship V4 Moon Lander Earth");
         p.tankers.Add("Starship V3 Tanker");
         p.lasts.Add("Starship V3 Crewed Refuelable");
+        return p;
+    }
+    static Panel Lander()
+    {
+        Panel p = New();
+        p.goal = 2;
+        p.last = 1;
+        p.tankers[0] = "Starship V4 Tanker Earth";
+        p.lasts[0] = "Starship V3 Crewed Refuelable Earth";
         return p;
     }
     static Panel Running(string say, string why)
@@ -64,7 +74,9 @@ static class Preview
     static void Main(string[] a)
     {
         var page = new Page();
-        Panel[] all = { New(), Running("Refueling, 64 t so far", ""), Running("", "You took over. The ship is yours; press Carry on when the bot may go on.") };
+        Panel[] all = { New(), Lander(), Running("Refueling, 64 t so far", ""),
+            Running("Home. The next ship goes on in 12 s", ""), Running("Making room at the towers first", ""),
+            Running("", "You took over. The ship is yours; press Carry on when the bot may go on.") };
         for (int i = 0; i < all.Length; i++)
         {
             page.b.Append("<div style='position:absolute;top:20px;left:" + (20 + 365 * i) + "px'>");

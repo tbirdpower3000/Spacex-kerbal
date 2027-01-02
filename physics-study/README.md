@@ -44,6 +44,10 @@ The reference is Artemis II as it was flown in April 2026: NASA's best estimate 
 - Fly home: after a 12 h wait at 203 km the ship is 868 km from where KSP's orbit says, and the orbit's crossing of the equator has turned by 4.0 degrees.
 - Docking, 200 km to 300 km: the gap is foretold 15 km wrong over 45 minutes. 2 km apart in the same orbit: 1.1 m over 10 minutes.
 
+## Against Principia itself
+
+[gmat/](gmat/README.md): two real coasts from a game with Principia, and the Moon trip's plans, flown again by NASA's GMAT.
+
 ## Run it
 
 ```sh
