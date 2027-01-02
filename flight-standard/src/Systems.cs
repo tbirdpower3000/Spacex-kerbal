@@ -193,13 +193,13 @@ static partial class Tests
         World w = Worlds.Get(true);
         var nav = new Navigator(w);
         double blind = Paced(nav, w, (i, r) => r);
-        Is("FS-104", "no reading is refused while the game changes its speed", nav.refused == 0,
+        Is("FS-107", "no reading is refused while the game changes its speed", nav.refused == 0,
            nav.refused + " refused, " + blind.ToString("F2") + " s in a row");
         nav = new Navigator(w);
         V3 off = new V3(300, -200, 100);
         Paced(nav, w, (i, r) => i > 250 && i % 40 < 3 ? r + off * (1 + i % 40) : r);
         int wrong = Enumerable.Range(251, 1249).Count(i => i % 40 < 3);
-        Is("FS-104", "false places are still refused then, and only those", nav.refused == wrong, nav.refused + " of " + wrong);
+        Is("FS-107", "false places are still refused then, and only those", nav.refused == wrong, nav.refused + " of " + wrong);
     }
 
     // ---- engines and fuel
