@@ -1,5 +1,5 @@
-// The Space Shuttle's climb guidance, Powered Explicit Guidance, for one stage at constant push, written by us from
-// published papers. No NASA code is copied.
+// The Space Shuttle's climb guidance, Powered Explicit Guidance, for one stage at full push and then held to a limit in g,
+// as the Shuttle held 3 g. Written by us from published papers. No NASA code is copied.
 //   Brand, Brown, Higgins, "Unified Powered Flight Guidance", NASA CR-134149 (1973): the order of the sums
 //   Mahajan, Condon, AAS 25-844 (2025): the sums of the push, the predictor and the corrector (algorithm 1)
 // Each round it works out the whole rest of the burn: what the engines will give, what gravity will take, where that
@@ -15,6 +15,7 @@ namespace StarshipAutopilot
         readonly World w;
         readonly double orbit; // m from the centre
         readonly double speed; // m/s wanted there, level
+        readonly double limit; // the most the engines may push, m/s2
         public double left; // s of burn left
         public int rounds; // in the last call
         public bool done;
@@ -25,11 +26,13 @@ namespace StarshipAutopilot
         bool begun;
         double lastLeft;
 
-        public Shuttle(World w, double height)
+        /// height: where the burn ends. other: the height on the far side of the path it leaves, m.
+        public Shuttle(World w, double height, double other, double limit)
         {
             this.w = w;
             orbit = w.radius + height;
-            speed = Math.Sqrt(w.mu / orbit);
+            this.limit = limit;
+            speed = Math.Sqrt(w.mu * (2 / orbit - 2 / (2 * w.radius + height + other)));
         }
 
         /// r, v: among the stars. normal: at right angles to the wanted plane. a: push now, m/s2. ve: exhaust, m/s.
@@ -50,7 +53,7 @@ namespace StarshipAutopilot
                 done = true;
                 return new Order { nose = nose };
             }
-            return new Order { nose = nose, throttle = Math.Min(1, need / (a * dt)) };
+            return new Order { nose = nose, throttle = Math.Min(Math.Min(1, limit / a), need / (a * dt)) };
         }
 
         void Plan(V3 r, V3 v, V3 normal, double a, double ve)
@@ -77,9 +80,19 @@ namespace StarshipAutopilot
 
         void Round(V3 r, V3 v, V3 normal, double a, double ve, bool first)
         {
-            double tau = ve / a, l = go.Mag, t = tau * (1 - Math.Exp(-l / ve));
-            // the sums of the push over the burn
-            double j = tau * l - ve * t, s = l * t - j, q = s * tau - ve * t * t / 2, h = j * t - q, p = q * tau - ve * t * t * t / 6;
+            double tau = ve / a, l = go.Mag, l1 = a < limit ? Math.Min(l, ve * Math.Log(limit / a)) : 0, t1 = tau * (1 - Math.Exp(-l1 / ve));
+            // the sums of the push over the burn: first at full push,
+            double j = tau * l1 - ve * t1, s = l1 * t1 - j, q = s * tau - ve * t1 * t1 / 2, h = j * t1 - q, p = q * tau - ve * t1 * t1 * t1 / 6;
+            // then held to the limit
+            double l2 = l - l1, d = l2 / limit, t = t1 + d;
+            if (d > 0)
+            {
+                p += limit * d * d * (d * d / 12 + d * t1 / 3 + t1 * t1 / 2) + h * d;
+                q += limit * d * d * (d / 6 + t1 / 2) + j * d;
+                s += l1 * d + limit * d * d / 2;
+                j += l2 * (t1 + d / 2);
+                h = j * t - q;
+            }
             V3 to = go.Unit;
             grav = first ? r.Unit * (-w.mu / r.Mag / r.Mag * t * t / 2 * .5) : grav * (t / lastLeft * (t / lastLeft));
             lastLeft = t;
