@@ -25,7 +25,7 @@ Warnings go first and cut off anything else. A line that has waited too long is 
 ## How it is made
 
 - `src/tones.py` makes the tones from sine waves.
-- `src/voice.py` makes the spoken lines with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model (Apache 2.0), voice "Emma", a British woman's voice. The model runs on your own computer and isn't part of the mod. The script fetches it from npm and checks its fingerprint. `python3 voice.py <folder> am_michael` makes another voice.
+- `src/voice.py` makes the spoken lines with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model (Apache 2.0), voice "Emma", a British woman's voice, speaking calmly. The model runs on your own computer and isn't part of the mod. The script downloads it (325 MB) and checks its fingerprint. `src/words.json` says how each word sounds, mostly from [Misaki](https://github.com/hexgrad/misaki)'s dictionary (Apache 2.0): a new word in `lines.py` needs its sounds there too.
 - `src/Callouts.cs` decides what to say and knows nothing about KSP. `Watch.cs` reads the other plugins, by the names in `Wires.cs`. `Speaker.cs` plays.
 - `sh src/check.sh` flies pretend flights past the callouts: the climb, both landings, warnings, docking, the trip to the Mun and its landing. Every line must be said at the right moment and have its file. With `<KSP>/KSP_x64_Data/Managed` behind it, it also looks up every name in the real plugins.
 
