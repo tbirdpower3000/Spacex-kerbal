@@ -1,0 +1,56 @@
+diff --git a/starship-trip/src/Truth.cs b/starship-trip/src/Truth.cs
+index 32d5acc..b97337a 100644
+--- a/starship-trip/src/Truth.cs
++++ b/starship-trip/src/Truth.cs
+@@ -13,6 +13,9 @@ namespace StarshipTrip
+     {
+         const double J3 = -2.5324e-6, J4 = -1.6199e-6, MoonJ2 = 2.0322e-4, MoonRadius = 1.738e6; // EGM2008 and GRGM, as Principia has them
+         const double Sun = 1.32712440018e20, Star = 1.1723328e18, Lean = 23.44 * Math.PI / 180;
++        const double Turn = 7.292115e-5; // rad/s, the Earth
++        static readonly bool fineSky = Environment.GetEnvironmentVariable("TRIP_LUMPS") == "1";
++        readonly Lumps ground = Lumps.OfEarth(), rock = Lumps.OfMoon();
+         readonly bool earth;
+         readonly double[] pulls;
+         readonly Oblate moon;
+@@ -98,13 +101,30 @@ namespace StarshipTrip
+             return g + moon.Pull(r - m);
+         }
+ 
++        /// The pull of a world's lumps on a ship at d from its middle. x: its zero of longitude, z: its north.
++        static V3 Turned(Lumps l, V3 d, V3 x, V3 z)
++        {
++            V3 y = V3.Cross(z, x), g = l.Pull(new V3(V3.Dot(d, x), V3.Dot(d, y), V3.Dot(d, z)));
++            return x * g.x + y * g.y + z * g.z;
++        }
++
++        /// The Moon and the Sun alone.
++        V3 Others(V3 r, double t)
++        {
++            return Extra(r, t) - Flat(planet, earth).Pull(r);
++        }
++
+         protected override V3 Pull(V3 r, double t)
+         {
+             V3 g = base.Pull(r, t) + push, m, u;
+             if (!earth)
+                 return g;
+             Moon(t, out m, out u);
+-            return g + Bumps(r, m);
++            if (!fineSky)
++                return g + Bumps(r, m);
++            V3 z = new V3(0, 0, 1), a = new V3(Math.Cos(Turn * t), Math.Sin(Turn * t), 0), x = (m * -1).Unit, up = V3.Cross(m, u).Unit;
++            g = g - base.Extra(r, t) + Others(r, t);
++            return g + Turned(ground, r, a, z) + Turned(rock, r - m, x, up);
+         }
+ 
+         /// One step of the ship under a push, m/s2, counted from the world KSP counts it from.
+diff --git a/starship-trip/src/sim.sh b/starship-trip/src/sim.sh
+index ae1d54c..51d0f8e 100644
+--- a/starship-trip/src/sim.sh
++++ b/starship-trip/src/sim.sh
+@@ -10,4 +10,4 @@ C=../../flight-core/cs
+ # Meet.cs is older than the rules and has two unused variables (219).
+ mcs -warn:4 -warnaserror -nowarn:219 -optimize+ -out:"$T" $R/Dock.cs $R/Meet.cs $A/Core.cs $A/Climb.cs $A/Guard.cs $A/Home.cs $A/Ship.cs $A/Dips.cs \
+   $C/FlightCore.cs $C/Gmat.cs $C/Listener.cs \
+-  -main:StarshipTrip.${2:-TripSim} Sky.cs Heavens.cs Route.cs Ear.cs Guide.cs Down.cs Skies.cs Truth.cs TripSim.cs Words.cs Board.cs Preview.cs
++  -main:StarshipTrip.${2:-TripSim} Sky.cs Heavens.cs Route.cs Ear.cs Guide.cs Down.cs Skies.cs Lumps.cs Truth.cs TripSim.cs Words.cs Board.cs Preview.cs
