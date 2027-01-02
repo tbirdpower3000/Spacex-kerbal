@@ -79,7 +79,7 @@ const choose = (sel, list, now, go) => { sel.replaceChildren(...list.map(([v, t]
 
 // ---- comparisons
 let pick = '';
-const KINDS = [['', 'Everything'], ['sim', 'Simulator against Flight 16'], ['ksp', 'KSP against Flight 16'], ['repeat', 'Repeats of the same flight'], ['kerbin', 'Simulator against KSP'], ['land', 'Landings at the tower']];
+const KINDS = [['', 'Everything'], ['sim', 'Simulator against Flight 16'], ['ksp', 'KSP against Flight 16'], ['repeat', 'Repeats of the same flight'], ['kerbin', 'Simulator against KSP'], ['land', 'Landings at the tower'], ['coast', 'Long coasts with Principia']];
 const part = (r) => (r.id === 'fuel-in-orbit' ? 'kerbin' : r.id.split('-')[0]);
 dash.draw('pick', (sel) => choose(sel, KINDS, pick, (v) => { pick = v; dash.draw('comparisons'); }));
 dash.draw('comparisons', (el) => {
@@ -131,7 +131,7 @@ plot('plot-speed', 'speed'); plot('plot-height', 'height');
 let kind = '', world = '', group = 'Load';
 const again = () => { dash.draw('flights'); dash.draw('count'); };
 const shown = () => (rows('flights') || []).filter((r) => (!kind || r.kind === kind) && (!world || r.world === world));
-dash.draw('kind', (sel) => choose(sel, [['', 'All'], ['real', 'Real'], ['KSP', 'KSP'], ['simulator', 'Simulator']], kind, (v) => { kind = v; again(); }));
+dash.draw('kind', (sel) => choose(sel, [['', 'All'], ['real', 'Real'], ['KSP', 'KSP'], ['Principia', 'KSP with Principia'], ['simulator', 'Simulator']], kind, (v) => { kind = v; again(); }));
 dash.draw('world', (sel) => choose(sel, [['', 'Both'], ['Earth', 'Earth'], ['Kerbin', 'Kerbin']], world, (v) => { world = v; again(); }));
 const GROUPS = [['Load', 'Fuel, cargo and crew'], ['Start', 'Place and start'], ['Flying', 'Pilot, throttle, failures'], ['Result', 'Result'], ['Game', 'Game settings and plugins'], ['Rocket', 'Rocket, source and notes']];
 dash.draw('group', (sel) => choose(sel, GROUPS, group, (v) => { group = v; again(); }));

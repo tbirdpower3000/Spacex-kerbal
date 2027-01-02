@@ -94,7 +94,7 @@ def track(name):
 def similar(a, b):
     """the conditions in MEASURES.md. An unknown condition does not count as the same, except the autopilot's build."""
     near = lambda k, d: is_number(a[k]) and is_number(b[k]) and abs(float(a[k]) - float(b[k])) <= d(float(a[k]))
-    same = all(a[k] == b[k] and a[k] != "unknown" for k in ("kind", "world", "version", "pilot", "throttle_limit_pct", "failures"))
+    same = all(a[k] == b[k] and a[k] != "unknown" for k in ("kind", "world", "gravity", "version", "pilot", "throttle_limit_pct", "failures"))
     return same and near("cargo_t", lambda x: 5) and near("start_fuel_t", lambda x: 0.01 * x)
 
 
@@ -139,6 +139,10 @@ def climbs(flights, conditions):
     return [r for g in groups(flights, conditions) if g[0]["world"] == "Earth" and g[0]["version"] == "V3" for t in (60, 120) for r in climb(g, t)]
 
 
+def game(c):
+    return "KSP with Principia" if "Principia" in c["gravity"] else "KSP"
+
+
 def climb(group, t):
     """one group of similar flights at one moment"""
     first = group[0]
@@ -149,7 +153,7 @@ def climb(group, t):
     out = []
     for what, unit, i, key, letter in QUANTITY:
         p = precision([x[i] for x in X])
-        label = f"{first['variant']} Starship in KSP, real Earth, climb by {first['pilot']}: {what.lower()} at T+{t} s"
+        label = f"{first['variant']} Starship in {game(first)}, real Earth, climb by {first['pilot']}: {what.lower()} at T+{t} s"
         m = mean([x[i] for x in X])
         out.append(row(f"{first['id']}-{letter}{t}", label, "real Flight 16", unit, m, ref[i], p and p["s"], len(X), None, reading[key]))
     return out
@@ -174,7 +178,8 @@ def groups(flights, conditions):
 def repeats(flights, conditions):
     """how alike similar climbs are: ours on Kerbin, and the real Flights 13 to 16"""
     out = []
-    sets = [(f"{len(g)} similar climbs from {g[0]['world']} in KSP", [c["id"] for c in g], (60, 80)) for g in groups(flights, conditions) if len(g) >= NEED]
+    alike = [g for g in groups(flights, conditions) if len(g) >= NEED]
+    sets = [(f"{len(g)} similar climbs from {g[0]['world']} in {game(g[0])}", [c["id"] for c in g], (60, 80)) for g in alike]
     sets.append(("Real Flights 13 to 16, climb", ["real-13", "real-14", "real-15", "real-16"], (60, 120)))
     for name, ids, marks in sets:
         T = [track(i) for i in ids]
@@ -206,7 +211,7 @@ def simulator():
 def simulator_and_game(flights, conditions):
     """our simulator against KSP: the climb from Kerbin, where KSP's own scatter is known, and the fuel left in orbit of the real Earth"""
     out = []
-    for g in (g for g in groups(flights, conditions) if g[0]["world"] == "Kerbin" and len(g) >= NEED):
+    for g in (g for g in groups(flights, conditions) if g[0]["world"] == "Kerbin" and game(g[0]) == "KSP" and len(g) >= NEED):
         sim = track("sim-6ea42174")
         for t in (60, 70):
             a, X = at(sim, t), [x for x in (at(track(c["id"]), t) for c in g) if x]
@@ -236,24 +241,40 @@ def landings():
     G = {}
     for r in table(H / "library/landings.csv"):
         if r["role"] != "piece" and r["target"]:
-            G.setdefault((r["craft"], r["world"], r["target"]), []).append(r)
+            G.setdefault((r["craft"], r["world"], "Principia" in r["gravity"], r["target"]), []).append(r)
     out = []
-    for (craft, world, target), R in G.items():
+    for (craft, world, principia, target), R in G.items():
+        where = world + (" with Principia" if principia else "")
         good = [r for r in R if r["end"] != "lost"]
         lost = f"{len(R) - len(good)} of {len(R)} lost"
-        name = f"{craft} at the {target} on {world}"
+        name = f"{craft} at the {target} on {where}"
         if not good:
             continue
         P = [(float(r["past_m"]), float(r["right_m"])) for r in good if r["past_m"]]
         d = precision2(P) if len(P) == len(good) else dict(off=mean([float(r["miss_m"]) for r in good]), s=None, n=len(good))
         kind = "middle of the landings" if len(P) == len(good) and len(P) > 1 else "mean miss"
-        out.append(row(f"land-{craft}-{world}".replace(" ", "-").lower(), f"{name}: {kind}", "the target", "m", d["off"], 0, d["s"], d["n"], None, 0, lost))
+        out.append(row(f"land-{craft}-{where}".replace(" ", "-").lower(), f"{name}: {kind}", "the target", "m", d["off"], 0, d["s"], d["n"], None, 0, lost))
+    return out
+
+
+def coasts():
+    """where our sums put a coasting ship, against where KSP with Principia had it.
+    All lines of one flight are the same coast, so never repeats of each other"""
+    out = []
+    for r in table(H / "library/coasts.csv"):
+        t = float(r["coast_s"])
+        after = f"{t / 86400:.1f} days" if t > 86400 else f"{t / 60:.0f} minutes"
+        note = f"{abs(float(r['along_m'])) / 1e3:.3g} km of it along the path; one coast, flight {r['flight']}"
+        for key, pull, more in (("all_worlds_m", "all worlds pulling", note), ("one_world_m", "only the Earth's pull", f"one coast, flight {r['flight']}")):
+            label = f"Our sums with {pull}, coasting in low orbit: place after {after}"
+            name = f"coast-{key[:3]}-{r['flight'][4:]}-{r['coast_s']}"
+            out.append(row(name, label, "KSP with Principia", "km", float(r[key]) / 1e3, 0, n=1, u_ref=0, note=more))
     return out
 
 
 def everything():
     flights, conditions = table(H / "library/flights.csv"), table(H / "library/conditions.csv")
-    return simulator() + climbs(flights, conditions) + repeats(flights, conditions) + simulator_and_game(flights, conditions) + landings()
+    return simulator() + climbs(flights, conditions) + repeats(flights, conditions) + simulator_and_game(flights, conditions) + landings() + coasts()
 
 
 def test():

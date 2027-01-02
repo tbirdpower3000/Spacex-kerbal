@@ -47,6 +47,8 @@ The owner's rule: every prediction and every comparison carries all three. [MEAS
 | KSP, refuelable Starship against Flight 16, speed after 2 minutes | -154 km/h (-3.2 %) | not enough flights (1 of 3) | not worked out | not sure yet |
 | KSP, tanker against Flight 16, speed after 2 minutes | -386 km/h (-8.0 %) | not enough flights (1 of 3) | not worked out | not sure yet |
 | Three similar climbs from Kerbin in KSP, speed after 1 minute | no real flight to compare with | 1.7 km/h, 3 flights | not worked out | repeats are very alike |
+| KSP with Principia, two refuelable Starships against Flight 16, speed after 2 minutes | -160 km/h (-3.3 %) | not enough flights (2 of 3) | not worked out | not sure yet |
+| Our sums with all worlds pulling against KSP with Principia, place after 47.5 days in low orbit | 570 km off | not enough flights (1 of 3) | not worked out | not sure yet |
 | Super Heavy caught by the tower on Kerbin | 0.45 m off | not enough flights (2 of 3) | not worked out | not sure yet |
 
 The biggest gap is repeats on the real Earth: two more launches of the refuelable Starship on autopilot, without cargo, would give the first precision there.
@@ -64,6 +66,24 @@ The biggest gap is repeats on the real Earth: two more launches of the refuelabl
 `python src/library.py add <PluginData folder>` takes new flights in, with their conditions. Then run `python src/measures.py`.
 
 `python src/statspage.py <folder>` then makes the files behind the statistics web page; the page itself is `src/stats.html`.
+
+### Flights in the game with Principia
+
+The mod Principia lets every world pull at once. Its flights are kept apart from plain KSP: the column `gravity` in `conditions.csv` and `landings.csv` says which it was, and flights with different gravity never count as similar. The recorder's note of the other mods decides it.
+
+- Three recordings of 1 January 2027 are in the library: two launches of the refuelable Starship on autopilot, and the first ship again from a save, set down on the Indian Ocean at 1.7 m/s. The second launch was still in orbit when its recording was copied.
+- **The climb:** the two launches differ from real Flight 16 by 5.6 % in speed, the same ship in plain KSP by 5.4 % (`ksp-d856b54c`, an older autopilot). Precision: not enough flights (2 of 3). Propagated error: not worked out.
+- **No catch:** no Super Heavy was caught live. On the second launch KSP stopped simulating it 92 km up, and the mod worked out the rest and put it on the tower. For the first launch nobody kept the log, so how its booster ended is unknown.
+- **47 days of coasting** (`library/coasts.csv`): how far our sums were from the ship in Principia. Nearly all of the error is along the path.
+
+| Time in low orbit | All worlds pulling, our sums | Only the Earth's pull, as plain KSP has it |
+|---|---|---|
+| 34 minutes | 0.7 km | 23 km |
+| 4.3 days | 45 km | 4,994 km |
+| 19.5 days | 219 km | 12,215 km |
+| 47.5 days | 570 km | 10,089 km |
+
+**Accuracy:** the table. **Precision:** not enough flights (1 of 3); four moments of one coast are not repeats. **Propagated error:** not worked out. The right column stops growing because the ship can't be further away than the other side of its orbit.
 
 ## Results so far
 
