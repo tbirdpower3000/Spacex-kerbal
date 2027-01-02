@@ -29,7 +29,7 @@ static class Race {
         V3 plane = c.normal, gained = new V3(0, 0, 0);
         Shuttle s = null; bool on = true, done = false;
         var lines = new List<string>();
-        for (int i = 0; t < 1500 && !done; t += Dt, i++) {
+        for (int i = 0; t < 6000 && !done; t += Dt, i++) {
             double h = r.Mag - w.radius, p = h < w.top ? w.air(h).p / 101.325 : 0, F0, ve, m;
             if (on) { F0 = b.Thrust(33, p * 101.325) * e.push; ve = b.Isp(p * 101.325) * 9.80665; m = ship + fuel + b.dry + prop; }
             else { double d1 = 3 * 2451.7 / 333, d2 = 3 * 2697 / 380.0; F0 = (d1 * (350 - 17 * p) + d2 * (380 - 260 * p)) * e.shipPush * e.isp; ve = F0 / ((d1 + d2) * e.shipPush) * 9.80665; m = ship + fuel; }

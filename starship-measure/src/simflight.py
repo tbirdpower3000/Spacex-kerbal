@@ -75,6 +75,18 @@ def rows(P, said):
     return out + [["home", r[0] - end, *r[1:]] for r in P["home"] if r[0] > end - LAST]
 
 
+def cutoff(climb, end):
+    """when the long burn stops. On the real Earth a short one makes the orbit round much later, since build hud-27"""
+    ship = [r for r in climb if r[5] != "stack"]
+    start = ship[0]
+    for r in ship:
+        if r[4] < start[4] - 0.05:
+            start = r
+        elif r[0] - start[0] > 1200:  # Kerbin's climb also coasts, for a few minutes
+            return start[0]
+    return end
+
+
 def fly(name):
     v4, world, cargo, orbit = FLIGHTS[name]
     with tempfile.TemporaryDirectory() as T:
@@ -95,7 +107,7 @@ def fly(name):
         cargo_t=cargo,
         orbit_km=orbit,
         separation_s=round(said["booster"][0], 1),
-        engines_off_s=round(off, 1),
+        engines_off_s=round(cutoff(P["climb"], off), 1),
         fuel_left_t=round(said["home"][0], 1),
         booster_caught=bool(booster),
         ship_caught=bool(ship),

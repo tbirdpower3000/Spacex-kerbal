@@ -13,7 +13,7 @@ static class LaunchSim
     static int Main(string[] a)
     {
         int n = int.Parse(a[0]), seed = int.Parse(a[1]), good = 0; bool earth = a.Length > 2; var L = new List<double>(); var LH = new List<double>(); var X = new List<double>(); var XH = new List<double>(); var WT = new List<double>();
-        double mu = earth ? 3.986004418e14 : 3.5316e12, body = earth ? 6.371e6 : 6e5, h = earth ? 2.03e5 : 1.013e5, lag = (earth ? 19 : 27.5) / 57.29578, spin = 2 * Math.PI / (earth ? 86164.1 : 21549.425), air = earth ? 1.4e5 : 7e4; V3 z = new V3(0, 0, 1);
+        double mu = earth ? 3.986004418e14 : 3.5316e12, body = earth ? 6.371e6 : 6e5, h = earth ? 2.03e5 : 1.013e5, lag = (earth ? 17.9 : 27.5) / 57.29578, spin = 2 * Math.PI / (earth ? 86164.1 : 21549.425), air = earth ? 1.4e5 : 7e4; V3 z = new V3(0, 0, 1);
         for (int i = 0; i < n; i++)
         {
             var q = new Random(seed + i); double lat = (earth ? 26 : q.Next(2) == 0 ? -5.23 : -.1) / 57.29578, inc = q.Next(3) == 0 ? Math.Abs(lat) : U(q, Math.Abs(lat), Math.Abs(lat) + .3), rr = body + h + U(q, 0, earth ? 2e5 : 1e5), nd = U(q, 0, 6.28), nu = U(q, 0, 6.28);

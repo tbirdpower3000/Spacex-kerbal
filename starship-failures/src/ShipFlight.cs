@@ -1,7 +1,16 @@
 // Starship's whole way home from orbit with something broken: brakes, steers down, flips, and is caught by the arms or
 // lands. Flown by the autopilot's own guidance files, unchanged.
 using System;
+using System.Collections.Generic;
 using StarshipAutopilot;
+
+public class Fallen
+{
+    public double at, // s
+        off; // where it came down, m from the middle between the arms
+    public bool struck; // on the way it touched the tower or its arms
+    public StarshipAutopilot.Step step;
+}
 
 public class ShipFlight
 {
@@ -22,8 +31,15 @@ public class ShipFlight
         near = 1e9; // closest the hull came to the tower, m
     StarshipAutopilot.Step last = StarshipAutopilot.Step.Pad;
     public bool trace;
+    public double took; // the whole flight, s
+    public List<Fallen> falls; // set it to get, twice a second, where it would come down if all engines quit there and then
+    public bool struck; // it touched the tower or its arms
+    public double calm = -1, // the time warp ended this long before the engines started, s
+        aim; // and it pointed this far from the burn when they did, degrees
+    double warped = -1;
+    V3 place; // between the arms, where the middle of its mass hangs when caught
 
-    public ShipFlight(bool earth, double cargo, double fuel, Fault fault)
+    public ShipFlight(bool earth, double cargo, double fuel, Fault fault, double beside = 0)
     {
         this.earth = earth;
         s = new ShipBody(earth, cargo, fuel) { fault = fault.Copy() };
@@ -34,13 +50,59 @@ public class ShipFlight
             n = V3.Cross(up, east).Unit;
         goal = up * (w.radius + Worlds.Ground(earth) + 60.9);
         away = -new V3(0, 0, 1).Off(up).Unit;
+        place = goal;
         floor = goal.Mag - w.radius;
         s.r = Home.Turn(up, n, 1) * (w.radius + (earth ? 200e3 : 100e3));
         s.v = V3.Cross(n, s.r).Unit * Math.Sqrt(w.mu / s.r.Mag) - V3.Cross(w.spin, s.r);
         s.nose = s.v.Unit;
         s.belly = (-s.r.Unit).Off(s.nose).Unit;
-        guide = new ShipGuide(w, s.r) { ret = new Home(w) };
+        guide = new ShipGuide(w, s.r) { ret = new Home(w) { check = beside > 0 } };
         guide.ret.Start();
+    }
+
+    public int ups; // times it went back up to orbit, and what that took, t
+    public double upCost,
+        far; // at the end, m from the tower
+    bool rising;
+
+    /// Starts instead on its way down, on an orbit from `high` down to `low` (m), passing height `here` so many degrees
+    /// before the tower, in a plane turned by `tilt` degrees to the side. The autopilot is switched on right there.
+    public void StartFalling(double low, double high, double here, double before, double tilt)
+    {
+        V3 up = goal.Unit,
+            n = Home.Turn(V3.Cross(up, new V3(0, 1, 0)).Unit, V3.Cross(V3.Cross(up, new V3(0, 1, 0)), up).Unit, tilt / 57.3);
+        double a = w.radius + (low + high) / 2,
+            e = (high - low) / 2 / a,
+            p = a * (1 - e * e),
+            r = w.radius + here,
+            speed = Math.Sqrt(w.mu * (2 / r - 1 / a)),
+            across = Math.Sqrt(w.mu * p) / r;
+        s.r = Home.Turn(up, n, -before / 57.3) * r;
+        s.v = V3.Cross(n, s.r).Unit * across - s.r.Unit * Math.Sqrt(Math.Max(0, speed * speed - across * across)) - V3.Cross(w.spin, s.r);
+        s.nose = s.v.Unit;
+        s.belly = (-s.r.Unit).Off(s.nose).Unit;
+        guide.ret.StartDown();
+    }
+
+    void CountUps()
+    {
+        bool up = guide.ret.way == Way.Up || guide.ret.way == Way.Fix;
+        if (up != rising)
+        {
+            ups += up ? 1 : 0;
+            upCost += up ? s.prop : -s.prop;
+        }
+        rising = up;
+    }
+
+    /// Fuel from this orbit: the least Fly home sets off with, and what it takes to be caught.
+    public double Needs(bool caught, bool beside)
+    {
+        guide.arms = caught;
+        guide.safe = beside;
+        double h = s.Height;
+        Flight now = s.Told(h, 0);
+        return caught ? guide.Reserve(now, h, h) : guide.Least(now, h, h);
     }
 
     public void Fly()
@@ -53,15 +115,26 @@ public class ShipFlight
             ShipOrder o = guide.Go(s.Told(s.Height - floor - 18, t));
             if (guide.ret == null || guide.ret.way == Way.None)
             {
-                end = "no way home";
+                end = "no way home" + (guide.ret == null ? "" : ": " + guide.ret.why);
                 break;
             }
             GroundInstead();
+            CountUps();
+            if (!arms)
+                struck |= Hits(s);
+            if (falls != null && s.Height < 15000 && t >= nextFall)
+                falls.Add(IfQuit(o));
             s.fault.Watch(o.step, s.Height - floor);
-            Tell(o);
-            if (o.step == StarshipAutopilot.Step.Ready && o.wait > 130)
+            if (calm < 0 && warped >= 0 && o.step == StarshipAutopilot.Step.Brake && o.throttle > 0)
             {
-                Wait(Math.Min(20, o.wait - 120));
+                calm = t - warped;
+                aim = Math.Acos(Math.Min(1, V3.Dot(s.nose, o.nose))) * 57.3;
+            }
+            Tell(o);
+            if (o.step == StarshipAutopilot.Step.Ready && o.wait > 46 && V3.Dot(s.nose, o.nose) > .97)
+            {
+                Wait(Math.Min(20, o.wait - 45)); // time warp, as in the game: until 45 s before the engines start
+                warped = t;
                 continue;
             }
             if (Ended())
@@ -71,6 +144,7 @@ public class ShipFlight
                 : .1;
             s.Step(o, dt);
             t += dt;
+            took = t;
         }
         Score();
     }
@@ -83,6 +157,30 @@ public class ShipFlight
         arms = false;
         goal = guide.ret.falls.Unit * (w.radius + Worlds.Ground(earth));
         floor = goal.Mag - w.radius;
+    }
+
+    double nextFall;
+
+    bool Hits(ShipBody b)
+    {
+        return Solid.Hit(b.r, b.nose, -18, 34, place + place.Unit * 24, away);
+    }
+
+    /// All engines quit here. It falls on as it lies, with its flaps working, until it is down.
+    Fallen IfQuit(ShipOrder o)
+    {
+        nextFall = t + .5;
+        ShipBody b = s.Copy();
+        b.fault.sl = b.fault.vac = 7;
+        b.fault.on = true;
+        var f = new Fallen { at = t, step = o.step };
+        while (b.Height > Worlds.Ground(earth) + 6)
+        {
+            b.Step(o, .02);
+            f.struck |= Hits(b);
+        }
+        f.off = (b.r - place).Off(place.Unit).Mag;
+        return f;
     }
 
     void Tell(ShipOrder o)
@@ -116,8 +214,8 @@ public class ShipFlight
         s.r = Home.Turn(p, k, -w.spin.Mag * T);
         vi = Home.Turn(vi, k, -w.spin.Mag * T);
         s.v = vi - V3.Cross(w.spin, s.r);
-        s.nose = -vi.Unit;
-        s.belly = (-s.r.Unit).Off(s.nose).Unit;
+        s.nose = Home.Turn(s.nose, k, -w.spin.Mag * T).Unit; // it keeps its direction in space
+        s.belly = Home.Turn(s.belly, k, -w.spin.Mag * T).Unit;
         t += T;
     }
 
@@ -159,8 +257,9 @@ public class ShipFlight
     {
         V3 up = s.r.Unit;
         speed = s.v.Mag;
-        lean = Math.Acos(Math.Min(1, V3.Dot(s.nose, up))) * 57.3;
         off = (s.r - goal).Off(goal.Unit).Mag;
+        far = (s.r - place).Off(place.Unit).Mag;
+        lean = Math.Acos(Math.Min(1, V3.Dot(s.nose, up))) * 57.3;
         if (end == "down")
         {
             good = V3.Dot(s.v, up) > -5 && s.v.Off(up).Mag < 2.5 && lean < 8 && s.prop > 0;

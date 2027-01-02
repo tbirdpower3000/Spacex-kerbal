@@ -2,7 +2,7 @@
 
 On real Starship flights some of Super Heavy's 13 landing engines have failed to light. This test asks KSP whether lighting them earlier helps. The normal landing burn counts on all 13. The higher one, a switch in the booster's menu from autopilot build hud-29 on, counts on 9 and starts about twice as high.
 
-**State, 2027-01-01:** predicted, not flown. hud-29 isn't in this repository yet. The prediction holds for hud-29, hud-30, and hud-31 with "Tower: straight in": all 1,200 simulated landings, flown again with hud-31, came out identical.
+**State, 2027-01-01:** predicted, not flown. The prediction holds for hud-29, hud-30, and hud-31 with "Tower: straight in": all 1,200 simulated landings, flown again with hud-31, came out identical.
 
 ## Prediction
 

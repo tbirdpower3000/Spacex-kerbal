@@ -22,20 +22,21 @@ namespace StarshipAutopilot
         void OnGUI()
         {
             if (hidden || !FlightGlobals.ready || FlightGlobals.ActiveVessel == null ||
-                !(pilot != null || b != null && b.vessel != null || riding))
+                !Shows() && other == null)
                 return;
             float k = K;
-            double w = p.mini ? Panel.TabW : Panel.W, h = p.mini ? Panel.TabH : Panel.H;
+            bool small = p.mini || Bare;
+            double w = small && !p.story.open ? Panel.TabW : Panel.W, h = small ? Panel.TabH : Panel.H, above = p.story.Above;
             if (at.x < 0)
                 at =
                     new Vector2((float)(.5 - w * k / 2 / Screen.width),
                                 1 - (float)(h * k + 235 * GameSettings.UI_SCALE * GameSettings.UI_SCALE_NAVBALL) / Screen.height);
             Vector2 o = new Vector2(Mathf.Clamp(at.x * Screen.width, 0, Mathf.Max(0, Screen.width - (float)w * k)),
-                                    Mathf.Clamp(at.y * Screen.height, 0, Mathf.Max(0, Screen.height - (float)h * k)));
+                                    Mathf.Clamp(at.y * Screen.height, (float)above * k, Mathf.Max((float)above * k, Screen.height - (float)h * k)));
             var was = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(new Vector3(o.x, o.y, 0), Quaternion.identity, new Vector3(k, k, 1));
             var e = Event.current;
-            bool inside = new Rect(0, 0, (float)w, (float)h).Contains(e.mousePosition);
+            bool inside = Over(e.mousePosition, w, h, small);
             if (e.type == EventType.MouseDown && inside)
             {
                 down = e.mousePosition;
@@ -46,6 +47,26 @@ namespace StarshipAutopilot
             p.Draw(this);
             GUI.matrix = was;
             Drag(e, o, inside);
+        }
+        /// There is something of ours to show: a Starship, or Super Heavy.
+        bool Shows()
+        {
+            return pilot != null || b != null && b.vessel != null || riding;
+        }
+        /// Only another autopilot's line to show.
+        bool Bare
+        {
+            get {
+                return !Shows();
+            }
+        }
+        /// The mouse is on the panel, its tab or the open list, not on the empty space beside the tab.
+        bool Over(Vector2 m, double w, double h, bool small)
+        {
+            var s = p.story;
+            return new Rect(0, 0, small ? (float)Panel.TabW : (float)w, (float)h).Contains(m) ||
+                   new Rect(14, -(float)Story.TabH, (float)Story.TabW, (float)Story.TabH).Contains(m) ||
+                   s.open && new Rect(0, -(float)s.Above, (float)Panel.W, (float)Story.High).Contains(m);
         }
         void Drag(Event e, Vector2 o, bool inside)
         {
