@@ -41,7 +41,7 @@ static class Check
     static void Lines()
     {
         var n = new Notice { name = "Moon trip", doing = "Waiting for the burn to the Mun", next = 720, burn = true };
-        Is("Brian's line: " + Helm.Line(n, 0), Helm.Line(n, 0) == "Moon trip: waiting to burn, 12 min left");
+        Is("the owner's line: " + Helm.Line(n, 0), Helm.Line(n, 0) == "Moon trip: waiting to burn, 12 min left");
         n.burn = false; n.doing = "On the way to the Mun"; n.next = 9000;
         Is("coasting: " + Helm.Line(n, 0), Helm.Line(n, 0) == "Moon trip: on the way to the Mun, next step in 2 h"
             || Helm.Line(n, 0) == "Moon trip: on the way to the Mun, next step in 3 h");

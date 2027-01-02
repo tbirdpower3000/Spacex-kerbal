@@ -18,6 +18,7 @@ Open `index.html` in a browser. It needs no server. Settings stay in your browse
 
 - **Fuel:** rocket equation, with the weights and engines of `starship-mod/src/stats.py` and `starship-moon/src/figures.py`. Landing and climb are flown in small steps, as in `starship-moon/src/mission.py`.
 - **Tanker flights:** the same launch window sums as `starship-refuel/src/Launch.cs`. Reaching the other ship is set to at least 125 m/s (Kerbin) or 110 m/s (Earth), about the middle of what our simulator needed. Each tanker keeps the fuel for its own way home, and 1.1 % is lost in the transfer.
+- **V4 Moon lander:** our own design, its weights from `starship-v4/src/moon4.py`. Without cargo it needs one tanker more than V3's on the real Moon and one fewer on the Mun. It can land 100 t on the real Moon and climb back up, which V3's can't.
 - **V4 tankers:** the same sums with V4's size and engines. On the real Earth a V4 tanker counts for two V3 ones, 192 t handed over, because SpaceX plans 200 t to orbit against 100 t. These sums alone give 173 t (15 flights to the Moon and back), and the autopilot in our simulator delivers 250 t.
 - **Burn for the moon:** Lambert's problem solved for thousands of start and travel times. The cheapest wins, with 25 minutes of waiting worth 1 m/s.
 - **Real Moon:** its place comes from the main terms in Meeus, *Astronomical Algorithms*, chapter 47. Every ship starts with 26 t less than calculated, the uncertainty of our simulated climbs.
@@ -32,4 +33,4 @@ Open `index.html` in a browser. It needs no server. Settings stay in your browse
 
 ## Check
 
-`node check.js` compares the trip sums with `mission.py` and the V4 tanker with `starship-v4/src/v4.py`, flies the path to the moon step by step, follows a parked ship round the real Earth and its bulge for a week (speed, plane and place), checks the Moon's place against Meeus's own example, compares 24 launch windows with the game's code (needs Mono) and tests whole plans.
+`node check.js` compares the trip sums with `mission.py`, the V4 tanker with `starship-v4/src/v4.py` and the V4 lander with `moon4.py`, flies the path to the moon step by step, follows a parked ship round the real Earth and its bulge for a week (speed, plane and place), checks the Moon's place against Meeus's own example, compares 24 launch windows with the game's code (needs Mono) and tests whole plans.

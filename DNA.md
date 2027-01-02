@@ -92,6 +92,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Our simulator is generous: V3 gets about 155 t to orbit in it, against the 100 t stated. So count tanker flights with 200 t for V4, not 250 t.
 - The autopilot (build hud-21) scales its air forces to the longer ship, climbs steeper on the real Earth, and reads each ship's engine swing from the part. V3 passes all its tests. One change is for V3 too: while falling, the ship no longer changes its mind about which engines to land on.
 - Simulated only: the booster was caught in all 6 launches, the ship in 35 of 37 returns (autopilot build hud-26).
+- A V4 Moon lander and a V4 depot. **[owner]** Nobody has published either, so they are our own design: V3's, with V4's tanks and nine engines, and legs a quarter larger. Empty on the real Earth 142 t and 117 t, on Kerbin 237 t and 205 t. **[ours]** Checked outside the game only.
+- On the real Moon the V4 lander saves no launches without cargo: 8 to land and get back to Moon orbit, against 7 with V3's, because it is heavier. It can land 100 t and come back up in 11 launches, which V3's can't. On the Mun it saves one launch. A depot filled first saves one or none. `starship-v4/src/moontrip.js` does the sums.
 
 ### Testing ground against SpaceX's flights: `flight-forecast`
 
@@ -194,6 +196,12 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - Coming back from the real Moon it must brake into low orbit on its engines before Fly home. Our heat sums give about 7,350 K for a straight return, and the steel takes 3,000 K. **[ours]**
 - Elon Musk's "6 to 8" refueling flights for a landing is the target. **[owner]** Our sums reach it with V4 tankers: 6 to land and climb back to low Moon orbit, against 12 with V3. That counts on SpaceX's planned 200 t a flight. Bringing the crew home in this ship takes 7 more (14 with V3). Topping up in a higher orbit saves none. `starship-crew/src/tankers.js` does the sums.
 
+### Starship's cabin and VR: `starship-vr`
+
+- The inside of the crewed Starship: crew deck with 12 seats, 12 beds, galley and washroom, flight deck above with 4 seats, 3 touchscreens and 11 windows. Based on Crew Dragon where nothing real is published. **[owner]** The decks, numbers and screens are our design. **[ours]**
+- It replaces the stock view inside the crewed Starships while you play. Only the camera walks around; the crew, the ship and the orbit are not touched. **[ours]**
+- With the KerbalVR mod you press the screens with a fingertip and walk with the sticks. Without it everything works with mouse and keyboard. Not tried in KSP or a headset yet.
+
 ### Moon return by dips: `moon-return`
 
 - Instead of braking into low orbit on the engines alone, the ship brakes a third of the way and the air does the rest, in many small dips. **[owner]** chose it from our list of tests; the design is ours. **[ours]** SpaceX has published no such plan.
@@ -230,7 +238,7 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 
 - A web page that lists every launch, tanker flight and burn in order with the fuel left after each, for KSP's Mun first and the real Moon second. It is the owner's idea; where it lives and how it looks is ours. **[ours]**
 - Defaults: 5 % extra on every burn, and the lander keeps 15 t (Kerbin) or 26 t (real Earth). **[ours]**
-- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
+- With those, no cargo and all tankers going straight to the lander: 2 tankers for the Mun and back to Kerbin orbit, with about 22 t left; 12 for the real Moon and back up to Moon orbit; 25 in KSP with Real Solar System, or 27 in the real sky, when the crewed Starship brings the crew home to Earth. With V4 tankers: 1, 6, and 13 or 14. With V4's Moon lander as well: 1, 7, and 14 or 15, and it can carry 100 t of cargo. The page has a switch for the two, because KSP's Earth is perfectly round and its Moon's pull ends at a fixed distance. On the real Earth a V4 tanker counts as 192 t handed over, from SpaceX's planned 200 t; the planner's own sums give 173 t.
 - It uses the same trip sums as `starship-moon/src/mission.py` and the same launch window as the game. `node check.js` compares them. Nothing in it has been flown with the lander.
 
 ### Space economy simulator: `space-economy`
@@ -257,6 +265,12 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 
 - Simulated outside the game with autopilot build hud-13, real weather above Starbase and errors in weight, engines, drag and sensors: 890 of 1,000 caught on the real Earth (true rate 87 to 91 %), 997 of 1,000 on Kerbin without wind.
 - Most misses run out of fuel waiting beside the tower. A trial set of changes to the guidance catches 983 of the same 1,000. The autopilot has them since build hud-19, with a limit on the wind correction that saves fuel in still air. Build hud-26 catches 985 (95 % range 97.5 to 99.2 %) and lands with about 12 t more fuel, because its landing burn is shorter. Not flown in the game yet.
+
+### Better physics, a study: `physics-study`
+
+- Against the real Artemis II, KSP's gravity misses by 186 km after a 12-hour coast and all worlds pulling at once by 2.1 km (11 coasts). Calculated, not flown.
+- In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The trial is not in the game.
+- Plain KSP stays enough: Principia would only be for a separate copy of the game. **[ours]**
 
 ### Checked with NASA's programs: `nasa-check`
 
@@ -296,6 +310,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 - The data suggests 5 % less engine push in the climb. It was fitted on Flights 13 and 14 and holds on 15 and 16. The autopilot will throttle to 95 % on the real-Earth climb. **[owner]** In the autopilot since build hud-10, flown twice.
 - Simulated fuel left in orbit is good to about 16 t either way, mostly because the ship's empty mass is an estimate.
 - Keep predictions apart from results fitted to the same flight, and always give the number of flights. **[ours]**
+- The recorder also saves five things a space agency watches: fuel margin, each engine's push, pointing, load on the crew with the seconds above 3 and 4 g, and drift from the planned path. Chosen by the owner. **[owner]** The autopilot has to hand over its aim, fuel need and plan, which builds up to hud-31 don't do. Checked outside the game, not run in KSP yet.
 - Before a flight home from orbit, `starship-measure/src/ranges.py` saves the range of 300 simulated ones. Afterwards it lists what fell outside. A saved prediction is never made again. First one scored: V4's flight home with build hud-22 was inside on 11 of 24 figures. The air braked it about 10 % less than predicted, and the catch predicted in all 300 didn't happen, because the simulator can't touch the tower. Second: an empty V4's flight home with hud-26 was inside on 19 of 24, with every speed and the fuel left inside, and it was caught. The simulator still takes 15 to 20 s too long from 60 to 20 km. **[ours]**
 
 ## 5. What has really been tried
@@ -326,7 +341,7 @@ As of 2026-12-31. Update a row when the game's log shows it.
 | Automatic time warp, lights, F-104, the Moon lander's automatic landing | Checked outside the game only |
 | Autosaves | One flight on Kerbin: saved twice before docking, then before coming home, entry and landing, about 0.02 s each. Loading one back failed on the real Earth, because of a dot in the name. Since the fix, the game renamed all 11 older ones there when it started, and the one from before coming home loaded and was flown home to a catch |
 | Fuel gauge | Loaded and ran without errors. Compared with one flight so far, a V3 tanker coming home on the real Earth with build hud-26: the figure behind it was about 19 t, so green from about 23 t, and the flight used 26.5 t. Too hopeful by about 7 t. Two pauses above the tower's arms cost about 9 t of that |
-| Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker and cargo ship are checked outside the game only |
+| Starship V4 | Crewed ones flew twice on the real Earth, and both were lost on the way home, see above. The tanker, cargo ship, Moon lander and depot are checked outside the game only |
 | Moon return by dips into the air | Flown once at Kerbin, after the flyby: five dips. Real Earth: simulated only |
 | Failure practice, Moon trip plan, mission bot | Checked outside the game only |
 | Real-Earth booster catch | Not tried live: on these flights Super Heavy came home by the mod's calculation |
