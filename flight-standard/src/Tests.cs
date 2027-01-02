@@ -61,6 +61,7 @@ static partial class Tests
         Dumping();
         Planned();
         TurningBack();
+        Flat();
         LowClimb();
         DeadEngines();
         Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");

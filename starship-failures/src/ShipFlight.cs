@@ -60,10 +60,25 @@ public class ShipFlight
         guide.ret.Start();
     }
 
+    public double told = 1e99; // from this moment, s, the guidance knows how flat the planet really is
+
     public int ups; // times it went back up to orbit, and what that took, t
     public double upCost,
         far; // at the end, m from the tower
     bool rising;
+
+    /// Starts instead so many radians further round its orbit, and the planet is as flat as `shape` says.
+    public void Flatten(World shape, double on)
+    {
+        s.shape = shape;
+        V3 turn = V3.Cross(w.spin, s.r),
+            vi = s.v + turn,
+            n = V3.Cross(s.r, vi).Unit;
+        s.r = Home.Turn(s.r, n, on);
+        s.v = Home.Turn(vi, n, on) - V3.Cross(w.spin, s.r);
+        s.nose = s.v.Unit;
+        s.belly = (-s.r.Unit).Off(s.nose).Unit;
+    }
 
     /// Starts instead on its way down, on an orbit from `high` down to `low` (m), passing height `here` so many degrees
     /// before the tower, in a plane turned by `tilt` degrees to the side. The autopilot is switched on right there.
@@ -109,6 +124,8 @@ public class ShipFlight
     {
         while (t < 400000 && end == "")
         {
+            if (t >= told)
+                w.flat = s.shape.flat;
             guide.ret.goal = goal;
             guide.ret.arms = arms;
             guide.ret.away = away;
@@ -206,9 +223,9 @@ public class ShipFlight
         double d = T / 40;
         for (int i = 0; i < 40; i++)
         {
-            V3 a = p * (-w.mu / Math.Pow(p.Mag, 3)),
+            V3 a = s.Weight(p),
                 p2 = p + vi * d + a * (.5 * d * d);
-            vi = vi + (a + p2 * (-w.mu / Math.Pow(p2.Mag, 3))) * (.5 * d);
+            vi = vi + (a + s.Weight(p2)) * (.5 * d);
             p = p2;
         }
         s.r = Home.Turn(p, k, -w.spin.Mag * T);

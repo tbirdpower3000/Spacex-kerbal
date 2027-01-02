@@ -104,6 +104,7 @@ It needs Rust, LLVM's linker and Mono (`apt install lld mono-mcs mono-runtime`).
 | `src/door.rs` | what C# can call. `no_panic.rs`: the proof that it can't stop the game |
 | `cs/FlightCore.cs` | loads the library, asks it a known question first, and uses the C# sums if anything is wrong |
 | `cs/Gmat.cs`, `cs/Desk.cs` | the bridge, and the desk that keeps it off the game's thread |
+| `cs/RealSky.cs` | the question to GMAT for a game where every world pulls at once (Principia): where a plan ends up if nobody corrects it. Ready and tested outside the game, not connected to an autopilot yet. Checked against [physics-study/gmat](../physics-study/gmat/README.md): 39 plans within 0.07 m, one without an answer, 0.5 to 2.4 s each |
 | `cs/Listener.cs` | listening only: compares and writes down, gives nothing back |
 | `cs/Tests.cs`, `cs/BridgeTests.cs` | the tests. GitHub also runs them on Windows, with the very file KSP would load |
 | `check.py` | the rules |

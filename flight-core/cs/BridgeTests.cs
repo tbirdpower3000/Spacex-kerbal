@@ -186,6 +186,49 @@ public static class BridgeTests
         Check("an impossible plan gets no answer", lines.Count == 3 && lines[1].Contains("no answer") && lines[2].Contains("no burn"));
     }
 
+    /// One of the Moon trip's plans for a game where every world pulls (physics-study/gmat, start 4, out), at a date in January 2000.
+    static SkyAsk Plan()
+    {
+        return new SkyAsk
+        {
+            name = "sky",
+            now = 1556366400,
+            r = new V3(5931963.457242925, -2985891.412812819, -29.20033620966612),
+            v = new V3(3123.8100179967587, 6205.927886682373, 3427.657302214589),
+            at = 1556368883.197831,
+            change = new V3(-1885.2967249111039, -2015.8422510847079, -1466.694606363857),
+            arrive = 1556668744.8719087,
+            low = 1837098.4151184016,
+            moon = new V3(5678284.142332145, -378156974.98821723, -136705548.9003187)
+        };
+    }
+
+    /// The question with every world pulling: bad answers aren't used, and the real GMAT says what its own script in Python got.
+    static void Sky(string library, string program)
+    {
+        foreach (string name in new[] { "silent", "nonsense", "nan", "late", "crashes" })
+            Check("every world pulls, GMAT " + name + ": its answer isn't used", Fake(name).Ask(Plan()).fault != "");
+        SkyAsk bad = Plan();
+        bad.v = new V3(double.NaN, 0, 0);
+        Check("every world pulls: an impossible question isn't asked", new Gmat("nowhere", work, 1).Ask(bad).fault.Contains("impossible"));
+        var clock = Stopwatch.StartNew();
+        var listener = new Listener(library, program == null ? Fake("silent") : new Gmat(program, Path.Combine(work, "sky"), 30));
+        bool heard = listener.Hear(Plan()), twice = listener.Hear(Plan());
+        double hearing = clock.Elapsed.TotalMilliseconds;
+        for (int i = 0; i < 6000 && listener.Busy; i++)
+            Thread.Sleep(5);
+        string line = listener.Say();
+        Console.WriteLine("     " + line);
+        bool once = heard && !twice && line != null && listener.Say() == null;
+        Check("every world pulls: one line for the log, and the game doesn't wait", once && hearing < 50);
+        if (program == null)
+            return;
+        const double Python = 38270.04; // m, how far GMAT has the lowest point above the plan's
+        SkyAnswer g = new Gmat(program, Path.Combine(work, "sky"), 30).Ask(Plan());
+        bool same = g.fault == "" && Math.Abs(g.low - Plan().low - Python) < 1 && g.moonOff < 1;
+        Check("every world pulls: the same answer as from physics-study/gmat", same, g.fault);
+    }
+
     /// How much the burn's size may differ because GMAT stops looking once it is within 1 cm of the goal along each axis.
     static double Propagated(BurnAsk ask)
     {
@@ -256,6 +299,7 @@ public static class BridgeTests
         Troubles(ask, ours);
         OnTime(ask);
         Listening(args[0], args.Length > 2 ? args[2] : null, ask, ours);
+        Sky(args[0], args.Length > 2 ? args[2] : null);
         FlightCore.Open(args[0]);
         if (args.Length > 2)
             Real(args[2]);
