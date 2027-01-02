@@ -125,6 +125,9 @@ namespace StarshipTrip
         Reading last; // the newest one it believes
         bool known; // and whether there is one
         Order kept;
+        State started; // the ship when the engines start, as worked out at startSeen
+        double startSeen, fineSeen = -1e99; // s
+        bool fine;
 
         /// From an orbit, with a plan.
         public Guide(World w, Plan plan)
@@ -335,8 +338,22 @@ namespace StarshipTrip
         /// Where the nose has to point when the engines start: behind the middle of the burn, because it turns along with the path.
         V3 First(Reading a, double start)
         {
-            a.s = a.s.After(w, Math.Max(0, start - a.s.t));
+            a.s = AtStart(a.s, start);
             return Lean(a, plan.change).Unit;
+        }
+
+        /// The ship when the engines start. With all worlds pulling that takes real work, so the answer is kept until 2 % of the wait is over.
+        State AtStart(State s, double start)
+        {
+            double wait = Math.Max(0, start - s.t);
+            if (w.moon.real == null)
+                return s.After(w, wait);
+            if (Math.Abs(started.t - start) > 1 || s.t > startSeen + .02 * wait + .5)
+            {
+                started = s.After(w, wait);
+                startSeen = s.t;
+            }
+            return started;
         }
 
         /// Points the ship for the next burn. Once it does, time may run fast.
@@ -404,8 +421,35 @@ namespace StarshipTrip
             double mu = s.atMoon ? w.moon.mu : w.mu;
             // the place is nearly straight behind the planet, where the smallest error turns the whole plane: so keep the path's own plane
             V3 plane = V3.Cross(path.r, path.v).Off(s.r.Unit).Unit;
-            bool ok = Orbits.Lambert(mu, s.r, mark.Off(plane), markAt - s.t, plane, 0, false, out x, out y);
-            return ok ? x - s.v : was;
+            if (w.moon.real != null)
+                return Shoot(s, was, plane);
+            return Orbits.Lambert(mu, s.r, mark.Off(plane), markAt - s.t, plane, 0, false, out x, out y) ? x - s.v : was;
+        }
+
+        /// The same with all worlds pulling, where Lambert's problem has no ready answer: try, see how far it passes from the mark, and put that
+        /// right, only within the path's plane. It goes from the path's own place to the ship's in short hops, each starting from the answer
+        /// before, because from far off the trying can end on a path that is much dearer.
+        V3 Shoot(State s, V3 was, V3 plane)
+        {
+            const double Hop = 5e4; // m
+            const int Hops = 40;
+            V3 ahead = mark.Off(plane).Unit, aside = V3.Cross(plane, ahead), more;
+            Func<State, double[]> off = q =>
+            {
+                V3 d = q.After(w, markAt - q.t).r - mark;
+                return new[] { V3.Dot(d, ahead), V3.Dot(d, aside) };
+            };
+            State p = path.After(w, s.t - path.t);
+            V3 gap = s.r - p.r, from = p.r;
+            int n = (int)Math.Min(Hops, 1 + gap.Mag / Hop);
+            for (int i = 1; i <= n; i++)
+            {
+                p.r = from + gap * (i / (double)n);
+                if (!Aim.Fix(off, p, 2, out more))
+                    return was;
+                p = p.Push(more);
+            }
+            return p.v - s.v;
         }
 
         /// The speed still to be gained, m/s, to be on the path.
@@ -493,6 +537,7 @@ namespace StarshipTrip
             }
             else
                 p = s;
+            p = Path.Lowest(w, p);
             double mu = home ? w.mu : w.moon.mu;
             arrive = p.t + Conic.ToLow(mu, p.r, p.v);
             low = Orbits.Low(mu, p.r, p.v) - (home ? w.radius : w.moon.radius);
@@ -506,11 +551,14 @@ namespace StarshipTrip
             State p = s, q;
             if (!s.atMoon && !Path.Enter(w, s, By(s) - s.t, out p) || !Path.Leave(w, p, out q))
                 return false;
+            legTo = p.t;
+            p = Path.Lowest(w, p);
+            q = Path.Lowest(w, q);
             pass = p.t + Conic.ToLow(w.moon.mu, p.r, p.v);
             passHeight = Orbits.Low(w.moon.mu, p.r, p.v) - w.moon.radius;
             arrive = q.t + Conic.ToLow(w.mu, q.r, q.v);
             low = Orbits.Low(w.mu, q.r, q.v) - w.radius;
-            legTo = s.atMoon ? pass : p.t;
+            legTo = s.atMoon ? pass : legTo;
             return true;
         }
 
@@ -522,6 +570,15 @@ namespace StarshipTrip
                 return false;
             double[] off = Miss(s);
             return off != null && off[1] < -Level * (w.radius + w.park);
+        }
+
+        /// The same while nothing is happening. With all worlds pulling it takes real work, so it is looked at once in ten minutes.
+        bool Still(State s)
+        {
+            if (w.moon.real != null && s.t < fineSeen + 600 && s.t >= fineSeen && legFrom < fineSeen)
+                return fine;
+            fineSeen = s.t;
+            return fine = Fine(s);
         }
 
         /// Whether the path is good enough to leave alone.
@@ -585,7 +642,7 @@ namespace StarshipTrip
                 check++;
                 return Correct(a, false);
             }
-            bool off = !Fine(a.s);
+            bool off = !Still(a.s);
             next = Math.Min(off ? at : 1e99, final ? start : legTo + 20);
             return new Order { free = next };
         }
@@ -673,7 +730,7 @@ namespace StarshipTrip
         {
             if (down == null)
             {
-                down = new Down(w.belly, a);
+                down = new Down(w.belly, a, w.moon.real);
                 double r = a.s.r.Mag;
                 allowed = spent + 1.5 * w.belly.Cost(r, a.s.v.Mag) + 200;
             }

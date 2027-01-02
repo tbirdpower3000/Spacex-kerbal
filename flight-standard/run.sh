@@ -27,6 +27,8 @@ sh $X/sim.sh "$T/trip.exe"
 printf '%s\n' Mun Minmus Moon | xargs -P 3 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 200 || echo 15)"
 printf '%s\n' MunDips MinmusDips MoonDips | xargs -P 3 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 60 || echo 8)"
 printf '%s\n' MunDipsPast MinmusDipsPast MoonDipsPast MunPast | xargs -P 4 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 40 || echo 6)"
+# every world pulling at once, as with Principia
+printf '%s\n' MunAll MinmusDipsAll MoonAll MoonDipsAll | xargs -P 4 -I{} sh -c 'mono "$0/trip.exe" $1 {} > "$0/trip{}.log" && tail -1 "$0/trip{}.log" || { cat "$0/trip{}.log"; exit 1; }' "$T" "$([ "$1" = full ] && echo 10 || echo 1)"
 [ "$1" = full ] || exit 0
 
 mcs -nowarn:219 -out:"$T/sim.exe" $A/Core.cs $A/Climb.cs $A/Home.cs $A/Ship.cs $A/Sim.cs

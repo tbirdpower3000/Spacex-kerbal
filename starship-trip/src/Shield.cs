@@ -142,7 +142,7 @@ namespace StarshipTrip
                 return null;
             Air[] t = Table(b);
             double top = b.atmosphereDepth;
-            V3 spin = a.In(b.angularVelocity);
+            V3 spin = a.In(Gravity.Spin(b));
             return new Belly(new StarshipAutopilot.World
             {
                 mu = b.gravParameter,

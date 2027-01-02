@@ -65,11 +65,16 @@ namespace StarshipTrip
         readonly Turned turned = new Turned();
         Dip was;
         bool near; // time has run to shortly before the next step
+        double now; // s, game time
 
-        public Down(Belly b, Reading a)
+        /// real: every world that pulls, in a game where they all do. null: plain KSP.
+        public Down(Belly b, Reading a, Heavens real = null)
         {
             this.b = b;
             d = b.Start();
+            now = a.s.t;
+            if (real != null)
+                d.more = (r, seconds) => To(real.Extra(From(r), now + seconds));
             d.most = a.thrust;
             d.Resume(To(a.s.r), To(a.s.v));
         }
@@ -124,6 +129,7 @@ namespace StarshipTrip
         public Order Step(Reading a, double dt)
         {
             V3 r = a.s.r, v = a.s.v;
+            now = a.s.t;
             inAir = r.Mag < b.sky.radius + b.sky.top;
             d.most = Math.Min(a.thrust, Guide.Hard * a.mass);
             d.hot = hot = a.hot;

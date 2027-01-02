@@ -188,6 +188,8 @@ Kerbin is about a tenth of Earth's size, so the ship is made heavier and weaker 
 - The first Moon flight is a flyby. **[owner]** A switch on the panel makes the trip one: past the Mun at 100 km, or the real Moon at 2,000 km, and home by the moon's own pull, with no burn there. **[ours]** At the Mun it comes back even without corrections. At Minmus and the real Moon it comes back too, but could then hit the planet. In the simulator 2,250 of 2,250 flybys came home. Flown in KSP once, at the Mun on 2027-01-01: 253.9 t of fuel left, 254.0 ± 0.9 predicted. Fly home then refused the ship as too heavy, which the trip doesn't check yet.
 - In the simulator 3,000 of 3,000 random trips went there and back (Mun, Minmus, real Moon). Compiled against KSP 1.12.4. A trip that stops at a moon hasn't flown in KSP.
 
+- In a game with the mod Principia it works with every world pulling at once. **[owner]** Plain KSP stays enough and flies exactly as before. **[ours]** In the simulator 120 of 120 trips that stopped at a moon came home in that gravity, and 40 of 40 flybys of the Mun and the real Moon. Flybys of Minmus: 17 of 20. Not run in KSP yet.
+
 ### Crewed Starship for Moon trips: `starship-crew`
 
 - The crewed Starship with the refueling socket and a crew docking port. **[owner]** The port slides 1 m out when a ship with a matching port is within 150 m and pulls in again, out of the way of refueling. **[owner]** It sits on the cabin's bare steel, 34.6 m up and 54 degrees round from the refueling side, so a tanker and the lander can be docked at the same time, 1.5 m apart at the nearest place. The port's place and shape are our choice. **[ours]** SpaceX is to put a docking assembly on a Version 3's nose cone for Artemis III.
@@ -269,7 +271,7 @@ A real-size jet made from the owner's GEO-VR model. It shows how to bring in an 
 ### Better physics, a study: `physics-study`
 
 - Against the real Artemis II, KSP's gravity misses by 186 km after a 12-hour coast and all worlds pulling at once by 2.1 km (11 coasts). Calculated, not flown.
-- In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The trial is not in the game.
+- In that gravity the Moon trip autopilot as it is made 0 of 40 simulated trips to the real Moon and back, a trial rewrite 40 of 40. The finished rewrite is in `starship-trip`, as a switch.
 - Plain KSP stays enough: Principia would only be for a separate copy of the game. **[ours]**
 
 ### Checked with NASA's programs: `nasa-check`
